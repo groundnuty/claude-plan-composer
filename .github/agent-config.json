@@ -1,0 +1,36 @@
+{
+  "project": {
+    "id": "PVT_kwHOAAOups4BR269",
+    "number": 2,
+    "owner": "groundnuty",
+    "status_field_id": "PVTSSF_lAHOAAOups4BR269zg_j5rY",
+    "status_options": {
+      "Backlog": "f75ad846",
+      "In Progress": "47fc9ee4",
+      "In Review": "3445835e",
+      "Blocked": "a3bec49e",
+      "Done": "98236657"
+    }
+  },
+  "agents": {
+    "code-agent": {
+      "app_name": "cpc-code-agent",
+      "host": "PLACEHOLDER_VM1",
+      "tmux_session": "code-agent",
+      "ssh_user": "agent",
+      "ssh_key_secret": "CODE_AGENT_SSH_KEY"
+    },
+    "science-agent": {
+      "app_name": "cpc-science-agent",
+      "host": "PLACEHOLDER_VM2",
+      "tmux_session": "science-agent",
+      "ssh_user": "agent",
+      "ssh_key_secret": "SCIENCE_AGENT_SSH_KEY"
+    }
+  },
+  "label_to_status": {
+    "in-progress": "In Progress",
+    "in-review": "In Review",
+    "blocked": "Blocked"
+  }
+}
