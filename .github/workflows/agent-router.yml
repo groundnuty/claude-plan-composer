@@ -1,0 +1,267 @@
+name: Agent Router
+
+on:
+  issues:
+    types: [opened, labeled]
+  issue_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+
+  # ─── LOAD CONFIG ───
+  config:
+    runs-on: ubuntu-latest
+    outputs:
+      agents: ${{ steps.load.outputs.agents }}
+      project: ${{ steps.load.outputs.project }}
+      label_to_status: ${{ steps.load.outputs.label_to_status }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          sparse-checkout: .github/agent-config.json
+          sparse-checkout-cone-mode: false
+
+      - name: Load config
+        id: load
+        run: |
+          echo "agents=$(jq -c '.agents' .github/agent-config.json)" >> "$GITHUB_OUTPUT"
+          echo "project=$(jq -c '.project' .github/agent-config.json)" >> "$GITHUB_OUTPUT"
+          echo "label_to_status=$(jq -c '.label_to_status' .github/agent-config.json)" >> "$GITHUB_OUTPUT"
+
+  # ─── LABEL ROUTING ───
+  route-by-label:
+    needs: config
+    if: >
+      (github.event_name == 'issues') &&
+      (github.actor != 'github-actions[bot]')
+    runs-on: ubuntu-latest
+    env:
+      SSH_KEY_CODE_AGENT: ${{ secrets.CODE_AGENT_SSH_KEY }}
+      SSH_KEY_SCIENCE_AGENT: ${{ secrets.SCIENCE_AGENT_SSH_KEY }}
+      AGENTS: ${{ needs.config.outputs.agents }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci-runner
+
+      - name: Route to agent by label
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          EVENT_ACTION: ${{ github.event.action }}
+          EVENT_LABEL: ${{ github.event.label.name }}
+          ISSUE_LABELS_JSON: ${{ toJSON(github.event.issue.labels.*.name) }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+
+          # Determine which labels to check
+          if [ "$EVENT_ACTION" = "labeled" ]; then
+            LABELS_TO_CHECK="$EVENT_LABEL"
+          else
+            # For 'opened' events, check all labels on the issue
+            LABELS_TO_CHECK=$(echo "$ISSUE_LABELS_JSON" | jq -r '.[]')
+          fi
+
+          if [ -z "$LABELS_TO_CHECK" ]; then
+            echo "No labels to check"
+            exit 0
+          fi
+
+          echo "$LABELS_TO_CHECK" | while IFS= read -r LABEL; do
+            # Check if label matches an agent name
+            HOST=$(echo "$AGENTS" | jq -r --arg l "$LABEL" '.[$l].host // empty')
+            if [ -z "$HOST" ]; then
+              echo "Label '$LABEL' is not an agent label, skipping"
+              continue
+            fi
+
+            # Skip if the actor is the same agent (self-routing prevention)
+            APP_NAME=$(echo "$AGENTS" | jq -r --arg l "$LABEL" '.[$l].app_name // empty')
+            if [ "$ACTOR" = "${APP_NAME}[bot]" ]; then
+              echo "Actor is the same agent as label, skipping"
+              continue
+            fi
+
+            SESSION=$(echo "$AGENTS" | jq -r --arg l "$LABEL" '.[$l].tmux_session')
+            SSH_USER=$(echo "$AGENTS" | jq -r --arg l "$LABEL" '.[$l].ssh_user')
+
+            # Set up per-agent SSH key
+            mkdir -p ~/.ssh && chmod 700 ~/.ssh
+            KEY_VAR="SSH_KEY_$(echo "$LABEL" | tr '-' '_' | tr '[:lower:]' '[:upper:]')"
+            printenv "$KEY_VAR" > ~/.ssh/id_"$LABEL"
+            chmod 600 ~/.ssh/id_"$LABEL"
+
+            # Check if agent is reachable
+            if ! ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
+              -i ~/.ssh/id_"$LABEL" \
+              "${SSH_USER}@${HOST}" "tmux has-session -t ${SESSION} 2>/dev/null"; then
+
+              echo "Agent ${LABEL} is offline"
+              gh issue edit "$ISSUE_NUMBER" --add-label "agent-offline"
+              gh issue comment "$ISSUE_NUMBER" \
+                --body "Agent \`${APP_NAME}[bot]\` is offline. Issue will be picked up when the agent starts."
+              continue
+            fi
+
+            # Inject prompt (pass only issue number — agent fetches details via gh)
+            ssh -o StrictHostKeyChecking=accept-new \
+              -i ~/.ssh/id_"$LABEL" \
+              "${SSH_USER}@${HOST}" \
+              "tmux send-keys -t ${SESSION} 'Please work on issue #${ISSUE_NUMBER}. Run: gh issue view ${ISSUE_NUMBER} --json title,body,labels' Enter"
+
+            echo "Routed issue #${ISSUE_NUMBER} to ${LABEL}"
+          done
+
+  # ─── @MENTION ROUTING ───
+  route-by-mention:
+    needs: config
+    if: >
+      (github.event_name == 'issue_comment') ||
+      (github.event_name == 'pull_request_review') ||
+      (github.event_name == 'pull_request_review_comment')
+    runs-on: ubuntu-latest
+    env:
+      SSH_KEY_CODE_AGENT: ${{ secrets.CODE_AGENT_SSH_KEY }}
+      SSH_KEY_SCIENCE_AGENT: ${{ secrets.SCIENCE_AGENT_SSH_KEY }}
+      AGENTS: ${{ needs.config.outputs.agents }}
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci-runner
+
+      - name: Route to mentioned agents
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          REVIEW_BODY: ${{ github.event.review.body }}
+          COMMENT_USER: ${{ github.event.comment.user.login }}
+          REVIEW_USER: ${{ github.event.review.user.login }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+
+          # Determine body, actor, and reference based on event type
+          if [ "$EVENT_NAME" = "issue_comment" ]; then
+            BODY="$COMMENT_BODY"
+            ACTOR="$COMMENT_USER"
+            REF="issue #${ISSUE_NUMBER}"
+          elif [ "$EVENT_NAME" = "pull_request_review" ]; then
+            BODY="$REVIEW_BODY"
+            ACTOR="$REVIEW_USER"
+            REF="PR #${PR_NUMBER}"
+          else
+            # pull_request_review_comment uses comment.body/comment.user
+            BODY="$COMMENT_BODY"
+            ACTOR="$COMMENT_USER"
+            REF="PR #${PR_NUMBER}"
+          fi
+
+          # Skip if actor is github-actions[bot]
+          if [ "$ACTOR" = "github-actions[bot]" ]; then
+            echo "Comment from github-actions[bot], skipping"
+            exit 0
+          fi
+
+          # For each agent, check if @mentioned
+          for AGENT_NAME in $(echo "$AGENTS" | jq -r 'keys[]'); do
+            APP_NAME=$(echo "$AGENTS" | jq -r --arg a "$AGENT_NAME" '.[$a].app_name // empty')
+
+            # Skip self-routing
+            if [ "$ACTOR" = "${APP_NAME}[bot]" ]; then
+              continue
+            fi
+
+            # Check for @mention pattern (match both label name and app name)
+            if echo "$BODY" | grep -qE "@(${AGENT_NAME}|${APP_NAME})\[bot\]"; then
+              HOST=$(echo "$AGENTS" | jq -r --arg a "$AGENT_NAME" '.[$a].host')
+              SESSION=$(echo "$AGENTS" | jq -r --arg a "$AGENT_NAME" '.[$a].tmux_session')
+              SSH_USER=$(echo "$AGENTS" | jq -r --arg a "$AGENT_NAME" '.[$a].ssh_user')
+
+              # Set up per-agent SSH key
+              mkdir -p ~/.ssh && chmod 700 ~/.ssh
+              KEY_VAR="SSH_KEY_$(echo "$AGENT_NAME" | tr '-' '_' | tr '[:lower:]' '[:upper:]')"
+              printenv "$KEY_VAR" > ~/.ssh/id_"$AGENT_NAME"
+              chmod 600 ~/.ssh/id_"$AGENT_NAME"
+
+              if ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
+                -i ~/.ssh/id_"$AGENT_NAME" \
+                "${SSH_USER}@${HOST}" "tmux has-session -t ${SESSION} 2>/dev/null"; then
+
+                ssh -o StrictHostKeyChecking=accept-new \
+                  -i ~/.ssh/id_"$AGENT_NAME" \
+                  "${SSH_USER}@${HOST}" \
+                  "tmux send-keys -t ${SESSION} 'You were mentioned in ${REF}. Please check and respond.' Enter"
+                echo "Routed mention to ${AGENT_NAME}"
+              else
+                echo "Agent ${AGENT_NAME} is offline, skipping @mention routing"
+              fi
+            fi
+          done
+
+  # ─── BOARD SYNC ───
+  sync-board:
+    needs: config
+    if: >
+      (github.event_name == 'issues') &&
+      (github.event.action == 'labeled') &&
+      (github.actor != 'github-actions[bot]')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+    steps:
+      - name: Sync label to board column
+        env:
+          LABEL: ${{ github.event.label.name }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          PROJECT: ${{ needs.config.outputs.project }}
+          LABEL_TO_STATUS: ${{ needs.config.outputs.label_to_status }}
+        run: |
+          set -euo pipefail
+
+          # Check if this is a status label
+          STATUS=$(echo "$LABEL_TO_STATUS" | jq -r --arg l "$LABEL" '.[$l] // empty')
+          if [ -z "$STATUS" ]; then
+            echo "Label '$LABEL' is not a status label, skipping board sync"
+            exit 0
+          fi
+
+          PROJECT_ID=$(echo "$PROJECT" | jq -r '.id')
+          PROJECT_NUM=$(echo "$PROJECT" | jq -r '.number')
+          PROJECT_OWNER=$(echo "$PROJECT" | jq -r '.owner')
+          FIELD_ID=$(echo "$PROJECT" | jq -r '.status_field_id')
+          OPTION_ID=$(echo "$PROJECT" | jq -r --arg s "$STATUS" '.status_options[$s]')
+
+          # Get project item ID for this issue
+          ITEM_ID=$(gh project item-list "$PROJECT_NUM" \
+            --owner "$PROJECT_OWNER" --format json \
+            --jq ".items[] | select(.content.url == \"${ISSUE_URL}\") | .id")
+
+          if [ -z "$ITEM_ID" ]; then
+            echo "Issue not on board, skipping"
+            exit 0
+          fi
+
+          # Update board column
+          gh project item-edit \
+            --project-id "$PROJECT_ID" \
+            --id "$ITEM_ID" \
+            --field-id "$FIELD_ID" \
+            --single-select-option-id "$OPTION_ID"
+
+          echo "Moved issue to ${STATUS}"
