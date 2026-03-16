@@ -109,8 +109,8 @@ jobs:
               "${SSH_USER}@${HOST}" "tmux has-session -t ${SESSION} 2>/dev/null"; then
 
               echo "Agent ${LABEL} is offline"
-              gh issue edit "$ISSUE_NUMBER" --add-label "agent-offline"
-              gh issue comment "$ISSUE_NUMBER" \
+              gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "agent-offline"
+              gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" \
                 --body "Agent \`${APP_NAME}[bot]\` is offline. Issue will be picked up when the agent starts."
               continue
             fi
