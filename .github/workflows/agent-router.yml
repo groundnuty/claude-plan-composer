@@ -250,8 +250,9 @@ jobs:
           OPTION_ID=$(echo "$PROJECT" | jq -r --arg s "$STATUS" '.status_options[$s]')
 
           # Get project item ID for this issue
+          # Use @me instead of username — classic PATs require it for user-owned projects
           ITEM_ID=$(gh project item-list "$PROJECT_NUM" \
-            --owner "$PROJECT_OWNER" --format json \
+            --owner "@me" --format json \
             --jq ".items[] | select(.content.url == \"${ISSUE_URL}\") | .id")
 
           if [ -z "$ITEM_ID" ]; then
