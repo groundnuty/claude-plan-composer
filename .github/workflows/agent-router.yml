@@ -96,6 +96,7 @@ jobs:
 
             SESSION=$(echo "$AGENTS" | jq -r --arg l "$LABEL" '.[$l].tmux_session')
             SSH_USER=$(echo "$AGENTS" | jq -r --arg l "$LABEL" '.[$l].ssh_user')
+            TMUX_BIN=$(echo "$AGENTS" | jq -r --arg l "$LABEL" '.[$l].tmux_bin // "tmux"')
 
             # Set up per-agent SSH key
             mkdir -p ~/.ssh && chmod 700 ~/.ssh
@@ -106,7 +107,7 @@ jobs:
             # Check if agent is reachable
             if ! ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
               -i ~/.ssh/id_"$LABEL" \
-              "${SSH_USER}@${HOST}" "tmux has-session -t ${SESSION} 2>/dev/null"; then
+              "${SSH_USER}@${HOST}" "${TMUX_BIN} has-session -t ${SESSION} 2>/dev/null"; then
 
               echo "Agent ${LABEL} is offline"
               gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "agent-offline"
@@ -119,7 +120,7 @@ jobs:
             ssh -o StrictHostKeyChecking=accept-new \
               -i ~/.ssh/id_"$LABEL" \
               "${SSH_USER}@${HOST}" \
-              "tmux send-keys -t ${SESSION} 'Please work on issue #${ISSUE_NUMBER}. Run: gh issue view ${ISSUE_NUMBER} --json title,body,labels' Enter"
+              "${TMUX_BIN} send-keys -t ${SESSION} 'Please work on issue #${ISSUE_NUMBER}. Run: gh issue view ${ISSUE_NUMBER} --json title,body,labels' Enter"
 
             echo "Routed issue #${ISSUE_NUMBER} to ${LABEL}"
           done
@@ -192,6 +193,7 @@ jobs:
               HOST=$(echo "$AGENTS" | jq -r --arg a "$AGENT_NAME" '.[$a].host')
               SESSION=$(echo "$AGENTS" | jq -r --arg a "$AGENT_NAME" '.[$a].tmux_session')
               SSH_USER=$(echo "$AGENTS" | jq -r --arg a "$AGENT_NAME" '.[$a].ssh_user')
+              TMUX_BIN=$(echo "$AGENTS" | jq -r --arg a "$AGENT_NAME" '.[$a].tmux_bin // "tmux"')
 
               # Set up per-agent SSH key
               mkdir -p ~/.ssh && chmod 700 ~/.ssh
@@ -201,12 +203,12 @@ jobs:
 
               if ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
                 -i ~/.ssh/id_"$AGENT_NAME" \
-                "${SSH_USER}@${HOST}" "tmux has-session -t ${SESSION} 2>/dev/null"; then
+                "${SSH_USER}@${HOST}" "${TMUX_BIN} has-session -t ${SESSION} 2>/dev/null"; then
 
                 ssh -o StrictHostKeyChecking=accept-new \
                   -i ~/.ssh/id_"$AGENT_NAME" \
                   "${SSH_USER}@${HOST}" \
-                  "tmux send-keys -t ${SESSION} 'You were mentioned in ${REF}. Please check and respond.' Enter"
+                  "${TMUX_BIN} send-keys -t ${SESSION} 'You were mentioned in ${REF}. Please check and respond.' Enter"
                 echo "Routed mention to ${AGENT_NAME}"
               else
                 echo "Agent ${AGENT_NAME} is offline, skipping @mention routing"
