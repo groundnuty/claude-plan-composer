@@ -49,6 +49,13 @@ jobs:
       AGENTS: ${{ needs.config.outputs.agents }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci-runner
+
       - name: Route to agent by label
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
@@ -130,6 +137,13 @@ jobs:
       SSH_KEY_SCIENCE_AGENT: ${{ secrets.SCIENCE_AGENT_SSH_KEY }}
       AGENTS: ${{ needs.config.outputs.agents }}
     steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci-runner
+
       - name: Route to mentioned agents
         env:
           EVENT_NAME: ${{ github.event_name }}
