@@ -53,6 +53,18 @@ export {
 export type { LensDefinition } from "./generate/lens-catalog.js";
 export { resolveVariantGuidance } from "./generate/prompt-builder.js";
 
+// Two-stage merge types (iCodeReviewer-inspired)
+export {
+  ComparisonTablesSchema,
+  DimensionTableSchema,
+  MergeRationaleSchema,
+} from "./types/comparison-tables.js";
+export type {
+  ComparisonTables,
+  DimensionTable,
+  MergeRationale,
+} from "./types/comparison-tables.js";
+
 // Formal merge types (EditFusion/BSM)
 export {
   RecommendationSchema,
