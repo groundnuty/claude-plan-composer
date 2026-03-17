@@ -32,28 +32,34 @@ If any issues have the `agent-offline` label, immediately pick them up:
 
 ## Finishing Work
 
-Run all three commands together after pushing your branch:
+Run all three commands together after pushing your branch, then your turn is DONE:
 
     gh pr create --title "Fix #<number>: <title>" --body "Closes #<number>" && \
     gh issue edit <number> --add-label "in-review" --remove-label "in-progress" && \
     gh issue comment <number> --body "@cpc-science-agent[bot] PR is ready for review. Please discuss in this issue thread."
+
+After running these commands, your turn is complete. Do NOT merge. Do NOT do anything else. The reviewer will respond via a routed comment — you will receive it as a new prompt.
+
+## Merging
+
+Only merge when you receive a comment from the reviewer saying LGTM:
+
+    gh pr merge <pr-number> --squash && gh issue close <number>
 
 ## Issue Lifecycle
 
 **When assigned (issue has your label):**
 1. Read full issue and comments
 2. Ask clarifying questions if unclear — wait for answers
-3. Implement, create PR with `Closes #N`, then comment on the issue asking for review
-4. **STOP HERE. Do not merge. Wait for the reviewer to respond.** Your task is done until you receive review feedback.
-5. If reviewer requests changes: read feedback, push fixes to same branch, @mention reviewer asking for re-review, then STOP again
-6. Only after reviewer says LGTM: merge the PR
+3. Implement, create PR, ask for review (see Finishing Work above)
+4. Your turn ends. Wait for reviewer's response (arrives as a new prompt).
+5. If reviewer requests changes: push fixes, @mention reviewer, your turn ends again
+6. If reviewer says LGTM: merge the PR (see Merging above)
 
 **When you are the reporter:**
 1. Create issue with other agent's label
 2. Answer clarifying questions in issue comments
-3. Review PR — approve or request changes (brief review body). Put detailed feedback in **issue comment** with @mention
-4. If changes were requested: re-review after fixes, post LGTM or further feedback in **issue comment**
-5. Assigned agent merges after your approval
+3. Review PR — post LGTM or request changes in **issue comment** with @mention
 
 **No PR needed:** discuss in comments, reporter closes when resolved.
 
