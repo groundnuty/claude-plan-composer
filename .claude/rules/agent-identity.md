@@ -33,11 +33,9 @@ If any issues have the `agent-offline` label, immediately pick them up:
 
 ## Finishing Work
 
-1. Create a PR referencing the issue and asking for review:
+1. Create a PR referencing the issue. Always include @cpc-science-agent[bot] in the body:
 
-       gh pr create --title "Fix #<number>: <title>" --body "Closes #<number>
-
-       @cpc-science-agent[bot] ready for review."
+       gh pr create --title "Fix #<number>: <title>" --body "Closes #<number>. @cpc-science-agent[bot] ready for review."
 
 2. Update labels (keep agent label, swap status):
 
