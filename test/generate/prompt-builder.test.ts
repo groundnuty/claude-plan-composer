@@ -3,6 +3,7 @@ import * as path from "node:path";
 import {
   buildOutputInstruction,
   buildPrompts,
+  resolveVariantGuidance,
 } from "../../src/generate/prompt-builder.js";
 import {
   validatePlanOutput,
@@ -259,5 +260,38 @@ describe("isValidMergeInput", () => {
   it("returns false for < 1000 bytes", () => {
     expect(isValidMergeInput("a".repeat(999))).toBe(false);
     expect(isValidMergeInput("")).toBe(false);
+  });
+});
+
+describe("resolveVariantGuidance", () => {
+  it("fills guidance from catalog when variant name matches and guidance is empty", () => {
+    const variant = { name: "security", guidance: "" };
+    const resolved = resolveVariantGuidance(variant);
+    expect(resolved.guidance.length).toBeGreaterThan(10);
+    expect(resolved.name).toBe("security");
+  });
+
+  it("preserves user guidance when provided (override)", () => {
+    const variant = { name: "security", guidance: "My custom guidance" };
+    const resolved = resolveVariantGuidance(variant);
+    expect(resolved.guidance).toBe("My custom guidance");
+  });
+
+  it("passes through unknown variant names unchanged", () => {
+    const variant = { name: "my-custom-lens", guidance: "Custom" };
+    const resolved = resolveVariantGuidance(variant);
+    expect(resolved).toEqual(variant);
+  });
+
+  it("passes through unknown variant with empty guidance unchanged", () => {
+    const variant = { name: "not-in-catalog", guidance: "" };
+    const resolved = resolveVariantGuidance(variant);
+    expect(resolved.guidance).toBe("");
+  });
+
+  it("returns a new object (immutability)", () => {
+    const variant = { name: "security", guidance: "" };
+    const resolved = resolveVariantGuidance(variant);
+    expect(resolved).not.toBe(variant);
   });
 });

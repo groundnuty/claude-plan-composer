@@ -96,7 +96,7 @@ describe("resolveGenerateConfig", () => {
     expect(config.maxTurns).toBe(80);
     expect(config.timeoutMs).toBe(3_600_000);
     expect(config.variants).toHaveLength(4);
-    expect(config.variants[0]!.name).toBe("baseline");
+    expect(config.variants[0]!.name).toBe("security");
     expect(config.autoLenses).toBe(false);
     expect(config.sequentialDiversity).toBe(false);
     expect(config.staggerMs).toBe(0);

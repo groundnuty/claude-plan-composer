@@ -42,6 +42,17 @@ export {
 } from "./types/config.js";
 export type { GenerateConfig, MergeConfig } from "./types/config.js";
 
+// Lens catalog (ISO 25010 + ATAM grounded)
+export {
+  LensDefinitionSchema,
+  LensCategorySchema,
+  LENS_CATALOG,
+  getLens,
+  DEFAULT_LENS_IDS,
+} from "./generate/lens-catalog.js";
+export type { LensDefinition } from "./generate/lens-catalog.js";
+export { resolveVariantGuidance } from "./generate/prompt-builder.js";
+
 // Formal merge types (EditFusion/BSM)
 export {
   RecommendationSchema,

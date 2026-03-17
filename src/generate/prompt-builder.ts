@@ -1,6 +1,7 @@
 import * as path from "node:path";
 import type { Variant } from "../types/plan.js";
 import type { GenerateConfig } from "../types/config.js";
+import { getLens } from "./lens-catalog.js";
 
 /** A fully constructed prompt for a single variant session */
 export interface VariantPrompt {
@@ -34,6 +35,19 @@ export function buildOutputInstruction(
   ].join("\n");
 }
 
+/** Resolve variant guidance from lens catalog if name matches and guidance is empty.
+ *  Returns a NEW Variant — the input is never mutated.
+ *  - If the variant already has guidance, it is preserved (user override).
+ *  - If the variant name matches a catalog lens ID and guidance is empty,
+ *    the catalog guidance is used.
+ *  - Otherwise the variant passes through unchanged (with a fresh copy). */
+export function resolveVariantGuidance(variant: Variant): Variant {
+  if (variant.guidance) return { ...variant };
+  const lens = getLens(variant.name);
+  if (!lens) return { ...variant };
+  return { ...variant, guidance: lens.guidance };
+}
+
 /** Build variant prompts, unified for both single-file and per-variant prompt_file modes */
 export function buildPrompts(
   basePrompt: string | undefined,
@@ -44,23 +58,24 @@ export function buildPrompts(
   runDir: string,
 ): VariantPrompt[] {
   return variants.map((variant) => {
-    const prompt = variantPromptContents.get(variant.name) ?? basePrompt ?? "";
+    const resolved = resolveVariantGuidance(variant);
+    const prompt = variantPromptContents.get(resolved.name) ?? basePrompt ?? "";
     const parts: string[] = [prompt];
 
     if (context) {
       parts.push(`\n## Shared context\n${context}`);
     }
 
-    if (variant.guidance) {
-      parts.push(`\n## Additional guidance\n${variant.guidance}`);
+    if (resolved.guidance) {
+      parts.push(`\n## Additional guidance\n${resolved.guidance}`);
     }
 
-    parts.push(`\n${buildOutputInstruction(runDir, variant.name)}`);
+    parts.push(`\n${buildOutputInstruction(runDir, resolved.name)}`);
 
     return {
-      variant,
+      variant: resolved,
       fullPrompt: parts.join("\n"),
-      planPath: path.resolve(runDir, `plan-${variant.name}.md`),
+      planPath: path.resolve(runDir, `plan-${resolved.name}.md`),
     };
   });
 }
