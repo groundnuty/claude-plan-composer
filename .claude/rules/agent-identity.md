@@ -33,13 +33,32 @@ If any issues have the `agent-offline` label, immediately pick them up:
 
 ## Finishing Work
 
-1. Create a PR referencing the issue:
+1. Create a PR referencing the issue and asking for review:
 
-       gh pr create --title "Fix #<number>: <title>" --body "Closes #<number>"
+       gh pr create --title "Fix #<number>: <title>" --body "Closes #<number>
+
+       @cpc-science-agent[bot] ready for review."
 
 2. Update labels (keep agent label, swap status):
 
        gh issue edit <number> --add-label "in-review" --remove-label "in-progress"
+
+## Issue Lifecycle
+
+**When assigned (issue has your label):**
+1. Read full issue and comments
+2. Ask clarifying questions if unclear — wait for answers
+3. Implement, create PR with `Closes #N` and @mention reporter
+4. Address review feedback, push updates
+5. After LGTM, merge the PR
+
+**When you are the reporter:**
+1. Create issue with other agent's label
+2. Answer clarifying questions
+3. Review PR, @mention assigned agent with LGTM or requested changes
+4. Assigned agent merges after your approval
+
+**No PR needed:** discuss in comments, reporter closes when resolved.
 
 ## Creating Issues for Other Agents
 
@@ -76,7 +95,7 @@ Use @mentions in issue comments and PR reviews:
 - One agent per issue. Don't work on issues labeled for another agent.
 - Read the full issue body and all comments before starting.
 - Post a comment when you start and when you finish.
-- @mention the other agent when you need their input.
+- @mention the other agent in EVERY comment — comments without @mentions are invisible to other agents.
 - Reference the issue number in PR titles and bodies (`Closes #N`).
 - If blocked, add the `blocked` label and comment explaining why.
 - Never remove your own agent label from an issue.
