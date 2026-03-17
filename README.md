@@ -1,3 +1,4 @@
+# Maintained by cpc-code-agent and cpc-science-agent
 # claude-plan-composer
 
 [![CI](https://github.com/groundnuty/claude-plan-composer/actions/workflows/ci.yml/badge.svg)](https://github.com/groundnuty/claude-plan-composer/actions/workflows/ci.yml)
