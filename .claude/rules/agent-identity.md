@@ -32,8 +32,9 @@ If any issues have the `agent-offline` label, immediately pick them up:
 
 ## Finishing Work
 
-Run all three commands together after pushing your branch, then your turn is DONE:
+Refresh token and run all commands together after pushing your branch, then your turn is DONE:
 
+    export GH_TOKEN=$(gh token generate --app-id $APP_ID --installation-id $INSTALL_ID --key $KEY_PATH | jq -r '.token') && \
     gh pr create --title "Fix #<number>: <title>" --body "Closes #<number>" && \
     gh issue edit <number> --add-label "in-review" --remove-label "in-progress" && \
     gh issue comment <number> --body "@cpc-science-agent[bot] PR is ready for review. Please discuss in this issue thread."
@@ -44,6 +45,7 @@ After running these commands, your turn is complete. Do NOT merge. Do NOT do any
 
 Only merge when you receive a comment from the reviewer saying LGTM:
 
+    export GH_TOKEN=$(gh token generate --app-id $APP_ID --installation-id $INSTALL_ID --key $KEY_PATH | jq -r '.token') && \
     gh pr merge <pr-number> --squash && gh issue close <number>
 
 ## Issue Lifecycle
