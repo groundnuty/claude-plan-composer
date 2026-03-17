@@ -22,7 +22,11 @@ If any issues have the `agent-offline` label, immediately pick them up:
 
        gh issue edit <number> --add-label "in-progress"
 
-2. Create a feature branch:
+2. Always start from latest main:
+
+       git checkout main && git pull origin main
+
+3. Create a feature branch:
 
        git checkout -b fix/<number>-short-description
 
