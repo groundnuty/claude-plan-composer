@@ -5,6 +5,8 @@ on:
     types: [opened, labeled]
   issue_comment:
     types: [created]
+  pull_request:
+    types: [opened]
   pull_request_review:
     types: [submitted]
   pull_request_review_comment:
@@ -13,6 +15,7 @@ on:
 permissions:
   contents: read
   issues: write
+  pull-requests: read
 
 jobs:
 
@@ -130,6 +133,7 @@ jobs:
     needs: config
     if: >
       (github.event_name == 'issue_comment') ||
+      (github.event_name == 'pull_request') ||
       (github.event_name == 'pull_request_review') ||
       (github.event_name == 'pull_request_review_comment')
     runs-on: ubuntu-latest
@@ -150,8 +154,10 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           COMMENT_BODY: ${{ github.event.comment.body }}
           REVIEW_BODY: ${{ github.event.review.body }}
+          PR_BODY: ${{ github.event.pull_request.body }}
           COMMENT_USER: ${{ github.event.comment.user.login }}
           REVIEW_USER: ${{ github.event.review.user.login }}
+          PR_USER: ${{ github.event.pull_request.user.login }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
@@ -162,6 +168,10 @@ jobs:
             BODY="$COMMENT_BODY"
             ACTOR="$COMMENT_USER"
             REF="issue #${ISSUE_NUMBER}"
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            BODY="$PR_BODY"
+            ACTOR="$PR_USER"
+            REF="PR #${PR_NUMBER}"
           elif [ "$EVENT_NAME" = "pull_request_review" ]; then
             BODY="$REVIEW_BODY"
             ACTOR="$REVIEW_USER"
