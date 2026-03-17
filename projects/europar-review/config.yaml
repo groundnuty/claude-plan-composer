@@ -1,0 +1,80 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Euro-Par 2026 Paper Critical Review — generation config
+#
+# 4 reviewer lenses, each with its own prompt file + shared context.
+# Run:
+#   ./cpc run \
+#     --config projects/europar-review/config.yaml \
+#     --merge-config projects/europar-review/merge-config.yaml
+# ─────────────────────────────────────────────────────────────────────────────
+
+model: opus
+
+# Deep review needs room — 120 turns lets agents read many files + do web
+# research before writing. 5400s = 90 min timeout.
+max_turns: 120
+timeout_ms: 5400000
+
+# Shared context injected into every variant's prompt. Contains paper overview,
+# conference info, system facts, and what authors need from reviewers.
+context: projects/europar-review/prompts/00-common-context.md
+
+# Paper repo — agents' cwd is set here so they can read .tex files directly.
+# IMPORTANT: This also means agents write output files relative to THIS path,
+# not the CPC run directory. The extractPlan step looks for plan files in the
+# CPC run dir, so plans written here must be copied manually (known bug).
+work_dir: /Users/orzech/Dropbox/home/repos/papers/europar-2026-hyperflow-conductor
+
+# Additional repos for fact-checking paper claims against actual implementation.
+# Agents can read these to verify technical accuracy.
+additional_dirs:
+  - /Users/orzech/Dropbox/home/repos/hyperflow/1000genome/1000genome-workflow
+  - /Users/orzech/Dropbox/home/repos/hyperflow/1000genome/hyperflow-conductor
+  - /Users/orzech/repos/hyperflow/hyperflow-k8s-deployment
+
+# MCP server configuration:
+# - strict_mcp: false → loads user-level MCP servers (e.g. Scholar Gateway)
+# - Plugin MCP servers (e.g. Context7) require setting_sources: ["user"] which
+#   pulls ALL user settings — avoid this, it's too broad.
+# - Cloud MCP servers (Scholar Gateway, Gmail) work with just strict_mcp: false.
+strict_mcp: false
+
+# Tools available to each reviewer agent.
+# - Write is needed so agents can save their review to the output file.
+# - WebSearch + WebFetch enable literature/fact-checking during review.
+# - Scholar Gateway (MCP) searches journal papers (Wiley, etc.) but misses
+#   conference proceedings (IEEE, ACM, LNCS). Prompts should tell agents to
+#   supplement with WebSearch on Google Scholar for conference papers.
+# - Each prompt file must explicitly instruct the agent to use Write to save
+#   the review, otherwise agents read the paper but never write output.
+tools:
+  - Read
+  - Glob
+  - Bash
+  - Grep
+  - Write
+  - WebSearch
+  - WebFetch
+  # Scholar Gateway — journal paper search (cloud MCP, no special config needed)
+  - mcp__claude_ai_Scholar_Gateway__semanticSearch
+
+# 4 reviewer lenses — each has its own prompt file with specific evaluation
+# criteria. Each prompt must include an "Output format" section telling the
+# agent to Write the review to a specific relative path. The variant name
+# becomes the plan filename: plan-{name}.md
+variants:
+  - name: track2-fit
+    guidance: ""
+    prompt_file: projects/europar-review/prompts/01-track2-fit.md
+
+  - name: technical-soundness
+    guidance: ""
+    prompt_file: projects/europar-review/prompts/02-technical-soundness.md
+
+  - name: evaluation-rigor
+    guidance: ""
+    prompt_file: projects/europar-review/prompts/03-evaluation-rigor.md
+
+  - name: clarity-completeness
+    guidance: ""
+    prompt_file: projects/europar-review/prompts/04-clarity-completeness.md

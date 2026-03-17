@@ -1,0 +1,104 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Euro-Par 2026 Paper Critical Review — merge config
+#
+# Merges 4 independent reviewer plans into a single prioritized action list.
+# ─────────────────────────────────────────────────────────────────────────────
+
+model: opus
+
+# agent-teams needs more turns than subagent-debate because each teammate
+# gets its own turn budget. 60 is for the orchestrator; the agent-teams
+# strategy multiplies this by 3 internally.
+max_turns: 60
+timeout_ms: 3600000
+
+# Paper repo — merge agents need to read .tex files to verify reviewer claims.
+# IMPORTANT (same path mismatch as generation): if the merge agent uses Write,
+# it writes relative to THIS path, not the CPC run directory. The merge runner
+# then looks for merged-plan.md in the run dir → "did not write merged plan
+# file" error. Workaround: copy from paper repo to run dir.
+work_dir: /Users/orzech/Dropbox/home/repos/papers/europar-2026-hyperflow-conductor
+
+project_description: >
+  Pre-submission critical review of a 12-page Euro-Par 2026 paper
+  (14-page limit including references, LNCS format) about an agentic
+  AI architecture for translating natural-language research questions
+  into executable scientific workflows.
+
+role: >
+  an experienced Euro-Par program committee member synthesizing four
+  independent reviews into a single actionable improvement plan,
+  prioritized by impact on acceptance probability
+
+comparison_method: pairwise
+
+# Merge strategy options:
+#   simple           — single headless Claude session, fast but shallow
+#   subagent-debate  — spawns per-plan advocate subagents within one session,
+#                      good results, reviewed correct files (sections/)
+#   agent-teams      — full Claude Code sessions per advocate via Agent tool,
+#                      needs CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 env var.
+#                      BUG FIXED: originally missing "Agent" tool in the tools
+#                      list (agent-teams.ts), causing advocates to never spawn.
+#                      Also reviewed wrong files (sections-v2/) when both
+#                      versions existed — remove old versions to prevent this.
+#
+# Recommendation: subagent-debate is the most reliable. agent-teams is more
+# powerful but has path mismatch issues and higher cost.
+strategy: agent-teams
+
+# Dimensions with weights — these guide how the merge prioritizes findings.
+# Higher weight = more important in the final ranking.
+dimensions:
+  - name: "Weaknesses that could cause rejection"
+    weight: 0.30
+    description: "Issues a reviewer would flag as reasons to reject: unsupported claims, missing baselines, logical gaps, overclaiming. These must be fixed before submission."
+
+  - name: "Content to add (use the spare page)"
+    weight: 0.25
+    description: "Commented-out content worth uncommenting, thin sections worth expanding, missing arguments worth adding. Bias toward MORE text — better to have quality content to cut later."
+
+  - name: "Track 2 framing improvements"
+    weight: 0.20
+    description: "Language, emphasis, and framing changes that make the paper read as a workflows paper (not an AI demo) for Track 2 reviewers."
+
+  - name: "Clarity and presentation fixes"
+    weight: 0.15
+    description: "Confusing passages, undefined terms, unclear figures, structural issues that make the paper harder to follow."
+
+  - name: "Minor improvements"
+    weight: 0.10
+    description: "Nice-to-have fixes: citation gaps, table formatting, wording tweaks. Low priority but easy wins."
+
+advocate_instructions: |
+  Present your review findings. Be specific — cite section names, line
+  numbers, and exact quotes. For every weakness, propose a concrete fix.
+  For every suggested addition, estimate the space cost (in lines or
+  fraction of a page). Concede when another reviewer's finding is more
+  impactful than yours. The goal is the strongest possible paper, not
+  the longest review.
+
+output_goal: |
+  A single prioritized action list that the authors can execute in one
+  session before submission. Each action must specify:
+  1. What to change (exact section, paragraph, or commented-out block)
+  2. Why (what reviewer concern it addresses)
+  3. How (specific wording or content suggestion)
+  4. Space impact (adds/removes approximately how many lines)
+  5. Priority (MUST-FIX / SHOULD-FIX / NICE-TO-HAVE)
+
+  The list must respect the 14-page limit. If total additions exceed
+  ~1 page of headroom, rank by impact and mark a cut line.
+
+output_title: "Euro-Par 2026 Paper — Pre-Submission Review Synthesis"
+
+# Constitution rules constrain all advocates and the final merge output.
+# These prevent common failure modes we observed during review runs.
+constitution:
+  - "Every finding must cite a specific section/paragraph — no vague 'the evaluation could be stronger'"
+  - "Bias toward adding content, not removing it — the paper has 1 page of headroom and quality matters more than brevity"
+  - "Frame suggestions as Track 2 reviewer concerns — what would a workflows/scheduling/cloud researcher care about?"
+  - "Do not suggest rewriting sections from scratch — suggest targeted additions, edits, and uncomments"
+  - "Commented-out content in .tex files is intentionally preserved — review it and recommend which blocks to uncomment"
+  - "Do not suggest changes to the abstract — it is already submitted"
+  - "The implementation section (sections/implementation.tex) is intentionally empty — its content is folded into architecture.tex"

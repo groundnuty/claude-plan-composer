@@ -1,0 +1,11 @@
+# Bash-compatible config for cross-version comparison test
+# Matches examples/config.yaml but in bash variant-map format
+model: haiku
+max_turns: 10
+timeout: 120
+strict_mcp: false
+min_output_bytes: 500
+
+variants:
+  concise: "Be concise and minimal. Focus on the simplest viable approach."
+  detailed: "Be detailed and thorough. Include code examples and edge cases."
