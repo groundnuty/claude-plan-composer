@@ -213,6 +213,101 @@ relevant section before finalizing.
 ${buildMergeOutputInstruction(config, mergePlanPath)}`;
 }
 
+/** Build the analysis output instruction — Write tool instruction for JSON output */
+export function buildAnalysisOutputInstruction(comparisonTablesPath: string): string {
+  return [
+    "## Output format (CRITICAL)",
+    "Write the COMPLETE analysis as JSON to this exact file path using the Write tool:",
+    `  ${comparisonTablesPath}`,
+    "",
+    "Rules:",
+    "1. Analyze ALL plans above for EVERY dimension first",
+    "2. Then use the Write tool ONCE to create the JSON file at the path above",
+    "3. The JSON must match the ComparisonTables schema described above",
+    "4. Write the ENTIRE analysis in a single Write call — do not split",
+    "5. Do NOT write to any other path — ONLY the path above",
+    "6. After writing the file, output a brief confirmation",
+  ].join("\n");
+}
+
+/**
+ * Build the analysis prompt for Stage 1 of two-stage merge (I11).
+ *
+ * Embeds all plan variants, lists dimensions, includes eval summary.
+ * Instructs extraction and classification ONLY — no synthesis.
+ *
+ * @see iCodeReviewer (Peng et al., ASE 2025) §3.2 — analysis/determination separation
+ */
+export function buildAnalysisPrompt(
+  plans: PlanSet,
+  config: MergeConfig,
+  comparisonTablesPath: string,
+  evalResult?: EvalResult,
+): string {
+  const embeddedPlans = plans.plans.map(p => embedPlan(p)).join("\n\n");
+  const dimensionList = formatDimensions(config);
+  const weightInstructions = buildWeightInstructions(config);
+  const evalSummary = evalResult ? formatEvalSummary(evalResult) : "";
+
+  return `You are ${config.role}. Below are ${plans.plans.length} plans for ${config.projectDescription || "the project"}, each generated with different focus areas.
+
+${embeddedPlans}
+
+## Your Task: Structured Analysis ONLY
+
+Your job is extraction and classification ONLY. Do NOT synthesize, recommend, or produce a merged plan. Do NOT make judgment calls about which approach is better overall.
+
+For each of the following dimensions, produce a structured comparison table:
+${dimensionList}
+${weightInstructions}
+${evalSummary}
+For each dimension, extract:
+1. **Key points** per variant — the main approach, decisions, and specifics
+2. **Agreements** — points where all variants converge
+3. **Disagreements** — points of divergence, each classified as:
+   - \`complementary\` — both positions can coexist (they address different sub-aspects)
+   - \`trade-off\` — mutually exclusive with legitimate merit on both sides
+   - \`arbitrary\` — difference without substantive justification
+   - \`uncontested\` — only one variant addresses the topic
+4. **Unique insights** — ideas appearing in only one variant
+5. **Strongest variant** — which variant is strongest on this dimension, with a one-sentence justification
+
+## ComparisonTables JSON Schema
+
+Output a JSON object with this structure:
+\`\`\`json
+{
+  "dimensions": [
+    {
+      "dimension": "<dimension name>",
+      "keyPoints": [
+        { "variant": "<name>", "points": ["point 1", "point 2"] }
+      ],
+      "agreements": ["shared point 1", "shared point 2"],
+      "disagreements": [
+        {
+          "topic": "<what they disagree on>",
+          "positions": [
+            { "variant": "<name>", "position": "<their stance>" }
+          ],
+          "classification": "complementary | trade-off | arbitrary | uncontested"
+        }
+      ],
+      "uniqueInsights": [
+        { "variant": "<name>", "insight": "<the unique idea>" }
+      ],
+      "strongest": {
+        "variant": "<name>",
+        "justification": "<one sentence>"
+      }
+    }
+  ]
+}
+\`\`\`
+
+${buildAnalysisOutputInstruction(comparisonTablesPath)}`;
+}
+
 /** Build merge prompt based on comparison method */
 export function buildMergePrompt(
   plans: PlanSet,

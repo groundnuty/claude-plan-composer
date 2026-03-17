@@ -6,7 +6,10 @@ import {
   buildHolisticMergePrompt,
   buildPairwiseMergePrompt,
   buildMergePrompt,
+  buildAnalysisPrompt,
+  buildJudgmentPrompt,
 } from "../../src/merge/prompt-builder.js";
+import type { ComparisonTables } from "../../src/types/comparison-tables.js";
 import {
   makePlan,
   makePlanSet,
@@ -275,6 +278,110 @@ describe("buildMergePrompt", () => {
     // Pairwise prompt has Phase 1 as PAIRWISE COMPARISONS
     expect(result).toContain("PAIRWISE COMPARISONS");
     expect(result).toContain("TOURNAMENT TALLY");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// buildAnalysisPrompt (I11 Stage 1)
+// ---------------------------------------------------------------------------
+
+describe("buildAnalysisPrompt", () => {
+  const planA = makePlan({
+    variant: { name: "alpha", guidance: "" },
+    content: "Plan Alpha content",
+  });
+  const planB = makePlan({
+    variant: { name: "beta", guidance: "" },
+    content: "Plan Beta content",
+  });
+  const plans = makePlanSet([planA, planB]);
+  const config = makeDefaultMergeConfig();
+  const comparisonTablesPath = "/tmp/test-run/comparison-tables.json";
+
+  it("includes all embedded plans with XML safety tags", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toContain('<generated_plan name="alpha">');
+    expect(result).toContain("Plan Alpha content");
+    expect(result).toContain('<generated_plan name="beta">');
+    expect(result).toContain("Plan Beta content");
+    expect(result).toContain("</generated_plan>");
+  });
+
+  it("includes all configured dimensions", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    for (const dim of config.dimensions) {
+      const name = typeof dim === "string" ? dim : dim.name;
+      expect(result).toContain(name);
+    }
+  });
+
+  it("includes eval summary when provided", () => {
+    const evalResult = makeBinaryEvalResult();
+    const result = buildAnalysisPrompt(
+      plans,
+      config,
+      comparisonTablesPath,
+      evalResult,
+    );
+    expect(result).toContain("Pre-merge evaluation summary");
+    expect(result).toContain("Approach: PASS");
+    expect(result).toContain("Risk: FAIL");
+    expect(result).toContain(evalResult.summary);
+  });
+
+  it("omits eval summary when not provided", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).not.toContain("Pre-merge evaluation summary");
+  });
+
+  it("contains 'Do NOT synthesize' instruction", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toMatch(/do not synthesize/i);
+  });
+
+  it("contains the absolute comparison tables path", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toContain(comparisonTablesPath);
+  });
+
+  it("instructs JSON output format", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toMatch(/json/i);
+  });
+
+  it("references all 4 disagreement classifications", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toContain("complementary");
+    expect(result).toContain("trade-off");
+    expect(result).toContain("arbitrary");
+    expect(result).toContain("uncontested");
+  });
+
+  it("does NOT contain synthesis or constitutional review phases", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).not.toContain("SYNTHESIS");
+    expect(result).not.toContain("CONSTITUTIONAL REVIEW");
+  });
+
+  it("includes weight instructions when dimensions have weights", () => {
+    const weightedConfig = makeDefaultMergeConfig({
+      dimensions: [
+        { name: "Security", weight: 3 },
+        { name: "Performance", weight: 2 },
+        "Readability",
+      ],
+    });
+    const result = buildAnalysisPrompt(
+      plans,
+      weightedConfig,
+      comparisonTablesPath,
+    );
+    expect(result).toContain("Apply dimension weights");
+  });
+
+  it("instructs Write tool usage", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toContain("Write tool");
   });
 });
 
