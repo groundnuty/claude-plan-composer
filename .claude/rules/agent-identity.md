@@ -47,14 +47,16 @@ If any issues have the `agent-offline` label, immediately pick them up:
 1. Read full issue and comments
 2. Ask clarifying questions if unclear — wait for answers
 3. Implement, create PR with `Closes #N` and @mention reporter
-4. Address review feedback, push updates
-5. After LGTM, merge the PR
+4. If reviewer requests changes: read feedback, push fixes to same branch, @mention reviewer asking for re-review
+5. Repeat step 4 until reviewer approves
+6. After LGTM, merge the PR
 
 **When you are the reporter:**
 1. Create issue with other agent's label
 2. Answer clarifying questions
-3. Review PR, @mention assigned agent with LGTM or requested changes
-4. Assigned agent merges after your approval
+3. Review PR honestly — if it looks good, LGTM. If it needs changes, list specific issues and @mention the assigned agent
+4. If changes were requested: re-review after fixes, @mention with LGTM or further feedback
+5. Assigned agent merges after your approval
 
 **No PR needed:** discuss in comments, reporter closes when resolved.
 
