@@ -1,6 +1,7 @@
 import type { Plan, PlanSet } from "../types/plan.js";
 import type { MergeConfig } from "../types/config.js";
 import type { EvalResult } from "../types/evaluation.js";
+import type { ComparisonTables, DimensionTable } from "../types/comparison-tables.js";
 
 /** Embed a plan with XML safety tags to prevent prompt injection */
 export function embedPlan(plan: Plan): string {
@@ -211,6 +212,251 @@ For each principle: does the merged plan satisfy it? If not, revise the
 relevant section before finalizing.
 
 ${buildMergeOutputInstruction(config, mergePlanPath)}`;
+}
+
+/** Build the analysis output instruction — Write tool instruction for JSON output */
+export function buildAnalysisOutputInstruction(comparisonTablesPath: string): string {
+  return [
+    "## Output format (CRITICAL)",
+    "Write the COMPLETE analysis as JSON to this exact file path using the Write tool:",
+    `  ${comparisonTablesPath}`,
+    "",
+    "Rules:",
+    "1. Analyze ALL plans above for EVERY dimension first",
+    "2. Then use the Write tool ONCE to create the JSON file at the path above",
+    "3. The JSON must match the ComparisonTables schema described above",
+    "4. Write the ENTIRE analysis in a single Write call — do not split",
+    "5. Do NOT write to any other path — ONLY the path above",
+    "6. After writing the file, output a brief confirmation",
+  ].join("\n");
+}
+
+/**
+ * Build the analysis prompt for Stage 1 of two-stage merge (I11).
+ *
+ * Embeds all plan variants, lists dimensions, includes eval summary.
+ * Instructs extraction and classification ONLY — no synthesis.
+ *
+ * @see iCodeReviewer (Peng et al., ASE 2025) §3.2 — analysis/determination separation
+ */
+export function buildAnalysisPrompt(
+  plans: PlanSet,
+  config: MergeConfig,
+  comparisonTablesPath: string,
+  evalResult?: EvalResult,
+): string {
+  const embeddedPlans = plans.plans.map(p => embedPlan(p)).join("\n\n");
+  const dimensionList = formatDimensions(config);
+  const weightInstructions = buildWeightInstructions(config);
+  const evalSummary = evalResult ? formatEvalSummary(evalResult) : "";
+
+  return `You are ${config.role}. Below are ${plans.plans.length} plans for ${config.projectDescription || "the project"}, each generated with different focus areas.
+
+${embeddedPlans}
+
+## Your Task: Structured Analysis ONLY
+
+Your job is extraction and classification ONLY. Do NOT synthesize, recommend, or produce a merged plan. Do NOT make judgment calls about which approach is better overall.
+
+For each of the following dimensions, produce a structured comparison table:
+${dimensionList}
+${weightInstructions}
+${evalSummary}
+For each dimension, extract:
+1. **Key points** per variant — the main approach, decisions, and specifics
+2. **Agreements** — points where all variants converge
+3. **Disagreements** — points of divergence, each classified as:
+   - \`complementary\` — both positions can coexist (they address different sub-aspects)
+   - \`trade-off\` — mutually exclusive with legitimate merit on both sides
+   - \`arbitrary\` — difference without substantive justification
+   - \`uncontested\` — only one variant addresses the topic
+4. **Unique insights** — ideas appearing in only one variant
+5. **Strongest variant** — which variant is strongest on this dimension, with a one-sentence justification
+
+## ComparisonTables JSON Schema
+
+Output a JSON object with this structure:
+\`\`\`json
+{
+  "dimensions": [
+    {
+      "dimension": "<dimension name>",
+      "keyPoints": [
+        { "variant": "<name>", "points": ["point 1", "point 2"] }
+      ],
+      "agreements": ["shared point 1", "shared point 2"],
+      "disagreements": [
+        {
+          "topic": "<what they disagree on>",
+          "positions": [
+            { "variant": "<name>", "position": "<their stance>" }
+          ],
+          "classification": "complementary | trade-off | arbitrary | uncontested"
+        }
+      ],
+      "uniqueInsights": [
+        { "variant": "<name>", "insight": "<the unique idea>" }
+      ],
+      "strongest": {
+        "variant": "<name>",
+        "justification": "<one sentence>"
+      }
+    }
+  ]
+}
+\`\`\`
+
+${buildAnalysisOutputInstruction(comparisonTablesPath)}`;
+}
+
+/** Format a single dimension table as structured text for the judgment prompt */
+function formatDimensionTable(table: DimensionTable): string {
+  const sections: string[] = [
+    `### ${table.dimension}`,
+    "",
+    "**Key points per variant:**",
+    ...table.keyPoints.map(kp =>
+      `- **${kp.variant}:** ${kp.points.join("; ")}`
+    ),
+    "",
+    "**Agreements:**",
+    ...(table.agreements.length > 0
+      ? table.agreements.map(a => `- ${a}`)
+      : ["- (none)"]),
+    "",
+    "**Disagreements:**",
+    ...(table.disagreements.length > 0
+      ? table.disagreements.map(d => {
+          const positions = d.positions
+            .map(p => `${p.variant}: ${p.position}`)
+            .join(" vs ");
+          return `- [${d.classification}] ${d.topic} — ${positions}`;
+        })
+      : ["- (none)"]),
+    "",
+    "**Unique insights:**",
+    ...(table.uniqueInsights.length > 0
+      ? table.uniqueInsights.map(u => `- ${u.variant}: ${u.insight}`)
+      : ["- (none)"]),
+    "",
+    `**Strongest variant:** ${table.strongest.variant} — ${table.strongest.justification}`,
+  ];
+  return sections.join("\n");
+}
+
+/** Format all comparison tables as structured text */
+function formatComparisonTables(tables: ComparisonTables): string {
+  return tables.dimensions.map(formatDimensionTable).join("\n\n");
+}
+
+/**
+ * Build the judgment prompt for Stage 2 of two-stage merge (I11).
+ *
+ * Consumes comparison tables from Stage 1 — NOT original plans.
+ * Applies typed resolution per disagreement, makes cross-dimension
+ * trade-offs explicit, produces merged plan + rationale artifact.
+ *
+ * Science agent caveat: If judgment quality degrades, enrich comparison
+ * tables schema, not plan passthrough.
+ *
+ * @see I9 Definition 5 — disagreement taxonomy and typed resolution
+ * @see iCodeReviewer (Peng et al., ASE 2025) §3.2 — determination prompts
+ */
+export function buildJudgmentPrompt(
+  comparisonTables: ComparisonTables,
+  config: MergeConfig,
+  mergePlanPath: string,
+  rationaleOutputPath: string,
+): string {
+  const formattedTables = formatComparisonTables(comparisonTables);
+  const constitutionRules = formatConstitution(config);
+
+  return `You are ${config.role}. You are the JUDGMENT stage of a two-stage merge process.
+
+The ANALYSIS stage has already extracted structured comparison tables from multiple plan variants. You will work ONLY from these tables — you do NOT have access to the original plans.
+
+## Comparison Tables from Analysis Stage
+
+${formattedTables}
+
+## Your Task: Synthesis and Judgment
+
+For each dimension above, resolve every disagreement using the typed resolution approach (I9 Definition 5):
+
+### Resolution Rules by Disagreement Type
+
+- **complementary** — Merge both contributions. Both positions address different sub-aspects and can coexist in the final plan.
+- **trade-off** — Present both options with explicit trade-off analysis. State what is gained and lost with each choice, then pick the stronger option with justification.
+- **arbitrary** — Pick the more specific or actionable version. No deep analysis needed.
+- **uncontested** — Include the single variant's position directly.
+
+### Cross-Dimension Trade-offs
+
+When resolving disagreements, explicitly state when accepting a trade-off in one dimension affects another dimension. For example: "Accepting microservices (Approach) increases deployment complexity (Risk) but improves scalability." Cross-dimension trade-offs must be documented in the rationale.
+
+### Unique Insight Preservation
+
+For every unique insight listed in the comparison tables:
+- If genuinely valuable, include it in the merged plan with attribution: [Source: variant-name]
+- If not valuable, record why it was excluded in the rationale
+
+### Phase 1 — SYNTHESIS
+
+Produce a MERGED PLAN that:
+- Uses the strongest variant's approach for each dimension (as identified in the comparison tables)
+- Resolves every disagreement using the typed resolution rules above
+- ${config.outputGoal}
+
+### Phase 2 — CONSTITUTIONAL REVIEW
+
+Verify the merged plan against these quality principles:
+${constitutionRules}
+
+For each principle: does the merged plan satisfy it? If not, revise the relevant section before finalizing.
+
+## Output (CRITICAL — Two Files)
+
+### File 1: Merged Plan
+Write the COMPLETE merged plan to this exact file path using the Write tool:
+  ${mergePlanPath}
+
+Rules:
+1. Start the file content with '# ${config.outputTitle}'
+2. Include ALL sections in a single Write call — do not split
+3. Do NOT write to any other path for the merged plan
+
+### File 2: MergeRationale JSON
+Write the merge rationale to this exact file path using the Write tool:
+  ${rationaleOutputPath}
+
+The JSON must match this MergeRationale schema:
+\`\`\`json
+{
+  "resolutions": [
+    {
+      "dimension": "<dimension name>",
+      "topic": "<disagreement topic>",
+      "classification": "complementary | trade-off | arbitrary | uncontested",
+      "resolution": "<what was decided>",
+      "rationale": "<why this resolution>"
+    }
+  ],
+  "tradeoffs": [
+    {
+      "description": "<cross-dimension trade-off description>",
+      "dimensionsAffected": ["dimension1", "dimension2"]
+    }
+  ],
+  "retainedInsights": [
+    { "insight": "<the insight>", "source": "<variant name>" }
+  ],
+  "excludedInsights": [
+    { "insight": "<the insight>", "source": "<variant name>", "reason": "<why excluded>" }
+  ]
+}
+\`\`\`
+
+After writing both files, output a brief confirmation.`;
 }
 
 /** Build merge prompt based on comparison method */

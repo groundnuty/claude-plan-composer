@@ -6,7 +6,10 @@ import {
   buildHolisticMergePrompt,
   buildPairwiseMergePrompt,
   buildMergePrompt,
+  buildAnalysisPrompt,
+  buildJudgmentPrompt,
 } from "../../src/merge/prompt-builder.js";
+import type { ComparisonTables } from "../../src/types/comparison-tables.js";
 import {
   makePlan,
   makePlanSet,
@@ -275,6 +278,301 @@ describe("buildMergePrompt", () => {
     // Pairwise prompt has Phase 1 as PAIRWISE COMPARISONS
     expect(result).toContain("PAIRWISE COMPARISONS");
     expect(result).toContain("TOURNAMENT TALLY");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// buildAnalysisPrompt (I11 Stage 1)
+// ---------------------------------------------------------------------------
+
+describe("buildAnalysisPrompt", () => {
+  const planA = makePlan({
+    variant: { name: "alpha", guidance: "" },
+    content: "Plan Alpha content",
+  });
+  const planB = makePlan({
+    variant: { name: "beta", guidance: "" },
+    content: "Plan Beta content",
+  });
+  const plans = makePlanSet([planA, planB]);
+  const config = makeDefaultMergeConfig();
+  const comparisonTablesPath = "/tmp/test-run/comparison-tables.json";
+
+  it("includes all embedded plans with XML safety tags", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toContain('<generated_plan name="alpha">');
+    expect(result).toContain("Plan Alpha content");
+    expect(result).toContain('<generated_plan name="beta">');
+    expect(result).toContain("Plan Beta content");
+    expect(result).toContain("</generated_plan>");
+  });
+
+  it("includes all configured dimensions", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    for (const dim of config.dimensions) {
+      const name = typeof dim === "string" ? dim : dim.name;
+      expect(result).toContain(name);
+    }
+  });
+
+  it("includes eval summary when provided", () => {
+    const evalResult = makeBinaryEvalResult();
+    const result = buildAnalysisPrompt(
+      plans,
+      config,
+      comparisonTablesPath,
+      evalResult,
+    );
+    expect(result).toContain("Pre-merge evaluation summary");
+    expect(result).toContain("Approach: PASS");
+    expect(result).toContain("Risk: FAIL");
+    expect(result).toContain(evalResult.summary);
+  });
+
+  it("omits eval summary when not provided", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).not.toContain("Pre-merge evaluation summary");
+  });
+
+  it("contains 'Do NOT synthesize' instruction", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toMatch(/do not synthesize/i);
+  });
+
+  it("contains the absolute comparison tables path", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toContain(comparisonTablesPath);
+  });
+
+  it("instructs JSON output format", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toMatch(/json/i);
+  });
+
+  it("references all 4 disagreement classifications", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toContain("complementary");
+    expect(result).toContain("trade-off");
+    expect(result).toContain("arbitrary");
+    expect(result).toContain("uncontested");
+  });
+
+  it("does NOT contain synthesis or constitutional review phases", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).not.toContain("SYNTHESIS");
+    expect(result).not.toContain("CONSTITUTIONAL REVIEW");
+  });
+
+  it("includes weight instructions when dimensions have weights", () => {
+    const weightedConfig = makeDefaultMergeConfig({
+      dimensions: [
+        { name: "Security", weight: 3 },
+        { name: "Performance", weight: 2 },
+        "Readability",
+      ],
+    });
+    const result = buildAnalysisPrompt(
+      plans,
+      weightedConfig,
+      comparisonTablesPath,
+    );
+    expect(result).toContain("Apply dimension weights");
+  });
+
+  it("instructs Write tool usage", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toContain("Write tool");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// buildJudgmentPrompt (I11 Stage 2)
+// ---------------------------------------------------------------------------
+
+describe("buildJudgmentPrompt", () => {
+  const config = makeDefaultMergeConfig();
+  const mergePlanPath = "/tmp/test-run/merged-plan.md";
+  const rationaleOutputPath = "/tmp/test-run/merge-rationale.json";
+
+  const comparisonTables: ComparisonTables = {
+    dimensions: [
+      {
+        dimension: "Approach and strategy",
+        keyPoints: [
+          { variant: "alpha", points: ["Use microservices"] },
+          { variant: "beta", points: ["Use monolith"] },
+        ],
+        agreements: ["Both use REST APIs"],
+        disagreements: [
+          {
+            topic: "Architecture style",
+            positions: [
+              { variant: "alpha", position: "Microservices" },
+              { variant: "beta", position: "Monolith" },
+            ],
+            classification: "trade-off",
+          },
+        ],
+        uniqueInsights: [
+          { variant: "alpha", insight: "Service mesh for observability" },
+        ],
+        strongest: {
+          variant: "alpha",
+          justification: "More scalable approach",
+        },
+      },
+      {
+        dimension: "Risk assessment",
+        keyPoints: [
+          { variant: "alpha", points: ["Distributed system risks"] },
+          { variant: "beta", points: ["Single point of failure"] },
+        ],
+        agreements: ["Both identify deployment risk"],
+        disagreements: [
+          {
+            topic: "Primary risk",
+            positions: [
+              { variant: "alpha", position: "Network partitions" },
+              { variant: "beta", position: "Scaling limits" },
+            ],
+            classification: "complementary",
+          },
+        ],
+        uniqueInsights: [],
+        strongest: {
+          variant: "beta",
+          justification: "More thorough risk analysis",
+        },
+      },
+    ],
+  };
+
+  it("includes comparison tables content as structured data", () => {
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
+    // Should contain dimension names from comparison tables
+    expect(result).toContain("Approach and strategy");
+    expect(result).toContain("Risk assessment");
+    // Should contain key details from the tables
+    expect(result).toContain("Microservices");
+    expect(result).toContain("Monolith");
+  });
+
+  it("does NOT contain <generated_plan> tags (no raw plans)", () => {
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
+    expect(result).not.toContain("<generated_plan");
+    expect(result).not.toContain("</generated_plan>");
+  });
+
+  it("references all 4 disagreement types", () => {
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
+    expect(result).toContain("complementary");
+    expect(result).toContain("trade-off");
+    expect(result).toContain("arbitrary");
+    expect(result).toContain("uncontested");
+  });
+
+  it("includes constitutional review phase", () => {
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
+    expect(result).toContain("CONSTITUTIONAL REVIEW");
+    for (const rule of config.constitution) {
+      expect(result).toContain(rule);
+    }
+  });
+
+  it("contains the merge plan output path", () => {
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
+    expect(result).toContain(mergePlanPath);
+  });
+
+  it("contains the rationale output path", () => {
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
+    expect(result).toContain(rationaleOutputPath);
+  });
+
+  it("instructs cross-dimension trade-off awareness", () => {
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
+    expect(result).toMatch(/cross.dimension/i);
+    expect(result).toMatch(/trade.off/i);
+  });
+
+  it("instructs typed resolution per disagreement (I9 Definition 5)", () => {
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
+    // Should describe how to resolve each classification type
+    expect(result).toMatch(/complementary.*merge|union|both/i);
+    expect(result).toMatch(/arbitrary.*pick|choose|select/i);
+  });
+
+  it("instructs unique insight preservation with source attribution", () => {
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
+    expect(result).toContain("[Source:");
+  });
+
+  it("includes the output title from config", () => {
+    const customConfig = makeDefaultMergeConfig({ outputTitle: "Final Plan" });
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      customConfig,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
+    expect(result).toContain("# Final Plan");
+  });
+
+  it("instructs MergeRationale JSON output", () => {
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
+    expect(result).toContain("MergeRationale");
+    expect(result).toContain("resolutions");
+    expect(result).toContain("tradeoffs");
   });
 });
 

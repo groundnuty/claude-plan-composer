@@ -129,6 +129,7 @@ export const MergeConfigSchema = z.object({
       "The merged plan must be standalone — readable without the source plans.",
     ),
   outputTitle: z.string().default("Merged Plan"),
+  mergeStages: z.union([z.literal(1), z.literal(2)]).default(1),
   evalScoring: z.enum(["binary", "likert"]).default("binary"),
   evalPasses: z.number().default(1),
   evalConsensus: z.enum(["median", "majority", "min"]).default("median"),
