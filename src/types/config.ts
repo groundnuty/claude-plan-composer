@@ -54,22 +54,10 @@ export const GenerateConfigSchema = z.object({
   sessionSettings: z.record(z.string(), z.unknown()).default({}),
   systemPrompt: z.string().optional(),
   variants: z.array(VariantSchema).default([
-    { name: "baseline", guidance: "" },
-    {
-      name: "simplicity",
-      guidance:
-        "Prioritize minimalism. Find the smallest scope that addresses the core problem.",
-    },
-    {
-      name: "depth",
-      guidance:
-        "Go deep on implementation specifics. Include exact commands, config snippets, error handling.",
-    },
-    {
-      name: "breadth",
-      guidance:
-        "Take a wide view. Consider alternatives, trade-offs, and second-order effects.",
-    },
+    { name: "security", guidance: "" },
+    { name: "maintainability", guidance: "" },
+    { name: "performance", guidance: "" },
+    { name: "critical-review", guidance: "" },
   ]),
   autoLenses: z.boolean().default(false),
   sequentialDiversity: z.boolean().default(false),
