@@ -120,7 +120,12 @@ jobs:
               continue
             fi
 
-            # Inject prompt (pass only issue number — agent fetches details via gh)
+            # Clear any existing input, then inject prompt
+            ssh -o StrictHostKeyChecking=accept-new \
+              -i ~/.ssh/id_"$LABEL" \
+              "${SSH_USER}@${HOST}" \
+              "${TMUX_BIN} send-keys -t ${SESSION} C-c"
+            sleep 1
             ssh -o StrictHostKeyChecking=accept-new \
               -i ~/.ssh/id_"$LABEL" \
               "${SSH_USER}@${HOST}" \
@@ -216,6 +221,12 @@ jobs:
                 -i ~/.ssh/id_"$AGENT_NAME" \
                 "${SSH_USER}@${HOST}" "${TMUX_BIN} has-session -t ${SESSION} 2>/dev/null"; then
 
+                # Clear any existing input first
+                ssh -o StrictHostKeyChecking=accept-new \
+                  -i ~/.ssh/id_"$AGENT_NAME" \
+                  "${SSH_USER}@${HOST}" \
+                  "${TMUX_BIN} send-keys -t ${SESSION} C-c"
+                sleep 1
                 ssh -o StrictHostKeyChecking=accept-new \
                   -i ~/.ssh/id_"$AGENT_NAME" \
                   "${SSH_USER}@${HOST}" \
