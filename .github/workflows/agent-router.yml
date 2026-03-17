@@ -108,30 +108,26 @@ jobs:
             printenv "$KEY_VAR" > ~/.ssh/id_"$LABEL"
             chmod 600 ~/.ssh/id_"$LABEL"
 
-            # Check if agent is reachable
-            if ! ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
+            # Try to reach agent and inject prompt; if anything fails, mark offline
+            if ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
               -i ~/.ssh/id_"$LABEL" \
-              "${SSH_USER}@${HOST}" "${TMUX_BIN} has-session -t ${SESSION} 2>/dev/null"; then
-
-              echo "Agent ${LABEL} is offline"
+              "${SSH_USER}@${HOST}" "${TMUX_BIN} has-session -t ${SESSION} 2>/dev/null" \
+              && ssh -o StrictHostKeyChecking=accept-new \
+              -i ~/.ssh/id_"$LABEL" \
+              "${SSH_USER}@${HOST}" \
+              "${TMUX_BIN} send-keys -t ${SESSION} C-c" 2>/dev/null \
+              && sleep 1 \
+              && ssh -o StrictHostKeyChecking=accept-new \
+              -i ~/.ssh/id_"$LABEL" \
+              "${SSH_USER}@${HOST}" \
+              "${TMUX_BIN} send-keys -t ${SESSION} 'Please work on issue #${ISSUE_NUMBER}. Run: gh issue view ${ISSUE_NUMBER} --json title,body,labels' Enter" 2>/dev/null; then
+              echo "Routed issue #${ISSUE_NUMBER} to ${LABEL}"
+            else
+              echo "Agent ${LABEL} is offline or unreachable"
               gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "agent-offline"
               gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" \
                 --body "Agent \`${APP_NAME}[bot]\` is offline. Issue will be picked up when the agent starts."
-              continue
             fi
-
-            # Clear any existing input, then inject prompt
-            ssh -o StrictHostKeyChecking=accept-new \
-              -i ~/.ssh/id_"$LABEL" \
-              "${SSH_USER}@${HOST}" \
-              "${TMUX_BIN} send-keys -t ${SESSION} C-c"
-            sleep 1
-            ssh -o StrictHostKeyChecking=accept-new \
-              -i ~/.ssh/id_"$LABEL" \
-              "${SSH_USER}@${HOST}" \
-              "${TMUX_BIN} send-keys -t ${SESSION} 'Please work on issue #${ISSUE_NUMBER}. Run: gh issue view ${ISSUE_NUMBER} --json title,body,labels' Enter"
-
-            echo "Routed issue #${ISSUE_NUMBER} to ${LABEL}"
           done
 
   # ─── @MENTION ROUTING ───
@@ -219,18 +215,16 @@ jobs:
 
               if ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
                 -i ~/.ssh/id_"$AGENT_NAME" \
-                "${SSH_USER}@${HOST}" "${TMUX_BIN} has-session -t ${SESSION} 2>/dev/null"; then
-
-                # Clear any existing input first
-                ssh -o StrictHostKeyChecking=accept-new \
-                  -i ~/.ssh/id_"$AGENT_NAME" \
-                  "${SSH_USER}@${HOST}" \
-                  "${TMUX_BIN} send-keys -t ${SESSION} C-c"
-                sleep 1
-                ssh -o StrictHostKeyChecking=accept-new \
-                  -i ~/.ssh/id_"$AGENT_NAME" \
-                  "${SSH_USER}@${HOST}" \
-                  "${TMUX_BIN} send-keys -t ${SESSION} 'You were mentioned in ${REF}. Please check and respond.' Enter"
+                "${SSH_USER}@${HOST}" "${TMUX_BIN} has-session -t ${SESSION} 2>/dev/null" \
+                && ssh -o StrictHostKeyChecking=accept-new \
+                -i ~/.ssh/id_"$AGENT_NAME" \
+                "${SSH_USER}@${HOST}" \
+                "${TMUX_BIN} send-keys -t ${SESSION} C-c" 2>/dev/null \
+                && sleep 1 \
+                && ssh -o StrictHostKeyChecking=accept-new \
+                -i ~/.ssh/id_"$AGENT_NAME" \
+                "${SSH_USER}@${HOST}" \
+                "${TMUX_BIN} send-keys -t ${SESSION} 'You were mentioned in ${REF}. Please check and respond.' Enter" 2>/dev/null; then
                 echo "Routed mention to ${AGENT_NAME}"
               else
                 echo "Agent ${AGENT_NAME} is offline, skipping @mention routing"
