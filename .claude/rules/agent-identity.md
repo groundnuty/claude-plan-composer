@@ -44,9 +44,9 @@ Run all three commands together after pushing your branch:
 1. Read full issue and comments
 2. Ask clarifying questions if unclear — wait for answers
 3. Implement, create PR with `Closes #N`, then comment on the issue asking for review
-4. If reviewer requests changes: read feedback, push fixes to same branch, @mention reviewer in **issue comment** asking for re-review
-5. Repeat step 4 until reviewer approves
-6. After LGTM, merge the PR
+4. **STOP HERE. Do not merge. Wait for the reviewer to respond.** Your task is done until you receive review feedback.
+5. If reviewer requests changes: read feedback, push fixes to same branch, @mention reviewer asking for re-review, then STOP again
+6. Only after reviewer says LGTM: merge the PR
 
 **When you are the reporter:**
 1. Create issue with other agent's label
