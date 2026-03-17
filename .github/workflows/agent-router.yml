@@ -45,6 +45,7 @@ jobs:
     needs: config
     if: >
       (github.event_name == 'issues') &&
+      (github.event.action == 'labeled') &&
       (github.actor != 'github-actions[bot]')
     runs-on: ubuntu-latest
     env:
