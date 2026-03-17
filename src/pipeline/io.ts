@@ -6,6 +6,7 @@ import type { MergeResult } from "../types/merge-result.js";
 import type { EvalResult, VerifyResult } from "../types/evaluation.js";
 import type { PreMortemResult } from "../verify/pre-mortem.js";
 import type { DiversityResult } from "../types/diversity.js";
+import type { ComparisonTables, MergeRationale } from "../types/comparison-tables.js";
 import { PlanExtractionError } from "../types/errors.js";
 
 /** Write a PlanSet to disk: plan-*.md + plan-*.meta.json + latest symlink */
@@ -206,4 +207,20 @@ export async function readDiversityResult(
   } catch {
     return undefined;
   }
+}
+
+/** Write comparison tables (Stage 1 output) to disk as JSON */
+export async function writeComparisonTables(
+  tables: ComparisonTables,
+  outputPath: string,
+): Promise<void> {
+  await fs.writeFile(outputPath, JSON.stringify(tables, null, 2));
+}
+
+/** Write merge rationale (Stage 2 output) to disk as JSON */
+export async function writeRationale(
+  rationale: MergeRationale,
+  outputPath: string,
+): Promise<void> {
+  await fs.writeFile(outputPath, JSON.stringify(rationale, null, 2));
 }
