@@ -32,17 +32,11 @@ If any issues have the `agent-offline` label, immediately pick them up:
 
 ## Finishing Work
 
-1. Create a PR referencing the issue:
+Run all three commands together after pushing your branch:
 
-       gh pr create --title "Fix #<number>: <title>" --body "Closes #<number>"
-
-2. Update labels (keep agent label, swap status):
-
-       gh issue edit <number> --add-label "in-review" --remove-label "in-progress"
-
-3. Comment on the issue asking for review:
-
-       gh issue comment <number> --body "@cpc-science-agent[bot] PR #<pr-number> is ready for review."
+    gh pr create --title "Fix #<number>: <title>" --body "Closes #<number>" && \
+    gh issue edit <number> --add-label "in-review" --remove-label "in-progress" && \
+    gh issue comment <number> --body "@cpc-science-agent[bot] PR is ready for review. Please discuss in this issue thread."
 
 ## Issue Lifecycle
 
