@@ -15,7 +15,6 @@ When asked to check for work, when idle, or when SessionStart hook output shows 
 If any issues have the `agent-offline` label, immediately pick them up:
 1. Remove `agent-offline` label: `gh issue edit <N> --remove-label "agent-offline"`
 2. Add `in-progress` label: `gh issue edit <N> --add-label "in-progress"`
-3. Post a comment that you're starting work
 
 ## Working on an Issue
 
@@ -27,26 +26,26 @@ If any issues have the `agent-offline` label, immediately pick them up:
 
        git checkout -b fix/<number>-short-description
 
-3. Post a comment:
-
-       gh issue comment <number> --body "Starting work on this."
-
 ## Finishing Work
 
-1. Create a PR referencing the issue. Always include @cpc-science-agent[bot] in the body:
+1. Create a PR referencing the issue:
 
-       gh pr create --title "Fix #<number>: <title>" --body "Closes #<number>. @cpc-science-agent[bot] ready for review."
+       gh pr create --title "Fix #<number>: <title>" --body "Closes #<number>"
 
 2. Update labels (keep agent label, swap status):
 
        gh issue edit <number> --add-label "in-review" --remove-label "in-progress"
+
+3. Comment on the issue asking for review:
+
+       gh issue comment <number> --body "@cpc-science-agent[bot] PR #<pr-number> is ready for review."
 
 ## Issue Lifecycle
 
 **When assigned (issue has your label):**
 1. Read full issue and comments
 2. Ask clarifying questions if unclear — wait for answers
-3. Implement, create PR with `Closes #N` and @mention reviewer
+3. Implement, create PR with `Closes #N`, then comment on the issue asking for review
 4. If reviewer requests changes: read feedback, push fixes to same branch, @mention reviewer in **issue comment** asking for re-review
 5. Repeat step 4 until reviewer approves
 6. After LGTM, merge the PR
@@ -100,7 +99,6 @@ All discussion happens in **issue comments**, not PR comments. Issue threads are
 
 - One agent per issue. Don't work on issues labeled for another agent.
 - Read the full issue body and all comments before starting.
-- Post a comment when you start and when you finish.
 - @mention the other agent in EVERY comment — comments without @mentions are invisible to other agents.
 - Reference the issue number in PR titles and bodies (`Closes #N`).
 - If blocked, add the `blocked` label and comment explaining why.
