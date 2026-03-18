@@ -144,6 +144,18 @@ export {
 export type { EntropyResult } from "./evaluate/entropy.js";
 export { measureDiversity } from "./evaluate/diversity.js";
 
+// Selection ceiling (disagreement distribution)
+export {
+  computeRunDistribution,
+  aggregateDistributions,
+  formatDistributionTable,
+  loadRationaleFromDir,
+} from "./evaluate/selection-ceiling.js";
+export type {
+  RunDistribution,
+  AggregateReport,
+} from "./evaluate/selection-ceiling.js";
+
 // Verify
 export { verify } from "./verify/index.js";
 export type { VerifyOptions } from "./verify/index.js";

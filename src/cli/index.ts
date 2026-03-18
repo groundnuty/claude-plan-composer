@@ -656,6 +656,55 @@ program
   });
 
 // ---------------------------------------------------------------------------
+// selection-ceiling
+// ---------------------------------------------------------------------------
+
+program
+  .command("selection-ceiling")
+  .description("Compute disagreement distribution (selection ceiling) from merge rationale files")
+  .argument("<run-dirs...>", "One or more run directories containing merge-rationale.json")
+  .action(async (runDirs: string[]) => {
+    try {
+      const {
+        computeRunDistribution,
+        aggregateDistributions,
+        formatDistributionTable,
+        loadRationaleFromDir,
+      } = await import("../evaluate/selection-ceiling.js");
+
+      const runs: import("../evaluate/selection-ceiling.js").RunDistribution[] = [];
+
+      for (const dir of runDirs) {
+        const resolvedDir = path.resolve(dir);
+        const taskName = path.basename(resolvedDir);
+        const rationale = await loadRationaleFromDir(resolvedDir);
+        if (!rationale) {
+          console.error(`Warning: no valid merge-rationale.json in ${resolvedDir}, skipping`);
+          continue;
+        }
+        runs.push(computeRunDistribution(taskName, rationale));
+      }
+
+      if (runs.length === 0) {
+        console.error("No valid merge rationale files found.");
+        process.exitCode = 1;
+        return;
+      }
+
+      const aggregate = aggregateDistributions(runs);
+      const table = formatDistributionTable({ runs, aggregate });
+      console.log(table);
+    } catch (err) {
+      if (err instanceof CpcError) {
+        console.error(`Error [${err.code}]: ${err.message}`);
+      } else {
+        console.error(err);
+      }
+      process.exitCode = 1;
+    }
+  });
+
+// ---------------------------------------------------------------------------
 // monitor
 // ---------------------------------------------------------------------------
 
