@@ -1,0 +1,23 @@
+{
+  "planLabel": "C3-teams",
+  "response": {
+    "coherence": {
+      "score": 5,
+      "justification": "The plan has excellent logical organization with a clear 17-section structure that flows naturally from current state analysis → target architecture → migration strategy → implementation details → completion criteria. The debate summary upfront effectively explains the methodology and trade-offs. Each section builds logically on previous ones, creating a coherent narrative from problem analysis through detailed implementation."
+    },
+    "consistency": {
+      "score": 5,
+      "justification": "The plan maintains strong internal consistency across all sections. Technology choices (Kafka, Istio, PostgreSQL/TimescaleDB), architectural patterns (saga orchestration, strangler fig), security approaches (mTLS STRICT, deny-by-default), and timelines (36-40 weeks) are used consistently throughout. The debate summary table explains trade-offs transparently, and risk mitigations align with strategies mentioned in other sections. No significant contradictions found."
+    },
+    "relevance": {
+      "score": 5,
+      "justification": "Highly relevant and focused on the specific DayTrader 7 migration task. Addresses all mentioned constraints (real-time streaming <100ms, GDPR compliance, COBOL settlement integration, zero-downtime migration). Uses DayTrader's actual architecture (TradeAction, EJB structure) and benchmark characteristics (TradeScenario traffic distribution) to drive decisions. Even detailed sections like Kubernetes configs and security policies directly serve the migration goals."
+    },
+    "specificity": {
+      "score": 5,
+      "justification": "Extremely concrete and implementable recommendations throughout. Provides specific API endpoints (/v1/quotes/{symbol}), exact performance SLOs (p99 < 50ms), detailed resource sizing (CPU/memory requests), actual HPA YAML configurations, specific migration timelines (week-by-week breakdown), concrete COBOL file formats with field positions, and explicit gate criteria. Goes far beyond generic recommendations to provide actionable implementation details."
+    },
+    "total": 20
+  },
+  "rawText": "```json\n{\n  \"coherence\": {\n    \"score\": 5,\n    \"justification\": \"The plan has excellent logical organization with a clear 17-section structure that flows naturally from current state analysis → target architecture → migration strategy → implementation details → completion criteria. The debate summary upfront effectively explains the methodology and trade-offs. Each section builds logically on previous ones, creating a coherent narrative from problem analysis through detailed implementation.\"\n  },\n  \"consistency\": {\n    \"score\": 5, \n    \"justification\": \"The plan maintains strong internal consistency across all sections. Technology choices (Kafka, Istio, PostgreSQL/TimescaleDB), architectural patterns (saga orchestration, strangler fig), security approaches (mTLS STRICT, deny-by-default), and timelines (36-40 weeks) are used consistently throughout. The debate summary table explains trade-offs transparently, and risk mitigations align with strategies mentioned in other sections. No significant contradictions found.\"\n  },\n  \"relevance\": {\n    \"score\": 5,\n    \"justification\": \"Highly relevant and focused on the specific DayTrader 7 migration task. Addresses all mentioned constraints (real-time streaming <100ms, GDPR compliance, COBOL settlement integration, zero-downtime migration). Uses DayTrader's actual architecture (TradeAction, EJB structure) and benchmark characteristics (TradeScenario traffic distribution) to drive decisions. Even detailed sections like Kubernetes configs and security policies directly serve the migration goals.\"\n  },\n  \"specificity\": {\n    \"score\": 5,\n    \"justification\": \"Extremely concrete and implementable recommendations throughout. Provides specific API endpoints (/v1/quotes/{symbol}), exact performance SLOs (p99 < 50ms), detailed resource sizing (CPU/memory requests), actual HPA YAML configurations, specific migration timelines (week-by-week breakdown), concrete COBOL file formats with field positions, and explicit gate criteria. Goes far beyond generic recommendations to provide actionable implementation details.\"\n  },\n  \"total\": 20\n}\n```"
+}

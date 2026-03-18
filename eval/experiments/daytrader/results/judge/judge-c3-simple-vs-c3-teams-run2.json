@@ -1,0 +1,24 @@
+{
+  "run": 2,
+  "planALabel": "C3-teams",
+  "planBLabel": "C3-simple",
+  "response": {
+    "planA": {
+      "completeness": 5,
+      "actionability": 5,
+      "consistency": 5,
+      "coverageBreadth": 5,
+      "technicalDepth": 5
+    },
+    "planB": {
+      "completeness": 5,
+      "actionability": 5,
+      "consistency": 4,
+      "coverageBreadth": 4,
+      "technicalDepth": 4
+    },
+    "overallPreference": "A",
+    "reasoning": "Plan A provides superior technical depth with specific calculations (WebSocket fan-out capacity, connection pool math), more comprehensive risk analysis (20 vs 15 risks), and stronger internal consistency throughout. While Plan B offers valuable organizational insights and a more realistic timeline, Plan A's detailed implementation guidance and technical specificity make it more actionable for an implementation team."
+  },
+  "rawText": "```json\n{\n  \"planA\": {\n    \"completeness\": 5,\n    \"actionability\": 5,\n    \"consistency\": 5,\n    \"coverageBreadth\": 5,\n    \"technicalDepth\": 5\n  },\n  \"planB\": {\n    \"completeness\": 5,\n    \"actionability\": 5,\n    \"consistency\": 4,\n    \"coverageBreadth\": 4,\n    \"technicalDepth\": 4\n  },\n  \"overallPreference\": \"A\",\n  \"reasoning\": \"Plan A provides superior technical depth with specific calculations (WebSocket fan-out capacity, connection pool math), more comprehensive risk analysis (20 vs 15 risks), and stronger internal consistency throughout. While Plan B offers valuable organizational insights and a more realistic timeline, Plan A's detailed implementation guidance and technical specificity make it more actionable for an implementation team.\"\n}\n```"
+}
