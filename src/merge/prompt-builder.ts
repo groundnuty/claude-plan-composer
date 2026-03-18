@@ -361,7 +361,7 @@ function formatDimensionTable(table: DimensionTable): string {
 }
 
 /** Format all comparison tables as structured text */
-function formatComparisonTables(tables: ComparisonTables): string {
+export function formatComparisonTables(tables: ComparisonTables): string {
   return tables.dimensions.map(formatDimensionTable).join("\n\n");
 }
 
