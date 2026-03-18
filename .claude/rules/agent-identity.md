@@ -46,7 +46,8 @@ After running these commands, your turn is complete. Do NOT merge. Do NOT do any
 Only merge when you receive a comment from the reviewer saying LGTM:
 
     export GH_TOKEN=$(gh token generate --app-id $APP_ID --installation-id $INSTALL_ID --key $KEY_PATH | jq -r '.token') && \
-    gh pr merge <pr-number> --squash && gh issue close <number>
+    gh pr merge <pr-number> --squash && gh issue close <number> && \
+    git checkout main && git pull origin main
 
 ## Issue Lifecycle
 
