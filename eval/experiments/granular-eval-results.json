@@ -1,0 +1,508 @@
+{
+  "timestamp": "2026-03-18T20:06:03.399Z",
+  "bsmSummaries": [
+    {
+      "task": "DayTrader",
+      "c3Coverage": 1,
+      "c3hCoverage": 1,
+      "delta": 0,
+      "c3Items": [
+        {
+          "id": 1,
+          "item": "Service decomposition: decompose the monolith into independently deployable microservices",
+          "verdict": "YES",
+          "evidence": "Section 3.2 provides detailed service inventory with 6 specific services (Account, Quote, Order, Portfolio, Market Simulation, Settlement Adapter), each with defined responsibilities, data ownership, and API contracts. Section 3.3 includes complete OpenAPI specifications for each service."
+        },
+        {
+          "id": 2,
+          "item": "Independent scaling of high-traffic components (quote retrieval, order processing)",
+          "verdict": "YES",
+          "evidence": "Section 11.3 provides specific capacity planning: Quote Service 3-15 pods with CPU-based HPA, Order Service 3-12 pods with KEDA Kafka-lag-based scaling. Quote Service handles 40% of traffic with dedicated scaling profile."
+        },
+        {
+          "id": 3,
+          "item": "Fault isolation: a failure in order processing should not affect quote retrieval",
+          "verdict": "YES",
+          "evidence": "Section 4.1 enforces 'one database per service', Section 5.3 implements circuit breakers via Istio DestinationRule, and services are independently deployable. Quote and Order services have separate infrastructure and failure domains."
+        },
+        {
+          "id": 4,
+          "item": "Independent development and deployment cycles per service",
+          "verdict": "YES",
+          "evidence": "Section 3.1 principle 'services maintain their own read models', Section 4.1 'each service owns its schema and database instance', and Risk R6 addresses Conway's Law with 'separate teams per service domain'."
+        },
+        {
+          "id": 5,
+          "item": "Real-time streaming: market data streamed to 3 regional data centers with <100ms latency budget",
+          "verdict": "YES",
+          "evidence": "Section 7.2 provides detailed latency budget breakdown achieving 31ms P99 intra-region. Section 7.1 shows architecture with MirrorMaker 2 replicating to US-East, EU-West, and APAC clusters via WebSocket/SSE endpoints."
+        },
+        {
+          "id": 6,
+          "item": "GDPR compliance: EU data residency + right to erasure across all services",
+          "verdict": "YES",
+          "evidence": "Section 8.1 enforces EU-West data placement with application-level routing and row-level security. Section 8.2 implements erasure orchestration saga across all services. Section 4.6 details pseudonymization approach for financial records."
+        },
+        {
+          "id": 7,
+          "item": "Legacy integration: COBOL settlement system adapter with fixed-width file exchange",
+          "verdict": "YES",
+          "evidence": "Section 9 provides complete COBOL integration with Settlement Adapter Service, fixed-width format specification in settlement-format.yaml (Section 9.3), SFTP file exchange, and idempotency handling."
+        },
+        {
+          "id": 8,
+          "item": "Zero-downtime migration: incremental strangler fig pattern with monolith/microservice coexistence",
+          "verdict": "YES",
+          "evidence": "Section 6 details Strangler Fig with compatibility shim pattern, shadow mode deployment, gradual traffic shifting (0% → 5% → 25% → 50% → 100%), and feature flag infrastructure for safe rollbacks."
+        },
+        {
+          "id": 9,
+          "item": "Target platform: Kubernetes + Istio with health checks, circuit breakers, and distributed tracing (OpenTelemetry)",
+          "verdict": "YES",
+          "evidence": "Section 5.1 specifies Kubernetes clusters with Istio, Section 5.4 defines health check endpoints (/health/live, /health/ready), Section 5.3 implements circuit breakers via DestinationRule, Section 12.4 configures OpenTelemetry Java Agent."
+        },
+        {
+          "id": 10,
+          "item": "Data strategy: database per service, event-driven communication, handling distributed transactions",
+          "verdict": "YES",
+          "evidence": "Section 4.1 enforces 'one database per service', Section 3.4 implements saga pattern for distributed transactions with compensating actions, Section 4.4 uses outbox pattern for reliable event publishing via Kafka."
+        },
+        {
+          "id": 11,
+          "item": "Risk mitigation: identified risks and mitigation strategies",
+          "verdict": "YES",
+          "evidence": "Section 13 provides comprehensive risk register with 15 identified risks (R1-R15) including likelihood, impact assessment, and specific mitigation strategies for each risk."
+        },
+        {
+          "id": 12,
+          "item": "Implementation sequencing: phased rollout plan with clear ordering",
+          "verdict": "YES",
+          "evidence": "Section 14 provides detailed 5-phase implementation over 24 months with specific gates (Gate 0-5), measurable criteria for advancement, and dependencies between phases clearly defined."
+        }
+      ],
+      "c3hItems": [
+        {
+          "id": 1,
+          "item": "Service decomposition: decompose the monolith into independently deployable microservices",
+          "verdict": "YES",
+          "evidence": "Section 3.2 defines 6 services (Account, Quote, Order, Portfolio, Market Simulation, Settlement Adapter) with clear responsibilities. Section 3.5 shows concrete OpenAPI contracts. Each service has separate deployment artifacts."
+        },
+        {
+          "id": 2,
+          "item": "Independent scaling of high-traffic components (quote retrieval, order processing)",
+          "verdict": "YES",
+          "evidence": "Section 12.2 shows Quote Service scaling to 600 RPS peak (9 pods) with HPA, Order Service to 570 RPS with KEDA based on Kafka lag. Section 8.5 shows autoscaling configurations."
+        },
+        {
+          "id": 3,
+          "item": "Fault isolation: a failure in order processing should not affect quote retrieval",
+          "verdict": "YES",
+          "evidence": "Section 8.3 shows circuit breakers via Istio DestinationRule. Services have separate databases (Section 4.1) and separate deployments. Quote Service operates independently from Order Service failures."
+        },
+        {
+          "id": 4,
+          "item": "Independent development and deployment cycles per service",
+          "verdict": "YES",
+          "evidence": "Section 15.4 shows separate teams per service. Section 9.2 shows independent canary deployment per service. Section 11.1 hexagonal architecture enables independent testing without infrastructure."
+        },
+        {
+          "id": 5,
+          "item": "Real-time streaming: market data streamed to 3 regional data centers with <100ms latency budget",
+          "verdict": "YES",
+          "evidence": "Section 5.3 shows detailed latency budget: ~33ms P99 intra-region (well within 100ms). Section 5.2 shows 3-region architecture with MirrorMaker 2 replication to US-East, EU-West, APAC."
+        },
+        {
+          "id": 6,
+          "item": "GDPR compliance: EU data residency + right to erasure across all services",
+          "verdict": "YES",
+          "evidence": "Section 6.1 covers EU data residency with region-specific deployments and NetworkPolicy enforcement. Section 6.3 shows comprehensive erasure orchestration across services with crypto-shredding for Kafka."
+        },
+        {
+          "id": 7,
+          "item": "Legacy integration: COBOL settlement system adapter with fixed-width file exchange",
+          "verdict": "YES",
+          "evidence": "Section 7.1-7.2 extensively covers Settlement Adapter with detailed fixed-width record schema (80 bytes/record), SFTP exchange, HMAC-SHA256 integrity checks, and end-of-day batch processing."
+        },
+        {
+          "id": 8,
+          "item": "Zero-downtime migration: incremental strangler fig pattern with monolith/microservice coexistence",
+          "verdict": "YES",
+          "evidence": "Section 9 covers strangler fig extensively. Section 9.1 shows API Gateway routing from monolith to services. Section 9.2 shows shadow→canary→100% progression with no client changes required."
+        },
+        {
+          "id": 9,
+          "item": "Target platform: Kubernetes + Istio with health checks, circuit breakers, and distributed tracing (OpenTelemetry)",
+          "verdict": "YES",
+          "evidence": "Section 8.4 shows Kubernetes health checks (/health/live, /health/ready). Section 8.3 shows Istio circuit breakers. Section 13.1 shows OpenTelemetry Java Agent with W3C TraceContext propagation."
+        },
+        {
+          "id": 10,
+          "item": "Data strategy: database per service, event-driven communication, handling distributed transactions",
+          "verdict": "YES",
+          "evidence": "Section 4.1 shows database per service. Section 4.3 shows transactional outbox + Debezium for event-driven communication. Section 3.4 shows saga orchestration for distributed transactions."
+        },
+        {
+          "id": 11,
+          "item": "Risk mitigation: identified risks and mitigation strategies",
+          "verdict": "YES",
+          "evidence": "Section 14.1 shows comprehensive risk register with 15 identified risks and specific mitigations (e.g., R1 distributed monolith, R4 saga failures, R7 connection pool exhaustion). Section 14.3 shows chaos engineering schedule."
+        },
+        {
+          "id": 12,
+          "item": "Implementation sequencing: phased rollout plan with clear ordering",
+          "verdict": "YES",
+          "evidence": "Section 15.2 shows 5 phases over 36 weeks. Section 15.1 provides clear ordering rationale: lowest coupling first, then financial risk, then GDPR requirements. Each phase has concrete gates and deliverables."
+        }
+      ]
+    },
+    {
+      "task": "STAR",
+      "c3Coverage": 1,
+      "c3hCoverage": 1,
+      "delta": 0,
+      "c3Items": [
+        {
+          "id": 1,
+          "item": "Pipeline orchestration: how jobs are scheduled, dependencies between steps, handling per-sample parallelism",
+          "verdict": "YES",
+          "evidence": "Section 7 provides comprehensive orchestration via SQS queues (download-queue → align-queue), AutoScaling Groups for per-sample parallelism, coordinator for job scheduling, and DESeq2 Lambda trigger for per-tissue dependencies"
+        },
+        {
+          "id": 2,
+          "item": "Resource management: memory allocation, storage provisioning, instance/container sizing for AWS",
+          "verdict": "YES",
+          "evidence": "Section 6 specifies concrete instance types (c7a.2xlarge for download, r7a.2xlarge for alignment, r7a.xlarge for DESeq2), memory allocations (64GB for STAR index + working memory), and storage (300GB/700GB EBS per stage)"
+        },
+        {
+          "id": 3,
+          "item": "Error handling: what to do when alignment fails, when mapping rates are too low, when downloads are interrupted",
+          "verdict": "YES",
+          "evidence": "Section 11 covers specific failure modes: alignment failures → ALIGN_FAILED status with retry; low mapping rates → LOW_QUALITY status, no retry; download interruptions → INTERRUPTED status, heartbeat stops, message reappears for retry"
+        },
+        {
+          "id": 4,
+          "item": "Data flow: how files move between stages, temporary storage lifecycle, cleanup of intermediates",
+          "verdict": "YES",
+          "evidence": "Section 12 details: SRA → FASTQ (S3 staging, 7-day lifecycle) → STAR counts (S3 results) → DESeq2 normalized matrices; EBS scratch lifecycle with mandatory cleanup 'rm -rf /mnt/scratch/${srr_id}/' after each sample"
+        },
+        {
+          "id": 5,
+          "item": "Index distribution: how the large STAR genome index is made available to workers",
+          "verdict": "YES",
+          "evidence": "Section 9 specifies EFS One Zone distribution: one-time index build uploaded to EFS, workers mount read-only '/star-index', SHA-256 checksum verification on mount, AZ pinning to us-east-1a to avoid $2,138 cross-AZ transfer cost"
+        },
+        {
+          "id": 6,
+          "item": "Quality filtering: when and how to discard low-quality samples",
+          "verdict": "YES",
+          "evidence": "Section 10 defines multi-stage filtering: pre-download metadata filtering; post-download ≥5M reads requirement; during-alignment early stopping at 30% mapping rate after 10% reads; post-alignment ≥60% mapping rate for DESeq2 inclusion"
+        },
+        {
+          "id": 7,
+          "item": "Cost estimation: approximate compute and storage costs for the full dataset",
+          "verdict": "YES",
+          "evidence": "Section 17 provides itemized costs: compute ~$458, storage ~$150, data transfer ~$3, security overhead ~$24, testing ~$110, total ~$500-$800 for 7,250 samples. Includes critical $2,138 cross-AZ risk if AZ pinning fails"
+        },
+        {
+          "id": 8,
+          "item": "Testing approach: how to validate the pipeline on a small subset before full-scale execution",
+          "verdict": "YES",
+          "evidence": "Section 18 defines 4-tier testing: Tier 0 script correctness ($0), Tier 1 smoke test 5 samples (~$5), Tier 2 error handling 50 samples (~$25), Tier 3 single-tissue scale 400 samples (~$80), then full production"
+        }
+      ],
+      "c3hItems": [
+        {
+          "id": 1,
+          "item": "Pipeline orchestration: how jobs are scheduled, dependencies between steps, handling per-sample parallelism",
+          "verdict": "YES",
+          "evidence": "Section 6 details SQS-based orchestration with separate queues per stage, AutoScaling Groups for parallelism, worker polling loops, and conditional DynamoDB triggers for DESeq2. Includes heartbeat renewal and spot interruption handling."
+        },
+        {
+          "id": 2,
+          "item": "Resource management: memory allocation, storage provisioning, instance/container sizing for AWS",
+          "verdict": "YES",
+          "evidence": "Section 5 specifies c7a.2xlarge (8 vCPU, 16 GB) for download, r7a.2xlarge (8 vCPU, 64 GB) for alignment with detailed memory budget (29.5 GB index + 2-5 GB STAR + 2-3 GB OS = 34-38 GB), 700 GB EBS sizing rationale."
+        },
+        {
+          "id": 3,
+          "item": "Error handling: what to do when alignment fails, when mapping rates are too low, when downloads are interrupted",
+          "verdict": "YES",
+          "evidence": "Section 13 covers all failure modes: low mapping rate → mark LOW_QUALITY and delete SQS message; STAR crash → increment attempt_count, requeue if <3 attempts; spot interruption → mark INTERRUPTED and reset SQS visibility to 0."
+        },
+        {
+          "id": 4,
+          "item": "Data flow: how files move between stages, temporary storage lifecycle, cleanup of intermediates",
+          "verdict": "YES",
+          "evidence": "Section 9 details S3 bucket structure, lifecycle policies (fastq-staging/ expires in 7 days), and scripts include 'rm -rf ${SCRATCH}/' cleanup commands. FASTQ flows: download → S3 staging → alignment → S3 results."
+        },
+        {
+          "id": 5,
+          "item": "Index distribution: how the large STAR genome index is made available to workers",
+          "verdict": "YES",
+          "evidence": "Section 8 describes EFS One Zone distribution of 29.5 GB index, mount procedures, SHA256SUMS verification on every worker mount, and EFS page cache warming strategy to reuse loaded index across samples."
+        },
+        {
+          "id": 6,
+          "item": "Quality filtering: when and how to discard low-quality samples",
+          "verdict": "YES",
+          "evidence": "Section 12 defines filters at multiple stages: ≥5M reads during download, early stopping at 30% mapping during alignment, and final filters (≥60% mapping, ≥5M reads, ≤30% multi-mapper) before DESeq2."
+        },
+        {
+          "id": 7,
+          "item": "Cost estimation: approximate compute and storage costs for the full dataset",
+          "verdict": "YES",
+          "evidence": "Section 14 provides detailed breakdown: compute ~$390-420, storage ~$153, services ~$75-110, total ~$648-763, with cost per sample ~$0.09-0.11. Includes risk mitigation for $2,138 cross-AZ cost exposure."
+        },
+        {
+          "id": 8,
+          "item": "Testing approach: how to validate the pipeline on a small subset before full-scale execution",
+          "verdict": "YES",
+          "evidence": "Section 15 outlines 4-tier testing: Tier 1 smoke test (5 samples, ~$5), Tier 2 per-stage validation (50 samples, ~$25-40), Tier 3 scale test (400 samples, ~$80-120), each with specific acceptance criteria before progressing."
+        }
+      ]
+    },
+    {
+      "task": "DeepFRI",
+      "c3Coverage": 1,
+      "c3hCoverage": 1,
+      "delta": 0,
+      "c3Items": [
+        {
+          "id": 1,
+          "item": "Architecture for handling proteins without known 3D structures at metagenomics scale",
+          "verdict": "YES",
+          "evidence": "Section 3 details a tiered resolution strategy with Tier D (sequence-only CNN fallback) for proteins without structural matches, using ESM-2 embeddings and expecting 30-40% of UHGP proteins to fall into this category"
+        },
+        {
+          "id": 2,
+          "item": "Strategies for leveraging protein structures for novel microbial targets without de novo predictions",
+          "verdict": "YES",
+          "evidence": "Section 3.2-3.3 describes homology transfer strategy using MMseqs2 search against PDB/AlphaFold/ESMAtlas databases with specific identity/coverage thresholds, contact map transfer via PyOpal alignment, reserving de novo ESMFold only as optional Tier E"
+        },
+        {
+          "id": 3,
+          "item": "Inference optimization for processing 200K+ proteins",
+          "verdict": "YES",
+          "evidence": "Section 4 provides detailed optimization: ONNX conversion (2-12x speedup), INT8 quantization, model persistence, length-bucketed batching, FoldComp I/O parallelization, checkpoint/resume, with targets of 25,000-50,000 proteins/hr on HPC"
+        },
+        {
+          "id": 4,
+          "item": "CLI and packaging design for biologist end-users",
+          "verdict": "YES",
+          "evidence": "Section 5 details user-friendly design: 'pip install deepfri-meta', --quick-mode for laptops, progressive disclosure, dry-run mode, resource auto-detection, informative error messages, configuration file support"
+        },
+        {
+          "id": 5,
+          "item": "Interpretability: how to make GCN predictions biologically meaningful and verifiable",
+          "verdict": "YES",
+          "evidence": "Section 6 presents multi-method interpretability: GradCAM + PGExplainer + Monte Carlo Dropout, active site overlap annotation, confidence calibration, structure visualization exports, with explicit communication of limitations"
+        },
+        {
+          "id": 6,
+          "item": "Integration with existing bioinformatics annotation workflows",
+          "verdict": "YES",
+          "evidence": "Section 7 provides EggNOG-mapper compatible output, Snakemake/Nextflow/CWL modules, compatibility with HUMAnN3/Prokka/DRAM/Anvi'o, deepfri-meta merge subcommand, SLURM templates"
+        },
+        {
+          "id": 7,
+          "item": "Modularity: the architecture should support future extension to protein-protein interaction features",
+          "verdict": "YES",
+          "evidence": "Section 8.3 explicitly designs for PPI extension: explains GCN extension to multi-protein graphs, PPIFeatureProvider protocol, lists what must NOT change, describes inter-protein contact map as block matrix"
+        },
+        {
+          "id": 8,
+          "item": "Testing and validation approach",
+          "verdict": "YES",
+          "evidence": "Section 9 covers comprehensive testing: unit tests (80% coverage target), integration tests on SwissProt fixture, CAFA5 biological validation, calibration validation, performance regression CI, reproducibility tests"
+        },
+        {
+          "id": 9,
+          "item": "Resource requirements and performance targets for both minimal and full hardware configurations",
+          "verdict": "YES",
+          "evidence": "Section 10 provides detailed requirements for laptop (4-8 cores, 8-16GB RAM), workstation (16 cores, 32GB RAM, 8GB GPU), and HPC (64 cores, 256GB RAM, A100) with specific throughput targets and time estimates"
+        }
+      ],
+      "c3hItems": [
+        {
+          "id": 1,
+          "item": "Architecture for handling proteins without known 3D structures at metagenomics scale",
+          "verdict": "YES",
+          "evidence": "Section 3 provides a detailed tiered approach: cluster-and-annotate pre-filter (200K → ~20K), sequence-only CNN fallback with ESM-2 embeddings for Tier D proteins, and explicit routing logic with coverage/identity thresholds"
+        },
+        {
+          "id": 2,
+          "item": "Strategies for leveraging protein structures for novel microbial targets without de novo predictions",
+          "verdict": "YES",
+          "evidence": "Section 3.3 describes FoldComp database searches across UHGP-FoldComp, AlphaFold, ESMAtlas with homology-based structure transfer via MMseqs2/PyOpal alignment, avoiding de novo prediction as default"
+        },
+        {
+          "id": 3,
+          "item": "Inference optimization for processing 200K+ proteins",
+          "verdict": "YES",
+          "evidence": "Section 4 provides comprehensive optimization: ONNX conversion, persistent model sessions, length-bucketed batching, INT8 quantization, checkpointing. Includes specific throughput estimates (25 min on HPC A100)"
+        },
+        {
+          "id": 4,
+          "item": "CLI and packaging design for biologist end-users",
+          "verdict": "YES",
+          "evidence": "Section 5 shows simple minimal usage ('deepfri-meta annotate --input proteins.faa --output results/'), preset modes (laptop/gut-microbiome/hpc), pip/conda installation, informative error messages with suggested fixes"
+        },
+        {
+          "id": 5,
+          "item": "Interpretability: how to make GCN predictions biologically meaningful and verifiable",
+          "verdict": "YES",
+          "evidence": "Section 6 provides multi-method interpretability: GradCAM + PGExplainer + Monte Carlo Dropout, GO term evidence linking to UniProt active sites, saliency-function overlap scoring, PyMOL/ChimeraX visualization exports"
+        },
+        {
+          "id": 6,
+          "item": "Integration with existing bioinformatics annotation workflows",
+          "verdict": "YES",
+          "evidence": "Section 7 shows EggNOG-mapper TSV compatibility, Snakemake/Nextflow modules, integration with HUMAnN3/Prokka/DRAM/Anvi'o, merge command for reconciling annotations"
+        },
+        {
+          "id": 7,
+          "item": "Modularity: the architecture should support future extension to protein-protein interaction features",
+          "verdict": "YES",
+          "evidence": "Section 8.4 explicitly designs for PPI: separate model registry entries, pluggable graph builder for multi-protein contact maps, PPIFeatureProvider protocol, multi-head attention hooks for cross-chain interactions"
+        },
+        {
+          "id": 8,
+          "item": "Testing and validation approach",
+          "verdict": "YES",
+          "evidence": "Section 9 provides comprehensive testing: unit tests with property-based testing, integration tests, CAFA5 biological validation, UHGP concordance validation, saliency precision validation, performance regression tests"
+        },
+        {
+          "id": 9,
+          "item": "Resource requirements and performance targets for both minimal and full hardware configurations",
+          "verdict": "YES",
+          "evidence": "Section 10 provides detailed resource tables and quantified performance targets for laptop (4+ cores, 8GB RAM, ~4-6h for 200K proteins), workstation (RTX 3080, ~1-1.5h), and HPC (A100, ~25-37 min)"
+        }
+      ]
+    }
+  ],
+  "gevalSummaries": [
+    {
+      "task": "DayTrader",
+      "c3": {
+        "coherence": {
+          "score": 5,
+          "justification": "Excellent logical organization with clear structure flowing from current state analysis → future state design → specific constraints → implementation approach. The 16 numbered sections build naturally on each other, with comprehensive table of contents and cross-references between sections."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "No meaningful contradictions found. The plan consistently maintains the 24-month timeline, technology choices (PostgreSQL, Kafka, Istio), service boundaries, and architectural patterns throughout. GDPR approach, security policies, and phase sequencing all align across sections."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "Directly addresses all specified constraints: real-time streaming architecture for <100ms latency, comprehensive GDPR compliance strategy, detailed COBOL integration approach, zero-downtime Strangler Fig migration, and full Kubernetes/Istio deployment. No irrelevant content found - every section serves the core migration objective."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Exceptionally concrete and implementable throughout. Includes exact technology versions, specific latency SLOs (P99 < 100ms), detailed API specifications, concrete resource sizing, YAML configuration examples, measurable phase gate criteria, specific COBOL file format definitions, and 8 detailed benchmark specifications. Far more specific than typical enterprise architecture plans."
+        },
+        "total": 20
+      },
+      "c3h": {
+        "coherence": {
+          "score": 4,
+          "justification": "The plan follows a logical structure from 'where we are' → 'where we're going' → 'how we'll get there' → 'how we'll execute it'. Clear table of contents and sections build naturally on each other. Executive summary effectively sets up constraints, current analysis establishes baseline, service decomposition defines target state, and implementation sequencing provides concrete execution path. Minor deduction for some very dense sections that could benefit from better subsection organization."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "The plan explicitly addresses consistency verification in its 'Constitutional Review' section and delivers on this promise. Key decisions like GDPR pseudonymization approach, PgBouncer deployment timing, deny-by-default security posture, and service extraction order are consistently referenced across multiple sections without contradiction. Technology choices and architectural patterns align throughout the document."
+        },
+        "relevance": {
+          "score": 4,
+          "justification": "Highly focused on the specific DayTrader 7 migration task. Appropriately addresses the five hard constraints (real-time streaming, GDPR, COBOL integration, zero-downtime migration, K8s/Istio). Risk register directly addresses migration-specific challenges. Implementation sequencing reflects actual coupling dependencies. Minor deduction for some overly detailed sections (specific Istio YAML configs, version-specific technology stack) that might be better suited for implementation docs rather than a strategic plan."
+        },
+        "specificity": {
+          "score": 4,
+          "justification": "Exceptionally specific in key areas: concrete latency budgets (P99 < 80ms), exact resource sizing (CPU/memory requests per service), detailed phase breakdown with week-by-week timelines, measurable definition of done criteria, and specific tools/technologies. Strong bottleneck analysis with quantified thresholds. Risk register includes likelihood/impact scoring. Minor deduction for missing cost analysis, team sizing requirements, and some high-level mitigations that could be more actionable."
+        },
+        "total": 17
+      }
+    },
+    {
+      "task": "STAR",
+      "c3": {
+        "coherence": {
+          "score": 5,
+          "justification": "Excellent logical organization with clear progression from problem identification (critical HPC script issues) through solution design, detailed implementation, security considerations, testing strategy, and deployment readiness. The 23-section structure flows naturally with appropriate cross-references and a comprehensive table of contents."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "No contradictions found across the extensive plan. Instance types (r7a.2xlarge), STAR parameters (--quantMode GeneCounts --outSAMtype None), storage sizes (700GB EBS), timeouts (12h SQS), and cost estimates remain consistent throughout all sections. Security controls align between IAM roles, network design, and threat analysis."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "All content directly addresses the RNA-seq HPC-to-AWS migration task. Critical corrections to HPC scripts prevent silent failures, AWS architecture is specifically designed for this workload, security controls are appropriate for human genomics data, and cost estimates target the specific 7,250-sample dataset. No generic AWS guidance included."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Highly implementable with exact instance types, specific STAR commands, detailed IAM policies, exact EBS sizes with calculations, specific Docker images with SHA-256 verification, itemized cost breakdowns with hourly rates, concrete testing criteria, and step-by-step deployment checklists. Provides implementation-ready specificity throughout."
+        },
+        "total": 20
+      },
+      "c3h": {
+        "coherence": {
+          "score": 5,
+          "justification": "The plan demonstrates exceptional logical organization with a clear hierarchical structure. It flows naturally from executive summary through architecture design, detailed implementation, testing, and operational considerations. Each of the 20 numbered sections builds logically on previous ones, with excellent use of tables, code blocks, and cross-references. The progression from high-level design (§4-5) to detailed implementation (§7) to operational concerns (§15-18) is particularly well-structured."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "The plan maintains remarkable technical consistency across all sections. Instance types (c7a.2xlarge, r7a.2xlarge), storage specifications (700 GB EBS), genome release (111), and security configurations are applied consistently throughout. The critical insight about HPC script incompatibilities is consistently referenced and addressed. Cost estimates align with technical specifications, and the AWS architecture details are coherent across networking, security, and compute sections."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "Every section directly addresses aspects of the RNA-seq pipeline migration from HPC to AWS. The plan appropriately covers all necessary migration concerns: architecture design, resource sizing, cost analysis, security implementation, error handling, testing strategy, and operational procedures. Even highly detailed sections (like scientific validity considerations and SLURM parameter mapping) are directly relevant to ensuring a successful bioinformatics pipeline migration."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "The plan provides exceptional implementation-level detail with concrete, actionable recommendations. It includes complete bash scripts, exact STAR command parameters, detailed AWS service configurations, specific IAM policies, precise cost breakdowns with mathematical justifications, and step-by-step testing procedures with acceptance criteria. The recommendations are backed by benchmark data (Kica et al.) and include specific parameter values with scientific rationale. Someone could implement this system directly from this plan."
+        },
+        "total": 20
+      }
+    },
+    {
+      "task": "DeepFRI",
+      "c3": {
+        "coherence": {
+          "score": 5,
+          "justification": "Excellent logical organization with clear structure flowing from executive summary → architecture → technical implementation → validation → roadmap. The 4-layer architecture is well-motivated and consistently referenced. Sections build naturally on each other, with good use of tables, code examples, and clear numbering to enhance readability."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "No significant contradictions found. Technology choices (ONNX Runtime, MMseqs2, FoldComp), confidence tiers (A-E), interface contracts, and performance targets are used consistently throughout. The apparent discrepancy between ESMFold timing (1 protein/sec) and inference throughput is properly explained - ESMFold is only for novel proteins (Tier E), while most proteins use faster GCN/CNN inference."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "Directly addresses the core scaling challenges: structure availability bottleneck, inference throughput, biological usability, interpretability for adoption, and workflow integration. All sections serve the central goal of scaling to 200K proteins. Even detailed discussions (like GradCAM limitations) are essential for scientific credibility and adoption."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Exceptionally concrete and implementable. Provides specific batch sizes by hardware tier, exact performance targets (25K proteins/hr on A100), precise thresholds (≥70% identity for Tier A), detailed command-line syntax, typed interface definitions, and a 20-week roadmap with specific deliverables. Reads like a detailed technical specification rather than a vague plan."
+        },
+        "total": 20
+      },
+      "c3h": {
+        "coherence": {
+          "score": 4,
+          "justification": "The plan follows a logical flow from questioning assumptions (Critical Premises Audit) through architecture, core components, user interface, scientific validation, integration, quality assurance, production concerns, risk management, and execution timeline. Sections build naturally on each other with good cross-references. However, the plan is quite lengthy and dense, making it somewhat overwhelming to navigate despite its logical organization."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "The plan maintains strong internal consistency throughout. Key decisions like extending mDeepFRI (vs building from scratch), the confidence tiering system (A-E), multi-method interpretability approach, generator-based pipeline architecture, and performance targets are consistently applied across all sections. Technical specifications like batch sizes, thresholds, and hardware requirements align well across different sections with no major contradictions detected."
+        },
+        "relevance": {
+          "score": 4,
+          "justification": "The plan focuses appropriately on core software engineering concerns for this domain: scalability (200K+ proteins), performance optimization, architecture design, testing strategy, security for clinical data, and ecosystem integration. While it includes extensive biological domain details, these are necessary for making informed engineering decisions in bioinformatics. The critical premises audit is particularly valuable for questioning fundamental assumptions. Some biological detail exceeds typical SE plans but appears justified given the scientific context."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "The plan provides exceptionally concrete and implementable recommendations. It includes specific technologies (ONNX, SQLite, MMseqs2), exact performance targets ('200K proteins in ≤ 6 hours on laptop'), precise batch sizes by hardware, detailed command-line interfaces, concrete file formats and data structures, specific thresholds ('>70% query length', '≥ 30% identity'), week-by-week implementation timeline, and quantified acceptance criteria. Code snippets, configuration examples, and deployment templates are provided throughout."
+        },
+        "total": 18
+      }
+    }
+  ]
+}

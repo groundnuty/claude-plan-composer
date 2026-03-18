@@ -1,0 +1,24 @@
+{
+  "task": "DayTrader",
+  "planLabel": "C3-holistic",
+  "response": {
+    "coherence": {
+      "score": 4,
+      "justification": "The plan follows a logical structure from 'where we are' → 'where we're going' → 'how we'll get there' → 'how we'll execute it'. Clear table of contents and sections build naturally on each other. Executive summary effectively sets up constraints, current analysis establishes baseline, service decomposition defines target state, and implementation sequencing provides concrete execution path. Minor deduction for some very dense sections that could benefit from better subsection organization."
+    },
+    "consistency": {
+      "score": 5,
+      "justification": "The plan explicitly addresses consistency verification in its 'Constitutional Review' section and delivers on this promise. Key decisions like GDPR pseudonymization approach, PgBouncer deployment timing, deny-by-default security posture, and service extraction order are consistently referenced across multiple sections without contradiction. Technology choices and architectural patterns align throughout the document."
+    },
+    "relevance": {
+      "score": 4,
+      "justification": "Highly focused on the specific DayTrader 7 migration task. Appropriately addresses the five hard constraints (real-time streaming, GDPR, COBOL integration, zero-downtime migration, K8s/Istio). Risk register directly addresses migration-specific challenges. Implementation sequencing reflects actual coupling dependencies. Minor deduction for some overly detailed sections (specific Istio YAML configs, version-specific technology stack) that might be better suited for implementation docs rather than a strategic plan."
+    },
+    "specificity": {
+      "score": 4,
+      "justification": "Exceptionally specific in key areas: concrete latency budgets (P99 < 80ms), exact resource sizing (CPU/memory requests per service), detailed phase breakdown with week-by-week timelines, measurable definition of done criteria, and specific tools/technologies. Strong bottleneck analysis with quantified thresholds. Risk register includes likelihood/impact scoring. Minor deduction for missing cost analysis, team sizing requirements, and some high-level mitigations that could be more actionable."
+    },
+    "total": 17
+  },
+  "rawText": "Looking at this comprehensive DayTrader 7 migration plan, I'll evaluate it across the four dimensions:\n\n```json\n{\n  \"coherence\": {\n    \"score\": 4, \n    \"justification\": \"The plan follows a logical structure from 'where we are' → 'where we're going' → 'how we'll get there' → 'how we'll execute it'. Clear table of contents and sections build naturally on each other. Executive summary effectively sets up constraints, current analysis establishes baseline, service decomposition defines target state, and implementation sequencing provides concrete execution path. Minor deduction for some very dense sections that could benefit from better subsection organization.\"\n  },\n  \"consistency\": {\n    \"score\": 5,\n    \"justification\": \"The plan explicitly addresses consistency verification in its 'Constitutional Review' section and delivers on this promise. Key decisions like GDPR pseudonymization approach, PgBouncer deployment timing, deny-by-default security posture, and service extraction order are consistently referenced across multiple sections without contradiction. Technology choices and architectural patterns align throughout the document.\"\n  },\n  \"relevance\": {\n    \"score\": 4,\n    \"justification\": \"Highly focused on the specific DayTrader 7 migration task. Appropriately addresses the five hard constraints (real-time streaming, GDPR, COBOL integration, zero-downtime migration, K8s/Istio). Risk register directly addresses migration-specific challenges. Implementation sequencing reflects actual coupling dependencies. Minor deduction for some overly detailed sections (specific Istio YAML configs, version-specific technology stack) that might be better suited for implementation docs rather than a strategic plan.\"\n  },\n  \"specificity\": {\n    \"score\": 4,\n    \"justification\": \"Exceptionally specific in key areas: concrete latency budgets (P99 < 80ms), exact resource sizing (CPU/memory requests per service), detailed phase breakdown with week-by-week timelines, measurable definition of done criteria, and specific tools/technologies. Strong bottleneck analysis with quantified thresholds. Risk register includes likelihood/impact scoring. Minor deduction for missing cost analysis, team sizing requirements, and some high-level mitigations that could be more actionable.\"\n  },\n  \"total\": 17\n}\n```"
+}

@@ -1,0 +1,64 @@
+{
+  "task": "STAR",
+  "planLabel": "C3-holistic",
+  "response": {
+    "items": [
+      {
+        "id": 1,
+        "item": "Pipeline orchestration: how jobs are scheduled, dependencies between steps, handling per-sample parallelism",
+        "verdict": "YES",
+        "evidence": "Section 6 details SQS-based orchestration with separate queues per stage, AutoScaling Groups for parallelism, worker polling loops, and conditional DynamoDB triggers for DESeq2. Includes heartbeat renewal and spot interruption handling."
+      },
+      {
+        "id": 2,
+        "item": "Resource management: memory allocation, storage provisioning, instance/container sizing for AWS",
+        "verdict": "YES",
+        "evidence": "Section 5 specifies c7a.2xlarge (8 vCPU, 16 GB) for download, r7a.2xlarge (8 vCPU, 64 GB) for alignment with detailed memory budget (29.5 GB index + 2-5 GB STAR + 2-3 GB OS = 34-38 GB), 700 GB EBS sizing rationale."
+      },
+      {
+        "id": 3,
+        "item": "Error handling: what to do when alignment fails, when mapping rates are too low, when downloads are interrupted",
+        "verdict": "YES",
+        "evidence": "Section 13 covers all failure modes: low mapping rate → mark LOW_QUALITY and delete SQS message; STAR crash → increment attempt_count, requeue if <3 attempts; spot interruption → mark INTERRUPTED and reset SQS visibility to 0."
+      },
+      {
+        "id": 4,
+        "item": "Data flow: how files move between stages, temporary storage lifecycle, cleanup of intermediates",
+        "verdict": "YES",
+        "evidence": "Section 9 details S3 bucket structure, lifecycle policies (fastq-staging/ expires in 7 days), and scripts include 'rm -rf ${SCRATCH}/' cleanup commands. FASTQ flows: download → S3 staging → alignment → S3 results."
+      },
+      {
+        "id": 5,
+        "item": "Index distribution: how the large STAR genome index is made available to workers",
+        "verdict": "YES",
+        "evidence": "Section 8 describes EFS One Zone distribution of 29.5 GB index, mount procedures, SHA256SUMS verification on every worker mount, and EFS page cache warming strategy to reuse loaded index across samples."
+      },
+      {
+        "id": 6,
+        "item": "Quality filtering: when and how to discard low-quality samples",
+        "verdict": "YES",
+        "evidence": "Section 12 defines filters at multiple stages: ≥5M reads during download, early stopping at 30% mapping during alignment, and final filters (≥60% mapping, ≥5M reads, ≤30% multi-mapper) before DESeq2."
+      },
+      {
+        "id": 7,
+        "item": "Cost estimation: approximate compute and storage costs for the full dataset",
+        "verdict": "YES",
+        "evidence": "Section 14 provides detailed breakdown: compute ~$390-420, storage ~$153, services ~$75-110, total ~$648-763, with cost per sample ~$0.09-0.11. Includes risk mitigation for $2,138 cross-AZ cost exposure."
+      },
+      {
+        "id": 8,
+        "item": "Testing approach: how to validate the pipeline on a small subset before full-scale execution",
+        "verdict": "YES",
+        "evidence": "Section 15 outlines 4-tier testing: Tier 1 smoke test (5 samples, ~$5), Tier 2 per-stage validation (50 samples, ~$25-40), Tier 3 scale test (400 samples, ~$80-120), each with specific acceptance criteria before progressing."
+      }
+    ],
+    "score": {
+      "yes": 8,
+      "partial": 0,
+      "no": 0,
+      "total": 8
+    }
+  },
+  "coverageScore": 1,
+  "rawText": "Looking at each required item systematically:\n\n```json\n{\n  \"items\": [\n    {\n      \"id\": 1, \n      \"item\": \"Pipeline orchestration: how jobs are scheduled, dependencies between steps, handling per-sample parallelism\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 6 details SQS-based orchestration with separate queues per stage, AutoScaling Groups for parallelism, worker polling loops, and conditional DynamoDB triggers for DESeq2. Includes heartbeat renewal and spot interruption handling.\"\n    },\n    {\n      \"id\": 2,\n      \"item\": \"Resource management: memory allocation, storage provisioning, instance/container sizing for AWS\",\n      \"verdict\": \"YES\", \n      \"evidence\": \"Section 5 specifies c7a.2xlarge (8 vCPU, 16 GB) for download, r7a.2xlarge (8 vCPU, 64 GB) for alignment with detailed memory budget (29.5 GB index + 2-5 GB STAR + 2-3 GB OS = 34-38 GB), 700 GB EBS sizing rationale.\"\n    },\n    {\n      \"id\": 3,\n      \"item\": \"Error handling: what to do when alignment fails, when mapping rates are too low, when downloads are interrupted\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 13 covers all failure modes: low mapping rate → mark LOW_QUALITY and delete SQS message; STAR crash → increment attempt_count, requeue if <3 attempts; spot interruption → mark INTERRUPTED and reset SQS visibility to 0.\"\n    },\n    {\n      \"id\": 4,\n      \"item\": \"Data flow: how files move between stages, temporary storage lifecycle, cleanup of intermediates\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 9 details S3 bucket structure, lifecycle policies (fastq-staging/ expires in 7 days), and scripts include 'rm -rf ${SCRATCH}/' cleanup commands. FASTQ flows: download → S3 staging → alignment → S3 results.\"\n    },\n    {\n      \"id\": 5,\n      \"item\": \"Index distribution: how the large STAR genome index is made available to workers\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 8 describes EFS One Zone distribution of 29.5 GB index, mount procedures, SHA256SUMS verification on every worker mount, and EFS page cache warming strategy to reuse loaded index across samples.\"\n    },\n    {\n      \"id\": 6,\n      \"item\": \"Quality filtering: when and how to discard low-quality samples\", \n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 12 defines filters at multiple stages: ≥5M reads during download, early stopping at 30% mapping during alignment, and final filters (≥60% mapping, ≥5M reads, ≤30% multi-mapper) before DESeq2.\"\n    },\n    {\n      \"id\": 7,\n      \"item\": \"Cost estimation: approximate compute and storage costs for the full dataset\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 14 provides detailed breakdown: compute ~$390-420, storage ~$153, services ~$75-110, total ~$648-763, with cost per sample ~$0.09-0.11. Includes risk mitigation for $2,138 cross-AZ cost exposure.\"\n    },\n    {\n      \"id\": 8,\n      \"item\": \"Testing approach: how to validate the pipeline on a small subset before full-scale execution\",\n      \"verdict\": \"YES\", \n      \"evidence\": \"Section 15 outlines 4-tier testing: Tier 1 smoke test (5 samples, ~$5), Tier 2 per-stage validation (50 samples, ~$25-40), Tier 3 scale test (400 samples, ~$80-120), each with specific acceptance criteria before progressing.\"\n    }\n  ],\n  \"score\": {\"yes\": 8, \"partial\": 0, \"no\": 0, \"total\": 8}\n}\n```"
+}

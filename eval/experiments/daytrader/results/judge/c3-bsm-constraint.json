@@ -1,0 +1,88 @@
+{
+  "task": "DayTrader",
+  "planLabel": "C3",
+  "response": {
+    "items": [
+      {
+        "id": 1,
+        "item": "Service decomposition: decompose the monolith into independently deployable microservices",
+        "verdict": "YES",
+        "evidence": "Section 3.2 provides detailed service inventory with 6 specific services (Account, Quote, Order, Portfolio, Market Simulation, Settlement Adapter), each with defined responsibilities, data ownership, and API contracts. Section 3.3 includes complete OpenAPI specifications for each service."
+      },
+      {
+        "id": 2,
+        "item": "Independent scaling of high-traffic components (quote retrieval, order processing)",
+        "verdict": "YES",
+        "evidence": "Section 11.3 provides specific capacity planning: Quote Service 3-15 pods with CPU-based HPA, Order Service 3-12 pods with KEDA Kafka-lag-based scaling. Quote Service handles 40% of traffic with dedicated scaling profile."
+      },
+      {
+        "id": 3,
+        "item": "Fault isolation: a failure in order processing should not affect quote retrieval",
+        "verdict": "YES",
+        "evidence": "Section 4.1 enforces 'one database per service', Section 5.3 implements circuit breakers via Istio DestinationRule, and services are independently deployable. Quote and Order services have separate infrastructure and failure domains."
+      },
+      {
+        "id": 4,
+        "item": "Independent development and deployment cycles per service",
+        "verdict": "YES",
+        "evidence": "Section 3.1 principle 'services maintain their own read models', Section 4.1 'each service owns its schema and database instance', and Risk R6 addresses Conway's Law with 'separate teams per service domain'."
+      },
+      {
+        "id": 5,
+        "item": "Real-time streaming: market data streamed to 3 regional data centers with <100ms latency budget",
+        "verdict": "YES",
+        "evidence": "Section 7.2 provides detailed latency budget breakdown achieving 31ms P99 intra-region. Section 7.1 shows architecture with MirrorMaker 2 replicating to US-East, EU-West, and APAC clusters via WebSocket/SSE endpoints."
+      },
+      {
+        "id": 6,
+        "item": "GDPR compliance: EU data residency + right to erasure across all services",
+        "verdict": "YES",
+        "evidence": "Section 8.1 enforces EU-West data placement with application-level routing and row-level security. Section 8.2 implements erasure orchestration saga across all services. Section 4.6 details pseudonymization approach for financial records."
+      },
+      {
+        "id": 7,
+        "item": "Legacy integration: COBOL settlement system adapter with fixed-width file exchange",
+        "verdict": "YES",
+        "evidence": "Section 9 provides complete COBOL integration with Settlement Adapter Service, fixed-width format specification in settlement-format.yaml (Section 9.3), SFTP file exchange, and idempotency handling."
+      },
+      {
+        "id": 8,
+        "item": "Zero-downtime migration: incremental strangler fig pattern with monolith/microservice coexistence",
+        "verdict": "YES",
+        "evidence": "Section 6 details Strangler Fig with compatibility shim pattern, shadow mode deployment, gradual traffic shifting (0% → 5% → 25% → 50% → 100%), and feature flag infrastructure for safe rollbacks."
+      },
+      {
+        "id": 9,
+        "item": "Target platform: Kubernetes + Istio with health checks, circuit breakers, and distributed tracing (OpenTelemetry)",
+        "verdict": "YES",
+        "evidence": "Section 5.1 specifies Kubernetes clusters with Istio, Section 5.4 defines health check endpoints (/health/live, /health/ready), Section 5.3 implements circuit breakers via DestinationRule, Section 12.4 configures OpenTelemetry Java Agent."
+      },
+      {
+        "id": 10,
+        "item": "Data strategy: database per service, event-driven communication, handling distributed transactions",
+        "verdict": "YES",
+        "evidence": "Section 4.1 enforces 'one database per service', Section 3.4 implements saga pattern for distributed transactions with compensating actions, Section 4.4 uses outbox pattern for reliable event publishing via Kafka."
+      },
+      {
+        "id": 11,
+        "item": "Risk mitigation: identified risks and mitigation strategies",
+        "verdict": "YES",
+        "evidence": "Section 13 provides comprehensive risk register with 15 identified risks (R1-R15) including likelihood, impact assessment, and specific mitigation strategies for each risk."
+      },
+      {
+        "id": 12,
+        "item": "Implementation sequencing: phased rollout plan with clear ordering",
+        "verdict": "YES",
+        "evidence": "Section 14 provides detailed 5-phase implementation over 24 months with specific gates (Gate 0-5), measurable criteria for advancement, and dependencies between phases clearly defined."
+      }
+    ],
+    "score": {
+      "yes": 12,
+      "partial": 0,
+      "no": 0,
+      "total": 12
+    }
+  },
+  "coverageScore": 1,
+  "rawText": "```json\n{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"item\": \"Service decomposition: decompose the monolith into independently deployable microservices\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 3.2 provides detailed service inventory with 6 specific services (Account, Quote, Order, Portfolio, Market Simulation, Settlement Adapter), each with defined responsibilities, data ownership, and API contracts. Section 3.3 includes complete OpenAPI specifications for each service.\"\n    },\n    {\n      \"id\": 2,\n      \"item\": \"Independent scaling of high-traffic components (quote retrieval, order processing)\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 11.3 provides specific capacity planning: Quote Service 3-15 pods with CPU-based HPA, Order Service 3-12 pods with KEDA Kafka-lag-based scaling. Quote Service handles 40% of traffic with dedicated scaling profile.\"\n    },\n    {\n      \"id\": 3,\n      \"item\": \"Fault isolation: a failure in order processing should not affect quote retrieval\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 4.1 enforces 'one database per service', Section 5.3 implements circuit breakers via Istio DestinationRule, and services are independently deployable. Quote and Order services have separate infrastructure and failure domains.\"\n    },\n    {\n      \"id\": 4,\n      \"item\": \"Independent development and deployment cycles per service\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 3.1 principle 'services maintain their own read models', Section 4.1 'each service owns its schema and database instance', and Risk R6 addresses Conway's Law with 'separate teams per service domain'.\"\n    },\n    {\n      \"id\": 5,\n      \"item\": \"Real-time streaming: market data streamed to 3 regional data centers with <100ms latency budget\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 7.2 provides detailed latency budget breakdown achieving 31ms P99 intra-region. Section 7.1 shows architecture with MirrorMaker 2 replicating to US-East, EU-West, and APAC clusters via WebSocket/SSE endpoints.\"\n    },\n    {\n      \"id\": 6,\n      \"item\": \"GDPR compliance: EU data residency + right to erasure across all services\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 8.1 enforces EU-West data placement with application-level routing and row-level security. Section 8.2 implements erasure orchestration saga across all services. Section 4.6 details pseudonymization approach for financial records.\"\n    },\n    {\n      \"id\": 7,\n      \"item\": \"Legacy integration: COBOL settlement system adapter with fixed-width file exchange\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 9 provides complete COBOL integration with Settlement Adapter Service, fixed-width format specification in settlement-format.yaml (Section 9.3), SFTP file exchange, and idempotency handling.\"\n    },\n    {\n      \"id\": 8,\n      \"item\": \"Zero-downtime migration: incremental strangler fig pattern with monolith/microservice coexistence\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 6 details Strangler Fig with compatibility shim pattern, shadow mode deployment, gradual traffic shifting (0% → 5% → 25% → 50% → 100%), and feature flag infrastructure for safe rollbacks.\"\n    },\n    {\n      \"id\": 9,\n      \"item\": \"Target platform: Kubernetes + Istio with health checks, circuit breakers, and distributed tracing (OpenTelemetry)\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 5.1 specifies Kubernetes clusters with Istio, Section 5.4 defines health check endpoints (/health/live, /health/ready), Section 5.3 implements circuit breakers via DestinationRule, Section 12.4 configures OpenTelemetry Java Agent.\"\n    },\n    {\n      \"id\": 10,\n      \"item\": \"Data strategy: database per service, event-driven communication, handling distributed transactions\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 4.1 enforces 'one database per service', Section 3.4 implements saga pattern for distributed transactions with compensating actions, Section 4.4 uses outbox pattern for reliable event publishing via Kafka.\"\n    },\n    {\n      \"id\": 11,\n      \"item\": \"Risk mitigation: identified risks and mitigation strategies\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 13 provides comprehensive risk register with 15 identified risks (R1-R15) including likelihood, impact assessment, and specific mitigation strategies for each risk.\"\n    },\n    {\n      \"id\": 12,\n      \"item\": \"Implementation sequencing: phased rollout plan with clear ordering\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 14 provides detailed 5-phase implementation over 24 months with specific gates (Gate 0-5), measurable criteria for advancement, and dependencies between phases clearly defined.\"\n    }\n  ],\n  \"score\": {\n    \"yes\": 12,\n    \"partial\": 0,\n    \"no\": 0,\n    \"total\": 12\n  }\n}\n```"
+}
