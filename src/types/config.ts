@@ -67,6 +67,7 @@ export const GenerateConfigSchema = z.object({
   lensTimeoutMs: z.number().default(120_000),
   minOutputBytes: z.number().default(5000),
   diversityThreshold: z.number().min(0).max(1).default(0.30),
+  selfReflection: z.boolean().default(false),
 });
 
 export type GenerateConfig = z.infer<typeof GenerateConfigSchema>;

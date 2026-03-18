@@ -48,13 +48,30 @@ export function resolveVariantGuidance(variant: Variant): Variant {
   return { ...variant, guidance: lens.guidance };
 }
 
+/** Build the self-reflection instruction for plan self-assessment (I5).
+ *  Appended after the output instruction when config.selfReflection is true.
+ *  @see SE-Jury (Zhou et al., ASE 2025 RT) §3.2 Strategy S2 "Rethink"
+ */
+export function buildSelfReflectionInstruction(): string {
+  return [
+    "",
+    "## Self-Assessment (REQUIRED)",
+    "After writing the main plan, add a \"## Self-Assessment\" appendix with:",
+    "1. **Blind spots**: 3 aspects of the task your analytical focus caused you to de-emphasize",
+    "2. **Low confidence**: areas where your recommendations are uncertain or depend on assumptions",
+    "3. **Suggestions**: what aspects should other analytical perspectives examine closely",
+    "",
+    "This self-assessment will be used by the merge phase to ensure no critical perspective is overlooked.",
+  ].join("\n");
+}
+
 /** Build variant prompts, unified for both single-file and per-variant prompt_file modes */
 export function buildPrompts(
   basePrompt: string | undefined,
   context: string | undefined,
   variants: readonly Variant[],
   variantPromptContents: ReadonlyMap<string, string>,
-  _config: GenerateConfig,
+  config: GenerateConfig,
   runDir: string,
 ): VariantPrompt[] {
   return variants.map((variant) => {
@@ -71,6 +88,10 @@ export function buildPrompts(
     }
 
     parts.push(`\n${buildOutputInstruction(runDir, resolved.name)}`);
+
+    if (config.selfReflection) {
+      parts.push(buildSelfReflectionInstruction());
+    }
 
     return {
       variant: resolved,

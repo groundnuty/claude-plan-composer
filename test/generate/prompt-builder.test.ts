@@ -3,6 +3,7 @@ import * as path from "node:path";
 import {
   buildOutputInstruction,
   buildPrompts,
+  buildSelfReflectionInstruction,
   resolveVariantGuidance,
 } from "../../src/generate/prompt-builder.js";
 import {
@@ -223,6 +224,46 @@ describe("buildPrompts", () => {
       expect(match).toBeTruthy();
       expect(path.isAbsolute(match![1]!)).toBe(true);
     }
+  });
+});
+
+describe("buildSelfReflectionInstruction", () => {
+  it("includes blind spots, low confidence, and suggestions", () => {
+    const result = buildSelfReflectionInstruction();
+    expect(result).toContain("Blind spots");
+    expect(result).toContain("Low confidence");
+    expect(result).toContain("Suggestions");
+  });
+
+  it("includes Self-Assessment heading", () => {
+    const result = buildSelfReflectionInstruction();
+    expect(result).toContain("## Self-Assessment");
+  });
+});
+
+describe("buildPrompts with selfReflection", () => {
+  const basePrompt = "Create a deployment plan.";
+  const variants: readonly Variant[] = [
+    { name: "security", guidance: "Focus on security." },
+  ];
+
+  it("includes self-assessment when selfReflection is true", () => {
+    const config = GenerateConfigSchema.parse({ selfReflection: true });
+    const results = buildPrompts(basePrompt, undefined, variants, new Map(), config, RUN_DIR);
+    expect(results[0]!.fullPrompt).toContain("## Self-Assessment");
+    expect(results[0]!.fullPrompt).toContain("Blind spots");
+  });
+
+  it("omits self-assessment when selfReflection is false", () => {
+    const config = GenerateConfigSchema.parse({ selfReflection: false });
+    const results = buildPrompts(basePrompt, undefined, variants, new Map(), config, RUN_DIR);
+    expect(results[0]!.fullPrompt).not.toContain("## Self-Assessment");
+  });
+
+  it("omits self-assessment by default", () => {
+    const config = GenerateConfigSchema.parse({});
+    const results = buildPrompts(basePrompt, undefined, variants, new Map(), config, RUN_DIR);
+    expect(results[0]!.fullPrompt).not.toContain("## Self-Assessment");
   });
 });
 
