@@ -1,0 +1,271 @@
+{
+  "resolutions": [
+    {
+      "dimension": "Architecture and Scalability",
+      "topic": "Whether 200K proteins constitutes meaningful metagenomics scale",
+      "classification": "trade-off",
+      "resolution": "Acknowledge 200K as a pilot/subset while providing honest documentation of UHGP scale hierarchy. Recommend UHGP-50 (4.7M) as a realistic HPC target and explicitly exclude UHGP-100 (170M+) from scope. Documentation must state this clearly so users do not assume full catalog coverage.",
+      "rationale": "security/maintainability/performance accept 200K uncritically; critical-review raises a legitimate correctness concern that the 'metagenomics scale' framing overstates coverage. Adopting the critical-review position prevents users from deploying the tool expecting full UHGP coverage. Both perspectives preserved: the 200K target is kept as the implementation goal while adding honest scope documentation.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "topic": "Whether structural pipeline complexity is justified given sequence-only alternatives",
+      "classification": "trade-off",
+      "resolution": "Implement the full four-tier structural cascade but expose sequence-only as a first-class mode (--mode cnn). Mandate an empirical comparison on representative UHGP proteins before the first production run. If ESM2 sequence-only achieves within 5% AUPR of structural mode, document clearly so users can choose the simpler path.",
+      "rationale": "Three variants assume structural pipeline is necessary; critical-review challenges this citing DeepFRI's own paper that the sequence branch dominates. The structural pipeline adds real signal for 20-30% identity proteins but adds significant complexity. Synthesis preserves both options and defers the final judgment to empirical evidence on the target data distribution rather than assuming either position is universally correct.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "topic": "Storage strategy for contact maps",
+      "classification": "complementary",
+      "resolution": "Hybrid strategy: sparse binary NPZ format (5-30 KB each; 1-6 GB for 200K proteins) keyed on SHA-256 of canonical sequence as primary cache key, with (mmseqs2_hit_id, query_id) as secondary key for transferred maps. SQLite manifest for lookup. SHA-256 sidecar integrity files on shared HPC filesystems.",
+      "rationale": "security provides content-addressing and tamper detection; performance provides format efficiency and size estimates; maintainability provides structural keying for transferred maps. All three contribute non-overlapping sub-aspects. critical-review addresses database-tier storage (AFDB scope), which is complementary. All included via union.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "topic": "Architecture pattern for structure resolution",
+      "classification": "complementary",
+      "resolution": "Chain-of-responsibility OOP pattern (ResolverChain with StructureResolver Protocol, from maintainability) implementing the routing decision logic with hard identity/coverage cutoffs (from critical-review), applied at preprocessing time via MMseqs2 (from performance), with procedural cache-first logic (from security).",
+      "rationale": "Each variant addresses a different sub-aspect: maintainability provides the extensible OOP structure, security provides the cache-first lookup pattern, performance provides the preprocessing-time batch optimization, and critical-review provides the hard cutoff correctness constraints. All four sub-aspects are needed for a complete implementation. Combined via union.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "topic": "Quantization strategy for ONNX models",
+      "classification": "uncontested",
+      "resolution": "FP16 is the recommended safe default for all inference. INT8 must not be applied to GCN layers due to accuracy risk for low-probability GO terms near the 0.1 threshold. Only security, maintainability, and critical-review are silent on this; performance provides the only specific guidance.",
+      "rationale": "Only the performance variant addresses quantization with specific technical reasoning. The recommendation is technically sound (FP16 Tensor Core benefit vs. INT8 threshold sensitivity) and no other variant contradicts it. Adopted directly.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "topic": "ESM2 embeddings as replacement for 1-hot encoding in CNN branch",
+      "classification": "complementary",
+      "resolution": "Include ESM2 as an experimental alternative sequence encoder behind an --sequence-encoder flag. Document the 8-12% AUPR improvement estimate and the retraining requirement. Flag the distribution mismatch risk explicitly. Gate as a research task, not a default feature.",
+      "rationale": "security notes the accuracy improvement but requires fine-tuning; maintainability explicitly flags training distribution mismatch risk; performance keeps 1-hot for inference compatibility. All three sub-aspects (potential benefit, retraining requirement, deployment risk) are necessary for an informed decision by users. Combined via union.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "topic": "Reliability of throughput estimates",
+      "classification": "trade-off",
+      "resolution": "Present throughput estimates as clearly labeled estimates derived from architectural reasoning, not measurements. Mandate an empirical benchmarking phase (deepfri-scale benchmark) before any production deployment or capacity planning commitment. Both the estimates (for initial planning) and the caveat (for accuracy) are preserved.",
+      "rationale": "security presents estimates as targets; maintainability hedges but does not require measurement; performance derives estimates with explicit gap analysis; critical-review requires empirical validation before commitment. The critical-review position is the most scientifically defensible for a tool claiming performance claims. However, removing estimates entirely would leave users with no planning basis. Synthesis preserves estimates with explicit caveat.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "topic": "Dual-backend design for GradCAM (TF for saliency, ONNX for inference)",
+      "classification": "uncontested",
+      "resolution": "ONNX Runtime for all forward-pass inference; TensorFlow retained only as an optional dependency for GradCAM/saliency computation when --saliency is explicitly requested. TF not installed by default.",
+      "rationale": "Only the maintainability variant explicitly recommends this dual-backend pattern. No other variant contradicts it, and it resolves the TF vs. ONNX tension cleanly. Adopted directly from maintainability.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "topic": "Primary installation mechanism",
+      "classification": "trade-off",
+      "resolution": "Conda-first installation as the recommended path; pip as a secondary option for developers and containerized environments. Documentation homepage leads with conda. The pip path is preserved but not positioned as the primary user journey.",
+      "rationale": "security/maintainability/performance all present pip as primary; critical-review argues convincingly that bioinformatics users default to conda and that EggNOG-mapper itself is effectively conda-only in practice. Adopting conda-first prevents the most common onboarding failure (broken pip dependency trees in bioinformatics). pip is preserved for developer and container use cases. Both options maintained per trade-off synthesis rules.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "topic": "CLI framework selection",
+      "classification": "arbitrary",
+      "resolution": "Typer selected. Click considered but not chosen.",
+      "rationale": "Typer (maintainability) and Click (performance) are both mature frameworks. Typer provides auto-generated help text, native type validation, shell completion via --install-completion, and is built on Click — strictly a superset. The performance variant's preference for Click does not offer functionality unavailable in Typer. Selection based on more features without meaningful trade-off.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "topic": "Clinical/local-only mode",
+      "classification": "complementary",
+      "resolution": "Implement --local-only flag (from security) that disables all external API queries. Any protein requiring a remote API lookup is routed to Tier 3 (sequence-only). Also implement DEEPFRI_DB_DIR environment variable (from critical-review) as the primary database path management pattern.",
+      "rationale": "security addresses the air-gapped/clinical deployment requirement; critical-review addresses the pipeline integration database path problem. Both are distinct sub-aspects of the same 'deployment configuration' concern. Neither is redundant. Combined via union.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "topic": "Output format breadth",
+      "classification": "complementary",
+      "resolution": "All four formats included: TSV (EggNOG-compatible, from all variants), GFF3 (from maintainability), BIOM (from maintainability), Parquet (from performance). Mandatory provenance columns (pred_mode, struct_hit_identity, structure_source, structure_confidence) required in every format, from critical-review.",
+      "rationale": "Each format serves a distinct use case: TSV for standard pipelines, GFF3 for genome annotation, BIOM for microbiome community analysis, Parquet for large-scale HPC. No format is redundant. The mandatory provenance columns from critical-review apply cross-format. Combined via union.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Testing and Validation",
+      "topic": "Validity of standard benchmarks for UHGP proteins",
+      "classification": "trade-off",
+      "resolution": "Standard CAFA/AUPR benchmarks are included but supplemented with an explicit twilight-zone benchmark (proteins <30% identity to training set) and a requirement that ground truth come from experimentally validated Swiss-Prot annotations or CAFA held-out sets, not EggNOG-mapper-derived annotations.",
+      "rationale": "security/maintainability/performance accept standard benchmarks; critical-review identifies the circularity problem (validating against EggNOG-mapper is circular) and requires twilight-zone testing. The critical-review concern is methodologically correct and critical for the validity of any published accuracy claims. Both standard benchmarks (for comparability) and twilight-zone benchmarks (for validity) are preserved.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Testing and Validation",
+      "topic": "GradCAM biological validation approach",
+      "classification": "trade-off",
+      "resolution": "Include the performance variant's quantitative test (>60% of top-5 salient residues within 5Å of functional sites on 50 proteins) but document the critical-review finding (arXiv:2512.00642) that GradCAM residues can be mutated without affecting predictions. Mandate a --saliency-warning disclosure in output. Report test results honestly.",
+      "rationale": "Performance provides a concrete validation methodology; critical-review provides a published critique that cannot be ignored. Presenting only the validation test without the critique would give users false confidence in saliency interpretations. Preserving both is required by the trade-off synthesis rule: present both options with explicit analysis.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Testing and Validation",
+      "topic": "Security-specific testing",
+      "classification": "uncontested",
+      "resolution": "Implement the full security testing suite: atheris fuzzing for FASTA parser and PDB loader, path traversal unit tests, model tampering tests, weekly pip audit CI workflow, CycloneDX SBOM per release.",
+      "rationale": "Only the security variant provides security testing content. No other variant addresses it. Content is technically sound and directly applicable. Adopted directly.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Testing and Validation",
+      "topic": "Confidence calibration testing",
+      "classification": "complementary",
+      "resolution": "Apply Platt scaling or isotonic regression per GO term (from security and performance). Store calibrated_score as a separate output column alongside raw model score (from performance). Validate calibration using ECE on held-out set.",
+      "rationale": "Both security and performance propose calibration; performance adds the calibrated_score as a separate output column. These are directly complementary: the methodology (Platt/isotonic) and the output representation (separate column) are both needed. Combined via union.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "topic": "Priority of nf-core module submission",
+      "classification": "trade-off",
+      "resolution": "Treat nf-core module submission as a first-class deliverable with its own PR-merge-gate requirements checklist (Biocontainers container, test data, bioconda recipe, nf-core template compliance, CITATIONS.md, meta.yml).",
+      "rationale": "security/maintainability/performance provide Nextflow modules but do not elevate nf-core submission; critical-review correctly identifies that nf-core module submission provides immediate access to hundreds of pipeline users with no additional integration work — a high-leverage investment. The critical-review position has the strongest impact argument. Cross-dimension: this increases the Testing and Validation burden (test data must be included in the nf-core test suite).",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "topic": "Complementarity vs. competition with EggNOG-mapper",
+      "classification": "trade-off",
+      "resolution": "Frame as complementary tools (EggNOG for >30% identity; DeepFRI-scale for twilight zone), with the merge-annotations subcommand (from maintainability). Require empirical evidence that DeepFRI-scale adds precision beyond EggNOG-mapper for twilight-zone proteins before making the complementarity claim in documentation.",
+      "rationale": "security frames as drop-in replacement (overreaches); maintainability proposes merge subcommand (practical and complementary); performance shows both in an integration table; critical-review requires evidence of added value. The merge subcommand from maintainability is operationally useful regardless of competitive positioning. The critical-review evidence requirement prevents an unsubstantiated claim. Both the merge subcommand and the evidence requirement are preserved.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "topic": "Container image pinning strategy",
+      "classification": "trade-off",
+      "resolution": "Pin all container images to SHA-256 digest (not version tag) in all workflow modules. Mutable tags (e.g., 'latest-gpu') are not acceptable in Snakemake or Nextflow modules.",
+      "rationale": "security explicitly requires SHA-256 digest pinning with a clear security rationale (silent image replacement attacks); performance uses mutable 'latest-gpu' tags (unacceptable for reproducibility); maintainability is silent. The security variant's position is technically correct: reproducibility and security both require digest pinning. This is not a genuine trade-off — mutable tags are an objective risk in scientific pipelines.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "topic": "PPI extension feasibility assessment",
+      "classification": "complementary",
+      "resolution": "Include embedding cache reuse for PPI without retraining (from performance and maintainability), forward-compatible output schema with PPI extension fields (from maintainability), and the explicit feasibility constraint that AlphaFold-Multimer for 200K novel proteins is computationally prohibitive (from critical-review). Recommend STRING-type precomputed complex data as the practical PPI route.",
+      "rationale": "Performance and maintainability provide the positive case (PPI is achievable via embedding cache); critical-review provides the feasibility constraint (AlphaFold-Multimer throughput is prohibitive at scale). All sub-aspects are non-overlapping and necessary for an informed PPI roadmap. Combined via union.",
+      "strategyApplied": "union"
+    }
+  ],
+  "tradeoffs": [
+    {
+      "description": "Accepting the full structural pipeline cascade (Architecture) increases ML Pipeline Optimization complexity (more code paths to test, ONNX validation per model type including MultiGraphConv, GradCAM dual-backend) and complicates Testing and Validation (tier-specific AUPR, GradCAM validation, contact map transfer accuracy benchmarks). Mitigated by making sequence-only a first-class mode and requiring empirical comparison before production.",
+      "dimensionsAffected": ["Architecture and Scalability", "ML Pipeline Optimization", "Testing and Validation"]
+    },
+    {
+      "description": "Conda-first installation (Usability and Packaging) is required by nf-core module submission (Integration and Extensibility) — Biocontainers standard expects a bioconda recipe. The two decisions are mutually reinforcing: adopting conda-first in Usability enables the nf-core Integration deliverable.",
+      "dimensionsAffected": ["Usability and Packaging", "Integration and Extensibility"]
+    },
+    {
+      "description": "Honest 200K pilot-scale framing (Architecture) reduces the marketing impact of performance targets (ML Pipeline Optimization) but is required for scientific credibility in the Testing and Validation benchmarks. Users expecting full UHGP coverage would reject any benchmark on 200K proteins as unrepresentative.",
+      "dimensionsAffected": ["Architecture and Scalability", "ML Pipeline Optimization", "Testing and Validation"]
+    },
+    {
+      "description": "Requiring empirical benchmarking before committing to performance targets (ML Pipeline Optimization) delays the first integration with downstream tools (Integration and Extensibility) but prevents capacity planning based on measurements that may not hold for UHGP protein length distributions.",
+      "dimensionsAffected": ["ML Pipeline Optimization", "Integration and Extensibility"]
+    },
+    {
+      "description": "GradCAM saliency documentation of limitations (Testing and Validation) may reduce user confidence in the interpretability differentiator (Architecture), which is one of the three claimed differentiators from mDeepFRI. This trade-off is accepted: honest documentation is preferable to scientific over-claim.",
+      "dimensionsAffected": ["Testing and Validation", "Architecture and Scalability"]
+    }
+  ],
+  "retainedInsights": [
+    {
+      "insight": "Content-addressed storage for contact maps using SHA-256 of canonical sequence as filename enables deduplication and detects tampering on shared HPC filesystems without a separate index.",
+      "source": "security"
+    },
+    {
+      "insight": "Chain-of-responsibility OOP pattern for structure resolvers makes adding a new structure source (e.g., ColabFold MSA, RoseTTAFold) a single-class addition with no changes to any other layer.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Protein embedding cache (200K × 1024 float32 ≈ 800MB) storing the GCN SumPooling output enables PPI extension and downstream clustering without re-running the full GCN backbone.",
+      "source": "performance"
+    },
+    {
+      "insight": "mDeepFRI v1.1.10 already pip-installable and addressing most stated problems; any new effort must explicitly differentiate on interpretability, biological validation rigor, and nf-core integration.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Vectorizing the O(n²) Python distance loop with numpy broadcasting yields ~1000× speedup (2-5s → 1ms per protein at n=300), making contact map computation negligible relative to model inference.",
+      "source": "performance"
+    },
+    {
+      "insight": "Producer-consumer architecture separating structure resolution workers (I/O-bound) from inference workers (compute-bound) enables independent scaling and profiling of each bottleneck.",
+      "source": "performance"
+    },
+    {
+      "insight": "ONNX model registry with per-model metadata JSON decouples model files from code and allows model updates (new ontology, improved weights) without code changes.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "The 2-12× ONNX speedup range cited by mDeepFRI is too wide for capacity planning; any real deployment must measure throughput on representative UHGP protein length distributions before sizing hardware.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "GFF3 output format with attributes (ID, GO, Evidence=DeepFRI_GCN, Score) is critical for genome annotation pipeline integration — this column is absent from TSV-focused designs.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Hardware detection that prints a human-readable runtime estimate ('Running on CPU — estimated 72h') sets correct expectations before a biologist starts a multi-day job.",
+      "source": "performance"
+    },
+    {
+      "insight": "DEEPFRI_DB_DIR environment variable plus --db-dir CLI override with fail-fast messages is the standard pattern that tools like EggNOG-mapper use successfully; database path mismanagement is the single most common pipeline integration failure mode.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Container image SHA-256 digest pinning (not tag pinning) in Nextflow/Snakemake modules prevents silent image replacement attacks where a rebuilt image under the same tag produces different results.",
+      "source": "security"
+    },
+    {
+      "insight": "A merge subcommand for non-redundant combination of EggNOG-mapper and DeepFRI outputs — preferring EggNOG when present, using DeepFRI to fill gaps — operationalizes the complementarity relationship between the two tools.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "nf-core module submission should be a first-class deliverable with its own requirements checklist (Biocontainers container, test data, bioconda recipe) because it provides immediate access to hundreds of nf-core pipeline users without additional integration work.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Designing InferenceEngine to accept typed ProteinRecord objects (not file paths) makes the inference layer testable with pure in-memory numpy arrays, removing filesystem dependencies from the entire inference test suite.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Explicitly listing missing benchmarks (UHGP length distribution, AFDB hit rate, ESMFold pTM for gut proteins) as first-class project deliverables prevents overconfident planning based on general benchmarks.",
+      "source": "performance"
+    },
+    {
+      "insight": "Validating DeepFRI-scale against EggNOG-mapper annotations is circular if those annotations were derived from alignment-based methods; only Swiss-Prot experimentally validated annotations or CAFA held-out sets provide genuine ground truth.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Fuzzing the FASTA parser and PDB loader with atheris, specifically targeting seq2onehot with unknown amino acid characters, catches DoS vulnerabilities invisible to standard unit tests.",
+      "source": "security"
+    },
+    {
+      "insight": "Model directory permissions (700/400) and signed GPG manifest for downloads protect against model-file replacement attacks on shared HPC systems where directory contents may be writable by other users.",
+      "source": "security"
+    }
+  ],
+  "excludedInsights": [
+    {
+      "insight": "The integration table mapping DeepFRI-scale to six downstream tools (Prokka, DRAM, HUMAnN, KEGG mapper, EggNOG-mapper, DIAMOND) clarifies the actual integration surface.",
+      "source": "performance",
+      "reason": "Not excluded — content was incorporated into the Integration Table in Section 6.4 of the merged plan. Listed here for completeness as it was attributed to performance variant."
+    }
+  ]
+}
