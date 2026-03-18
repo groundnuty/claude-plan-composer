@@ -1,0 +1,330 @@
+{
+  "timestamp": "2026-03-18T20:30:00.961Z",
+  "rows": [
+    {
+      "task": "DayTrader",
+      "c0": 20,
+      "c3h": 17,
+      "c3": 20,
+      "c4": 19,
+      "c5": 20
+    },
+    {
+      "task": "STAR",
+      "c0": 20,
+      "c3h": 20,
+      "c3": 20,
+      "c4": 19,
+      "c5": 20
+    },
+    {
+      "task": "DeepFRI",
+      "c0": 19,
+      "c3h": 18,
+      "c3": 20,
+      "c4": 19,
+      "c5": 19
+    }
+  ],
+  "newResults": {
+    "DayTrader": {
+      "C0": {
+        "coherence": {
+          "score": 5,
+          "justification": "Excellent logical structure that flows naturally from current state analysis → target architecture design → specialized requirements → migration strategy → implementation phases → risk management → success criteria. Each section builds on previous ones, with clear dependencies (e.g., bounded context analysis feeds directly into service decomposition, data strategy informs migration approach)."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "No contradictions found. The plan maintains internal consistency across all sections: service count matches between executive summary and architecture (6 services), database-per-service principle applied throughout, Kafka event-driven integration used consistently, GDPR compliance enforced uniformly, Strangler Fig pattern referenced consistently across migration phases, and technology choices align across all sections."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "Highly focused on the core migration challenge with no irrelevant content. Specialized requirements (real-time market data streaming, GDPR compliance, COBOL integration) are realistic for financial services. All sections directly support either understanding current state, designing target state, or planning the migration. The technical depth is appropriate for an implementation-ready architecture plan."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Extremely concrete and implementable. Provides specific service APIs, database schemas, Kafka topic naming conventions, exact COBOL file formats, detailed migration timeline with monthly phases, concrete success metrics with numbers (P99 < 20ms, >99.95% availability), specific technology choices, YAML configuration examples, and detailed risk assessments. A development team could begin implementation immediately from this plan."
+        },
+        "total": 20
+      },
+      "C4": {
+        "coherence": {
+          "score": 4,
+          "justification": "The plan has excellent logical flow from prerequisites through architecture design to implementation. The 8-section structure builds logically: decision checklist → service design → data strategy → risk management → deployment approach → detailed sequencing → decisions → alternatives. Clear TOC and well-organized subsections. Minor deduction for some content placement (e.g., 'God Service Problem' in decomposition rather than risks section)."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "Remarkably consistent throughout. Timeline phases sum correctly (30 months), technology choices align across sections (PostgreSQL, Kafka, Istio, Vault), security policies are coherent (mTLS STRICT, deny-all baseline), and risk mitigations map directly to implementation phases. The plan acknowledges apparent contradictions (like dual-write during migration) and explains them as transitional complexity rather than end-state architecture."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "Highly focused on the core challenge of migrating a financial trading system to microservices. Every section addresses real concerns: service boundaries, data consistency, regulatory compliance (GDPR/MiFID II), financial system risks, performance requirements, and implementation strategy. The depth of security and compliance detail is appropriate for a trading system where data integrity and regulatory requirements are critical."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Exceptionally specific and actionable. Includes concrete service boundaries with specific database tables, exact technology choices, specific performance targets (100ms latency, 300 req/s BCrypt), detailed 30-month timeline with month-by-month phases, specific team composition (2-3 SREs, 2 engineers per service), specific configurations (PgBouncer pool_size=50), and specific testing requirements (10 consecutive EOD dry-runs, 4-week shadow mode). Provides implementable guidance while appropriately deferring some decisions to future gates."
+        },
+        "total": 19
+      },
+      "C5": {
+        "coherence": {
+          "score": 5,
+          "justification": "The plan has excellent logical organization with clear flow from architectural decisions → data strategy → risk management → deployment approach → implementation sequencing → validation. Each section builds naturally on previous ones. Within sections, the structure is strong with effective use of tables, trade-off analyses, and systematic source annotations showing multi-perspective consideration."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "The plan maintains internal consistency throughout - choreography-based saga approach is consistent, GDPR scope limitations are uniformly applied, security classifications align across services, and the phased approach matches risk mitigation. Trade-offs are explicitly acknowledged (e.g., unified vs split Order Service) with consistent resolution. The apparent tension between 'zero-downtime' claims and maintenance windows is honestly addressed in §4.5."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "All content directly serves the DayTrader monolith-to-microservices migration goal. The depth on GDPR, financial regulations, COBOL integration, and security is appropriate for a financial trading system context. Even seemingly detailed sections like Settlement Adapter are justified given the stated 3-5x underestimation tendency. The Constitutional Review validates completeness against stated principles."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Exceptionally concrete and implementable recommendations throughout. Includes exact SLO targets (p99 < 20ms), specific technology choices (Debezium CDC, Flagger), detailed connection pool arithmetic, precise Kafka partition counts, concrete canary progression steps (10% → 50% → 100%), specific security controls (HMAC-SHA-256), measurable gate criteria, and month-by-month timeline. Goes far beyond generic microservices advice."
+        },
+        "total": 20
+      }
+    },
+    "STAR": {
+      "C0": {
+        "coherence": {
+          "score": 5,
+          "justification": "The plan follows an excellent logical structure, starting with executive summary and dataset description, progressing through architecture design, implementation details, operational concerns, and ending with testing and deployment guidance. Each section builds naturally on previous ones, creating a clear narrative flow from high-level strategy to implementation specifics."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "The plan maintains remarkable internal consistency throughout. Technical specifications (r7a.2xlarge instances, 8 STAR threads, 29.5GB index size, 30% mapping rate threshold, 550GB EBS storage) are coherent across all sections. Cost estimates align between summary and detailed breakdowns. Architectural choices are consistent with the stated performance benchmarks and requirements."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "Every section directly addresses the core task of migrating an RNA-seq pipeline to AWS. The content covers all essential aspects: compute architecture, data processing workflows, cost optimization, error handling, monitoring, and deployment strategies. No irrelevant material is present - everything contributes to successfully executing this specific migration project."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "The plan is exceptionally specific and implementable. It provides exact AWS instance types, specific software versions (STAR 2.7.10b), detailed command-line parameters, actual code snippets, precise cost calculations with current AWS pricing, specific testing procedures, and concrete configuration values (90-minute SQS timeout, 550GB GP3 storage). Someone could implement this plan directly without requiring additional research."
+        },
+        "total": 20
+      },
+      "C4": {
+        "coherence": {
+          "score": 4,
+          "justification": "The plan has excellent high-level organization with a logical flow from critical error fixes → infrastructure design → cost analysis → implementation phases. The table of contents is clear and sections build on each other well. However, some subsections are very dense and could benefit from better internal organization, and security controls are somewhat scattered across sections rather than consolidated."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "No contradictions found. Technical specifications are consistent throughout (instance types, timeout values, configuration parameters). Cost estimates align with technical choices. The 15-samples-per-container decision is consistently referenced with its dependencies. Architectural decisions like EFS vs NFS are clearly resolved and maintained throughout."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "Extremely focused on the specific task of migrating an HPC RNA-seq pipeline to AWS. Every major section directly addresses critical migration concerns: fixing scientific errors in the source code, AWS infrastructure for computational biology workloads, genomics-specific cost optimization, and bioinformatics reproducibility requirements. The level of technical detail is appropriate for this complex domain."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Outstanding specificity with concrete, implementable recommendations. Provides exact instance types (r7a.2xlarge), precise configuration values (35,840 MiB shared memory, 43,200s SQS timeout), specific commands (fasterq-dump with exact flags), detailed cost estimates ($477 baseline), and step-by-step implementation phases. Includes specific validation criteria and concrete monitoring thresholds. Someone could execute this plan directly."
+        },
+        "total": 19
+      },
+      "C5": {
+        "coherence": {
+          "score": 5,
+          "justification": "Excellent logical organization with clear structure: Executive Summary → Critical Pre-Flight Issues → Infrastructure Design → Cost Analysis → Implementation Details → Migration Phasing → Monitoring. Each section builds naturally on previous ones, creating a coherent narrative from problem identification through solution design to execution plan."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "No contradictions detected. The plan maintains consistent recommendations throughout: Ensembl release 111, three-container approach, five S3 buckets, specific instance types (r7a.2xlarge for alignment), cost estimates (~$0.15/sample), and architectural decisions. All cross-references between sections align perfectly."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "Highly focused on the core migration task. Every section addresses critical aspects: infrastructure for cloud deployment, cost management for budget planning, data lifecycle for storage optimization, containerization for reproducible deployment, and phased migration for risk management. The critical pre-flight section identifying HPC script errors is particularly valuable and directly relevant."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Exceptionally concrete and implementable. Provides specific AWS services, exact instance types, precise disk sizes (700 GiB EBS), exact STAR parameters, detailed VPC configuration (10.0.0.0/16), specific validation thresholds (≥70% mapping rate), concrete timeline with weekly milestones, and detailed cost estimates with ranges. Includes specific IAM policies, container configurations, and monitoring metrics."
+        },
+        "total": 20
+      }
+    },
+    "DeepFRI": {
+      "C0": {
+        "coherence": {
+          "score": 5,
+          "justification": "Excellent logical organization with clear progression from current state analysis → architecture design → detailed components → implementation roadmap. Each section builds naturally on previous ones. The visual architecture diagram and structured component breakdown (1-6) provide excellent navigability. Flow from technical analysis to practical deployment considerations is very coherent."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "No contradictions found. Performance estimates align across sections (50K proteins/hr on A100), technology choices are consistent (ONNX optimization throughout), tiered structure approach (T1-T4) is consistently referenced, hardware requirements match across components (24GB VRAM for ESMFold, batch sizes for different GPUs), and timeline phases align with component complexity."
+        },
+        "relevance": {
+          "score": 4,
+          "justification": "Highly focused on the core challenge of scaling DeepFRI to 200K UHGP proteins. Addresses the key bottlenecks: structure acquisition, batched inference, and usability. The tiered structure strategy directly tackles the main computational constraint. Minor deductions for some tangential content like detailed PPI extension discussion (future work) and extensive Docker/container details that aren't core to the immediate scaling problem."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Extremely concrete and implementable. Provides exact MMseqs2 commands with parameters, specific batch sizes per hardware configuration, detailed file schemas (HDF5 structure), concrete dependency versions, precise performance targets, and complete CLI specifications. Includes actual code snippets, specific hardware requirements (24GB VRAM thresholds), and concrete deliverables per implementation phase. Someone could build this system directly from these specifications."
+        },
+        "total": 19
+      },
+      "C4": {
+        "coherence": {
+          "score": 5,
+          "justification": "The plan has excellent logical organization, flowing naturally from overview → validation → architecture → optimization → usability → testing → integration → roadmap. Each section builds appropriately on previous ones, with clear hierarchical structure and well-defined scope boundaries."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "No major contradictions detected. Core design decisions (stateless predictor, ephemeral contact maps, extending mDeepFRI, tiered structure resolution) are consistently maintained across all sections. Performance targets, architectural choices, and implementation approaches align throughout."
+        },
+        "relevance": {
+          "score": 4,
+          "justification": "Highly focused on the core task of scalable protein function annotation. All major sections directly address system requirements. Minor deductions for some future-scope content (PPI extension architecture) and very detailed implementation specifics that might belong in design documents rather than a plan."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Exceptionally concrete and implementable. Includes specific performance targets, exact hardware configurations, detailed CLI interfaces, precise file formats, actual code snippets, and a time-boxed roadmap with clear deliverables. Goes well beyond generic recommendations to provide actionable technical specifications."
+        },
+        "total": 19
+      },
+      "C5": {
+        "coherence": {
+          "score": 5,
+          "justification": "Excellent logical organization with clear flow from high-level framing → technical architecture → implementation details → user experience → quality assurance → integration. Each section builds naturally on previous ones, and subsections within each section follow logical progressions (e.g., Architecture goes from contracts → trust zones → resolution cascade → storage → checkpointing)."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "No contradictions found. The plan maintains consistent scope definition (200K proteins as pilot scale), technical approaches (ONNX inference, four-tier structure cascade), quality requirements (mandatory metadata in all outputs), and honest limitations throughout. Hardware estimates and performance targets align across all sections."
+        },
+        "relevance": {
+          "score": 4,
+          "justification": "Highly focused on core challenges of scaling protein annotation to 200K+ proteins. All major sections directly address scalability, usability, integration, and performance. Minor over-elaboration in security testing details and some technical specifics that could be condensed, but overall content is directly pertinent to the stated goals."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Exceptionally concrete and implementable. Provides exact dataclass definitions, specific performance targets (1000× contact map speedup), precise CLI syntax, detailed file formats, exact database sizes (2.9GB vs 1.1TB), specific thresholds (30% identity, 60% coverage), and actionable code snippets. Where uncertainty exists, it's explicitly acknowledged and measurement protocols are provided."
+        },
+        "total": 19
+      }
+    }
+  },
+  "existingScores": {
+    "DayTrader": {
+      "c3": {
+        "coherence": {
+          "score": 5,
+          "justification": "Excellent logical organization with clear structure flowing from current state analysis → future state design → specific constraints → implementation approach. The 16 numbered sections build naturally on each other, with comprehensive table of contents and cross-references between sections."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "No meaningful contradictions found. The plan consistently maintains the 24-month timeline, technology choices (PostgreSQL, Kafka, Istio), service boundaries, and architectural patterns throughout. GDPR approach, security policies, and phase sequencing all align across sections."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "Directly addresses all specified constraints: real-time streaming architecture for <100ms latency, comprehensive GDPR compliance strategy, detailed COBOL integration approach, zero-downtime Strangler Fig migration, and full Kubernetes/Istio deployment. No irrelevant content found - every section serves the core migration objective."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Exceptionally concrete and implementable throughout. Includes exact technology versions, specific latency SLOs (P99 < 100ms), detailed API specifications, concrete resource sizing, YAML configuration examples, measurable phase gate criteria, specific COBOL file format definitions, and 8 detailed benchmark specifications. Far more specific than typical enterprise architecture plans."
+        },
+        "total": 20
+      },
+      "c3h": {
+        "coherence": {
+          "score": 4,
+          "justification": "The plan follows a logical structure from 'where we are' → 'where we're going' → 'how we'll get there' → 'how we'll execute it'. Clear table of contents and sections build naturally on each other. Executive summary effectively sets up constraints, current analysis establishes baseline, service decomposition defines target state, and implementation sequencing provides concrete execution path. Minor deduction for some very dense sections that could benefit from better subsection organization."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "The plan explicitly addresses consistency verification in its 'Constitutional Review' section and delivers on this promise. Key decisions like GDPR pseudonymization approach, PgBouncer deployment timing, deny-by-default security posture, and service extraction order are consistently referenced across multiple sections without contradiction. Technology choices and architectural patterns align throughout the document."
+        },
+        "relevance": {
+          "score": 4,
+          "justification": "Highly focused on the specific DayTrader 7 migration task. Appropriately addresses the five hard constraints (real-time streaming, GDPR, COBOL integration, zero-downtime migration, K8s/Istio). Risk register directly addresses migration-specific challenges. Implementation sequencing reflects actual coupling dependencies. Minor deduction for some overly detailed sections (specific Istio YAML configs, version-specific technology stack) that might be better suited for implementation docs rather than a strategic plan."
+        },
+        "specificity": {
+          "score": 4,
+          "justification": "Exceptionally specific in key areas: concrete latency budgets (P99 < 80ms), exact resource sizing (CPU/memory requests per service), detailed phase breakdown with week-by-week timelines, measurable definition of done criteria, and specific tools/technologies. Strong bottleneck analysis with quantified thresholds. Risk register includes likelihood/impact scoring. Minor deduction for missing cost analysis, team sizing requirements, and some high-level mitigations that could be more actionable."
+        },
+        "total": 17
+      }
+    },
+    "STAR": {
+      "c3": {
+        "coherence": {
+          "score": 5,
+          "justification": "Excellent logical organization with clear progression from problem identification (critical HPC script issues) through solution design, detailed implementation, security considerations, testing strategy, and deployment readiness. The 23-section structure flows naturally with appropriate cross-references and a comprehensive table of contents."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "No contradictions found across the extensive plan. Instance types (r7a.2xlarge), STAR parameters (--quantMode GeneCounts --outSAMtype None), storage sizes (700GB EBS), timeouts (12h SQS), and cost estimates remain consistent throughout all sections. Security controls align between IAM roles, network design, and threat analysis."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "All content directly addresses the RNA-seq HPC-to-AWS migration task. Critical corrections to HPC scripts prevent silent failures, AWS architecture is specifically designed for this workload, security controls are appropriate for human genomics data, and cost estimates target the specific 7,250-sample dataset. No generic AWS guidance included."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Highly implementable with exact instance types, specific STAR commands, detailed IAM policies, exact EBS sizes with calculations, specific Docker images with SHA-256 verification, itemized cost breakdowns with hourly rates, concrete testing criteria, and step-by-step deployment checklists. Provides implementation-ready specificity throughout."
+        },
+        "total": 20
+      },
+      "c3h": {
+        "coherence": {
+          "score": 5,
+          "justification": "The plan demonstrates exceptional logical organization with a clear hierarchical structure. It flows naturally from executive summary through architecture design, detailed implementation, testing, and operational considerations. Each of the 20 numbered sections builds logically on previous ones, with excellent use of tables, code blocks, and cross-references. The progression from high-level design (§4-5) to detailed implementation (§7) to operational concerns (§15-18) is particularly well-structured."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "The plan maintains remarkable technical consistency across all sections. Instance types (c7a.2xlarge, r7a.2xlarge), storage specifications (700 GB EBS), genome release (111), and security configurations are applied consistently throughout. The critical insight about HPC script incompatibilities is consistently referenced and addressed. Cost estimates align with technical specifications, and the AWS architecture details are coherent across networking, security, and compute sections."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "Every section directly addresses aspects of the RNA-seq pipeline migration from HPC to AWS. The plan appropriately covers all necessary migration concerns: architecture design, resource sizing, cost analysis, security implementation, error handling, testing strategy, and operational procedures. Even highly detailed sections (like scientific validity considerations and SLURM parameter mapping) are directly relevant to ensuring a successful bioinformatics pipeline migration."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "The plan provides exceptional implementation-level detail with concrete, actionable recommendations. It includes complete bash scripts, exact STAR command parameters, detailed AWS service configurations, specific IAM policies, precise cost breakdowns with mathematical justifications, and step-by-step testing procedures with acceptance criteria. The recommendations are backed by benchmark data (Kica et al.) and include specific parameter values with scientific rationale. Someone could implement this system directly from this plan."
+        },
+        "total": 20
+      }
+    },
+    "DeepFRI": {
+      "c3": {
+        "coherence": {
+          "score": 5,
+          "justification": "Excellent logical organization with clear structure flowing from executive summary → architecture → technical implementation → validation → roadmap. The 4-layer architecture is well-motivated and consistently referenced. Sections build naturally on each other, with good use of tables, code examples, and clear numbering to enhance readability."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "No significant contradictions found. Technology choices (ONNX Runtime, MMseqs2, FoldComp), confidence tiers (A-E), interface contracts, and performance targets are used consistently throughout. The apparent discrepancy between ESMFold timing (1 protein/sec) and inference throughput is properly explained - ESMFold is only for novel proteins (Tier E), while most proteins use faster GCN/CNN inference."
+        },
+        "relevance": {
+          "score": 5,
+          "justification": "Directly addresses the core scaling challenges: structure availability bottleneck, inference throughput, biological usability, interpretability for adoption, and workflow integration. All sections serve the central goal of scaling to 200K proteins. Even detailed discussions (like GradCAM limitations) are essential for scientific credibility and adoption."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "Exceptionally concrete and implementable. Provides specific batch sizes by hardware tier, exact performance targets (25K proteins/hr on A100), precise thresholds (≥70% identity for Tier A), detailed command-line syntax, typed interface definitions, and a 20-week roadmap with specific deliverables. Reads like a detailed technical specification rather than a vague plan."
+        },
+        "total": 20
+      },
+      "c3h": {
+        "coherence": {
+          "score": 4,
+          "justification": "The plan follows a logical flow from questioning assumptions (Critical Premises Audit) through architecture, core components, user interface, scientific validation, integration, quality assurance, production concerns, risk management, and execution timeline. Sections build naturally on each other with good cross-references. However, the plan is quite lengthy and dense, making it somewhat overwhelming to navigate despite its logical organization."
+        },
+        "consistency": {
+          "score": 5,
+          "justification": "The plan maintains strong internal consistency throughout. Key decisions like extending mDeepFRI (vs building from scratch), the confidence tiering system (A-E), multi-method interpretability approach, generator-based pipeline architecture, and performance targets are consistently applied across all sections. Technical specifications like batch sizes, thresholds, and hardware requirements align well across different sections with no major contradictions detected."
+        },
+        "relevance": {
+          "score": 4,
+          "justification": "The plan focuses appropriately on core software engineering concerns for this domain: scalability (200K+ proteins), performance optimization, architecture design, testing strategy, security for clinical data, and ecosystem integration. While it includes extensive biological domain details, these are necessary for making informed engineering decisions in bioinformatics. The critical premises audit is particularly valuable for questioning fundamental assumptions. Some biological detail exceeds typical SE plans but appears justified given the scientific context."
+        },
+        "specificity": {
+          "score": 5,
+          "justification": "The plan provides exceptionally concrete and implementable recommendations. It includes specific technologies (ONNX, SQLite, MMseqs2), exact performance targets ('200K proteins in ≤ 6 hours on laptop'), precise batch sizes by hardware, detailed command-line interfaces, concrete file formats and data structures, specific thresholds ('>70% query length', '≥ 30% identity'), week-by-week implementation timeline, and quantified acceptance criteria. Code snippets, configuration examples, and deployment templates are provided throughout."
+        },
+        "total": 18
+      }
+    }
+  }
+}
