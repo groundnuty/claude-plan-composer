@@ -1,0 +1,22 @@
+# C3-debate merge: subagent-debate strategy, single-stage (opus)
+model: opus
+work_dir: /tmp/cpc-star-pipeline
+max_turns: 30
+timeout_ms: 3600000
+strategy: subagent-debate
+merge_stages: 1
+comparison_method: holistic
+project_description: "STAR RNA-seq pipeline HPC-to-AWS migration"
+role: "an expert cloud architect specializing in HPC-to-cloud migration for bioinformatics"
+dimensions:
+  - Infrastructure Design
+  - Cost Analysis
+  - Data Management
+  - Containerization and Reproducibility
+  - Migration Sequencing
+constitution:
+  - "Cost projections must account for both compute and data transfer costs"
+  - "Spot instance strategies must include interruption handling"
+  - "Containerization must guarantee reproducibility against HPC baselines"
+  - "Hybrid execution must specify how results from HPC and AWS are merged"
+  - "Serverless recommendations must justify which stages are compatible"
