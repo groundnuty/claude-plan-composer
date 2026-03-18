@@ -1,0 +1,24 @@
+{
+  "task": "STAR",
+  "planLabel": "C5",
+  "response": {
+    "coherence": {
+      "score": 5,
+      "justification": "Excellent logical organization with clear structure: Executive Summary → Critical Pre-Flight Issues → Infrastructure Design → Cost Analysis → Implementation Details → Migration Phasing → Monitoring. Each section builds naturally on previous ones, creating a coherent narrative from problem identification through solution design to execution plan."
+    },
+    "consistency": {
+      "score": 5,
+      "justification": "No contradictions detected. The plan maintains consistent recommendations throughout: Ensembl release 111, three-container approach, five S3 buckets, specific instance types (r7a.2xlarge for alignment), cost estimates (~$0.15/sample), and architectural decisions. All cross-references between sections align perfectly."
+    },
+    "relevance": {
+      "score": 5,
+      "justification": "Highly focused on the core migration task. Every section addresses critical aspects: infrastructure for cloud deployment, cost management for budget planning, data lifecycle for storage optimization, containerization for reproducible deployment, and phased migration for risk management. The critical pre-flight section identifying HPC script errors is particularly valuable and directly relevant."
+    },
+    "specificity": {
+      "score": 5,
+      "justification": "Exceptionally concrete and implementable. Provides specific AWS services, exact instance types, precise disk sizes (700 GiB EBS), exact STAR parameters, detailed VPC configuration (10.0.0.0/16), specific validation thresholds (≥70% mapping rate), concrete timeline with weekly milestones, and detailed cost estimates with ranges. Includes specific IAM policies, container configurations, and monitoring metrics."
+    },
+    "total": 20
+  },
+  "rawText": "Looking at this comprehensive AWS migration plan for a bulk RNA-seq pipeline, I'll evaluate it across the four dimensions:\n\n```json\n{\n  \"coherence\": {\n    \"score\": 5, \n    \"justification\": \"Excellent logical organization with clear structure: Executive Summary → Critical Pre-Flight Issues → Infrastructure Design → Cost Analysis → Implementation Details → Migration Phasing → Monitoring. Each section builds naturally on previous ones, creating a coherent narrative from problem identification through solution design to execution plan.\"\n  },\n  \"consistency\": {\n    \"score\": 5,\n    \"justification\": \"No contradictions detected. The plan maintains consistent recommendations throughout: Ensembl release 111, three-container approach, five S3 buckets, specific instance types (r7a.2xlarge for alignment), cost estimates (~$0.15/sample), and architectural decisions. All cross-references between sections align perfectly.\"\n  },\n  \"relevance\": {\n    \"score\": 5,\n    \"justification\": \"Highly focused on the core migration task. Every section addresses critical aspects: infrastructure for cloud deployment, cost management for budget planning, data lifecycle for storage optimization, containerization for reproducible deployment, and phased migration for risk management. The critical pre-flight section identifying HPC script errors is particularly valuable and directly relevant.\"\n  },\n  \"specificity\": {\n    \"score\": 5,\n    \"justification\": \"Exceptionally concrete and implementable. Provides specific AWS services, exact instance types, precise disk sizes (700 GiB EBS), exact STAR parameters, detailed VPC configuration (10.0.0.0/16), specific validation thresholds (≥70% mapping rate), concrete timeline with weekly milestones, and detailed cost estimates with ranges. Includes specific IAM policies, container configurations, and monitoring metrics.\"\n  },\n  \"total\": 20\n}\n```\n\nThis is an exemplary SE plan that demonstrates deep domain expertise in both bioinformatics and AWS cloud architecture. The critical finding about existing HPC script errors using wrong STAR modes could prevent a catastrophic scientific correctness failure, showing thorough technical analysis beyond just infrastructure planning."
+}
