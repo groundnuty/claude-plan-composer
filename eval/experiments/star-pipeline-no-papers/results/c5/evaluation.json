@@ -1,0 +1,126 @@
+{
+  "scores": [
+    {
+      "dimension": "Infrastructure Design",
+      "pass": true,
+      "critique": "Comprehensive security-first architecture with detailed threat model, attack surface inventory, IAM role hierarchy, network segmentation, and defense-in-depth controls. Addresses VPC design, security groups, IMDSv2 enforcement, and VPC endpoints substantively. | Detailed architectural analysis with trade-off evaluation (3-stage vs. single-stage, Step Functions vs. Nextflow, EFS vs. S3-direct vs. NFS). Identifies concrete configuration errors (toplevel.fa, fastq-dump vs. fasterq-dump, STARsolo mode) in the HPC reference scripts. Provides instance selection justification and Spot availability mitigation."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "pass": true,
+      "critique": "Provides detailed cost breakdown ($380–500 estimate) with security control overhead quantified (~4–5%). Includes ongoing operational costs and cost mitigation strategies (budgets, spending limits), though less emphasis on configuration error scenarios. | More detailed than security plan; identifies three specific configuration errors that cause 5–7× cost inflation (NAT Gateway, BAM output, cross-AZ transfer). Provides concrete Terraform fixes and cost control mechanisms. Better emphasis on cost failure modes than security plan."
+    },
+    {
+      "dimension": "Data Management",
+      "pass": true,
+      "critique": "Covers encryption at rest (KMS CMK), in transit (TLS), S3 lifecycle rules, versioning, dbGaP controlled-access prevention, and storage class tiering. Addresses data integrity verification but less emphasis on scientific quality gates (strandedness, mapping rate thresholds). | Addresses S3 path contracts, NCBI S3-direct access throughput advantage, strandedness detection via RSeQC, schema validation, and idempotent write ordering. Covers scientific quality filtering (mapping rate thresholds, library heterogeneity). More operationally detailed than security plan but less emphasis on encryption/compliance controls."
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "pass": true,
+      "critique": "Addresses image digest pinning, ECR immutability, private registry requirements, non-root user enforcement, and R package integrity via renv. Container security is well-integrated with threat model but Docker configuration details (shared memory for STAR) are not explicitly called out. | Identifies critical Docker configuration details (--shm-size for STAR, fasterq-dump temp directory, version pinning for SRA toolkit and STAR). Addresses R package reproducibility via renv.lock. More implementation-specific than security plan; less emphasis on image scanning/supply-chain security."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "pass": true,
+      "critique": "Provides Phase 0–4 testing approach with security validation gates (infrastructure checks, penetration tests). Clear prerequisites for production launch but assumes infrastructure-as-code is already in place; does not detail IaC rollout sequencing. | Provides 4-week implementation timeline with critical path (index build) identified. Three-phase testing (smoke 10 samples, pilot 100 samples, production) with explicit validation gates. More granular than security plan but does not detail infrastructure-as-code deployment phases or rollback procedures."
+    }
+  ],
+  "summary": "Both plans converge on a 3-stage AWS architecture (download→align→normalize) using SQS, DynamoDB, S3, and STAR 2.7.10b. Both identify the same critical operational details (SQS visibility timeout, Docker shared memory, instance type selection) and recommend phased testing. The security plan emphasizes IAM, encryption, threat modeling, and audit controls; the critical review emphasizes architectural trade-offs, configuration error scenarios, and scientific quality gates. Both plans substantively address all five dimensions but with complementary lenses: security plan is prescriptive-defensive, critical review is analytical-adversarial. Key cross-cutting gaps: neither plan provides concrete manifest curation strategy, batch effect correction implementation, post-atlas usability design, or detailed operational runbook. The plans would be stronger in combination than individually; a merged plan incorporating security controls (security plan) and operational trade-offs (critical review) would be production-ready.",
+  "planScores": [
+    {
+      "variantName": "security",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Comprehensive security-first architecture with detailed threat model, attack surface inventory, IAM role hierarchy, network segmentation, and defense-in-depth controls. Addresses VPC design, security groups, IMDSv2 enforcement, and VPC endpoints substantively."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Provides detailed cost breakdown ($380–500 estimate) with security control overhead quantified (~4–5%). Includes ongoing operational costs and cost mitigation strategies (budgets, spending limits), though less emphasis on configuration error scenarios."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Covers encryption at rest (KMS CMK), in transit (TLS), S3 lifecycle rules, versioning, dbGaP controlled-access prevention, and storage class tiering. Addresses data integrity verification but less emphasis on scientific quality gates (strandedness, mapping rate thresholds)."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "Addresses image digest pinning, ECR immutability, private registry requirements, non-root user enforcement, and R package integrity via renv. Container security is well-integrated with threat model but Docker configuration details (shared memory for STAR) are not explicitly called out."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Provides Phase 0–4 testing approach with security validation gates (infrastructure checks, penetration tests). Clear prerequisites for production launch but assumes infrastructure-as-code is already in place; does not detail IaC rollout sequencing."
+        }
+      ]
+    },
+    {
+      "variantName": "critical-review",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Detailed architectural analysis with trade-off evaluation (3-stage vs. single-stage, Step Functions vs. Nextflow, EFS vs. S3-direct vs. NFS). Identifies concrete configuration errors (toplevel.fa, fastq-dump vs. fasterq-dump, STARsolo mode) in the HPC reference scripts. Provides instance selection justification and Spot availability mitigation."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "More detailed than security plan; identifies three specific configuration errors that cause 5–7× cost inflation (NAT Gateway, BAM output, cross-AZ transfer). Provides concrete Terraform fixes and cost control mechanisms. Better emphasis on cost failure modes than security plan."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Addresses S3 path contracts, NCBI S3-direct access throughput advantage, strandedness detection via RSeQC, schema validation, and idempotent write ordering. Covers scientific quality filtering (mapping rate thresholds, library heterogeneity). More operationally detailed than security plan but less emphasis on encryption/compliance controls."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "Identifies critical Docker configuration details (--shm-size for STAR, fasterq-dump temp directory, version pinning for SRA toolkit and STAR). Addresses R package reproducibility via renv.lock. More implementation-specific than security plan; less emphasis on image scanning/supply-chain security."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Provides 4-week implementation timeline with critical path (index build) identified. Three-phase testing (smoke 10 samples, pilot 100 samples, production) with explicit validation gates. More granular than security plan but does not detail infrastructure-as-code deployment phases or rollback procedures."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Data Management",
+      "description": "Neither plan substantively addresses manifest construction from raw SRA metadata queries or validation of sample representativeness across tissues/labs/time periods. Both assume a correct manifest as input but do not specify how to construct or curate it."
+    },
+    {
+      "dimension": "Data Management",
+      "description": "Both plans acknowledge batch effects as a scientific limitation of `~ 1` DESeq2 design but do not provide concrete implementation of batch correction (ComBat-seq, limma::removeBatchEffect, or SVA) or specify when/how to apply it for cross-tissue comparisons."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "description": "Neither plan addresses post-normalization atlas usability: how outputs will be delivered to end users, versioning strategy for incremental atlas updates, or API/interface design for downstream applications. Both plans end at S3 TSV output."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "description": "Both plans lack detailed operational runbook for unanticipated failures (e.g., >30% samples in a tissue fail alignment, partial re-run procedures, rollback strategies). Testing phases focus on happy path and known failure modes but not recovery procedures."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "description": "Neither plan emphasizes empirical performance benchmarking as a mandatory gate: EFS concurrent throughput under 50+ simultaneous reads, Spot instance availability/price volatility, container startup overhead amortization in 15-sample batches. Both assume theoretical estimates are sufficient."
+    }
+  ],
+  "convergence": 0.74,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "security",
+        "b": "critical-review",
+        "similarity": 0.02857142857142857
+      }
+    ],
+    "mean": 0.02857142857142857,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}

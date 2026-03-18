@@ -1,0 +1,309 @@
+{
+  "resolutions": [
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "STAR index distribution mechanism",
+      "classification": "trade-off",
+      "resolution": "Amazon EFS One Zone recommended as primary mechanism; S3-direct copy retained as pilot/smoke-test fallback; self-managed NFS on EC2 documented but not recommended due to HIGH severity security risks (wildcard export, no_root_squash).",
+      "rationale": "Both variants agree self-managed NFS is risky and that EFS or S3-direct is preferable. The critical-review recommends EFS One Zone as primary with S3-direct fallback; the security plan recommends S3-direct as default due to superior security properties but accepts EFS as a more secure NFS alternative. The merged plan adopts EFS One Zone as primary (lower operational burden at scale, no per-sample copy overhead for 50 concurrent workers) while retaining S3-direct as a fallback. The AZ pinning constraint for EFS One Zone is explicitly called out as mandatory. The security plan's concerns about NFS privilege model are addressed by the recommendation against self-managed NFS and the security warning on no_root_squash.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Stage dependency orchestration mechanism",
+      "classification": "trade-off",
+      "resolution": "AWS Step Functions Express recommended as primary orchestration mechanism. DynamoDB Stream → Lambda pattern documented as a valid alternative. Nextflow noted as the preferred choice for long-term maintained production pipelines.",
+      "rationale": "The critical-review provides an explicit comparison table with setup time, operational burden, audit trail, and AWS-native criteria. Step Functions wins on audit trail and operational correctness. The security plan's DynamoDB Stream → Lambda pattern is architecturally sound and the IAM enforcement (unidirectional queue SendMessage) applies regardless of orchestration choice — this is preserved in the merged plan. The setup time cost (~40 hours) of Step Functions is acknowledged. Nextflow is noted as a long-term alternative per the critical-review's recommendation.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Whether to challenge the 3-stage architecture premise",
+      "classification": "complementary",
+      "resolution": "Both contributions are included: the critical-review's steel-man counter-argument for a single-stage design is preserved, and the conclusion that 3-stage is retained for quality-gate checkpoint logic correctness (not cost efficiency, at an estimated ~$50 extra) is stated explicitly.",
+      "rationale": "The security plan adopts 3-stage without questioning it; the critical-review explicitly stress-tests the premise and provides a quantified cost of the design decision. Both perspectives serve the reader: the challenge validates the decision and the retention conclusion justifies it. Including both produces a design that is justified rather than merely described.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "HPC script correctness as architectural input",
+      "classification": "uncontested",
+      "resolution": "Adopted the critical-review's systematic autopsy of all four HPC reference scripts identifying four breaking errors: STARsolo mode on bulk data, fastq-dump instead of fasterq-dump, toplevel.fa memory inflation, and DESeq2/Salmon incompatibility. Added the BAM output cost consequence ($1,657/month) from the critical-review.",
+      "rationale": "The security plan does not audit the HPC scripts. The critical-review identifies four errors that would silently corrupt output or dramatically inflate costs. These corrections are prerequisite architectural decisions, not optional improvements. Placed at the top of the merged plan as they must be addressed before implementation work begins.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Total pipeline cost estimate range",
+      "classification": "complementary",
+      "resolution": "Both cost ranges are presented: $490–650 (well-configured, from critical-review) and external validation at $380–500 (Kica et al. ICCS 2025, from security plan). The pessimistic scenario of $2,500–3,500 from the critical-review is retained. The security plan's cost-of-security breakdown ($15–25) is included as a separate line item.",
+      "rationale": "The two estimates are complementary: the critical-review's range reflects a forward-looking well-configured estimate with explicit failure mode accounting; the security plan's range provides empirical external validation. Both serve different reader needs. The pessimistic scenario is essential to motivate the configuration error sections.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "EBS volume sizing",
+      "classification": "trade-off",
+      "resolution": "700 GB GP3 at 500 MB/s selected. The 550 GB specification from the security plan is rejected.",
+      "rationale": "The critical-review provides a worst-case FASTQ expansion factor analysis showing 99th-percentile samples require up to 803 GB. At 7,250 scale, 550 GB would cause disk-full failures on approximately 36 samples. The additional ~$5 per-worker EBS cost to move from 550 to 700 GB is negligible relative to the cost of 36 failed sample reruns. This is the more specific, better-evidenced, and more operationally safe specification.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Primary cost risk framing",
+      "classification": "complementary",
+      "resolution": "Both framings are included: the security plan's framing of cost exploitation as threat actor T7 (SQS injection causing runaway ASG) is preserved alongside the critical-review's framing of configuration errors (NAT Gateway, BAM output, cross-AZ transfer) with specific Terraform fixes and CloudWatch alarm criteria.",
+      "rationale": "The two framings address different risk vectors — adversarial exploitation vs. operational misconfiguration. Both are real risks. The security plan's threat model framing motivates IAM and SQS resource policy controls; the critical-review's configuration error framing motivates the smoke test halt conditions and CloudWatch alarms.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "NAT Gateway cost treatment",
+      "classification": "uncontested",
+      "resolution": "Adopted the critical-review's identification of NAT Gateway as the single most impactful cost misconfiguration, with the specific Terraform fix and the post-smoke-test verification criterion (NAT cost = $0).",
+      "rationale": "The security plan includes NAT Gateway as a required component without calling out the $765 data transfer risk. The critical-review quantifies the risk and provides a one-resource zero-cost fix. This is unambiguously the correct treatment.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "FASTQ intermediate lifecycle duration",
+      "classification": "trade-off",
+      "resolution": "30-day lifecycle expiry recommended for open-access SRA data, with an explicit override to 7 days for any samples with controlled-access risk. Both options are preserved and the trade-off documented.",
+      "rationale": "The 30-day window provides operational value (re-debugging without re-download) that outweighs re-identification risk for publicly available open-access SRA data. The security plan's 7-day rationale remains valid for any controlled-access data and is preserved as an override condition. Cross-dimension: this decision increases data exposure duration but reduces operational recovery cost.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Strandedness handling across multi-lab SRA samples",
+      "classification": "uncontested",
+      "resolution": "Adopted the critical-review's per-sample strandedness inference via RSeQC infer_experiment.py as mandatory. STAR column selection (2, 3, or 4) stored per sample in DynamoDB and applied at DESeq2 input construction.",
+      "rationale": "The security plan does not address strandedness. The critical-review identifies this as the most frequently overlooked source of systematic error in public RNA-seq reprocessing, with documented 10–30% count biases from wrong column selection. This is a scientific correctness requirement, not an optimization.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Data integrity assurance focus",
+      "classification": "complementary",
+      "resolution": "Both dimensions of data integrity are included: the security plan's cryptographic integrity controls (CMK encryption, SHA-256 manifests, Object Lock, dbGaP access tier enforcement) and the critical-review's scientific data integrity controls (strandedness correctness, STAR output schema validation, DESeq2 column selection, size factor distribution checks).",
+      "rationale": "The two approaches address orthogonal integrity concerns. Cryptographic integrity (security plan) protects against unauthorized access and data corruption at rest. Scientific data integrity (critical-review) protects against silently incorrect biological results. Both are required for a production atlas pipeline. Neither is a substitute for the other.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Atlas versioning strategy",
+      "classification": "complementary",
+      "resolution": "Both contributions are included: run_id scoping in S3 key paths (critical-review) enables parallel atlas versions and idempotent reruns; S3 bucket versioning on output buckets (security plan) provides version history within a run.",
+      "rationale": "These are complementary mechanisms operating at different levels: run_id scoping at the logical run level, S3 versioning at the object level. Including both provides complete version traceability.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Docker shared memory configuration for STAR",
+      "classification": "uncontested",
+      "resolution": "Adopted the critical-review's specification: linuxParameters.sharedMemorySize = 35840 MiB in AWS Batch job definition. Placed prominently with explicit warning that failure is silent (anomalously long alignment times, not a clear STAR log error).",
+      "rationale": "The security plan does not address Docker shared memory at all. This is the single most impactful operational detail for STAR-in-Docker workflows. The failure mode (silent performance degradation rather than clear error) makes it particularly dangerous if omitted. Elevated to a go/no-go checklist item.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Container security scanning and registry governance",
+      "classification": "complementary",
+      "resolution": "Both contributions are included: the security plan's comprehensive ECR governance (image scanning, immutability, lifecycle policies, supply-chain threat modeling, non-root user requirement, digest pinning workflow) and the critical-review's tool version pinning specificity with explicit breakage rationale.",
+      "rationale": "The security plan covers the registry and access governance surface; the critical-review covers the tool version correctness surface. Both are required for a reproducible and secure pipeline. The security plan's supply-chain threat modeling (T2) motivates the governance controls; the critical-review's version pinning rationale motivates the specific pin values.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Stale shared memory management on container restart",
+      "classification": "uncontested",
+      "resolution": "Adopted the critical-review's requirement: container startup script must run ipcs -m to detect and clean stale STAR shared memory segments from crashed previous instances.",
+      "rationale": "Not addressed by the security plan. This is a real operational failure mode that causes obscure mmap errors on container restart and is difficult to diagnose from logs. A one-line startup script check prevents it entirely.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Individual tool version pinning specificity",
+      "classification": "complementary",
+      "resolution": "Both contributions are included: the security plan's digest-pinning workflow and supply-chain gate process combined with the critical-review's specific version pins (SRA Toolkit 3.1.1, STAR 2.7.10b, Ensembl r111 GTF) and explicit breakage rationale for each.",
+      "rationale": "The security plan provides the governance process for version control (digest-pinning as an auditable change control event); the critical-review provides the specific values and justifications. Both are needed: the process without the values leaves teams guessing; the values without the process leave them unprotected against accidental updates.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Primary gate criterion per phase",
+      "classification": "complementary",
+      "resolution": "Both security-focused and operationally-focused gate criteria are included in Phase 1. Binary halt conditions from the critical-review (NAT cost = $0, no BAMs in S3) are retained. Security regression test from the security plan (external access attempt → 403) is added as an 11th check. Phase 2 penetration test matrix from the security plan is retained as a separate phase.",
+      "rationale": "The two sets of gate criteria are complementary: operational gates confirm the pipeline will run correctly and cheaply; security gates confirm the access controls are correctly enforced. A plan with only operational gates leaves security unverified; a plan with only security gates could miss a $765 NAT misconfiguration. Both sets are included.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Infrastructure build sequencing and timeline",
+      "classification": "uncontested",
+      "resolution": "Adopted the critical-review's 4-week implementation timeline with explicit critical path (genome index build first), week-by-week task sequencing, and instance reservation requirements.",
+      "rationale": "The security plan does not provide a timeline or critical path. The critical-review's 4-week breakdown with the genome index build as the critical path prerequisite is actionable and prevents the most common schedule blocker (index build blocking alignment testing while other work waits).",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Adversarial testing as a formal migration phase",
+      "classification": "complementary",
+      "resolution": "Both the security plan's formal penetration test phase (Phase 2, with explicit expected results per test case) and the critical-review's operational failure mode simulation (Spot interruption, non-human sample injection) are retained as separate activities in Phase 2 and Phase 3 respectively.",
+      "rationale": "Security boundary testing (penetration tests) and operational failure mode simulation (Spot interruption, quality classification) address different risk classes. Both are needed before a 7,250-sample production run. Combining them into one phase would dilute the focus of each.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Pilot scale and tissue coverage",
+      "classification": "trade-off",
+      "resolution": "Phase 3 pilot uses 100 samples × 5 tissues (critical-review approach) for deep per-tissue validation sufficient to trigger DESeq2. A synthetic single-message test for the remaining 15 tissue queues covers per-tissue queue routing logic without requiring a 20-tissue sample pilot.",
+      "rationale": "The security plan's 10 × 20 approach covers all tissues but provides too few samples per tissue to trigger DESeq2 and validate normalized output. The critical-review's 100 × 5 approach provides scientifically meaningful validation but misses 15 tissues entirely. The hybrid approach (100 × 5 real + synthetic routing test for remaining 15) achieves both objectives. Cross-dimension: this increases pilot cost slightly but ensures DESeq2 normalization is validated before the full production run.",
+      "strategyApplied": "synthesis"
+    }
+  ],
+  "tradeoffs": [
+    {
+      "description": "Selecting 700 GB EBS (over 550 GB) increases per-worker EBS cost by ~$5 per instance-hour-equivalent but prevents approximately 36 disk-full sample failures at 7,250 scale, each requiring a full redownload and realignment. The net cost impact is negative (saves money at scale).",
+      "dimensionsAffected": ["Cost Analysis", "Infrastructure Design"]
+    },
+    {
+      "description": "Selecting 30-day FASTQ lifecycle (over 7-day) extends the debugging window for failed samples, reducing operational recovery cost by eliminating the need to re-download 17 TB from NCBI. However, it extends the data exposure surface for FASTQ files that carry re-identification potential. The 7-day override for controlled-access samples mitigates the primary risk vector.",
+      "dimensionsAffected": ["Data Management", "Infrastructure Design"]
+    },
+    {
+      "description": "Choosing Amazon EFS One Zone as the primary STAR index distribution mechanism requires mandatory AZ pinning for all alignment workers, which reduces Spot availability (cannot span AZs for better interruption rates). S3-direct copy as a fallback provides AZ-agnostic access but adds per-sample download latency at the start of each alignment job.",
+      "dimensionsAffected": ["Infrastructure Design", "Cost Analysis", "Migration Sequencing"]
+    },
+    {
+      "description": "Using AWS Step Functions Express for orchestration adds ~40 hours of engineering time (Week 3) to the implementation timeline but provides a native execution history audit trail and explicit quality gates. The cost of this engineering investment is approximately equivalent to ~133 additional alignment instance-hours and is justified for a pipeline where incorrect normalization cannot be detected post-hoc.",
+      "dimensionsAffected": ["Infrastructure Design", "Migration Sequencing", "Cost Analysis"]
+    },
+    {
+      "description": "The 3-stage pipeline architecture adds approximately $50 in S3 transit costs and Step Functions engineering overhead compared to a single-stage design, but enables quality-gate checkpoint logic, per-stage failure isolation, and independent concurrency control per tissue. This is explicitly priced as the cost of design correctness.",
+      "dimensionsAffected": ["Infrastructure Design", "Cost Analysis", "Migration Sequencing"]
+    },
+    {
+      "description": "The 100-sample × 5-tissue pilot (vs. 10 × 20) increases pilot cost by roughly 8× but provides scientifically meaningful DESeq2 output validation. The additional cost (~$35–50) is negligible relative to the production run cost and prevents discovering DESeq2 configuration errors only at full scale.",
+      "dimensionsAffected": ["Migration Sequencing", "Cost Analysis", "Data Management"]
+    }
+  ],
+  "retainedInsights": [
+    {
+      "insight": "Formal threat model with 8 named threat actors (T1–T8) including dbGaP controlled-access contamination (T8) and job queue injection (T6), with an explicit ASCII attack surface diagram showing trust boundaries and labeled attack points.",
+      "source": "security"
+    },
+    {
+      "insight": "HttpPutResponseHopLimit=1 on IMDSv2 prevents containers running inside Docker network namespaces from accessing the metadata service because they require 2 network hops to reach 169.254.169.254 — setting it to 2+ re-enables container metadata access. Enforce as an AWS Config rule.",
+      "source": "security"
+    },
+    {
+      "insight": "S3 VPC endpoint policy restricts workers to only the specific pipeline buckets and NCBI SRA buckets, preventing a compromised container from exfiltrating data to an attacker-controlled S3 bucket via the same endpoint.",
+      "source": "security"
+    },
+    {
+      "insight": "Security control overhead is explicitly quantified as $15–25 (4–5% of total pipeline cost), establishing a concrete cost-of-security baseline for rational cost-security trade-off decisions.",
+      "source": "security"
+    },
+    {
+      "insight": "KMS key usage generates ~30,000 API calls per run for S3 SSE-KMS and EBS encryption — a non-zero but negligible security overhead (~$3) that practitioners should budget for when planning CMK-encrypted pipelines.",
+      "source": "security"
+    },
+    {
+      "insight": "dbGaP controlled-access contamination prevention: pre-download API check of SRA access tier; any accession that cannot be confirmed as open-access must be rejected with SKIPPED_CONTROLLED_ACCESS status — processing controlled-access data without dbGaP authorization may implicate HIPAA or equivalent regulations.",
+      "source": "security"
+    },
+    {
+      "insight": "KMS CMK enables emergency data lockdown via key revocation (not possible with SSE-S3), and every decrypt of the results bucket generates a KMS CloudTrail event — providing per-access audit capability that is impossible with AWS-managed keys.",
+      "source": "security"
+    },
+    {
+      "insight": "S3 Object Lock in WORM COMPLIANCE mode on atlas-results for scientific reproducibility prevents any modification of published expression matrices, providing an immutable provenance guarantee for downstream users that cannot be overridden even by the account owner.",
+      "source": "security"
+    },
+    {
+      "insight": "Image digest pinning workflow: the SHA-256 digest must be checked into version control and changed only through a reviewed pull request process — making container supply-chain changes an auditable, gate-controlled event with a human review step.",
+      "source": "security"
+    },
+    {
+      "insight": "Running workers as root inside containers with no_root_squash on NFS enables the container to potentially modify host-mounted filesystems; combined with IMDSv1, this creates a complete container-to-credential-theft attack path.",
+      "source": "security"
+    },
+    {
+      "insight": "Prowler or Scout Suite automated CIS AWS Foundations Benchmark check should run against the pipeline account before the first production run — providing a systematic, community-standard compliance baseline that manual AWS CLI checks may miss.",
+      "source": "security"
+    },
+    {
+      "insight": "Security regression test after smoke test: attempt to access atlas-results from outside the pipeline VPC (e.g., from a developer laptop); this should fail with 403 Access Denied and confirms IAM and bucket policies are correctly enforced from external principals.",
+      "source": "security"
+    },
+    {
+      "insight": "Penetration test matrix with explicit expected results for each test case (e.g., 'SQS injection attempt from non-pipeline IAM user → 403 Access Denied', 'Malformed SRA ID → INVALID_SRA_ID status in DynamoDB') provides unambiguous pass/fail criteria for security validation.",
+      "source": "security"
+    },
+    {
+      "insight": "Cost exploitation modeled as threat actor T7: unauthorized SQS injection causing runaway Auto Scaling Group and budget exhaustion. Financial controls (AWS Budgets, SQS resource policies) are framed as security mitigations.",
+      "source": "security"
+    },
+    {
+      "insight": "Per-tissue SQS queues (not one global queue) allow tissue-specific concurrency control, independent DLQ monitoring per tissue, and clean tissue-level queue depth metrics in CloudWatch — a structural design decision.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "r7a.2xlarge uses AMD EPYC physical cores (not hyper-threaded), giving ~30–40% STAR alignment speedup over r6i.2xlarge at approximately equivalent per-sample cost; the performance argument for physical cores over hyper-threaded cores is explicitly quantified.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "AWS Step Functions Express vs. Nextflow vs. Apache Airflow trade-off table with setup time, operational burden, audit trail, and AWS-native criteria — recommending Nextflow for long-term maintained pipelines over custom Step Functions.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "BAM output from a missing --outSAMtype None flag costs $1,657/month ongoing in S3 Standard storage (7,250 × 10 GB BAMs = 72 TB), making it the highest-impact single configuration error by a wide margin.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "fasterq-dump at 500 MB/s provisioned GP3 throughput reduces FASTQ write time from 68 minutes (default 125 MB/s) to 17 minutes for a 510 GB worst-case sample — a 4× throughput improvement for marginal additional EBS cost.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "AWS SRA S3 bucket (sra-pub-run-odp) requester-pays status should be verified before the production run, and a billing alarm set on S3 request charges, given that the free-access policy is not covered by AWS SLA and could change given 2025 NIH funding environment shifts.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "NCBI SRA S3-direct access configuration achieves a 90× throughput improvement (200–900 MB/s vs. 5 MB/s HTTPS) by adding two lines to ~/.ncbi/user-settings.mkfg baked into the container image — the single highest-impact download optimization.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Batch effects from multi-lab SRA data (technology drift across 15+ years, kit differences, platform differences) are likely larger than biological signal for many tissue-specific genes; DESeq2 design=~1 does not correct this; the atlas metadata must document this limitation prominently as a front-page caveat, not a footnote.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Not all SRR IDs are available in the NCBI S3 mirror; vdb-dump --info check before download allows pre-classification into S3-fast or HTTPS-slow paths, enabling targeted CloudWatch alarms on slow-path download frequency as an early warning for S3 mirror availability changes.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "STAR --genomeLoad LoadAndKeep requires /dev/shm of at least 30 GB; Docker default is 64 MB; the failure mode is silent (anomalously long alignment times or obscure mmap crashes, not a clear error in STAR logs) making it the single most dangerous misconfiguration for STAR-in-Docker workflows.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "fasterq-dump minor version changes have historically broken output format compatibility; pinning to SRA toolkit 3.1.1 and baking it into the container image prevents silent format drift that could affect all samples mid-run.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "GTF annotation version consistency across all 7,250 samples is more important for atlas uniformity than STAR version consistency: using Ensembl r112 for even one tissue while others use r111 produces different gene ID sets, making cross-tissue comparison impossible.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Explicit halt condition on smoke test: 'If NAT Gateway data transfer cost ≠ $0 or BAM files exist in S3, halt and do not proceed to Phase 2' — binary stop criteria prevent the two highest-cost misconfiguration errors from propagating to production.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Critical path identification: the genome index build (7 hours on r6i.8xlarge On-Demand) is the rate-limiting prerequisite for all alignment testing; reserving the instance before starting other Week 1 tasks prevents it from blocking the entire implementation timeline.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Spot vCPU quota must be explicitly pre-raised from the default 1,152 to 800+ dedicated vCPUs before production launch; this quota is per-region, per-instance-family, and AWS approval is not instantaneous — failure to pre-raise is an invisible blocker that silently caps concurrency.",
+      "source": "critical-review"
+    }
+  ],
+  "excludedInsights": []
+}
