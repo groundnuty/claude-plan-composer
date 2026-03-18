@@ -378,6 +378,66 @@ function formatComparisonTables(tables: ComparisonTables): string {
  * @see I9 Definition 5 — disagreement taxonomy and typed resolution
  * @see iCodeReviewer (Peng et al., ASE 2025) §3.2 — determination prompts
  */
+/** Build per-type resolution templates (I15: typedResolution = true) */
+function buildTypedResolutionRules(): string {
+  return `### Resolution Rules by Disagreement Type
+
+For each disagreement, apply the resolution strategy matching its classification. Tag each resolution's \`strategyApplied\` field with the strategy you used: union, synthesis, selection, or adopt.
+
+- **complementary** — Union — include content from all variants. These address different sub-aspects of the dimension. Combine all contributions into a coherent section. Do NOT discard any substantive content. Light editing for flow is acceptable.
+
+- **trade-off** — Argumentative synthesis — present both options with explicit trade-off analysis. For each option: state its strengths and weaknesses. Provide a reasoned recommendation but PRESERVE BOTH alternatives for the reader. The merged plan must acknowledge the trade-off, not hide it.
+
+- **arbitrary** — Selection — pick the more specific, better-evidenced, or more actionable version. Briefly note the alternative was considered and why it was not selected. Do not spend space analyzing both — just pick and move on.
+
+- **uncontested** — Adopt — take the content directly with minimal editing for consistency. No analysis needed. Attribute to source variant.`;
+}
+
+/** Build uniform resolution instruction (I15: typedResolution = false) */
+function buildUniformResolutionRules(): string {
+  return `### Resolution Rules
+
+Resolve each disagreement appropriately based on its nature. For each resolution, explain your reasoning.`;
+}
+
+/** Build the MergeRationale JSON schema example for the judgment prompt */
+function buildRationaleJsonSchema(typed: boolean): string {
+  const resolutionFields = typed
+    ? `      "dimension": "<dimension name>",
+      "topic": "<disagreement topic>",
+      "classification": "complementary | trade-off | arbitrary | uncontested",
+      "resolution": "<what was decided>",
+      "rationale": "<why this resolution>",
+      "strategyApplied": "union | synthesis | selection | adopt"`
+    : `      "dimension": "<dimension name>",
+      "topic": "<disagreement topic>",
+      "classification": "complementary | trade-off | arbitrary | uncontested",
+      "resolution": "<what was decided>",
+      "rationale": "<why this resolution>"`;
+
+  return `\`\`\`json
+{
+  "resolutions": [
+    {
+${resolutionFields}
+    }
+  ],
+  "tradeoffs": [
+    {
+      "description": "<cross-dimension trade-off description>",
+      "dimensionsAffected": ["dimension1", "dimension2"]
+    }
+  ],
+  "retainedInsights": [
+    { "insight": "<the insight>", "source": "<variant name>" }
+  ],
+  "excludedInsights": [
+    { "insight": "<the insight>", "source": "<variant name>", "reason": "<why excluded>" }
+  ]
+}
+\`\`\``;
+}
+
 export function buildJudgmentPrompt(
   comparisonTables: ComparisonTables,
   config: MergeConfig,
@@ -386,6 +446,11 @@ export function buildJudgmentPrompt(
 ): string {
   const formattedTables = formatComparisonTables(comparisonTables);
   const constitutionRules = formatConstitution(config);
+  const typed = config.typedResolution;
+  const resolutionRules = typed
+    ? buildTypedResolutionRules()
+    : buildUniformResolutionRules();
+  const rationaleSchema = buildRationaleJsonSchema(typed);
 
   return `You are ${config.role}. You are the JUDGMENT stage of a two-stage merge process.
 
@@ -399,12 +464,7 @@ ${formattedTables}
 
 For each dimension above, resolve every disagreement using the typed resolution approach (I9 Definition 5):
 
-### Resolution Rules by Disagreement Type
-
-- **complementary** — Merge both contributions. Both positions address different sub-aspects and can coexist in the final plan.
-- **trade-off** — Present both options with explicit trade-off analysis. State what is gained and lost with each choice, then pick the stronger option with justification.
-- **arbitrary** — Pick the more specific or actionable version. No deep analysis needed.
-- **uncontested** — Include the single variant's position directly.
+${resolutionRules}
 
 ### Cross-Dimension Trade-offs
 
@@ -420,7 +480,7 @@ For every unique insight listed in the comparison tables:
 
 Produce a MERGED PLAN that:
 - Uses the strongest variant's approach for each dimension (as identified in the comparison tables)
-- Resolves every disagreement using the typed resolution rules above
+- Resolves every disagreement using the resolution rules above
 - ${config.outputGoal}
 
 ### Phase 2 — CONSTITUTIONAL REVIEW
@@ -446,31 +506,7 @@ Write the merge rationale to this exact file path using the Write tool:
   ${rationaleOutputPath}
 
 The JSON must match this MergeRationale schema:
-\`\`\`json
-{
-  "resolutions": [
-    {
-      "dimension": "<dimension name>",
-      "topic": "<disagreement topic>",
-      "classification": "complementary | trade-off | arbitrary | uncontested",
-      "resolution": "<what was decided>",
-      "rationale": "<why this resolution>"
-    }
-  ],
-  "tradeoffs": [
-    {
-      "description": "<cross-dimension trade-off description>",
-      "dimensionsAffected": ["dimension1", "dimension2"]
-    }
-  ],
-  "retainedInsights": [
-    { "insight": "<the insight>", "source": "<variant name>" }
-  ],
-  "excludedInsights": [
-    { "insight": "<the insight>", "source": "<variant name>", "reason": "<why excluded>" }
-  ]
-}
-\`\`\`
+${rationaleSchema}
 
 After writing both files, output a brief confirmation.`;
 }
