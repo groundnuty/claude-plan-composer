@@ -1,0 +1,205 @@
+[
+  {
+    "task": "DayTrader",
+    "summaries": [
+      {
+        "tag": "c3-vs-c3h",
+        "task": "DayTrader",
+        "leftLabel": "C3",
+        "rightLabel": "C3-holistic",
+        "leftAvg": {
+          "completeness": 5,
+          "actionability": 4.5,
+          "consistency": 4.5,
+          "coverageBreadth": 5,
+          "technicalDepth": 4.5
+        },
+        "rightAvg": {
+          "completeness": 4.5,
+          "actionability": 4.5,
+          "consistency": 4.5,
+          "coverageBreadth": 4.5,
+          "technicalDepth": 4.5
+        },
+        "leftTotal": 23.5,
+        "rightTotal": 22.5,
+        "maxScore": 25,
+        "pref1": "C3",
+        "pref2": "C3-holistic",
+        "positionBias": true,
+        "reasoning1": "Plan A provides superior technical depth with specific calculations, concrete configurations, and detailed implementation guidance while maintaining exceptional completeness across all migration aspects. Both plans are high-quality, but Plan A offers more actionable specificity for implementation teams, particularly in performance analysis, security mitigations, and operational procedures.",
+        "reasoning2": "Plan A provides superior actionability with more specific configuration examples, detailed step-by-step guidance, and comprehensive benchmark definitions that an implementation team could directly follow. While both plans are excellent and comprehensive, Plan A's concrete technical details (specific YAML configs, detailed bottleneck analysis, precise phase gates) make it more immediately executable for a development team."
+      },
+      {
+        "tag": "c0-vs-c3h",
+        "task": "DayTrader",
+        "leftLabel": "C0",
+        "rightLabel": "C3-holistic",
+        "leftAvg": {
+          "completeness": 4.5,
+          "actionability": 4.5,
+          "consistency": 4.5,
+          "coverageBreadth": 4,
+          "technicalDepth": 4
+        },
+        "rightAvg": {
+          "completeness": 5,
+          "actionability": 5,
+          "consistency": 5,
+          "coverageBreadth": 5,
+          "technicalDepth": 5
+        },
+        "leftTotal": 21.5,
+        "rightTotal": 25,
+        "maxScore": 25,
+        "pref1": "C3-holistic",
+        "pref2": "C3-holistic",
+        "positionBias": false,
+        "reasoning1": "Plan B provides superior coverage across all dimensions, particularly excelling in breadth and technical depth. It includes dedicated sections for maintainability and security architecture, explicit trade-off analysis, comprehensive benchmarking requirements, and operational considerations like Conway's Law that Plan A lacks. Plan B also demonstrates greater rigor through features like Architecture Decision Records and a 'constitutional review' ensuring internal consistency.",
+        "reasoning2": "Plan A is significantly more comprehensive and implementation-ready, providing detailed risk analysis (15 vs 10 risks), comprehensive security architecture with OWASP coverage, detailed performance bottleneck analysis, explicit trade-off analysis for major decisions, and more actionable technical configurations. While Plan B is solid, Plan A's depth and breadth make it far superior for actual execution."
+      }
+    ]
+  },
+  {
+    "task": "STAR",
+    "summaries": [
+      {
+        "tag": "c3-vs-c3h",
+        "task": "STAR",
+        "leftLabel": "C3",
+        "rightLabel": "C3-holistic",
+        "leftAvg": {
+          "completeness": 4.5,
+          "actionability": 4.5,
+          "consistency": 5,
+          "coverageBreadth": 5,
+          "technicalDepth": 4.5,
+          "scientificRigor": 5,
+          "scalabilityDesign": 5,
+          "costAwareness": 5,
+          "reproducibility": 5,
+          "riskMitigation": 4.5
+        },
+        "rightAvg": {
+          "completeness": 5,
+          "actionability": 5,
+          "consistency": 5,
+          "coverageBreadth": 5,
+          "technicalDepth": 5,
+          "scientificRigor": 5,
+          "scalabilityDesign": 5,
+          "costAwareness": 5,
+          "reproducibility": 5,
+          "riskMitigation": 5
+        },
+        "leftTotal": 48,
+        "rightTotal": 50,
+        "maxScore": 50,
+        "pref1": "C3",
+        "pref2": "C3-holistic",
+        "positionBias": true,
+        "reasoning1": "Both plans are exceptionally comprehensive and high-quality, covering all critical aspects with remarkable depth and actionability. Plan A gains a slight edge due to its Constitutional Review section that validates the plan against five key principles, slightly more detailed security threat modeling, and marginally more comprehensive pre-run checklists, though the difference is minimal.",
+        "reasoning2": "While both plans demonstrate excellent technical understanding and similar architectural approaches, Plan A is more complete and actionable with comprehensive end-to-end coverage, detailed implementation guidance, and full readability throughout all sections. Plan B appears to have truncation issues that impact its practical usability despite strong technical content."
+      },
+      {
+        "tag": "c0-vs-c3h",
+        "task": "STAR",
+        "leftLabel": "C0",
+        "rightLabel": "C3-holistic",
+        "leftAvg": {
+          "completeness": 4,
+          "actionability": 4,
+          "consistency": 4,
+          "coverageBreadth": 4,
+          "technicalDepth": 4,
+          "scientificRigor": 4,
+          "scalabilityDesign": 4,
+          "costAwareness": 4.5,
+          "reproducibility": 4,
+          "riskMitigation": 4
+        },
+        "rightAvg": {
+          "completeness": 5,
+          "actionability": 5,
+          "consistency": 5,
+          "coverageBreadth": 5,
+          "technicalDepth": 5,
+          "scientificRigor": 5,
+          "scalabilityDesign": 5,
+          "costAwareness": 4.5,
+          "reproducibility": 5,
+          "riskMitigation": 5
+        },
+        "leftTotal": 40.5,
+        "rightTotal": 49.5,
+        "maxScore": 50,
+        "pref1": "C3-holistic",
+        "pref2": "C3-holistic",
+        "positionBias": false,
+        "reasoning1": "Plan B is superior primarily because it identifies critical compatibility issues with existing HPC scripts that would cause pipeline failure (STARsolo vs bulk RNA-seq, missing GTF files), and provides comprehensive security, operational excellence, and risk mitigation strategies. While Plan A is simpler and more cost-effective, Plan B's technical rigor and production-readiness justify the additional complexity and cost.",
+        "reasoning2": "Plan A is significantly more comprehensive and identifies critical correctness issues that Plan B misses, particularly the incompatibility of existing HPC scripts with bulk RNA-seq requirements (single-cell vs bulk STAR modes, missing GTF annotations). Plan A also provides deeper technical detail, more thorough security considerations, and more robust risk mitigation strategies while maintaining excellent actionability throughout."
+      }
+    ]
+  },
+  {
+    "task": "DeepFRI",
+    "summaries": [
+      {
+        "tag": "c3-vs-c3h",
+        "task": "DeepFRI",
+        "leftLabel": "C3",
+        "rightLabel": "C3-holistic",
+        "leftAvg": {
+          "completeness": 5,
+          "actionability": 5,
+          "consistency": 4.5,
+          "coverageBreadth": 4.5,
+          "technicalDepth": 5
+        },
+        "rightAvg": {
+          "completeness": 4.5,
+          "actionability": 5,
+          "consistency": 5,
+          "coverageBreadth": 5,
+          "technicalDepth": 5
+        },
+        "leftTotal": 24,
+        "rightTotal": 24.5,
+        "maxScore": 25,
+        "pref1": "C3-holistic",
+        "pref2": "C3-holistic",
+        "positionBias": false,
+        "reasoning1": "While both plans are exceptionally comprehensive and actionable, Plan B's critical premises audit and risk assessment provide crucial value for real-world implementation. Plan B's upfront questioning of assumptions (like whether structure prediction scales, whether GradCAM is reliable) and explicit counter-arguments demonstrate the kind of critical thinking essential for complex bioinformatics systems, while maintaining the same high technical depth and actionability as Plan A.",
+        "reasoning2": "Both plans are exceptionally comprehensive and technically sophisticated, covering all scalability requirements with similar depth. Plan A edges ahead due to its more systematic organization, extensive 'Critical Premises Audit' section that challenges fundamental assumptions, and more comprehensive documentation of trade-offs through detailed appendices including an Architecture Decision Log and Risk Register. The systematic cross-referencing and slightly more thorough technical specifications make Plan A marginally more actionable for implementation teams."
+      },
+      {
+        "tag": "c0-vs-c3h",
+        "task": "DeepFRI",
+        "leftLabel": "C0",
+        "rightLabel": "C3-holistic",
+        "leftAvg": {
+          "completeness": 4,
+          "actionability": 4.5,
+          "consistency": 4,
+          "coverageBreadth": 3,
+          "technicalDepth": 4
+        },
+        "rightAvg": {
+          "completeness": 5,
+          "actionability": 4.5,
+          "consistency": 5,
+          "coverageBreadth": 5,
+          "technicalDepth": 5
+        },
+        "leftTotal": 19.5,
+        "rightTotal": 24.5,
+        "maxScore": 25,
+        "pref1": "C3-holistic",
+        "pref2": "C3-holistic",
+        "positionBias": false,
+        "reasoning1": "Plan B is superior across all dimensions, particularly due to its critical premises audit that questions whether the project should be built given existing mDeepFRI, comprehensive security considerations for clinical data, and multi-method interpretability approach that addresses known limitations of GradCAM. Plan B demonstrates more mature thinking by building on existing work rather than reinventing, while adding significant value through better validation, calibration, and risk assessment.",
+        "reasoning2": "Plan A provides superior comprehensive coverage including critical security considerations for clinical data, challenges key assumptions (like extending mDeepFRI vs building from scratch), and includes essential scientific validation strategies that Plan B lacks. While Plan B offers excellent immediate technical analysis, Plan A's broader perspective and risk management approach make it more suitable for a production bioinformatics system."
+      }
+    ]
+  }
+]

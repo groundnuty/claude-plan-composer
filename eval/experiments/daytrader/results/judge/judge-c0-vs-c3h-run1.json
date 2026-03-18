@@ -1,0 +1,24 @@
+{
+  "run": 1,
+  "planALabel": "C0",
+  "planBLabel": "C3-holistic",
+  "response": {
+    "planA": {
+      "completeness": 5,
+      "actionability": 5,
+      "consistency": 5,
+      "coverageBreadth": 4,
+      "technicalDepth": 4
+    },
+    "planB": {
+      "completeness": 5,
+      "actionability": 5,
+      "consistency": 5,
+      "coverageBreadth": 5,
+      "technicalDepth": 5
+    },
+    "overallPreference": "B",
+    "reasoning": "Plan B provides superior coverage across all dimensions, particularly excelling in breadth and technical depth. It includes dedicated sections for maintainability and security architecture, explicit trade-off analysis, comprehensive benchmarking requirements, and operational considerations like Conway's Law that Plan A lacks. Plan B also demonstrates greater rigor through features like Architecture Decision Records and a 'constitutional review' ensuring internal consistency."
+  },
+  "rawText": "```json\n{\n  \"planA\": {\n    \"completeness\": 5,\n    \"actionability\": 5,\n    \"consistency\": 5,\n    \"coverageBreadth\": 4,\n    \"technicalDepth\": 4\n  },\n  \"planB\": {\n    \"completeness\": 5,\n    \"actionability\": 5,\n    \"consistency\": 5,\n    \"coverageBreadth\": 5,\n    \"technicalDepth\": 5\n  },\n  \"overallPreference\": \"B\",\n  \"reasoning\": \"Plan B provides superior coverage across all dimensions, particularly excelling in breadth and technical depth. It includes dedicated sections for maintainability and security architecture, explicit trade-off analysis, comprehensive benchmarking requirements, and operational considerations like Conway's Law that Plan A lacks. Plan B also demonstrates greater rigor through features like Architecture Decision Records and a 'constitutional review' ensuring internal consistency.\"\n}\n```"
+}

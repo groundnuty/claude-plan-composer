@@ -1,0 +1,24 @@
+{
+  "run": 2,
+  "planALabel": "C3-holistic",
+  "planBLabel": "C0",
+  "response": {
+    "planA": {
+      "completeness": 5,
+      "actionability": 5,
+      "consistency": 5,
+      "coverageBreadth": 5,
+      "technicalDepth": 5
+    },
+    "planB": {
+      "completeness": 4,
+      "actionability": 4,
+      "consistency": 4,
+      "coverageBreadth": 4,
+      "technicalDepth": 4
+    },
+    "overallPreference": "A",
+    "reasoning": "Plan A is significantly more comprehensive and implementation-ready, providing detailed risk analysis (15 vs 10 risks), comprehensive security architecture with OWASP coverage, detailed performance bottleneck analysis, explicit trade-off analysis for major decisions, and more actionable technical configurations. While Plan B is solid, Plan A's depth and breadth make it far superior for actual execution."
+  },
+  "rawText": "```json\n{\n  \"planA\": {\n    \"completeness\": 5,\n    \"actionability\": 5,\n    \"consistency\": 5,\n    \"coverageBreadth\": 5,\n    \"technicalDepth\": 5\n  },\n  \"planB\": {\n    \"completeness\": 4,\n    \"actionability\": 4,\n    \"consistency\": 4,\n    \"coverageBreadth\": 4,\n    \"technicalDepth\": 4\n  },\n  \"overallPreference\": \"A\",\n  \"reasoning\": \"Plan A is significantly more comprehensive and implementation-ready, providing detailed risk analysis (15 vs 10 risks), comprehensive security architecture with OWASP coverage, detailed performance bottleneck analysis, explicit trade-off analysis for major decisions, and more actionable technical configurations. While Plan B is solid, Plan A's depth and breadth make it far superior for actual execution.\"\n}\n```"
+}
