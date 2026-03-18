@@ -1,0 +1,8 @@
+model: sonnet
+max_turns: 80
+timeout_ms: 600000
+prompt: eval/experiments/star-pipeline/prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+variants:
+  - name: baseline
+    guidance: ""
