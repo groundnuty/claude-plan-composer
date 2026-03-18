@@ -1,0 +1,211 @@
+{
+  "scores": [
+    {
+      "dimension": "Architecture and Scalability",
+      "pass": true,
+      "critique": "Provides a comprehensive 6-stage tiered pipeline with explicit hardware tiers (laptop, workstation, HPC) and quantified throughput targets. Strong on modular separation and data flow, though less emphasis on internal modularity compared to maintainability plan. | Strongest plan on modularity; introduces 4-layer architecture (Integration → Application → Domain → Infrastructure) with strict downward-only dependencies. `StructureResult` dataclass as interface contract is a key design decision that enables independent testing and replacement. Explicitly addresses coupling risks. | Clear tiered structure strategy (DB lookup → CNN → ESMFold) with explicit trust levels per tier. Detailed hardware configurations with performance targets per tier. Scalability ceiling analysis identifies failure modes (500K+ proteins, FoldComp I/O, contact map padding for long proteins). Less emphasis on internal modular architecture than maintainability plan. | Proposes extending existing mDeepFRI rather than reimplementing; this is pragmatic and acknowledges prior art. Introduces confidence tiers A–E based on evidence quality (PDB > AlphaFold > ESMFold > CNN). Challenges de-novo structure necessity assumption. However, architecture is less formally specified than other plans; emphasis is on questioning rather than detailed design."
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "pass": true,
+      "critique": "Covers ONNX conversion, dynamic batching with length bucketing, checkpoint/resume, and parallel worker patterns. Addresses GPU/CPU auto-detection and model persistence, though quantization is mentioned but not deeply specified. | Covers ONNX, batching, checkpoint/resume, and GPU support, but less detailed on quantization and specific bottleneck analysis compared to performance plan. Focuses optimization on maintainability tradeoffs rather than absolute throughput. | Strongest plan on optimization specifics. Details ONNX quantization (INT8, dynamic), length-bucketed batching with concrete batch sizes by bucket, model persistence strategy, parallelism across preprocessing and inference workers. Quantifies bottlenecks (FoldComp decompression: 780s serial → parallel optimization), identifies missing benchmarks (structure coverage empirics, CNN vs GCN on novel proteins). | Identifies actual bottlenecks from code analysis (TensorFlow eager execution, BioPython contact map extraction, no inter-protein batching). Proposes ONNX with INT8 quantization. Quantifies risk: laptop throughput is 200–1000 proteins/hour, meaning 200K requires 200+ hours (unacceptable for advertised laptop use). Honest about failure modes."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "pass": true,
+      "critique": "Clear installation path, progressive disclosure of advanced options, dry-run mode, and EggNOG-mapper compatible output. Strong on user guidance and error messaging; documentation of resource requirements per tier is actionable. | Thoughtful CLI design with 3-tier config precedence (CLI > env > file). Auto-detection of hardware and sensible defaults. Output schema is well-specified. Strong on documentation of config and flag semantics. | Installation via pip/conda/Docker specified. First-run setup interactive. Core CLI with mode/ontology/threshold flags. Progress reporting via tqdm. Output TSV with confidence calibration (calibrated probabilities, not raw sigmoid). HTML report with structure viewer and saliency heatmaps is user-friendly addition. | CLI design with install/setup/annotate commands. Confidence tiers A–E reported in TSV output. TSV format compatible with EggNOG-mapper. However, plan emphasizes that CLI design alone does not solve the adoption barrier: scientific trust in neural networks vs. traditional orthology-based methods is the real constraint."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "pass": true,
+      "critique": "Comprehensive testing strategy including unit tests per stage, integration tests on fixtures, CAFA benchmark validation, calibration analysis (ECE), reproducibility tests, and performance regression gates. Specific metrics (Fmax, AUPR, Smin) provided. | Unit tests organized by module with mocked dependencies. Integration tests on 100-protein fixtures. Includes biological validation (SwissProt benchmark) and calibration analysis. Less detailed on specific metrics than security plan. | Includes unit tests, integration tests, CAFA5 holdout benchmark with F1_max metrics, UHGP-specific validation on SwissProt subset with concordance to eggNOG (target 70%), performance regression tests with 20% threshold. However, emphasizes gaps: novel protein validation is inherently limited (no ground truth), novel protein clustering strategy is proposed but not deeply specified. | Proposes unit tests, integration tests, CAFA5 validation, UHGP concordance with eggNOG. Explicitly highlights the validation gap: novel proteins (40% of UHGP) cannot be validated against ground truth; proposes wet-lab follow-up as necessary. More honest about validation limits than other plans."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "pass": true,
+      "critique": "Covers Snakemake/Nextflow modules, EggNOG integration, CWL, and PPI extension architecture. However, integration modules are mentioned at high level without detailed implementation specifications or concrete code examples. | Strongest plan on this dimension. Explicitly designs `StructureProvider` and `OutputWriter` protocols for pluggability. Model registry architecture enables future backend swaps. Clear extension points documented for PPI feature addition without breaking existing modules. | Covers Nextflow DSL-2 module, Snakemake wrapper, EggNOG-mapper integration (merge script), HUMAnN integration discussion, CWL tool. PPI extension architecture described (block matrix contact maps, multi-protein graph). Less emphasis on protocol-based pluggability compared to maintainability plan. | Covers Snakemake/Nextflow modules, CWL, EggNOG integration, and plugin architecture with model registry. Section 8.1 addresses PPI extension via pluggable graph builder. However, less detailed on concrete protocol definitions compared to maintainability plan."
+    }
+  ],
+  "summary": "All four plans converge on core technical decisions (ONNX inference, MMseqs2+FoldComp structure retrieval, tiered CNN/GCN fallback, Snakemake/Nextflow integration, confidence stratification) but diverge meaningfully in emphasis: security plan prioritizes data integrity and clinical-grade handling; maintainability plan prioritizes modular architecture and extensibility protocols; performance plan prioritizes throughput optimization and bottleneck analysis; critical-review plan prioritizes honest assumption-checking and identifies validation gaps. The security and maintainability plans are strongest on actionable architecture (layered design, interface contracts); the performance plan excels on optimization specifics (quantization, batching, bottleneck analysis); the critical-review plan is most candid about scientific limitations (novel protein validation, GradCAM misleadingness, adoption barriers). All plans inadequately address wet-lab validation protocols for the 30–40% of UHGP proteins with no structural homolog and no existing functional annotation—these are simultaneously the most scientifically interesting and hardest to validate. A production system would need to synthesize elements from all four plans: the modularity of maintainability, the optimization of performance, the security consciousness of security, and the critical honesty of critical-review.",
+  "planScores": [
+    {
+      "variantName": "security",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Provides a comprehensive 6-stage tiered pipeline with explicit hardware tiers (laptop, workstation, HPC) and quantified throughput targets. Strong on modular separation and data flow, though less emphasis on internal modularity compared to maintainability plan."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "Covers ONNX conversion, dynamic batching with length bucketing, checkpoint/resume, and parallel worker patterns. Addresses GPU/CPU auto-detection and model persistence, though quantization is mentioned but not deeply specified."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Clear installation path, progressive disclosure of advanced options, dry-run mode, and EggNOG-mapper compatible output. Strong on user guidance and error messaging; documentation of resource requirements per tier is actionable."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Comprehensive testing strategy including unit tests per stage, integration tests on fixtures, CAFA benchmark validation, calibration analysis (ECE), reproducibility tests, and performance regression gates. Specific metrics (Fmax, AUPR, Smin) provided."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "Covers Snakemake/Nextflow modules, EggNOG integration, CWL, and PPI extension architecture. However, integration modules are mentioned at high level without detailed implementation specifications or concrete code examples."
+        }
+      ]
+    },
+    {
+      "variantName": "maintainability",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Strongest plan on modularity; introduces 4-layer architecture (Integration → Application → Domain → Infrastructure) with strict downward-only dependencies. `StructureResult` dataclass as interface contract is a key design decision that enables independent testing and replacement. Explicitly addresses coupling risks."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "Covers ONNX, batching, checkpoint/resume, and GPU support, but less detailed on quantization and specific bottleneck analysis compared to performance plan. Focuses optimization on maintainability tradeoffs rather than absolute throughput."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Thoughtful CLI design with 3-tier config precedence (CLI > env > file). Auto-detection of hardware and sensible defaults. Output schema is well-specified. Strong on documentation of config and flag semantics."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Unit tests organized by module with mocked dependencies. Integration tests on 100-protein fixtures. Includes biological validation (SwissProt benchmark) and calibration analysis. Less detailed on specific metrics than security plan."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "Strongest plan on this dimension. Explicitly designs `StructureProvider` and `OutputWriter` protocols for pluggability. Model registry architecture enables future backend swaps. Clear extension points documented for PPI feature addition without breaking existing modules."
+        }
+      ]
+    },
+    {
+      "variantName": "performance",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Clear tiered structure strategy (DB lookup → CNN → ESMFold) with explicit trust levels per tier. Detailed hardware configurations with performance targets per tier. Scalability ceiling analysis identifies failure modes (500K+ proteins, FoldComp I/O, contact map padding for long proteins). Less emphasis on internal modular architecture than maintainability plan."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "Strongest plan on optimization specifics. Details ONNX quantization (INT8, dynamic), length-bucketed batching with concrete batch sizes by bucket, model persistence strategy, parallelism across preprocessing and inference workers. Quantifies bottlenecks (FoldComp decompression: 780s serial → parallel optimization), identifies missing benchmarks (structure coverage empirics, CNN vs GCN on novel proteins)."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Installation via pip/conda/Docker specified. First-run setup interactive. Core CLI with mode/ontology/threshold flags. Progress reporting via tqdm. Output TSV with confidence calibration (calibrated probabilities, not raw sigmoid). HTML report with structure viewer and saliency heatmaps is user-friendly addition."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Includes unit tests, integration tests, CAFA5 holdout benchmark with F1_max metrics, UHGP-specific validation on SwissProt subset with concordance to eggNOG (target 70%), performance regression tests with 20% threshold. However, emphasizes gaps: novel protein validation is inherently limited (no ground truth), novel protein clustering strategy is proposed but not deeply specified."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "Covers Nextflow DSL-2 module, Snakemake wrapper, EggNOG-mapper integration (merge script), HUMAnN integration discussion, CWL tool. PPI extension architecture described (block matrix contact maps, multi-protein graph). Less emphasis on protocol-based pluggability compared to maintainability plan."
+        }
+      ]
+    },
+    {
+      "variantName": "critical-review",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Proposes extending existing mDeepFRI rather than reimplementing; this is pragmatic and acknowledges prior art. Introduces confidence tiers A–E based on evidence quality (PDB > AlphaFold > ESMFold > CNN). Challenges de-novo structure necessity assumption. However, architecture is less formally specified than other plans; emphasis is on questioning rather than detailed design."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "Identifies actual bottlenecks from code analysis (TensorFlow eager execution, BioPython contact map extraction, no inter-protein batching). Proposes ONNX with INT8 quantization. Quantifies risk: laptop throughput is 200–1000 proteins/hour, meaning 200K requires 200+ hours (unacceptable for advertised laptop use). Honest about failure modes."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "CLI design with install/setup/annotate commands. Confidence tiers A–E reported in TSV output. TSV format compatible with EggNOG-mapper. However, plan emphasizes that CLI design alone does not solve the adoption barrier: scientific trust in neural networks vs. traditional orthology-based methods is the real constraint."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Proposes unit tests, integration tests, CAFA5 validation, UHGP concordance with eggNOG. Explicitly highlights the validation gap: novel proteins (40% of UHGP) cannot be validated against ground truth; proposes wet-lab follow-up as necessary. More honest about validation limits than other plans."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "Covers Snakemake/Nextflow modules, CWL, EggNOG integration, and plugin architecture with model registry. Section 8.1 addresses PPI extension via pluggable graph builder. However, less detailed on concrete protocol definitions compared to maintainability plan."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Testing and Validation",
+      "description": "All plans mention wet-lab validation for novel protein predictions but none specify a concrete protocol, timeline, or partnership model. Novel proteins (30–40% of UHGP) are the scientifically most interesting targets yet the hardest to validate; all plans inadequately address this foundational gap."
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "description": "No plan addresses data provenance, audit logging, or reproducibility at the 200K-protein scale for regulatory compliance (clinical microbiome). Security plan mentions this briefly but no plan provides a detailed audit trail design or integration with laboratory information systems."
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "description": "All plans focus on scaling DeepFRI (the chosen model) but none compare against simpler baselines: CNN-only (10× faster, competitive for novel proteins per literature), or lightweight rule-based systems (InterPro/Pfam). Cost-benefit analysis of structure retrieval vs. sequence-only is missing."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "description": "None of the plans provide a comparative visualization interface or side-by-side annotation comparison (DeepFRI vs. EggNOG-mapper on same proteins). This is a key usability feature for biologists to understand when DeepFRI adds value."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "description": "All plans discuss PPI extension conceptually but none deeply specify the data schema (single-protein contact map → multi-protein interaction graph), the retraining data required, or the timeline/complexity tradeoffs. This is positioned as a future extension without sufficient architectural preparation."
+    }
+  ],
+  "convergence": 0.68,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "security",
+        "b": "maintainability",
+        "similarity": 0.07407407407407407
+      },
+      {
+        "a": "security",
+        "b": "performance",
+        "similarity": 0.03333333333333333
+      },
+      {
+        "a": "security",
+        "b": "critical-review",
+        "similarity": 0.03333333333333333
+      },
+      {
+        "a": "maintainability",
+        "b": "performance",
+        "similarity": 0.034482758620689655
+      },
+      {
+        "a": "maintainability",
+        "b": "critical-review",
+        "similarity": 0.15384615384615385
+      },
+      {
+        "a": "performance",
+        "b": "critical-review",
+        "similarity": 0
+      }
+    ],
+    "mean": 0.05484494220126404,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "resolutions": [
+    {
+      "dimension": "Architecture and Scalability",
+      "topic": "Sequence identity threshold for contact map transfer",
+      "classification": "trade-off",
+      "resolution": "Graduated thresholds: PDB ≥30% identity + ≥70% coverage, AlphaFold DB ≥25% + ≥70%, ESMFold Atlas ≥20% + ≥70%; TM-score >0.5 as mandatory secondary gate for all structure-based tiers.",
+      "rationale": "Performance's graduated thresholds maximize structure coverage across progressively larger precomputed databases. Critical-review's TM-score >0.5 secondary gate addresses the reliability concern at lower identity: sequence identity alone is insufficient at 25-30% because insertions/deletions and structural rearrangements can produce valid sequence alignments but geometrically mismatched contact maps. The combination gives both coverage and quality assurance. Security's fixed 30% threshold for all databases was more conservative than needed for AFDB and ESMFold Atlas; maintainability's flat 25% threshold missed the quality differentiation between databases."
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "topic": "Contact map storage strategy",
+      "classification": "trade-off",
+      "resolution": "Contact maps are ephemeral: generated or transferred in memory, consumed by inference, then discarded. FoldComp databases persist as structure sources. Optional in-process LRU cache (default 1000 entries ≈ 300 MB) for recently accessed maps.",
+      "rationale": "Performance's ephemeral approach avoids the 60-72 GB persistent contact map store that would accumulate from 200K proteins, and is the only approach that scales gracefully beyond 200K toward the true problem scale of 170M proteins. Security's 3 GB NPZ store and maintainability's 12-20 GB content-addressed cache both become unmanageable at 170M proteins. The LRU cache provides I/O efficiency for repeated queries without committing to full materialization. Cross-dimension trade-off: this choice increases CPU time for re-decompression on multi-pass runs but eliminates disk I/O as a bottleneck and makes the architecture scale-correct."
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "topic": "Whether to rebuild or extend mDeepFRI",
+      "classification": "trade-off",
+      "resolution": "Build a new pipeline that uses mDeepFRI as a library for validated components, extending it for the six identified gaps: lower identity thresholds, Snakemake/Nextflow workflow modules, biological context enrichment, PPI extension point, UHGP-specific benchmarking, and parallel ONNX inference. The build vs. extend decision is deferred to the pilot phase with explicit criteria.",
+      "rationale": "Critical-review correctly identifies that rebuilding without differentiating reasons is engineering waste. The six gaps are real and justify building beyond mDeepFRI, but the decision should be formalized through the pilot study before committing resources. The three-scenario decision framework provides a principled approach rather than defaulting to full rebuild."
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "topic": "EggNOG-mapper pre-filter as architectural stage",
+      "classification": "uncontested",
+      "resolution": "Include as optional Stage 0 pre-filter via --skip-eggnog flag. Only unannotated or low-confidence EggNOG proteins proceed to DeepFRI, reducing DeepFRI workload to ~30%.",
+      "rationale": "Critical-review is the only variant to propose this, but the scientific rationale is sound: EggNOG-mapper covers proteins with sufficient sequence similarity to annotated orthologs at substantially lower cost than DeepFRI's GCN inference. Running DeepFRI on proteins that EggNOG-mapper already handles confidently wastes compute without scientific gain. Made optional (not mandatory) because some use cases require DeepFRI annotations independent of orthology-based methods, and the pilot may reveal that EggNOG coverage of UHGP is lower than expected."
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "topic": "ESM-2 as contact map source vs. structure predictor",
+      "classification": "complementary",
+      "resolution": "Include both pathways as distinct pipeline tiers: ESMFold Atlas as Tier 2 database lookup for structure-based contact maps, AND ESM-2 attention maps (36-layer 3B model with APC correction) as Tier 4 pseudo-contact maps for proteins absent from all precomputed databases, before the CNN fallback.",
+      "rationale": "The two uses of ESM-2 are complementary rather than competing. ESMFold Atlas (performance/maintainability approach) is the better quality source when a structural homolog exists in the pre-computed database. ESM-2 attention maps (security's insight) fill the gap for the ~20-25% of UHGP proteins that will fall through all database tiers but for which the attention pseudo-contact maps provide substantially better GCN input than the CNN sequence-only fallback. The tiered architecture naturally accommodates both."
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "topic": "ESM-2 sequence embeddings as model input",
+      "classification": "trade-off",
+      "resolution": "Provision the architecture for optional ESM-2 sequence embeddings (480/1280-dim) as a pluggable SequenceFeaturizer replacing the 26-dim one-hot encoding. Default remains one-hot for backward compatibility and zero additional dependencies. ESM-2 embedding support available in the [esm2] extra.",
+      "rationale": "Performance makes a credible case that replacing one-hot with ESM-2 embeddings improves annotation quality, and the one-time preprocessing approach (~28 GPU-hours for 200K proteins) makes inference-time cost negligible. Maintainability's plugin interface design makes this an additive enhancement rather than a breaking change. Critical-review's objection (retain one-hot) is addressed by making it opt-in. Cross-dimension trade-off: enabling ESM-2 embeddings requires model retraining or projection adapter, increasing implementation complexity in Phase 6."
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "topic": "TensorRT compilation",
+      "classification": "complementary",
+      "resolution": "Include TensorRT as an optional advanced GPU optimization (--tensorrt flag), providing an additional 2-3× speedup on NVIDIA V100/A100 for fixed batch size configurations.",
+      "rationale": "Security identifies TensorRT as a first-class optimization; performance corroborates the speedup claim. The constraint of requiring fixed batch sizes (and pre-compiled engine caching per batch-size/sequence-length configuration) makes it an advanced option rather than a default. Maintainability and critical-review's silence on TensorRT reflects that it is not essential for correctness or usability — only for maximum throughput on specific hardware."
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "topic": "INT8 quantization approach",
+      "classification": "complementary",
+      "resolution": "Include INT8 post-training quantization with a mandatory validation gate: ≤1% AU-PRC and Fmax degradation per ontology, calibrated on UHGP proteins (not PDB test sets), measured independently per ontology. Disabled by default; enabled at model export time.",
+      "rationale": "Maintainability's explicit ≤1% AU-PRC acceptance criterion and performance's ≤2% Fmax claim are combined as dual acceptance thresholds. Critical-review's warning that PDB-calibrated INT8 may not transfer to gut microbiome proteins is directly addressed by requiring UHGP-specific calibration and per-ontology validation. The validation gate prevents a quantized model from being released without domain-appropriate accuracy evidence."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "topic": "CLI framework choice",
+      "classification": "arbitrary",
+      "resolution": "Click.",
+      "rationale": "Both security and maintainability selected Click. It is well-established in the bioinformatics tooling ecosystem and has broader community familiarity than Typer. The auto-help-from-type-hints convenience of Typer does not outweigh the ecosystem consistency benefit. Two-to-one vote among the variants that expressed a preference."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "topic": "Laptop feasibility claims for 200K proteins",
+      "classification": "trade-off",
+      "resolution": "Laptop is supported with honest runtime estimates (7-18 hours depending on structure tier mix). When CPU-only mode is detected with input >10K proteins, the tool displays an explicit warning with estimated runtime, suggests --sample 1000 for testing, and requires confirmation to proceed. No hard limit is enforced.",
+      "rationale": "Critical-review's position that laptop is impractical for 200K proteins is scientifically sound, but a hard --max-proteins 10000 enforcement is paternalistic for power users running overnight batch jobs. The honest-warning approach from critical-review is adopted without the hard limit: the tool informs rather than blocks. Security and maintainability's 7-9 hour estimates are plausible for fast machines with high AFDB/ESMFold coverage; the wider 7-18 hour range in the merged plan reflects the tier-mix dependency. Cross-dimension trade-off: supporting laptop mode increases testing matrix complexity."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "topic": "Evidence summary column in TSV output",
+      "classification": "complementary",
+      "resolution": "Include both: separate structured columns (structure_source, seq_id_to_template, tm_score_to_template, plddt, tier, branch) for programmatic access, plus a consolidated evidence_summary column for human-readable biologist-friendly interpretation.",
+      "rationale": "The separate columns serve downstream scripts and statistical analyses; the evidence_summary column serves the biologist reviewing individual annotations. They are complementary rather than competing: structured columns for machines, summary column for humans. Maintainability's design for the evidence_summary is adopted verbatim; critical-review's transparency columns (branch, structure_source, seq_id_to_template) become the structured columns."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "topic": "Database download profile tiers",
+      "classification": "complementary",
+      "resolution": "Include minimal (~85 GB) and full (~315 GB) named profiles plus selective per-database download (--databases alphafold pdb esmfold_atlas) with SHA-256 checksum verification.",
+      "rationale": "Performance's named profile tiers serve users who need to understand the coverage implications before committing disk space. Critical-review's selective download and SHA-256 checksum requirements address HPC environments where specific databases may already be present and data integrity is required for reproducibility. All three features are additive and serve different but valid user needs."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "topic": "Pre-implementation validation pilot",
+      "classification": "uncontested",
+      "resolution": "Include formal 2-week 1K-protein pilot (Phase 0) before full implementation with explicit decision criteria for each build/extend/drop scenario.",
+      "rationale": "Critical-review is the only variant to propose an explicit pre-implementation pilot, but it is the correct engineering decision for a project with significant technical unknowns: UHGP-specific structure hit rates are unpublished, contact map transfer fidelity at 25-30% identity has not been measured on gut microbiome proteins, and the marginal value of DeepFRI over EggNOG for UHGP is unvalidated. Committing 10 weeks of full implementation without these data points risks building the wrong architecture. The pilot's explicit decision criteria prevent it from being treated as a rubber-stamp exercise."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "topic": "Snapshot and regression testing approach",
+      "classification": "complementary",
+      "resolution": "Use both: 10-protein snapshot test failing if any score changes by >0.01 (guards accidental model changes) AND Spearman correlation >0.95 against original DeepFRI for round-trip validation (guards pipeline refactoring regressions).",
+      "rationale": "The snapshot test catches unintended model or preprocessing changes with high precision (per-protein, per-GO-term). The round-trip correlation test catches systematic biases introduced by the ONNX conversion or batching changes. They test complementary failure modes and together provide more complete regression coverage than either alone."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "topic": "Explicit missing benchmarks documentation",
+      "classification": "complementary",
+      "resolution": "Include a dedicated 'Missing Benchmarks' section listing 6 specific unknowns that must be measured on UHGP data before accuracy claims can be made.",
+      "rationale": "Performance's insight that specific benchmarks are absent and must be established is genuinely novel — no other variant acknowledges this explicitly. Documenting known unknowns prevents premature accuracy claims in papers or documentation, and provides a clear checklist for Phase 5 validation work. Critical-review's risk register covers similar ground but frames it as architectural risk rather than measurement obligation."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "topic": "GradCAM interpretability validation",
+      "classification": "complementary",
+      "resolution": "Validate GradCAM against known active sites from the Catalytic Site Atlas and UniProt functional annotations. Report recall@20 for annotated functional residues. Use TF model for saliency, ONNX for inference. Document that adversarial saliency concern (arXiv:2512.00642) has been evaluated.",
+      "rationale": "Critical-review's citation of the adversarial GradCAM study and maintainability's functional site cross-reference approach are complementary: the adversarial concern motivates rigorous validation, and the cross-reference methodology provides the concrete validation procedure. Security's shape/range check alone is insufficient for biological interpretability claims. The TF-for-saliency / ONNX-for-inference split is the cleanest architectural resolution given ONNX Runtime's lack of native gradient support."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "topic": "PPI extension design approach",
+      "classification": "complementary",
+      "resolution": "Include ProteinGraph and ProteinComplexGraph dataclasses and the named tensor dict input interface as architectural provisions. Defer actual PPI training, implementation, and biological validation to v2.",
+      "rationale": "Performance's dataclass design and maintainability's named tensor dict interface are both architectural provisions (zero implementation cost in v1) rather than operational features. Critical-review correctly argues that PPI implementation without interaction training data and separate validation is out of scope for v1. Including the architectural provisions ensures the v1 design does not paint itself into a corner, while deferring the complexity of PPI training data and validation to a separate project phase."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "topic": "Scope of downstream tool integrations",
+      "classification": "complementary",
+      "resolution": "Primary integration: EggNOG-mapper with specific join scripts and EggNOG-compatible column ordering. Secondary: HUMAnN3, Prokka/Bakta GFF3 with example scripts. Standard TSV format ensures MEGAN6, Anvio, topGO, clusterProfiler compatibility without tool-specific adapters.",
+      "rationale": "Performance's broad integration list and security's specific join scripts are complementary. EggNOG-mapper is the most important integration because it is both a pre-filter upstream and a comparison benchmark downstream. Standard TSV with EggNOG-compatible columns handles the broader ecosystem without requiring tool-specific implementation."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "topic": "Explicit scope limitations",
+      "classification": "uncontested",
+      "resolution": "Include an explicit 'What NOT to Build in v1' table with rationale for each exclusion: no web API, no training pipeline, no all-protein ESMFold, no PPI in v1, no automatic database updates.",
+      "rationale": "Critical-review is the only variant to provide this, but explicit scope limitations are engineering best practice for projects with broad potential scope. Without an explicit exclusion list, each of these items is likely to be requested as a 'quick addition' during implementation. Documenting the rationale for exclusion provides a reference for scope discussions and prevents the v1 scope from expanding to cover functionality that is not warranted by validated user demand."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "topic": "HPC cluster job array support",
+      "classification": "complementary",
+      "resolution": "Include explicit split/annotate/merge CLI subcommands for SLURM job array submission plus Snakemake split/gather logic. Both serve the same HPC parallelism need through different workflow orchestration conventions.",
+      "rationale": "Performance's split/annotate/merge CLI design enables embarrassingly parallel HPC execution without requiring Snakemake or Nextflow — useful for users who submit raw SLURM scripts. Maintainability's Snakemake split/gather module serves users in Snakemake-based pipelines. Both are implementation-light CLI extensions that materially improve HPC usability. Nextflow handles sharding at the workflow level without needing split/merge CLI commands."
+    }
+  ],
+  "tradeoffs": [
+    {
+      "description": "Ephemeral contact maps (Architecture) reduce disk usage and improve scalability to 170M proteins, but increase CPU time for re-decompression on multi-pass runs (ML Pipeline) and require the LRU cache to be tuned per workload.",
+      "dimensionsAffected": ["Architecture and Scalability", "ML Pipeline Optimization"]
+    },
+    {
+      "description": "ESM-2 embedding plugin (ML Pipeline) requires model retraining or a projection adapter, increasing Phase 6 implementation complexity (Testing and Validation) and adding an additional biological validation requirement before the enhanced model can be deployed.",
+      "dimensionsAffected": ["ML Pipeline Optimization", "Testing and Validation"]
+    },
+    {
+      "description": "Supporting laptop/CPU-only mode (Usability) as a first-class target increases the testing matrix and documentation burden (Testing and Validation) compared to GPU-only targeting.",
+      "dimensionsAffected": ["Usability and Packaging", "Testing and Validation"]
+    },
+    {
+      "description": "INT8 quantization gate requiring UHGP-specific calibration (ML Pipeline) means INT8 cannot be enabled until Phase 5 validation is complete, delaying its availability as a CPU speed optimization for early adopters (Usability).",
+      "dimensionsAffected": ["ML Pipeline Optimization", "Usability and Packaging"]
+    },
+    {
+      "description": "Mandatory pre-implementation pilot (Testing and Validation) delays the Phase 1 implementation start by two weeks but reduces the risk of building the wrong architecture at scale (Architecture).",
+      "dimensionsAffected": ["Testing and Validation", "Architecture and Scalability"]
+    },
+    {
+      "description": "TM-score secondary gate (Architecture) requires computing structural alignments for all candidate templates, adding compute and complexity to the structure acquisition stage (ML Pipeline), but prevents geometrically mismatched contact map transfers.",
+      "dimensionsAffected": ["Architecture and Scalability", "ML Pipeline Optimization"]
+    },
+    {
+      "description": "EggNOG-mapper as optional Stage 0 (Architecture) means the tool has a soft dependency on EggNOG-mapper installation when --skip-eggnog is not set, complicating the Bioconda packaging and Docker image design (Usability).",
+      "dimensionsAffected": ["Architecture and Scalability", "Usability and Packaging"]
+    }
+  ],
+  "retainedInsights": [
+    {
+      "insight": "ESM-2 attention maps (36-layer 3B model with APC correction) can serve as pseudo-contact maps directly, requiring no 3D coordinate prediction and running in ~0.1s per protein on GPU. This provides an intermediate accuracy tier between expensive on-demand ESMFold and low-accuracy CNN-only fallback.",
+      "source": "security"
+    },
+    {
+      "insight": "run_manifest.json in the output directory containing model checksums, tier distribution statistics, input FASTA SHA-256, full invocation command, and database versions supports institutional audit requirements and scientific reproducibility.",
+      "source": "security"
+    },
+    {
+      "insight": "UHGP cluster annotation transfer: if a cluster representative protein is annotated, all cluster members can receive the same GO terms at a configurable reduced confidence factor (default: score × 0.7), multiplying annotation coverage without additional inference cost.",
+      "source": "security"
+    },
+    {
+      "insight": "BatchedPredictor is explicitly stateless — it holds model weights but has no mutable state (self.Y_hat, self.prot2goterms, self.data) between calls. All pipeline state moves to the orchestrator and is written to disk incrementally, making the predictor independently testable, safely parallelizable, and trivially restartable.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Peak memory formula for batched inference: batch_size × max_seq_len² × 4 bytes (contact maps) + batch_size × max_seq_len × 26 × 4 bytes (sequences) + ~500 MB model weights. Example: batch=32, max_len=512 → ~270 MB peak RAM.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "EggNOG-mapper compatibility validation test: a mock downstream EggNOG processing script that reads EggNOG format works unchanged on deepfri-scale output, ensuring backward-compatible column ordering.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "CachedResolver as a Decorator wrapping any StructureResolver adds disk-backed LRU caching to any structure source without modifying that source's implementation, enabling composition-over-inheritance extensibility.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Evidence summary column consolidating all evidence types (score, calibrated confidence, structure source pLDDT, saliency motif residues) in a single TSV field so biologists can judge follow-up worthiness without reading documentation.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Contact maps should be treated as ephemeral (transient), streamed through memory and discarded after inference, rather than accumulated as a persistent store. This is the only approach that scales toward 170M proteins.",
+      "source": "performance"
+    },
+    {
+      "insight": "ESM-2 embedding generation for 200K proteins is a one-time offline preprocessing step (~28 GPU-hours on A100 for the 3B model) that replaces the 26-dim one-hot encoding without changing inference-time architecture.",
+      "source": "performance"
+    },
+    {
+      "insight": "Mean pooling instead of sum pooling for multi-domain proteins prevents length-bias in the fixed protein representation. SumPooling is dominated by protein length for long multi-domain proteins, collapsing domain-specific functional signals.",
+      "source": "performance"
+    },
+    {
+      "insight": "Dedicated 'Missing Benchmarks' section acknowledging 6 specific unknowns (UHGP hit rate, per-ontology throughput at UHGP length distribution, INT8 Fmax on UHGP, contact map transfer fidelity at 25-30% identity, ESM-2 pseudo-contact map quality, GradCAM active site recall) that must be measured before accuracy claims can be published.",
+      "source": "performance"
+    },
+    {
+      "insight": "Contact map transfer fidelity benchmark: take 500 proteins with PDB structures, simulate pipeline without the structures, measure contact precision at L/5 contacts for transferred maps vs. true experimental maps, reported per identity bin.",
+      "source": "performance"
+    },
+    {
+      "insight": "Explicit deepfri-scale split/annotate/merge CLI subcommands designed for SLURM/PBS job array submission, enabling embarrassingly parallel cluster execution without external orchestration.",
+      "source": "performance"
+    },
+    {
+      "insight": "EggNOG-mapper as a Stage 0 pre-filter reduces the actual DeepFRI workload to ~30% of proteins, improving both speed and scientific focus on the cases where structure-guided inference adds genuine value over orthology.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "200K is a project milestone, not the true problem scale. UHGP-100 contains 170M proteins. Architecture decisions that cannot scale beyond 200K without fundamental rethinking are technical debt.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "2-week 1K-protein pre-implementation pilot with explicit decision criteria (GCN branch <30% → revise strategy; accuracy not better than EggNOG-mapper → drop DeepFRI for that subset) before committing engineering resources to full implementation.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "SumPooling architecture flaw: for multi-domain proteins, sum over all residue embeddings is dominated by protein length, collapsing domain-specific functional signals into noise.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Build vs. extend decision framework with three named scenarios and explicit recommendations, preventing the default assumption that a new package is always necessary.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Explicit 'What NOT to Build' list with rationale for each exclusion (web API, training pipeline, all-protein ESMFold, PPI in v1) prevents scope creep during implementation.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Automatic downsampling warning when CPU-only mode is detected with >10K proteins ('Estimated runtime: 72 hours. Consider --sample 1000 for testing') prevents biologists from inadvertently starting multi-day runs.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Python GIL in the batch pipeline coordination loop is a parallelism ceiling; structure retrieval must use multiprocessing (not threading) to be truly parallel with ONNX inference.",
+      "source": "critical-review"
+    }
+  ],
+  "excludedInsights": [
+    {
+      "insight": "Sparse CSR format (upper triangle only) for contact maps achieves 10-50× compression for typical contact maps, reducing 200K protein storage from ~72 GB uncompressed to ~3 GB.",
+      "source": "security",
+      "reason": "The merged plan adopts ephemeral contact maps rather than persistent storage for 200K proteins. The sparse CSR compression insight is technically valid but architecturally superseded: the correct resolution to the storage problem is not to store contact maps at all, not to compress them more efficiently. The compression technique is irrelevant to an LRU cache of in-memory NumPy arrays."
+    },
+    {
+      "insight": "Content-addressed disk cache (~12-20 GB for 200K proteins in compressed NPZ) keyed by contact map content hash.",
+      "source": "maintainability",
+      "reason": "The merged plan adopts ephemeral contact maps. A 12-20 GB persistent content-addressed store is unnecessary when contact maps are generated, consumed, and discarded per batch. The content-addressing approach is architecturally sound but solves the wrong problem: the correct solution is not to accumulate contact maps at all."
+    }
+  ]
+}

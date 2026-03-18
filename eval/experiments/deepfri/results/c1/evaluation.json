@@ -1,0 +1,211 @@
+{
+  "scores": [
+    {
+      "dimension": "Architecture and Scalability",
+      "pass": true,
+      "critique": "Extremely thorough analysis of bottlenecks (serial inference, no batching, structure dependency). Provides detailed four-tier structure resolution with explicit coverage estimates (~50% Tier 2, ~15% Tier 3, ~5% Tier 4), storage strategy (uint8 binary contact maps, SQLite index, ~5 GB for 200K), and hardware-specific performance targets (40-100h laptop, 4-12h workstation, 1-3h HPC). | Proposes five-tier cascade (PDB → AFDB → TrEMBL → ESMatlas → CNN) with FoldComp decompression as primary access pattern. Provides clear LRU caching strategy, lazy streaming for structure access, and estimates ~11 GB database size for laptop configuration. Performance table shows throughput by hardware (50 to 3,200 proteins/min). Contact map transfer via PyOpal alignment is well-specified. | Four-tier structure cascade (AFDB → ESM Atlas → ESMFold → CNN). Contact map storage as sparse COO matrices with SQLite index. Chunked processing (10K proteins per job) for memory management (~8 GB peak per chunk). Two-level caching (in-memory LRU + on-disk COO). HPC job scheduling via SLURM with array jobs and merge step. Clear architecture diagram from input through inference to output. | Five-tier cascade (PDB → AFDB → Foldseek structural → ESMFold → CNN) with explicit per-tier coverage percentages (2.5%→50%→10%→7.5%→30%). FoldComp as primary storage (114 GB for 225M proteins). Two-level caching (in-memory LRU + on-disk sparse COO). Pipeline parallelism with structure→cmap→inference→output queues. HPC scalability to 4×A100 with ~90 min for 200K proteins. Most detailed coverage estimation."
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "pass": true,
+      "critique": "Covers ONNX conversion via tf2onnx, tf.function XLA/JIT compilation, length-bucketed batching with padding, parallel model loading (all 4 ontologies loaded once), and INT8 quantization. Cites 2-3× CPU speedup from ONNX and 5× from TensorRT, though could be more explicit on batch size tuning and memory management during batching. | ONNX Runtime with auto-detection of GPU type (CUDA/CoreML/CPU), adaptive batch sizing (batch_size inversely scales with protein length), FP16 mixed-precision on GPU, and INT8 quantization for CPU. Dynamic batching section is thorough. Parallel ontology inference via concurrent ONNX sessions mentioned but not deeply detailed. | ONNX conversion via tf2onnx with opset 17, dynamic shape handling via XLA/JIT for large proteins, length-bin batching with hardware-adaptive batch sizes. Mentions parallel ontology inference but less explicit than other variants. INT8 quantization for CPU briefly mentioned. Parallel data pipeline using multiprocessing.Pool + inference queue. | Mixed-precision FP16 on CUDA (2× throughput), parallel ontology inference via concurrent CUDA streams (4× speedup on multi-core). Adaptive batch sizing (32 GCN GPU, 64 CNN GPU, 8 CPU). Pipeline parallelism with thread pools for I/O-bound structure resolution and GPU-bound inference. Throughput targets: 800–1,200 laptop, 8,000–15,000 workstation, 50,000–80,000 HPC proteins/hour."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "pass": true,
+      "critique": "CLI follows EggNOG-mapper conventions with subcommands (annotate, download-models, merge-results), installation via pip/conda/Docker/Singularity, modern pyproject.toml, and multiple output formats (TSV, JSON, GradCAM saliency). Dependency modernization table replaces 2020-era pins. Lacks explicit `--dry-run` or `--resume` flags mentioned in other plans. | Explicit EggNOG-mapper ergonomics modeling. CLI includes `--mode auto|seq|struct`, `--dry-run` (resource estimation), `--resume` (checkpoint-based restart), progress bars via tqdm with ETA. `deepfri-annotate setup` command handles database download. Output formats: TSV, GFF3, JSON-LD, HTML report. `--quiet` flag for pipeline use. Very user-centric design. | Click-based CLI with subcommands: `annotate`, `acquire-structures`, `models download|list|convert-onnx`, `viz saliency`, `merge-annotations`, `validate`. Installation via pip/conda/Docker/Singularity. Output formats: TSV (EggNOG-compatible), GFF3, BED, JSON, HTML. Database management CLI. Validation command against benchmark sets. Comprehensive but slightly less emphasis on `--dry-run` than Variant-2. | Typer-based CLI emphasizing sensible defaults for non-experts. Installation via pip/pip[gpu]/pip[esmfold]/conda. `deepfri-meta setup --dbs pdb afdb-swissprot esmatlas-hq` command. Output: TSV (EggNOG-compatible), Parquet (new columnar format for large-scale analysis), JSON, HTML. Database management (`db list`, `db update`). Honest uncertainty communication (structure_tier, alignment_identity, saliency_confidence fields). No TensorFlow required at runtime."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "pass": true,
+      "critique": "Includes unit tests (contact map caching, batching consistency, GradCAM shape), integration tests (100-protein fixture, structure tier routing, resume capability), CAFA5 benchmark validation with AUPR/Fmax targets, 500-protein UHGP held-out validation, and regression tests with frozen baselines. Active site cross-reference and conservation analysis mentioned in interpretability section. | Includes unit tests (seq2onehot, batch padding), integration tests (regression on 4 examples, batch vs single consistency), CAFA benchmark with Fmax per ontology, UHGP 500-protein validation, and saliency validation against PDB SITE records (AUC for active site precision). Cross-tool comparison (DeepFRI vs EggNOG) is novel. Performance benchmark script included. | Unit tests (8 test types), integration tests including resume capability and end-to-end < 60s execution target. CAFA 5 evaluation with Fmax targets, UHGP 500-protein validation, saliency validation against PDB SITE records (precision@K, AUC). Most explicit on CI/CD (every PR triggers unit tests + integration + CAFA subset; release tags trigger full benchmarks). Automated regression suite. | Unit tests (7 component types), integration tests (e2e, resume, CPU-only, CLI), four functional benchmarks: SwissProt 10K held-out (AUPR/Fmax), CAFA 5, UHGP-50 sample, speed benchmarks. Interpretability validation: active site precision@K, mutation sensitivity testing (confirm predictions robust to single mutations), cross-method Jaccard agreement (GradCAM vs ExcBP vs PGExplainer). Most rigorous validation suite."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "pass": true,
+      "critique": "Provides Snakemake and Nextflow rule examples, EggNOG-mapper merge utility, positioned after gene prediction in standard pipeline. PPI extension discussed via interface residue layer and block-structured adjacency matrices. Plugin architecture mentioned for alternative embedding backends (ESM2) but lacks explicit `FeatureProvider` protocol definition compared to later variants. | Snakemake and Nextflow DSL2 modules provided. EggNOG-mapper merge script included. GFF3 and BED export for Prokka/DRAM integration. Unix pipe interface (`--stdin`/`--stdout`) for pipeline composition. `FeatureProvider` plugin protocol mentioned for PPI extension (opt-in, no core changes needed). HUMAnN compatibility noted. | Snakemake and Nextflow nf-core-compatible modules with container specification. Abstract `Predictor` backend class (GCNPredictor, CNNPredictor, ESMPredictor, SaProtPredictor as plugins). PPI extension via two-level pooling (residue→chain→complex) and block-structured adjacency matrices. Most explicit on plugin architecture for swappable inference backends. | Nextflow nf-core-compatible module, Snakemake rules, Galaxy tool wrapper (XML). `FeatureProvider` abstract base class (SequenceLSTM, ESM2, ContactMap, future PPIGraph) for pluggable extensions. Hierarchical GCN design (residue-level → protein-level → protein-community) for future multi-level annotation. Community-level annotation mode (operon-aware) planned for v2. Detailed EggNOG/HUMAnN integration with conflict resolution logic."
+    }
+  ],
+  "summary": "All four plans are highly convergent (80% similar) in core architecture: tiered structure acquisition (Tier 1–5), ONNX Runtime inference, length-bucketed batching, EggNOG-mapper-style CLI, Snakemake/Nextflow integration, CAFA 5 validation, and saliency-based interpretability. They differ in emphasis areas: Variant-1 prioritizes binary contact map compression efficiency; Variant-2 emphasizes user experience (--dry-run, --resume, tqdm progress); Variant-3 focuses on plugin architecture (backend swapping); Variant-4 emphasizes validation rigor (mutation sensitivity, multi-method saliency agreement). All four pass all five evaluation dimensions; no clear winner emerges. The plans converge on proven technologies (ONNX, MMseqs2, FoldComp) and proven design patterns (EggNOG-mapper CLI, Snakemake/Nextflow modules, held-out validation). Key cross-cutting gaps include absence of model versioning/reproducibility strategy, undefined multi-label evaluation metrics, and lack of cost-of-ownership analysis for users. These gaps are secondary to the core technical architecture, which is sound in all four plans.",
+  "planScores": [
+    {
+      "variantName": "variant-1",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Extremely thorough analysis of bottlenecks (serial inference, no batching, structure dependency). Provides detailed four-tier structure resolution with explicit coverage estimates (~50% Tier 2, ~15% Tier 3, ~5% Tier 4), storage strategy (uint8 binary contact maps, SQLite index, ~5 GB for 200K), and hardware-specific performance targets (40-100h laptop, 4-12h workstation, 1-3h HPC)."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "Covers ONNX conversion via tf2onnx, tf.function XLA/JIT compilation, length-bucketed batching with padding, parallel model loading (all 4 ontologies loaded once), and INT8 quantization. Cites 2-3× CPU speedup from ONNX and 5× from TensorRT, though could be more explicit on batch size tuning and memory management during batching."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "CLI follows EggNOG-mapper conventions with subcommands (annotate, download-models, merge-results), installation via pip/conda/Docker/Singularity, modern pyproject.toml, and multiple output formats (TSV, JSON, GradCAM saliency). Dependency modernization table replaces 2020-era pins. Lacks explicit `--dry-run` or `--resume` flags mentioned in other plans."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Includes unit tests (contact map caching, batching consistency, GradCAM shape), integration tests (100-protein fixture, structure tier routing, resume capability), CAFA5 benchmark validation with AUPR/Fmax targets, 500-protein UHGP held-out validation, and regression tests with frozen baselines. Active site cross-reference and conservation analysis mentioned in interpretability section."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "Provides Snakemake and Nextflow rule examples, EggNOG-mapper merge utility, positioned after gene prediction in standard pipeline. PPI extension discussed via interface residue layer and block-structured adjacency matrices. Plugin architecture mentioned for alternative embedding backends (ESM2) but lacks explicit `FeatureProvider` protocol definition compared to later variants."
+        }
+      ]
+    },
+    {
+      "variantName": "variant-2",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Proposes five-tier cascade (PDB → AFDB → TrEMBL → ESMatlas → CNN) with FoldComp decompression as primary access pattern. Provides clear LRU caching strategy, lazy streaming for structure access, and estimates ~11 GB database size for laptop configuration. Performance table shows throughput by hardware (50 to 3,200 proteins/min). Contact map transfer via PyOpal alignment is well-specified."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "ONNX Runtime with auto-detection of GPU type (CUDA/CoreML/CPU), adaptive batch sizing (batch_size inversely scales with protein length), FP16 mixed-precision on GPU, and INT8 quantization for CPU. Dynamic batching section is thorough. Parallel ontology inference via concurrent ONNX sessions mentioned but not deeply detailed."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Explicit EggNOG-mapper ergonomics modeling. CLI includes `--mode auto|seq|struct`, `--dry-run` (resource estimation), `--resume` (checkpoint-based restart), progress bars via tqdm with ETA. `deepfri-annotate setup` command handles database download. Output formats: TSV, GFF3, JSON-LD, HTML report. `--quiet` flag for pipeline use. Very user-centric design."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Includes unit tests (seq2onehot, batch padding), integration tests (regression on 4 examples, batch vs single consistency), CAFA benchmark with Fmax per ontology, UHGP 500-protein validation, and saliency validation against PDB SITE records (AUC for active site precision). Cross-tool comparison (DeepFRI vs EggNOG) is novel. Performance benchmark script included."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "Snakemake and Nextflow DSL2 modules provided. EggNOG-mapper merge script included. GFF3 and BED export for Prokka/DRAM integration. Unix pipe interface (`--stdin`/`--stdout`) for pipeline composition. `FeatureProvider` plugin protocol mentioned for PPI extension (opt-in, no core changes needed). HUMAnN compatibility noted."
+        }
+      ]
+    },
+    {
+      "variantName": "variant-3",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Four-tier structure cascade (AFDB → ESM Atlas → ESMFold → CNN). Contact map storage as sparse COO matrices with SQLite index. Chunked processing (10K proteins per job) for memory management (~8 GB peak per chunk). Two-level caching (in-memory LRU + on-disk COO). HPC job scheduling via SLURM with array jobs and merge step. Clear architecture diagram from input through inference to output."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "ONNX conversion via tf2onnx with opset 17, dynamic shape handling via XLA/JIT for large proteins, length-bin batching with hardware-adaptive batch sizes. Mentions parallel ontology inference but less explicit than other variants. INT8 quantization for CPU briefly mentioned. Parallel data pipeline using multiprocessing.Pool + inference queue."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Click-based CLI with subcommands: `annotate`, `acquire-structures`, `models download|list|convert-onnx`, `viz saliency`, `merge-annotations`, `validate`. Installation via pip/conda/Docker/Singularity. Output formats: TSV (EggNOG-compatible), GFF3, BED, JSON, HTML. Database management CLI. Validation command against benchmark sets. Comprehensive but slightly less emphasis on `--dry-run` than Variant-2."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Unit tests (8 test types), integration tests including resume capability and end-to-end < 60s execution target. CAFA 5 evaluation with Fmax targets, UHGP 500-protein validation, saliency validation against PDB SITE records (precision@K, AUC). Most explicit on CI/CD (every PR triggers unit tests + integration + CAFA subset; release tags trigger full benchmarks). Automated regression suite."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "Snakemake and Nextflow nf-core-compatible modules with container specification. Abstract `Predictor` backend class (GCNPredictor, CNNPredictor, ESMPredictor, SaProtPredictor as plugins). PPI extension via two-level pooling (residue→chain→complex) and block-structured adjacency matrices. Most explicit on plugin architecture for swappable inference backends."
+        }
+      ]
+    },
+    {
+      "variantName": "variant-4",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Five-tier cascade (PDB → AFDB → Foldseek structural → ESMFold → CNN) with explicit per-tier coverage percentages (2.5%→50%→10%→7.5%→30%). FoldComp as primary storage (114 GB for 225M proteins). Two-level caching (in-memory LRU + on-disk sparse COO). Pipeline parallelism with structure→cmap→inference→output queues. HPC scalability to 4×A100 with ~90 min for 200K proteins. Most detailed coverage estimation."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "Mixed-precision FP16 on CUDA (2× throughput), parallel ontology inference via concurrent CUDA streams (4× speedup on multi-core). Adaptive batch sizing (32 GCN GPU, 64 CNN GPU, 8 CPU). Pipeline parallelism with thread pools for I/O-bound structure resolution and GPU-bound inference. Throughput targets: 800–1,200 laptop, 8,000–15,000 workstation, 50,000–80,000 HPC proteins/hour."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Typer-based CLI emphasizing sensible defaults for non-experts. Installation via pip/pip[gpu]/pip[esmfold]/conda. `deepfri-meta setup --dbs pdb afdb-swissprot esmatlas-hq` command. Output: TSV (EggNOG-compatible), Parquet (new columnar format for large-scale analysis), JSON, HTML. Database management (`db list`, `db update`). Honest uncertainty communication (structure_tier, alignment_identity, saliency_confidence fields). No TensorFlow required at runtime."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Unit tests (7 component types), integration tests (e2e, resume, CPU-only, CLI), four functional benchmarks: SwissProt 10K held-out (AUPR/Fmax), CAFA 5, UHGP-50 sample, speed benchmarks. Interpretability validation: active site precision@K, mutation sensitivity testing (confirm predictions robust to single mutations), cross-method Jaccard agreement (GradCAM vs ExcBP vs PGExplainer). Most rigorous validation suite."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "Nextflow nf-core-compatible module, Snakemake rules, Galaxy tool wrapper (XML). `FeatureProvider` abstract base class (SequenceLSTM, ESM2, ContactMap, future PPIGraph) for pluggable extensions. Hierarchical GCN design (residue-level → protein-level → protein-community) for future multi-level annotation. Community-level annotation mode (operon-aware) planned for v2. Detailed EggNOG/HUMAnN integration with conflict resolution logic."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Usability and Packaging",
+      "description": "No plan provides explicit strategy for versioning and long-term archival of trained model weights (e.g., Zenodo DOI, model card metadata). This is critical for scientific reproducibility across releases."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "description": "None of the plans explicitly define multi-label evaluation metrics (per-ontology aggregation, GO hierarchy handling, multi-instance metrics per protein). All cite CAFA 5 and AUPR/Fmax but don't specify how parent-child GO term relationships are evaluated."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "description": "No plan discusses cloud deployment cost analysis (AWS/GCP GPU pricing, spot instances, bandwidth for remote DB access) or total cost-of-ownership estimation for users deciding between local and cloud execution."
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "description": "None explicitly address memory/performance behavior when structure databases return 100K+ hits for a single domain-only protein, or detailed streaming vs. batch processing strategy for managing very large search result sets."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "description": "All plans mention confidence scores and evidence tiers but lack explicit validation that calibration (temperature scaling, isotonic regression) actually improves downstream decision-making or provides statistically valid confidence intervals."
+    }
+  ],
+  "convergence": 0.8,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "variant-1",
+        "b": "variant-2",
+        "similarity": 0
+      },
+      {
+        "a": "variant-1",
+        "b": "variant-3",
+        "similarity": 0.12
+      },
+      {
+        "a": "variant-1",
+        "b": "variant-4",
+        "similarity": 0
+      },
+      {
+        "a": "variant-2",
+        "b": "variant-3",
+        "similarity": 0
+      },
+      {
+        "a": "variant-2",
+        "b": "variant-4",
+        "similarity": 0.19230769230769232
+      },
+      {
+        "a": "variant-3",
+        "b": "variant-4",
+        "similarity": 0
+      }
+    ],
+    "mean": 0.052051282051282045,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}

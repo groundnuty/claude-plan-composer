@@ -1,0 +1,219 @@
+{
+  "scores": [
+    {
+      "dimension": "Architecture and Scalability",
+      "pass": true,
+      "critique": "Provides tiered structure resolution, clear threat model boundaries, and storage strategy. Addresses scalability within security constraints but prioritizes threat surface over performance details. | Explicit 5-layer architecture with well-defined data contracts and component separation of concerns. Scalability addressed through modularity with clear dependency graphs and no circular dependencies. | Detailed baseline performance analysis with measured complexity estimates, three-tier structure strategy, and comprehensive resource requirements. Bottleneck analysis ranks optimization priorities. | Critically examines existing landscape (mDeepFRI), challenges structure leverage assumptions, identifies 30% identity cliff problem, and questions whether structure actually helps. Honest about 200K being a subset."
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "pass": false,
+      "critique": "Mentions ONNX and model integrity but lacks detailed batching strategy, throughput targets, empirical profiling, or memory optimization specifics. Security focus overshadows optimization depth. | Comprehensive coverage of length-sorted batching, ONNX export, FP16 quantization, hardware detection, and graceful CPU/GPU degradation with concrete implementation examples. | Thorough coverage of batching, ONNX/TensorRT, quantization, CPU/GPU parallelism, checkpointing, and throughput targets with specific hardware configurations. Measured complexity baselines provided. | Identifies ONNX conversion risks and notes performance estimate ranges are too wide (2-12×) to plan capacity. Emphasizes missing benchmarks rather than proposing concrete optimization strategies."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "pass": true,
+      "critique": "Comprehensive CLI design with biologist-friendly features (--format eggnog-compatible), configuration files, model download verification, and security-conscious packaging approach. | Modern packaging via pyproject.toml, Typer CLI with auto-generated help, biologist-focused output formats (TSV/GFF3/BIOM), and clear user experience requirements documented. | Modern packaging with pip/conda support, Click CLI, configuration files, container support (Docker/Singularity), and output format design. Good biologist-facing features. | Challenges 'pip install && run' myth, advocates realistic conda requirement, and provides honest documentation of limitations. Strong realistic CLI and configuration design."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "pass": true,
+      "critique": "Strong security testing coverage (fuzzing, dependency scanning, model integrity, path traversal). Includes regression testing but biological accuracy validation is lighter. | Well-structured test pyramid with unit examples, integration tests with controlled inputs, regression test suite, and biological validation benchmarks. Clear testing strategy. | Identifies need for performance benchmarking but acknowledges critical gaps (UHGP length distribution, ESMFold quality for novel sequences, structure vs. sequence accuracy on UHGP). Missing empirical validation of key assumptions. | Identifies circular validation risk (DeepFRI vs. EggNOG-mapper), highlights sparse ground truth problem, explicitly lists validation gaps, and proposes CI strategy. Intellectually honest about limitations."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "pass": true,
+      "critique": "Covers EggNOG compatibility, Nextflow/Snakemake integration, PPI extension modularity, and output format design adequately. | Explicit PPI extension design, embedding cache strategy, modular dependency graph, and Snakemake/Nextflow examples. Forward-compatible design without over-engineering. | PPI extension strategy, Snakemake/Nextflow/HPC integration, and output format interoperability. Modularity for future extension adequately addressed. | PPI extension with specific limitations noted, plugin architecture proposed, workflow integration covered, and database path management risks identified upfront."
+    }
+  ],
+  "summary": "All four plans converge strongly on core technical decisions (ONNX inference, tiered structure resolution, sequence-only fallback, batching, streaming output, Snakemake/Nextflow integration). Differences are primarily in analytical lens rather than architecture: security emphasizes threat modeling and integrity; maintainability emphasizes modular design and separation of concerns; performance emphasizes empirical benchmarking and throughput targets; critical-review challenges assumptions and identifies gaps. Critical blind spot across all plans: GradCAM interpretability reliability is inadequately addressed (only critical-review cites arXiv:2512.00642), and no plan empirically validates that structure-aware predictions outperform pure sequence methods on UHGP proteins—the core assumption justifying architectural complexity. mDeepFRI's existing solution is under-differentiated from. UHGP protein characteristics (length distribution, novelty %, structure quality) are assumed rather than measured.",
+  "planScores": [
+    {
+      "variantName": "security",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Provides tiered structure resolution, clear threat model boundaries, and storage strategy. Addresses scalability within security constraints but prioritizes threat surface over performance details."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": false,
+          "critique": "Mentions ONNX and model integrity but lacks detailed batching strategy, throughput targets, empirical profiling, or memory optimization specifics. Security focus overshadows optimization depth."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Comprehensive CLI design with biologist-friendly features (--format eggnog-compatible), configuration files, model download verification, and security-conscious packaging approach."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Strong security testing coverage (fuzzing, dependency scanning, model integrity, path traversal). Includes regression testing but biological accuracy validation is lighter."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "Covers EggNOG compatibility, Nextflow/Snakemake integration, PPI extension modularity, and output format design adequately."
+        }
+      ]
+    },
+    {
+      "variantName": "maintainability",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Explicit 5-layer architecture with well-defined data contracts and component separation of concerns. Scalability addressed through modularity with clear dependency graphs and no circular dependencies."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "Comprehensive coverage of length-sorted batching, ONNX export, FP16 quantization, hardware detection, and graceful CPU/GPU degradation with concrete implementation examples."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Modern packaging via pyproject.toml, Typer CLI with auto-generated help, biologist-focused output formats (TSV/GFF3/BIOM), and clear user experience requirements documented."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Well-structured test pyramid with unit examples, integration tests with controlled inputs, regression test suite, and biological validation benchmarks. Clear testing strategy."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "Explicit PPI extension design, embedding cache strategy, modular dependency graph, and Snakemake/Nextflow examples. Forward-compatible design without over-engineering."
+        }
+      ]
+    },
+    {
+      "variantName": "performance",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Detailed baseline performance analysis with measured complexity estimates, three-tier structure strategy, and comprehensive resource requirements. Bottleneck analysis ranks optimization priorities."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "Thorough coverage of batching, ONNX/TensorRT, quantization, CPU/GPU parallelism, checkpointing, and throughput targets with specific hardware configurations. Measured complexity baselines provided."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Modern packaging with pip/conda support, Click CLI, configuration files, container support (Docker/Singularity), and output format design. Good biologist-facing features."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": false,
+          "critique": "Identifies need for performance benchmarking but acknowledges critical gaps (UHGP length distribution, ESMFold quality for novel sequences, structure vs. sequence accuracy on UHGP). Missing empirical validation of key assumptions."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "PPI extension strategy, Snakemake/Nextflow/HPC integration, and output format interoperability. Modularity for future extension adequately addressed."
+        }
+      ]
+    },
+    {
+      "variantName": "critical-review",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Critically examines existing landscape (mDeepFRI), challenges structure leverage assumptions, identifies 30% identity cliff problem, and questions whether structure actually helps. Honest about 200K being a subset."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": false,
+          "critique": "Identifies ONNX conversion risks and notes performance estimate ranges are too wide (2-12×) to plan capacity. Emphasizes missing benchmarks rather than proposing concrete optimization strategies."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Challenges 'pip install && run' myth, advocates realistic conda requirement, and provides honest documentation of limitations. Strong realistic CLI and configuration design."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Identifies circular validation risk (DeepFRI vs. EggNOG-mapper), highlights sparse ground truth problem, explicitly lists validation gaps, and proposes CI strategy. Intellectually honest about limitations."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "PPI extension with specific limitations noted, plugin architecture proposed, workflow integration covered, and database path management risks identified upfront."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "ML Pipeline Optimization & Testing and Validation",
+      "description": "None of the plans empirically validate that structure-aware GCN predictions outperform sequence-only baselines specifically on UHGP proteins. The critical assumption that structure adds value at metagenomics scale (where ~70% of targets lack high-quality structures) is assumed rather than measured."
+    },
+    {
+      "dimension": "Architecture and Scalability & Integration and Extensibility",
+      "description": "All plans inadequately address the existing mDeepFRI solution (v1.1.10). None clearly differentiate from it or justify why reimplementation/extension is preferable to contribution to the existing project. The landscape assessment is incomplete."
+    },
+    {
+      "dimension": "Testing and Validation & Usability and Packaging",
+      "description": "All plans lack explicit characterization of UHGP protein properties: sequence length distribution, novelty distribution (% novel vs. homologs), ESMFold pLDDT quality, functional annotation gaps. Plans reference '200K UHGP' as example but without actual data characteristics."
+    },
+    {
+      "dimension": "ML Pipeline Optimization & Testing and Validation",
+      "description": "GradCAM interpretability is promoted in security/maintainability plans without acknowledgment of the arXiv:2512.00642 finding that GradCAM highlights are correlative, not causal, and 62% of sequences can be mutated without affecting predictions. Critical-review identifies this; others do not."
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "description": "None of the plans seriously consider fine-tuning DeepFRI on gut microbiome training data as an alternative to all the structural infrastructure complexity. This might be more efficient than multi-database searches and fallback pathways."
+    },
+    {
+      "dimension": "Usability and Packaging & Integration and Extensibility",
+      "description": "No plan addresses data governance, attribution, or ethical considerations for clinical metagenomics use. UHGP derives from human samples; functional annotation may have clinical implications not discussed in any plan."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "description": "No plan specifies a rigorous comparative benchmarking methodology against EggNOG-mapper on actual UHGP proteins. Claims of superiority in 'twilight zone' (<30% identity) lack empirical support, yet this is the core justification for structural complexity."
+    }
+  ],
+  "convergence": 0.7,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "security",
+        "b": "maintainability",
+        "similarity": 0.03225806451612903
+      },
+      {
+        "a": "security",
+        "b": "performance",
+        "similarity": 0.12
+      },
+      {
+        "a": "security",
+        "b": "critical-review",
+        "similarity": 0
+      },
+      {
+        "a": "maintainability",
+        "b": "performance",
+        "similarity": 0.03225806451612903
+      },
+      {
+        "a": "maintainability",
+        "b": "critical-review",
+        "similarity": 0
+      },
+      {
+        "a": "performance",
+        "b": "critical-review",
+        "similarity": 0.03571428571428571
+      }
+    ],
+    "mean": 0.03670506912442396,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}

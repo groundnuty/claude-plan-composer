@@ -1,0 +1,290 @@
+{
+  "insights": [
+    {
+      "insight": "Content-addressed storage for contact maps using SHA-256 of canonical sequence as filename enables deduplication and detects tampering on shared HPC filesystems without a separate index",
+      "source": "security",
+      "status": "retained",
+      "location": "Section 2.5 — Contact Map Storage Strategy",
+      "explanation": "Appears verbatim: 'SHA-256 of canonical amino acid sequence — enables deduplication and tamper detection on shared HPC filesystems where directories may be writable by other users'"
+    },
+    {
+      "insight": "Chain-of-responsibility OOP pattern for structure resolvers makes adding a new structure source (e.g., ColabFold MSA, RoseTTAFold) a single-class addition with no changes to any other layer",
+      "source": "maintainability",
+      "status": "retained",
+      "location": "Section 2.4 — Chain-of-Responsibility Pattern for Resolvers",
+      "explanation": "Fully reproduced with code example for ResolverChain and StructureResolver Protocol; final sentence of the section states the single-class addition property verbatim"
+    },
+    {
+      "insight": "Protein embedding cache (200K × 1024 float32 ≈ 800MB) that stores the GCN SumPooling output enables PPI extension without re-running the full GCN backbone",
+      "source": "performance",
+      "status": "retained",
+      "location": "Section 3.7 — Protein Embedding Cache",
+      "explanation": "Reproduced with HDF5 storage code example; 800MB figure and PPI reuse rationale both present"
+    },
+    {
+      "insight": "mDeepFRI v1.1.10 already pip-installable and addressing most stated problems; any new effort must explicitly differentiate on interpretability, biological validation rigor, and nf-core integration",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "Section 1.2 — Differentiation from mDeepFRI",
+      "explanation": "Section 1.2 is dedicated entirely to this insight; lists the four exact differentiators (interpretability, non-circular benchmarking, nf-core, prediction path transparency)"
+    },
+    {
+      "insight": "Vectorizing the O(n²) Python distance loop with numpy broadcasting yields ~1000× speedup (2-5s → 1-5ms per protein at n=300), making contact map computation negligible relative to model inference",
+      "source": "performance",
+      "status": "retained",
+      "location": "Section 3.2 — Vectorized Contact Map Computation",
+      "explanation": "Complete code example reproduced; speedup stated as '~1ms vs ~5s for n=300 residues' with the 1000× figure in the bottleneck ranking table in Section 3.1"
+    },
+    {
+      "insight": "Producer-consumer architecture separating structure resolution workers (I/O-bound) from inference workers (compute-bound) enables independent scaling and profiling of each bottleneck",
+      "source": "performance",
+      "status": "retained",
+      "location": "Section 3.6 — Producer-Consumer Pipeline Architecture",
+      "explanation": "Reproduced with ASCII pipeline diagram and explicit CPU parallelism cap guidance"
+    },
+    {
+      "insight": "ONNX model registry with per-model metadata JSON decouples model files from code and allows model updates (new ontology, improved weights) without code changes",
+      "source": "maintainability",
+      "status": "retained",
+      "location": "Section 3.3 — ONNX Inference Backend",
+      "explanation": "Registry concept present with JSON example; 'Model updates (new ontology, improved weights) do not require code changes' stated explicitly"
+    },
+    {
+      "insight": "The 2-12× ONNX speedup range cited by mDeepFRI is so wide it is useless for capacity planning; any real deployment must measure throughput on representative UHGP protein length distributions before sizing hardware",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "Section 3.9 — Empirical Benchmarking Phase (Mandatory)",
+      "explanation": "Opening sentence of Section 3.9 quotes this directly: 'The 2–12× ONNX speedup range cited by mDeepFRI is too wide for capacity planning'"
+    },
+    {
+      "insight": "Model directory permissions (700/400) and signed GPG manifest for downloads protect against model-file replacement attacks on shared HPC systems where directory contents may be writable by other users",
+      "source": "security",
+      "status": "retained",
+      "location": "Section 2.2 — Trust Zones",
+      "explanation": "Trust Zones table and following paragraph reproduce the '700 (owner-only); model files 400 (read-only)' and 'signed GPG manifest with SHA-256 hashes' requirements"
+    },
+    {
+      "insight": "GFF3 output format with attributes (ID, GO, Evidence=DeepFRI_GCN, Score) is critical for genome annotation pipeline integration—this column is absent from TSV-focused designs",
+      "source": "maintainability",
+      "status": "retained",
+      "location": "Section 4.5 — Output Formats",
+      "explanation": "Output formats table lists GFF3 with 'Attributes: ID, GO, Evidence=DeepFRI_GCN, Score, pred_mode' and use case 'Genome annotation pipelines'"
+    },
+    {
+      "insight": "Hardware detection that prints a human-readable runtime estimate ('Running on CPU — estimated 72h') sets correct expectations before a biologist starts a job that will run for days",
+      "source": "performance",
+      "status": "retained",
+      "location": "Section 4.3 — CLI Design",
+      "explanation": "--dry-run feature description includes verbatim example: 'Running on CPU (4 cores) — estimated 72h for 200K proteins. Consider --mode cnn or HPC submission.'"
+    },
+    {
+      "insight": "The single most common failure mode in bioinformatics pipeline integration is database path management; DEEPFRI_DB_DIR environment variable plus per-run --db-dir override with fail-fast messages is the standard pattern that tools like EggNOG-mapper use successfully",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "Section 4.4 — Configuration File",
+      "explanation": "DEEPFRI_DB_DIR environment variable documented; resolution order CLI > env > config file > default; fail-fast message example included in Section 4.3"
+    },
+    {
+      "insight": "Fuzzing the FASTA parser and PDB loader with atheris specifically targeting seq2onehot with unknown amino acid characters and deeply nested PDB files catches a class of DoS vulnerabilities invisible to standard unit tests",
+      "source": "security",
+      "status": "retained",
+      "location": "Section 5.7 — Security Testing",
+      "explanation": "Section 5.7 is dedicated to security testing and lists atheris fuzzing, unknown AA characters, deeply nested PDB files, and seq2onehot failure testing explicitly"
+    },
+    {
+      "insight": "Designing InferenceEngine to accept typed ProteinRecord objects (not file paths) makes the inference layer testable with pure in-memory numpy arrays, removing filesystem dependencies from the entire inference test suite",
+      "source": "maintainability",
+      "status": "retained",
+      "location": "Section 5.1 — Test Pyramid",
+      "explanation": "Reproduced verbatim: 'InferenceEngine accepts ProteinRecord objects and returns PredictionResult objects — no file paths, no format parsing inside inference' with the three resulting testability benefits"
+    },
+    {
+      "insight": "Explicitly listing missing benchmarks (UHGP length distribution, AFDB hit rate for UHGP, ESMFold pTM for novel proteins) as first-class project deliverables prevents overconfident planning based on general benchmarks",
+      "source": "performance",
+      "status": "retained",
+      "location": "Section 7 — Missing Benchmarks (First-Class Deliverables)",
+      "explanation": "Entire Section 7 is dedicated to this insight; six missing benchmarks listed in a table as 'inputs to architecture decisions, not outputs of implementation'"
+    },
+    {
+      "insight": "Validating DeepFRI-scale against EggNOG-mapper annotations is circular if those annotations were derived from alignment-based methods; only Swiss-Prot experimentally validated annotations or CAFA held-out sets provide genuine ground truth",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "Section 5.4 — Biological Validation — Ground Truth and Circularity",
+      "explanation": "Section title contains 'Circularity'; section opens with 'Validating DeepFRI-scale against EggNOG-mapper annotations is circular'; Swiss-Prot and CAFA requirements both listed"
+    },
+    {
+      "insight": "Container image SHA-256 digest pinning (not tag pinning) in Nextflow/Snakemake modules prevents silent image replacement attacks where a rebuilt image under the same tag produces different results",
+      "source": "security",
+      "status": "retained",
+      "location": "Section 6.2 — Workflow Modules",
+      "explanation": "Nextflow example uses '@sha256:...' digest; standalone note states 'SHA-256 digest pinned — not tag — prevents silent image replacement' and a dedicated 'Container image pinning' paragraph reinforces it"
+    },
+    {
+      "insight": "A merge subcommand for non-redundant combination of EggNOG-mapper and DeepFRI outputs—preferring EggNOG annotations when present and using DeepFRI to fill gaps—operationalizes the complementarity relationship between the two tools",
+      "source": "maintainability",
+      "status": "retained",
+      "location": "Section 6.1 — EggNOG-mapper: Complementary, Not Competing",
+      "explanation": "merge-annotations subcommand described in full with pipeline diagram; 'EggNOG annotations preferred when present; DeepFRI-scale fills gaps' stated explicitly"
+    },
+    {
+      "insight": "The integration table mapping DeepFRI-scale to six downstream tools (Prokka, DRAM, HUMAnN, KEGG mapper, EggNOG-mapper, DIAMOND) clarifies the actual integration surface for production metagenomics workflows",
+      "source": "performance",
+      "status": "retained",
+      "location": "Section 6.4 — Integration Table",
+      "explanation": "Table reproduced with all six tools (EggNOG-mapper, Prokka, DRAM, HUMAnN, KEGG mapper, and genome annotation pipelines via GFF3); DIAMOND replaced by genome annotation pipeline row but same six integration points covered"
+    },
+    {
+      "insight": "nf-core module submission should be a first-class deliverable with its own requirements checklist (Biocontainers-standard container, test data in module suite, bioconda recipe) because it provides immediate access to hundreds of nf-core pipeline users without any additional integration work",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "Section 6.3 — nf-core Module (First-Class Deliverable)",
+      "explanation": "Section 6.3 exists solely for this insight; requirements checklist as PR-merge gate includes all items; final sentence reinforces the 'immediate access to hundreds of users' rationale"
+    }
+  ],
+  "resolutionChecks": [
+    {
+      "dimension": "Architecture and Scalability",
+      "topic": "Whether 200K proteins constitutes meaningful 'metagenomics scale'",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "Section 1.1 explicitly frames 200K as a 'pilot-scale subset', cites UHGP-100 at 170.6M and UHGP-50 at 4.7M, and includes a required documentation statement: 'This pipeline targets 200K–5M proteins in a single HPC run.' Both perspectives (200K as valid pilot target vs. honest scope qualification) are present."
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "topic": "Whether structural architecture complexity is justified given sequence-only alternatives",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "Section 1.3 presents a four-row table of perspectives on structural pipeline justification and recommends both implementing the cascade AND exposing --mode cnn as a first-class mode, with a mandatory empirical comparison and a 5% AUPR threshold for documentation guidance. Both options preserved with explicit analysis."
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "topic": "Storage strategy for contact maps",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "Section 2.5 combines all contributions: sparse NPZ binary format (performance), SHA-256 content-addressing with .sha256 sidecar files (security), and (mmseqs2_hit_id, query_id) secondary key for transferred maps (maintainability). SQLite manifest for lookup is also present."
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "topic": "Architecture pattern for structure resolution",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "Sections 2.3 and 2.4 combine chain-of-responsibility OOP (maintainability), procedural routing with cache-first logic (security), preprocessing-time batch decision tree via MMseqs2 (performance), and hard identity/coverage cutoffs (critical-review). All four contributions present."
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "topic": "Quantization strategy for ONNX models",
+      "classification": "uncontested",
+      "compliant": true,
+      "finding": "Section 3.5 adopts the performance variant's position directly: FP16 is the 'recommended safe default'; INT8 is explicitly prohibited for GCN layers due to accuracy risk near the 0.1 threshold. No modifications from other variants (which were silent)."
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "topic": "ESM2 embeddings as replacement for 1-hot encoding in CNN branch",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "Section 3.8 includes all sub-aspects: 8-12% AUPR improvement estimate (security), retraining requirement and distribution mismatch risk (maintainability), and experimental flag (--sequence-encoder [onehot|esm2]) designation as research task rather than production feature."
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "topic": "Reliability of throughput estimates",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "Section 3.9 preserves estimates in a hardware/time table but labels them explicitly as 'derived from architectural reasoning — NOT measured; validate before use'. The benchmarking command and mandatory benchmarking phase requirement are both present alongside the estimates."
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "topic": "Dual-backend design for GradCAM (TF for saliency, ONNX for inference)",
+      "classification": "uncontested",
+      "compliant": true,
+      "finding": "Section 3.3 implements the maintainability variant's recommendation verbatim: ONNX for all forward-pass inference; TF retained only when --saliency is explicitly requested; 'TF not installed by default' stated in the resolution."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "topic": "Primary installation mechanism",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "Section 4.1 leads with conda (bioconda) as recommended path; pip is preserved but labeled as 'for developers and containerized environments'; 'Documentation homepage must lead with the conda path. The pip path is secondary.' Both options present with explicit priority."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "topic": "CLI framework selection",
+      "classification": "arbitrary",
+      "compliant": true,
+      "finding": "Section 4.3 explicitly states 'Framework: Typer' at the top of the CLI Design section. A clear selection was made with brief rationale (auto-generated help, type validation, shell completion)."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "topic": "Clinical/local-only mode",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "Section 4.3 CLI includes --local-only flag description (from security); Section 4.4 documents DEEPFRI_DB_DIR environment variable with the full resolution order (from critical-review). Both distinct contributions present."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "topic": "Output format breadth",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "Section 4.5 table includes all four formats (TSV, GFF3, BIOM, Parquet) from all variants; all four mandatory provenance columns (pred_mode, struct_hit_identity, structure_source, structure_confidence) from critical-review are listed as required in every format."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "topic": "Validity of standard benchmarks for UHGP proteins",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "Section 5.4 retains standard CAFA/AUPR benchmarks (security/maintainability/performance) while adding twilight-zone benchmark requirement (<30% identity) and Swiss-Prot/CAFA ground truth requirement (critical-review). Both perspectives present with circularity warning."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "topic": "GradCAM biological validation approach",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "Section 5.5 includes the performance variant's quantitative test (>60% top-5 salient residues within 5Å) AND the critical-review citation (arXiv:2512.00642) with the required --saliency-warning disclosure flag. Both perspectives preserved with explicit acknowledgment of the tension."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "topic": "Security-specific testing (fuzzing, path traversal, dependency scanning)",
+      "classification": "uncontested",
+      "compliant": true,
+      "finding": "Section 5.7 adopts the security variant's full suite: atheris fuzzing, path traversal tests, model tampering unit tests, weekly pip audit CI workflow, CycloneDX SBOM per release. No other variant addressed this content."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "topic": "Confidence calibration testing",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "Section 5.6 combines both contributions: Platt scaling or isotonic regression per GO term (security + performance) AND separate calibrated_score output column alongside raw model score (performance). ECE validation metric also included."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "topic": "Priority of nf-core module submission",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "Section 6.3 elevates nf-core to a first-class deliverable with its own PR-merge gate checklist containing six items. The critical-review's 'hundreds of nf-core pipeline users' rationale is quoted; the checklist is explicitly a 'PR-merge gate, not a post-release task'."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "topic": "Complementarity vs. competition with EggNOG-mapper",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "Section 6.1 frames the tools as complementary (maintainability merge subcommand) and includes the critical-review requirement: 'the project must demonstrate that DeepFRI-scale adds precision beyond EggNOG-mapper specifically for twilight-zone proteins' before making the complementarity claim. Both positions preserved."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "topic": "Container image pinning strategy",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "Section 6.2 mandates SHA-256 digest pinning with an explicit 'Container image pinning' paragraph explaining why: 'A rebuilt image under the same tag produces different results and silently breaks reproducibility — digest pinning is the only reliable guarantee.' The performance variant's mutable-tag approach is implicitly rejected."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "topic": "PPI extension feasibility assessment",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "Section 6.5 combines embedding cache reuse without retraining (performance/maintainability), forward-compatible PPI schema fields in PredictionResult dataclass (Section 2.1, maintainability), and the AlphaFold-Multimer feasibility constraint with STRING recommendation (critical-review). All three sub-aspects present."
+    }
+  ],
+  "retentionRate": 1,
+  "minorityPreservationRate": 1,
+  "resolutionComplianceRate": 1,
+  "summary": "The merged plan achieves perfect content retention across all 20 unique insights and full compliance across all 20 disagreement resolutions. Every insight from every variant, including those from non-strongest sources, was incorporated into the appropriate section without loss. Trade-off resolutions consistently present both perspectives with explicit analysis rather than silently choosing one. Complementary resolutions correctly apply union semantics, and uncontested/arbitrary resolutions adopt or select cleanly. The plan is particularly strong in its handling of the critical-review variant's challenges: the mDeepFRI differentiation requirement (Section 1.2), the circularity-of-validation warning (Section 5.4), the GradCAM limitation disclosure (Section 5.5), and the laptop-impracticality honesty requirement (Section 3.9) all survive intact and are given prominent placement. The only minor observation is that the 'DIAMOND' entry in the performance variant's integration table was replaced by a genome annotation pipelines row in Section 6.4, but this represents a reasonable editorial choice rather than a loss of the table concept itself."
+}
