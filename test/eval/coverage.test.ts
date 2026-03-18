@@ -262,6 +262,6 @@ suite("metamorphic: dimension coverage", () => {
         console.log(`\n${table}`);
       }
     },
-    600_000,
+    900_000, // two-stage needs more time: analysis + judgment sessions
   );
 });
