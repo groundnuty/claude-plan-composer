@@ -1,1090 +1,1152 @@
 # Plan
 
-## AWS RNA-seq Pipeline for Human Transcriptomics Atlas — Maintainability Implementation Plan
+## AWS RNA-seq Transcriptomics Atlas Pipeline — Maintainability & Modularity Focus
 
-*Analytical lens: ISO/IEC 25010:2023 — Maintainability (modularity, reusability, analyzability, testability, modifiability)*
-
----
-
-## 1. Guiding Principles
-
-This plan describes an AWS-native pipeline that processes approximately 7,250 SRA files (~17 TB compressed) from NCBI across 20 human tissue types into uniformly normalized gene expression matrices. The architecture is grounded in benchmarks from published research validating this exact workload at scale (Kica et al., IEEE Cluster 2024 / ICCS 2025 / CCGrid 2025): `r7a.2xlarge` Spot instances, Ensembl GRCh38 Release 111, STAR 2.7.10b, early stopping at 30% mapping rate, and 50 parallel workers processing 7,216 files at ~$477 total.
-
-The primary lens of this plan is **maintainability**. A pipeline that runs once is a script; a pipeline that runs quarterly over a multi-year atlas-building program is infrastructure. The following principles govern all architectural choices:
-
-1. **Stage isolation as a first-class requirement.** Each of the three pipeline stages (Download/Convert, Align, Normalize) is an independently deployable, independently testable unit. A change to STAR parameters must not require touching the download container, the normalization script, or the Step Functions state machine definition.
-
-2. **Explicit interface contracts over implicit coupling.** Every stage consumes and produces data via versioned S3 path conventions and documented schemas. Stages do not share mutable state, filesystems, or in-memory context.
-
-3. **Externalized, auditable configuration.** Every tunable parameter lives in AWS SSM Parameter Store. Scripts have no hard-coded thresholds, paths, or instance types. Configuration changes are auditable (SSM maintains a version history) and reversible without code deployment.
-
-4. **DynamoDB as the single source of truth.** Every sample has one lifecycle record. The record contains the complete audit trail: what happened, when, why a sample was excluded, and which genome version / tool version produced the outputs. This enables post-hoc analysis of the filter decisions without parsing log files.
-
-5. **Versioned dependencies.** Container images are tagged by Git commit SHA. The STAR genome index path encodes genome release and STAR version. Reference data paths encode Ensembl release. Updating any dependency requires a deliberate versioned release — not an in-place overwrite.
-
-6. **Observability as a design constraint, not an afterthought.** Every stage emits structured logs (JSON), custom CloudWatch metrics, and DynamoDB state transitions. The pipeline's health must be readable from a dashboard without `grep`-ing CloudWatch Logs.
+**Lens**: Modularity · Reusability · Analysability · Testability (ISO 25010 Maintainability)
+**Date**: 2026-03-18
+**Scale**: ~7,250 SRA samples · 20 tissue types · ~17 TB compressed input · us-east-1
 
 ---
 
-## 2. System Architecture Overview
+## Table of Contents
+
+1. [Architecture Overview](#1-architecture-overview)
+2. [Pipeline Orchestration](#2-pipeline-orchestration)
+3. [Container Strategy & Environment Versioning](#3-container-strategy--environment-versioning)
+4. [Reference Data & STAR Index Distribution](#4-reference-data--star-index-distribution)
+5. [Stage 1 — Download & FASTQ Conversion](#5-stage-1--download--fastq-conversion)
+6. [Stage 2 — STAR Alignment & Gene Counting](#6-stage-2--star-alignment--gene-counting)
+7. [Stage 3 — DESeq2 Normalization](#7-stage-3--deseq2-normalization)
+8. [Data Flow & Storage Lifecycle](#8-data-flow--storage-lifecycle)
+9. [Error Handling Strategy](#9-error-handling-strategy)
+10. [Quality Filtering](#10-quality-filtering)
+11. [Cost Estimation](#11-cost-estimation)
+12. [Testing Approach](#12-testing-approach)
+13. [Maintainability Analysis](#13-maintainability-analysis)
+14. [Identified Coupling Risks & Mitigations](#14-identified-coupling-risks--mitigations)
+
+---
+
+## 1. Architecture Overview
+
+### 1.1 High-Level System Diagram
 
 ```
-┌───────────────────────────────────────────────────────────────────────┐
-│                           Control Plane                               │
-│   Step Functions (orchestration)  │  DynamoDB (sample + tissue state) │
-│   SSM Parameter Store (config)    │  ECR (versioned containers)       │
-│   CloudWatch (metrics + logs)     │  SNS (alerting)                   │
-└───────────────────────────────────────────────────────────────────────┘
-           │                     │                    │
-      ┌────▼────┐          ┌──────▼──────┐     ┌──────▼──────┐
-      │ Stage 1 │          │   Stage 2   │     │   Stage 3   │
-      │Download │  ──S3──► │    STAR     │─S3─►│   DESeq2    │
-      │/Convert │          │  Alignment  │     │Normalization│
-      │AWS Batch│          │  AWS Batch  │     │  AWS Batch  │
-      └─────────┘          └─────────────┘     └─────────────┘
-           │                     │                    │
-           └─────────────────────┴────────────────────┘
-                                 │
-                    S3 (persistent, versioned outputs)
-                    EFS (STAR index, read-only, versioned path)
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  CONTROL PLANE                                                              │
+│  ┌─────────────────────────┐    ┌──────────────────────────────────────┐   │
+│  │ Step Functions           │    │ DynamoDB: atlas_samples              │   │
+│  │ (Express Workflow)       │◄───│  PK: sample_id                      │   │
+│  │                          │    │  SK: tissue_id                      │   │
+│  │  [submit batches]        │    │  stage, status, mapping_rate,       │   │
+│  │  [monitor completion]    │    │  timestamps, error_msg              │   │
+│  │  [trigger normalization] │    └──────────────────────────────────────┘   │
+│  └────────────┬────────────┘                                                │
+└───────────────┼─────────────────────────────────────────────────────────────┘
+                │
+┌───────────────▼─────────────────────────────────────────────────────────────┐
+│  COMPUTE: AWS Batch (Spot fleet, us-east-1)                                 │
+│                                                                             │
+│  Job Queue: atlas-download     Job Queue: atlas-align    Job Queue: atlas-norm  │
+│  (m5.2xlarge Spot)             (r5.2xlarge Spot)         (r5.xlarge On-Demand) │
+│                                                                             │
+│  [Stage 1 Container]           [Stage 2 Container]       [Stage 3 Container] │
+│  sra-toolkit 3.1.x             STAR 2.7.11b              R 4.3 + DESeq2 1.42 │
+│  prefetch + fasterq-dump       --quantMode GeneCounts     DESeq2 VST / rlog   │
+└─────────────────────────────────────────────────────────────────────────────┘
+                │
+┌───────────────▼─────────────────────────────────────────────────────────────┐
+│  STORAGE                                                                    │
+│                                                                             │
+│  S3: atlas-rnaseq-ref          S3: atlas-rnaseq-data                       │
+│  ├── star-index/               ├── counts/{tissue}/{sample}.tsv             │
+│  ├── genome/GRCh38.fa          ├── logs/{tissue}/{sample}.Log.final.out     │
+│  └── annotations/Ensembl.gtf  ├── normalized/{tissue}_expression.tsv       │
+│                                ├── qc/sample_manifest.tsv                   │
+│  FSx for Lustre                └── [intermediates: 7-day lifecycle]         │
+│  (30 GB, linked to             (SRA files downloaded from                   │
+│   star-index/ S3 prefix)        s3://sra-pub-run-odp/ — free transfer)     │
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### AWS Services
+### 1.2 Key Architectural Decisions
 
-| Service | Role | Maintainability rationale |
+| Decision | Choice | Rationale |
 |---|---|---|
-| **AWS Batch** | Managed compute for all three stages | Decouples scheduling logic from worker scripts; Batch handles retries, Spot interruption, and queue management independently of pipeline logic |
-| **AWS Step Functions (Express)** | Per-sample orchestration, stage dependencies | Stage dependencies are explicit in the state machine graph, not hidden in worker polling logic; adding a stage = one new state |
-| **Amazon SQS** | Per-stage work queues | Decouples producers from consumers; backpressure is automatic |
-| **Amazon DynamoDB** | Sample and tissue lifecycle state | Central audit log; enables idempotent re-runs; queryable without parsing logs |
-| **Amazon EFS** | STAR genome index, shared read-only | Index version is encoded in the mount path; updating the index does not require rebuilding the AMI |
-| **Amazon S3** | All persistent I/O and inter-stage handoff | S3 paths serve as the stable inter-stage interface contract |
-| **AWS SSM Parameter Store** | All tunable configuration | Single place to change thresholds; version history; no code deployment required |
-| **Amazon ECR** | Versioned container images | Images pinned by Git SHA in Batch job definitions |
-| **Amazon CloudWatch** | Metrics, logs, structured observability | Structured JSON logs enable queries without grep; dashboards without parsing |
-| **AWS Lambda** | Lightweight orchestration callbacks | Quality-filter gate between stages; tissue completion detection |
+| Orchestration | AWS Step Functions Express + AWS Batch | Native AWS, per-sample parallelism, retry/state management built-in |
+| Compute | AWS Batch Spot (Stages 1-2), On-Demand (Stage 3) | ~80% cost savings on interruptible stages; Spot less safe for hours-long normalization |
+| STAR index serving | FSx for Lustre linked to S3 | Eliminates 5-min download overhead per alignment job (~600 job-hours saved); ~$4/month |
+| Intermediate FASTQ | Written to local NVMe only (NOT to S3) | Avoids $10-30 of S3 PUT costs and ~50 TB of intermediate storage |
+| State tracking | DynamoDB | Enables pipeline restartability, cross-stage observability, and QC filtering decisions |
+| Container registry | Amazon ECR | Private, regionally co-located, Batch-native |
+| SRA download | Direct from `s3://sra-pub-run-odp/` (NCBI's S3 mirror) | Free intra-region transfer; prefetch reads from S3 within us-east-1 |
 
 ---
 
-## 3. Module Boundaries and Interface Contracts
+## 2. Pipeline Orchestration
 
-The central maintainability principle of this plan is that the three pipeline stages communicate **exclusively through S3**. No shared filesystems, no shared mutable state, no in-memory handoff. This section defines the contracts precisely.
+### 2.1 Workflow Design
 
-### 3.1 Interface Contract: Stage 1 → Stage 2
+The pipeline is orchestrated by a Step Functions Express Workflow. Express workflows are used (not Standard) because:
+- Duration limit: Express = 5 min (per execution) — each execution submits a batch and waits
+- No 1-year execution limit that would block if the full run takes days
+- Lower cost for high-volume executions
 
-**Stage 1 (Download/Convert) writes:**
+A lightweight **orchestrator Lambda** runs on a schedule (EventBridge, every 5 min) to drive the pipeline forward using the DynamoDB state table — it queries samples by status and submits Batch jobs accordingly. This decouples orchestration from the compute.
+
 ```
-s3://${BUCKET}/samples/${SRR_ID}/fastq/${SRR_ID}_1.fastq.gz
-s3://${BUCKET}/samples/${SRR_ID}/fastq/${SRR_ID}_2.fastq.gz
-s3://${BUCKET}/samples/${SRR_ID}/logs/download.log
-```
-
-**Schema constraints (written to `download.log` in structured JSON):**
-```json
-{
-  "srr_id": "SRR13696760",
-  "stage": "download",
-  "status": "success",
-  "fastq_1_bytes": 4200000000,
-  "fastq_2_bytes": 4100000000,
-  "tool_versions": {
-    "prefetch": "3.0.7",
-    "fasterq_dump": "3.0.7"
-  },
-  "timestamp_utc": "2026-03-18T15:47:35Z"
-}
+┌──────────────────────────────────────────────────────────┐
+│  Orchestrator Lambda (EventBridge schedule: 5 min)       │
+│                                                          │
+│  1. Query DynamoDB: status=PENDING → submit Stage 1 jobs │
+│     (respect Batch job queue concurrency limits)         │
+│                                                          │
+│  2. Query DynamoDB: status=DOWNLOADED → submit Stage 2   │
+│                                                          │
+│  3. Per tissue: if all samples ALIGNED or FAILED →       │
+│     submit Stage 3 normalization job                     │
+│                                                          │
+│  4. Write Batch job IDs back to DynamoDB                 │
+└──────────────────────────────────────────────────────────┘
 ```
 
-**DynamoDB completion signal:** `status=DOWNLOADED`
+**Why not pure Step Functions Map state over 7,250 samples?**
+Step Functions Map state has a default concurrency limit of 40 concurrent iterations, and at 7,250 samples it creates a state machine with 7,250 individual states that is difficult to inspect. The orchestrator-Lambda pattern avoids payload size limits (256KB between states), is more observable (DynamoDB is the source of truth), and allows the pipeline to be paused, resumed, or modified mid-run.
 
-**DynamoDB failure signal:** `status=DOWNLOAD_FAILED`, `error_msg=<reason>`
+### 2.2 Job Dependency Model
 
-**Idempotency guarantee:** Before starting, Stage 1 checks DynamoDB for `status=DOWNLOADED` AND that `${SRR_ID}_1.fastq.gz` exists in S3. If both are true, it exits 0 without re-downloading. This makes re-queuing safe after Spot interruption.
+```
+Sample lifecycle (per sample):
+
+PENDING → [Stage 1 Batch Job] → DOWNLOADED
+          (download + fasterq-dump)         ↓ (on success)
+                                    [Stage 2 Batch Job] → ALIGNED (mapping rate written)
+                                    (STAR alignment)    ↓
+                                                QC check:
+                                        ≥50% mapping → PASSED
+                                        <50% mapping → QC_FAILED
+
+                                         ↓ per tissue, when all samples reach terminal state
+
+                                    [Stage 3 Batch Job] → NORMALIZED (per tissue)
+                                    (DESeq2, R)
+```
+
+### 2.3 Batch Job Queues & Compute Environments
+
+Three separate Batch job queues with separate Managed Compute Environments:
+
+| Queue | Instance Family | vCPU Range | Memory | Spot/OD | Max Concurrency |
+|---|---|---|---|---|---|
+| `atlas-download` | m5.2xlarge | 8 vCPU | 32 GB | Spot | 200 simultaneous |
+| `atlas-align` | r5.2xlarge | 8 vCPU | 64 GB | Spot | 150 simultaneous |
+| `atlas-norm` | r5.xlarge | 4 vCPU | 32 GB | On-Demand | 20 simultaneous |
+
+**Rationale for separate queues:**
+- Alignment jobs are RAM-constrained (STAR index requires ~30 GB RAM loaded). Download jobs are I/O-constrained. Separate queues allow independent scaling and prevent download jobs from consuming RAM-optimized capacity.
+- Normalization uses On-Demand instances because Spot interruption mid-DESeq2 run (1-3 hours) is expensive to recover from.
+
+### 2.4 DynamoDB State Schema
+
+```
+Table: atlas_samples
+  PK: sample_id       (SRR accession, e.g. "SRR12345678")
+  SK: tissue_id       (e.g. "liver")
+
+Attributes:
+  status              PENDING | DOWNLOADING | DOWNLOADED | ALIGNING | ALIGNED
+                    | PASSED | QC_FAILED | NORMALIZATION_SUBMITTED | NORMALIZED | ERROR
+  batch_job_id_stage1 Batch job ID for Stage 1
+  batch_job_id_stage2 Batch job ID for Stage 2
+  download_started_at ISO timestamp
+  download_finished_at ISO timestamp
+  alignment_started_at ISO timestamp
+  alignment_finished_at ISO timestamp
+  mapping_rate_pct    Float (e.g. 82.4)
+  uniquely_mapped_pct Float
+  error_message       String (last error, if any)
+  retry_count         Integer (0-3)
+  sra_size_gb         Float (compressed size)
+  output_s3_key       Key for counts file
+```
+
+This table is the single source of truth for pipeline progress. Any operator can query it to understand pipeline state without grepping log files.
 
 ---
 
-**Stage 2 (STAR Alignment) reads:**
-```
-s3://${BUCKET}/samples/${SRR_ID}/fastq/${SRR_ID}_1.fastq.gz
-s3://${BUCKET}/samples/${SRR_ID}/fastq/${SRR_ID}_2.fastq.gz
-```
-These paths are derived from `${SRR_ID}` using the constant `FASTQ_S3_PREFIX_TEMPLATE = "s3://{bucket}/samples/{srr_id}/fastq/"`. This constant is the **sole point of coupling** between Stage 1 and Stage 2. If the path convention changes, only this constant needs updating.
+## 3. Container Strategy & Environment Versioning
 
----
+### 3.1 Three Versioned Container Images
 
-### 3.2 Interface Contract: Stage 2 → Stage 3
+Each pipeline stage runs in its own container, stored in ECR:
 
-**Stage 2 (STAR Alignment) writes:**
 ```
-s3://${BUCKET}/samples/${SRR_ID}/star/ReadsPerGene.out.tab       ← primary output
-s3://${BUCKET}/samples/${SRR_ID}/star/Log.final.out               ← mapping metrics
-s3://${BUCKET}/samples/${SRR_ID}/star/Log.out                     ← full STAR log
-s3://${BUCKET}/samples/${SRR_ID}/logs/alignment.log               ← structured JSON
+123456789012.dkr.ecr.us-east-1.amazonaws.com/atlas-pipeline/
+  stage1-download:1.0.0    # SRA Toolkit 3.1.1, ubuntu 22.04
+  stage2-align:1.0.0       # STAR 2.7.11b, samtools 1.19, ubuntu 22.04
+  stage3-normalize:1.0.0   # R 4.3.2, DESeq2 1.42.0, BiocManager 1.30
 ```
 
-**`ReadsPerGene.out.tab` schema** (STAR GeneCounts format — this is the critical inter-stage contract):
-```
-# First 4 rows: summary counts (N_unmapped, N_multimapping, N_noFeature, N_ambiguous)
-# Remaining rows:
-# Column 1: Ensembl gene ID (e.g., ENSG00000000003)
-# Column 2: count for unstranded protocol  ← Stage 3 reads THIS column
-# Column 3: count for forward-stranded protocol
-# Column 4: count for reverse-stranded protocol
-```
+**Modularity benefit**: Container versions are independently upgradeable. When NCBI releases a new SRA Toolkit that fixes a download bug, only `stage1-download` needs to be rebuilt and retested. The alignment and normalization containers are unaffected.
 
-**Schema test** (runs as final step of every Stage 2 job before DynamoDB update):
-```python
-def validate_reads_per_gene(path: str) -> None:
-    """Fail fast if STAR output schema has changed unexpectedly."""
-    with open(path) as f:
-        lines = f.readlines()
-    assert len(lines) > 4, f"ReadsPerGene.out.tab has too few rows: {len(lines)}"
-    # First 4 rows must be summary lines starting with "N_"
-    for i, prefix in enumerate(["N_unmapped", "N_multimapping", "N_noFeature", "N_ambiguous"]):
-        assert lines[i].startswith(prefix), f"Row {i} expected '{prefix}', got: {lines[i][:20]}"
-    # Data rows: 4 tab-separated integer columns
-    data_line = lines[4].strip().split("\t")
-    assert len(data_line) == 4, f"Expected 4 columns, got {len(data_line)}"
-    assert data_line[0].startswith("ENSG"), f"Expected Ensembl gene ID, got: {data_line[0]}"
-```
-
-**Why this matters for maintainability:** STAR's output format has changed between minor versions. Pinning STAR to `2.7.10b` in the container prevents format changes, but this schema test acts as an automated regression check if the container is ever updated. It catches breaking changes before they propagate silently into normalized count matrices.
-
-**`alignment.log` structured JSON:**
-```json
-{
-  "srr_id": "SRR13696760",
-  "stage": "alignment",
-  "status": "success",
-  "mapping_rate_pct": 84.7,
-  "early_stopped": false,
-  "gene_count_rows": 60654,
-  "star_version": "2.7.10b",
-  "genome_release": "ensembl-111",
-  "index_path": "/mnt/efs/star-index/GRCh38/ensembl-r111/star-2.7.10b/",
-  "star_runtime_sec": 487,
-  "timestamp_utc": "2026-03-18T16:15:00Z"
-}
-```
-
-**DynamoDB completion signal:** `status=ALIGNED` or `status=LOW_QUALITY` or `status=ALIGN_FAILED`
-
----
-
-**Stage 3 (DESeq2 Normalization) reads:**
-- DynamoDB GSI query: `tissue=${TISSUE} AND status=ALIGNED` → list of SRR IDs
-- For each SRR ID: `s3://${BUCKET}/samples/${SRR_ID}/star/ReadsPerGene.out.tab`
-
----
-
-### 3.3 Interface Contract: Stage 3 → Consumers
-
-**Stage 3 (DESeq2 Normalization) writes:**
-```
-s3://${BUCKET}/atlas/${TISSUE}/normalized_counts.tsv      ← gene × sample matrix
-s3://${BUCKET}/atlas/${TISSUE}/sample_manifest.tsv        ← which SRR IDs contributed
-s3://${BUCKET}/atlas/${TISSUE}/run_metadata.json          ← full provenance
-```
-
-**`run_metadata.json` schema:**
-```json
-{
-  "tissue": "liver tissues",
-  "run_id": "run-20260318-154735",
-  "genome": "GRCh38",
-  "genome_release": "ensembl-111",
-  "star_version": "2.7.10b",
-  "deseq2_version": "1.42.0",
-  "r_version": "4.3.2",
-  "sample_count": 147,
-  "gene_count": 60654,
-  "normalization_method": "DESeq2_size_factors",
-  "min_mapping_rate_threshold_pct": 60.0,
-  "min_sample_count_threshold": 20,
-  "timestamp_utc": "2026-03-18T22:10:00Z"
-}
-```
-
-This metadata is the provenance record that enables downstream consumers to determine which genome and tool versions produced the data. It is a **first-class output artifact**, not a log file.
-
----
-
-## 4. Containerization and Versioning Strategy
-
-Three container images, one per stage. The single-responsibility design means updating DESeq2 requires only rebuilding the `deseq2-normalizer` image — the `sra-downloader` and `star-aligner` images are unaffected.
-
-| Image name | Included tools | Base image |
-|---|---|---|
-| `sra-downloader:${GIT_SHA}` | SRA Toolkit 3.0.7, awscli v2, python3, jq | `ubuntu:22.04` |
-| `star-aligner:${GIT_SHA}` | STAR 2.7.10b, samtools 1.18, awscli v2, python3 | `ubuntu:22.04` |
-| `deseq2-normalizer:${GIT_SHA}` | R 4.3.2, DESeq2 1.42.0, BiocManager, awscli v2 | `bioconductor/bioconductor_docker:RELEASE_3_18` |
-
-### 4.1 Tagging Policy
-
-- Every image is built and pushed to ECR on every merge to `main`, tagged with `${GIT_SHA}` (40-char) and a semantic version.
-- The `latest` tag is **never used in production**. All Batch job definitions reference a specific `${GIT_SHA}` tag.
-- AWS Batch job definitions are separately versioned. Updating a container image requires creating a new Batch job definition revision — a deliberate, auditable action.
-
-### 4.2 Dependency Pinning in Dockerfiles
+### 3.2 Stage 1 Container (Dockerfile sketch)
 
 ```dockerfile
-# star-aligner/Dockerfile
-ARG STAR_VERSION=2.7.10b
-ARG ENSEMBL_RELEASE=111
-ARG SAMTOOLS_VERSION=1.18
+FROM ubuntu:22.04
+ARG SRA_VERSION=3.1.1
+RUN apt-get update && apt-get install -y curl pigz python3
 
-LABEL org.opencontainers.image.revision="${GIT_SHA}" \
-      pipeline.star.version="${STAR_VERSION}" \
-      pipeline.genome.ensembl_release="${ENSEMBL_RELEASE}"
+# SRA Toolkit via official AWS mirror
+RUN curl -L "https://ftp-trace.ncbi.nlm.nih.gov/sra/sdk/${SRA_VERSION}/\
+sratoolkit.${SRA_VERSION}-ubuntu64.tar.gz" | tar xz -C /opt/
+ENV PATH="/opt/sratoolkit.${SRA_VERSION}-ubuntu64/bin:${PATH}"
 
-RUN wget -q "https://github.com/alexdobin/STAR/releases/download/${STAR_VERSION}/STAR_${STAR_VERSION}.tar.gz" \
-    && tar xzf STAR_${STAR_VERSION}.tar.gz \
-    && install STAR_${STAR_VERSION}/Linux_x86_64_static/STAR /usr/local/bin/STAR
+# Stage 1 entrypoint script (sourced from S3 scripts bucket at runtime)
+COPY scripts/stage1_entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
 ```
 
-The genome release and STAR version are **build args**, encoded in image labels. Querying `docker inspect <image>` reveals the exact genome and tool version without consulting external documentation.
+### 3.3 Stage 2 Container (Dockerfile sketch)
 
-### 4.3 ECR Lifecycle Rules
+```dockerfile
+FROM ubuntu:22.04
+ARG STAR_VERSION=2.7.11b
+RUN apt-get update && apt-get install -y wget
 
-- Keep the last 20 tagged images; delete untagged images after 7 days.
-- Production-used images receive an additional tag `prod-YYYYMMDD` which exempts them from lifecycle rules.
+RUN wget -qO /tmp/STAR.tar.gz \
+  "https://github.com/alexdobin/STAR/releases/download/${STAR_VERSION}/STAR_${STAR_VERSION}.tar.gz" \
+  && tar xzf /tmp/STAR.tar.gz -C /opt/
+
+COPY scripts/stage2_entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
+```
+
+### 3.4 Stage 3 Container (Dockerfile sketch)
+
+```dockerfile
+FROM rocker/r-ver:4.3.2
+RUN Rscript -e "install.packages('BiocManager'); \
+  BiocManager::install(c('DESeq2', 'tximport'), version='3.18')"
+
+COPY scripts/stage3_normalize.R /opt/scripts/
+COPY scripts/stage3_entrypoint.sh /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
+```
+
+**Key principle**: Logic lives in scripts stored in S3 (pulled at runtime via `aws s3 cp`), NOT baked into container images. This means scripts can be updated without rebuilding images — a critical operational convenience during the initial pipeline development phase.
 
 ---
 
-## 5. Pipeline Orchestration
+## 4. Reference Data & STAR Index Distribution
 
-### 5.1 Pre-run: Sample Manifest Generation
+### 4.1 Reference Genome Setup (One-Time)
 
-Before the pipeline starts, a standalone `generate_manifest.py` script creates the sample manifest. This is a **separate, independently testable step** — not embedded in the orchestration or worker logic.
-
-```
-generate_manifest.py
-  Input:  tissues_list.txt
-  Output: s3://${BUCKET}/manifests/${RUN_ID}/manifest.tsv
-  Schema: srr_id | tissue | compressed_size_mb | spots | selected
-  Side effects: DynamoDB records initialized to status=PENDING for all selected SRR IDs
-```
-
-The manifest is the **immutable input specification** for a run. Re-running the pipeline against the same manifest produces comparable results (same samples, same genome, same parameters). Changing which samples are included requires generating a new manifest with a new `RUN_ID`.
-
-### 5.2 Step Functions State Machine
-
-The top-level orchestrator is an AWS Step Functions Express Workflow. The choice of Step Functions over raw SQS polling addresses a key maintainability concern: **stage dependencies must be explicit, not implicit**.
-
-With raw SQS polling, the dependency "alignment must follow download" is enforced by worker polling logic — hidden inside scripts. With Step Functions, this dependency is visible in the state machine graph and is auditable in the AWS console. Adding a new stage (e.g., a MultiQC quality report) means adding one new state to the state machine definition, with zero changes to existing stage workers.
+The GRCh38 reference genome and Ensembl GTF annotations are downloaded and stored in S3 once:
 
 ```
-[State Machine: rna-atlas-pipeline]
-
-ManifestGenerate
-    │
-    ▼
-ProcessAllTissues (Map, MaxConcurrency: 20)
-    │ for each tissue:
-    │
-    ├── ProcessTissueSamples (Map, MaxConcurrency: 500)
-    │   │ for each SRR_ID in tissue:
-    │   │
-    │   ├── SubmitDownloadJob (Batch job submission)
-    │   ├── WaitDownloadComplete (EventBridge callback)
-    │   ├── SubmitAlignmentJob (Batch job submission)
-    │   ├── WaitAlignmentComplete (EventBridge callback)
-    │   └── RecordAlignmentResult (Lambda → DynamoDB update)
-    │
-    ├── WaitTissueSamplesComplete
-    ├── QualityGate (Lambda: query DynamoDB, count ALIGNED samples)
-    │   └── [if < min_samples] → RecordInsufficientSamples; End tissue
-    ├── SubmitNormalizationJob (Batch)
-    ├── WaitNormalizationComplete
-    └── RecordTissueNormalized (DynamoDB tissue-level record)
+s3://atlas-rnaseq-ref/
+  genome/
+    Homo_sapiens.GRCh38.dna.toplevel.fa     (~3 GB)
+    Homo_sapiens.GRCh38.dna.toplevel.fa.fai
+  annotations/
+    Homo_sapiens.GRCh38.109.gtf             (~1.5 GB)
+  star-index/
+    GRCh38_Ensembl109/                      (~28 GB total)
+      SA, SAindex, Genome, genomeParameters.txt,
+      sjdbInfo.txt, sjdbList.out.tab, ...
 ```
 
-**MaxConcurrency parameters** are SSM-backed (`/pipeline/step_functions/sample_concurrency`, `/pipeline/step_functions/tissue_concurrency`). Tuning parallelism does not require redeploying the state machine.
+### 4.2 STAR Index Build (One-Time Job)
 
-### 5.3 AWS Batch Job Queues
-
-Three separate Batch job queues, one per stage, each backed by its own compute environment. Separate queues enforce that a surge of download jobs cannot starve the alignment queue, and that each stage can be tuned independently.
-
-| Queue | Compute type | Instance type | vCPU | RAM | Rationale |
-|---|---|---|---|---|---|
-| `download-queue` | Spot | `c6i.2xlarge` | 8 | 16 GB | I/O-bound; minimal RAM needed |
-| `alignment-queue` | Spot | `r7a.2xlarge` | 8 | 64 GB | STAR index ~30 GB; validated as cost-optimal |
-| `normalization-queue` | On-demand | `r7a.2xlarge` | 8 | 64 GB | Short job; Spot interruption overhead disproportionate |
-
-**Alignment instance sizing rationale:** The published benchmarks validate `r7a.2xlarge` (8 vCPU AMD EPYC, 64 GB RAM) as optimal for this workload. STAR index (29.5 GB, Ensembl Release 111) + FASTQ buffers + BAM sort buffers fits comfortably in 64 GB. The older Ensembl Release 108 index (85 GB) required `r6i.8xlarge` (256 GB RAM) — the Release 111 index reduction is a key cost and resource-sizing simplification.
-
----
-
-## 6. State Tracking: DynamoDB Sample Registry
-
-The DynamoDB table is the **single source of truth** for pipeline state. It replaces scattered status files, log grep operations, and manual tracking spreadsheets. Its schema is designed to answer operational questions without parsing CloudWatch Logs.
-
-### 6.1 Table: `rna-pipeline-samples`
-
-| Attribute | Type | Purpose |
-|---|---|---|
-| `srr_id` (PK) | String | SRA accession |
-| `tissue` | String | Tissue type (used in GSI) |
-| `status` | String | Current lifecycle state (used in GSI) |
-| `run_id` | String | Pipeline run identifier (enables multi-run comparison) |
-| `compressed_size_mb` | Number | From SRA metadata |
-| `download_attempt` | Number | Retry counter |
-| `align_attempt` | Number | Retry counter |
-| `mapping_rate_pct` | Number | Stored for all processed samples (including LOW_QUALITY) |
-| `early_stopped` | Boolean | True if alignment terminated early |
-| `filter_reason` | String | Human-readable explanation for exclusion |
-| `genome_release` | String | e.g., `"ensembl-111"` — per-sample provenance |
-| `star_version` | String | e.g., `"2.7.10b"` — per-sample provenance |
-| `fastq_s3_prefix` | String | Written by Stage 1; consumed by Stage 2 |
-| `star_s3_prefix` | String | Written by Stage 2; consumed by Stage 3 |
-| `updated_at` | String | ISO 8601 |
-
-**Global Secondary Indexes:**
-- `tissue-status-index` (GSI on `tissue` + `status`): enables `SELECT * WHERE tissue='liver tissues' AND status='ALIGNED'` in O(1). This is the critical query for Stage 3.
-
-**Lifecycle states:**
-```
-PENDING → DOWNLOADING → DOWNLOADED → ALIGNING → ALIGNED
-              │                           │
-        DOWNLOAD_FAILED              ALIGN_FAILED
-                                          │
-                                    LOW_QUALITY
-```
-
-**Idempotent writes** use DynamoDB conditional expressions:
-```python
-table.update_item(
-    Key={"srr_id": srr_id},
-    ConditionExpression="attribute_not_exists(srr_id) OR #s IN (:prev1, :prev2)",
-    ExpressionAttributeValues={
-        ":prev1": "DOWNLOADING",
-        ":prev2": "PENDING",
-        ":new_status": "DOWNLOADED"
-    },
-    UpdateExpression="SET #s = :new_status, updated_at = :ts"
-)
-```
-This prevents a re-queued job from overwriting a later status with an earlier one.
-
-### 6.2 Table: `rna-pipeline-tissues`
-
-Separate tissue-level state (not mixed into sample records):
-
-| Attribute | Type | Purpose |
-|---|---|---|
-| `tissue` (PK) | String | Tissue type |
-| `run_id` | String | Run identifier |
-| `status` | String | `PENDING`, `PROCESSING`, `NORMALIZED`, `INSUFFICIENT_SAMPLES` |
-| `aligned_sample_count` | Number | Count of ALIGNED samples |
-| `normalized_sample_count` | Number | Count included in DESeq2 |
-| `normalized_s3_path` | String | Output location |
-| `updated_at` | String | ISO 8601 |
-
----
-
-## 7. Configuration Management
-
-All tunable parameters live in SSM Parameter Store under `/pipeline/`. No parameter is hard-coded in scripts or container images. Scripts read parameters at startup via the AWS SDK, with reasonable defaults for local testing.
-
-```python
-import boto3, os
-
-def get_param(path: str, default: str | None = None) -> str:
-    """Read from SSM; fall back to environment variable for local testing."""
-    env_key = path.lstrip("/").replace("/", "_").upper()
-    if val := os.environ.get(env_key):
-        return val
-    ssm = boto3.client("ssm")
-    return ssm.get_parameter(Name=path)["Parameter"]["Value"]
-```
-
-### Full Parameter Catalog
-
-| Parameter path | Default | Description |
-|---|---|---|
-| `/pipeline/s3/bucket` | — | Output S3 bucket (no default; must be set) |
-| `/pipeline/ensembl/genome_release` | `111` | Ensembl release (informational; also in index path) |
-| `/pipeline/star/version` | `2.7.10b` | STAR version (informational) |
-| `/pipeline/star/index_path` | `/mnt/efs/star-index/GRCh38/ensembl-r111/star-2.7.10b/` | EFS mount path for index |
-| `/pipeline/star/threads` | `8` | `--runThreadN` |
-| `/pipeline/star/bam_sort_ram_bytes` | `20000000000` | `--limitBAMsortRAM` |
-| `/pipeline/star/min_mapping_rate_final_pct` | `60.0` | Post-alignment quality gate |
-| `/pipeline/star/min_mapping_rate_early_stop_pct` | `30.0` | Early stopping threshold |
-| `/pipeline/star/early_stop_after_read_pct` | `10.0` | When to first evaluate early stopping |
-| `/pipeline/deseq2/min_samples_per_tissue` | `20` | Minimum samples for normalization to proceed |
-| `/pipeline/batch/download_max_concurrency` | `200` | Parallel download jobs |
-| `/pipeline/batch/alignment_max_concurrency` | `500` | Parallel alignment jobs |
-| `/pipeline/sqs/visibility_timeout_sec` | `5400` | SQS message visibility (90 min) |
-
-**Change management model:** Raising the minimum mapping rate threshold from 60% to 70% is a single SSM parameter update — auditable in SSM Parameter Store's version history, reversible with one CLI command, requiring zero code changes. Changing genome release requires updating `/pipeline/star/index_path` and `/pipeline/ensembl/genome_release`, then rebuilding the index — but not modifying any worker script.
-
----
-
-## 8. STAR Genome Index Management
-
-The STAR genome index is the most important shared resource. Managing it correctly is a primary maintainability concern: the index version is tightly coupled to alignment results, and rebuilding it requires ~168 GB RAM and ~4 hours of compute time.
-
-### 8.1 Index Build (One-Time per Genome Release)
+Run once on an `r5.4xlarge` (128 GB RAM, 16 vCPU) Batch job:
 
 ```bash
-# Run on r6i.8xlarge (32 vCPU, 256 GB RAM) On-demand
-# Cost: ~$2.50/hr × 4 hr = ~$10 one-time
-
 STAR \
   --runMode genomeGenerate \
+  --genomeDir /tmp/star_index/ \
+  --genomeFastaFiles /ref/GRCh38.fa \
+  --sjdbGTFfile /ref/Homo_sapiens.GRCh38.109.gtf \
+  --sjdbOverhang 100 \           # read_length - 1; use 100 as general default
   --runThreadN 16 \
-  --genomeDir /data/star-index/GRCh38/ensembl-r111/star-2.7.10b/ \
-  --genomeFastaFiles /data/ref/Homo_sapiens.GRCh38.dna.toplevel.fa \
-  --sjdbGTFfile /data/ref/Homo_sapiens.GRCh38.111.gtf \
-  --limitGenomeGenerateRAM 168000000000
-
-# Archive to S3 as the canonical immutable source
-aws s3 sync /data/star-index/GRCh38/ensembl-r111/star-2.7.10b/ \
-  s3://${BUCKET}/reference/GRCh38/ensembl-r111/star-2.7.10b-index/
+  --genomeSAindexNbases 14 \     # standard for human genome
+  --limitGenomeGenerateRAM 120000000000   # 120 GB limit
 ```
 
-**Note on memory:** The Ensembl Release 111 `toplevel` FASTA requires ~168 GB RAM for index generation (as noted in the HPC SLURM reference scripts). Release 111 produces a 29.5 GB index — 3× smaller than Release 108 (85 GB), with <1% difference in mapping rates. This smaller index is what makes `r7a.2xlarge` (64 GB RAM) viable for alignment workers.
+Index size: ~28 GB. Build time: ~2.5 hours. Upload to S3 after build.
 
-### 8.2 Index Distribution: EFS as Primary, S3 as Authoritative Source
+### 4.3 FSx for Lustre for Index Serving
 
-**Strategy:** Amazon EFS One Zone (same AZ as compute) serves the index to alignment workers. S3 is the authoritative archive. EFS is populated from S3 at pipeline setup time and treated as a read-only cache.
+A 1.2 TB FSx for Lustre filesystem (minimum provisioned size) is created in the same VPC and AZ as the Batch compute environments, **linked to the `star-index/` S3 prefix**. On first access, Lustre hydrates the index from S3 (takes ~2 min for 28 GB). Subsequent reads are from the Lustre cache.
 
-**Setup:**
-```bash
-# Populate EFS from S3 (one-time, at pipeline launch)
-aws s3 sync \
-  s3://${BUCKET}/reference/GRCh38/ensembl-r111/star-2.7.10b-index/ \
-  /mnt/efs/star-index/GRCh38/ensembl-r111/star-2.7.10b/
+**Benefits over alternatives:**
+- **vs. S3 download per job**: Eliminates 5-min download overhead × 7,250 jobs = 604 wasted job-hours (~$60 in compute)
+- **vs. EFS**: Lustre delivers ~3 GB/s throughput vs. EFS's ~100 MB/s per mount; STAR loads the full index at startup in ~10s vs. 5 min
+- **vs. Index in AMI**: Decouples instance type from index; AMI-based approach breaks when AWS adds newer instance families
 
-# Mount option in Batch container: ro (read-only)
-# EFS Access Point: /star-index (path-based access control)
+**FSx cost**: 1.2 TB × $0.14/GB/month × 1 month = $172 for the pipeline run. This is the largest non-compute cost but saves substantial compute time.
+
+**Teardown**: FSx filesystem is deleted after normalization completes. Index remains in S3 for future reruns.
+
+### 4.4 Mount Configuration in Batch Jobs (Stage 2 only)
+
+```json
+{
+  "mountPoints": [{
+    "containerPath": "/ref/star_index",
+    "readOnly": true,
+    "sourceVolume": "lustre-index"
+  }],
+  "volumes": [{
+    "name": "lustre-index",
+    "host": { "sourcePath": "/mnt/fsx-lustre" }
+  }]
+}
 ```
 
-**Alignment workers** mount EFS read-only at container startup. The STAR `genomeDir` parameter is read from SSM (`/pipeline/star/index_path`), which encodes the full versioned path. Workers never write to EFS.
-
-**Versioning:** When the genome release changes (e.g., Ensembl 112), a new subdirectory is created on EFS: `/mnt/efs/star-index/GRCh38/ensembl-r112/star-2.7.10b/`. The old index remains on EFS during the transition. The SSM parameter `/pipeline/star/index_path` is updated to point to the new path — a deliberate configuration change, not a filesystem mutation.
-
-**Tradeoff compared to AMI-baked index:**
-- AMI-baked index couples genome version to machine image; a genome update requires a new AMI (30+ min build time), new Launch Template, new ASG rollout.
-- EFS-based index decouples genome version from the compute image; a genome update requires building a new index to a new EFS path and updating one SSM parameter.
-- The maintainability cost of AMI-baked indices compounds over time as genome versions diverge from image versions.
-
-**Throughput consideration:** At 500 concurrent STAR workers all reading the 29.5 GB index from EFS, EFS One Zone with Elastic Throughput (burst to 3 GiB/s, baseline ~0.2 GiB/s) may become a bottleneck if all 500 workers attempt to load the index simultaneously. The Step Functions Map concurrency limit (`MaxConcurrency: 500`) and AWS Batch's job scheduling will stagger actual index loads. A pre-production load test with 50–100 concurrent alignment jobs is strongly recommended to validate EFS throughput at realistic parallelism before full-scale execution.
+The FSx filesystem is mounted at the EC2 host level via a launch template. Stage 1 and Stage 3 containers do not mount FSx — they have no need for the genome index.
 
 ---
 
-## 9. Data Flow and S3 Bucket Layout
+## 5. Stage 1 — Download & FASTQ Conversion
 
-### 9.1 S3 Bucket Structure
+### 5.1 What the Job Does
 
-Single bucket with prefix-based namespacing. All paths follow the pattern `{entity-type}/{version-or-id}/{stage-output}`.
-
-```
-s3://rna-atlas-${ACCOUNT}-${REGION}/
-├── manifests/
-│   └── ${RUN_ID}/
-│       └── manifest.tsv                    # Immutable input spec for this run
-├── reference/
-│   └── GRCh38/
-│       └── ensembl-r111/
-│           ├── Homo_sapiens.GRCh38.dna.toplevel.fa
-│           ├── Homo_sapiens.GRCh38.111.gtf
-│           └── star-2.7.10b-index/         # Canonical index archive (S3 Glacier IR after 90d)
-│               └── [index files]
-├── samples/
-│   └── ${SRR_ID}/
-│       ├── fastq/                          # Stage 1 output (temporary; lifecycle rule)
-│       │   ├── ${SRR_ID}_1.fastq.gz
-│       │   └── ${SRR_ID}_2.fastq.gz
-│       ├── star/                           # Stage 2 output (permanent)
-│       │   ├── ReadsPerGene.out.tab        ← inter-stage handoff artifact
-│       │   ├── Log.final.out
-│       │   └── Log.out
-│       └── logs/
-│           ├── download.log                # Structured JSON
-│           └── alignment.log              # Structured JSON
-├── atlas/
-│   └── ${TISSUE}/
-│       ├── normalized_counts.tsv           # Stage 3 primary output
-│       ├── sample_manifest.tsv             # Which SRR IDs contributed
-│       └── run_metadata.json              # Full provenance
-└── qc/
-    └── ${RUN_ID}/
-        └── pipeline_summary.tsv            # Per-sample: status, mapping_rate, runtime
-```
-
-### 9.2 S3 Lifecycle Policies
-
-| Prefix | Policy | Rationale |
-|---|---|---|
-| `samples/*/fastq/` | Expire after 30 days | FASTQ files are only needed during alignment; not needed after Stage 2 completes |
-| `samples/*/star/` | Retain indefinitely | Small (~1–2 MB); needed for re-normalization |
-| `reference/*/star-*/` | Transition to S3 Glacier Instant Retrieval after 90 days | Index rarely needed after run; retrieval in milliseconds when needed |
-| `atlas/` | Retain indefinitely | Primary output artifact |
-| `manifests/` | Retain indefinitely | Audit trail for run inputs |
-
-### 9.3 Temporary Storage Lifecycle (Per Batch Job, EBS)
-
-Each Batch job gets an ephemeral EBS volume (550 GB GP3, 500 MiB/s) that is deleted when the container exits.
-
-**Peak EBS usage per alignment job:**
-- SRA file (deleted after `fasterq-dump`): up to 30 GB
-- FASTQ pair: up to 220 GB (17× SRA for worst-case paired-end)
-- `fasterq-dump` temp buffers: up to 100 GB
-- STAR outputs (BAM + intermediates): up to 50 GB
-- **Peak total**: ~400 GB for the worst-case 30 GB SRA file
-- **97th percentile**: < 100 GB (most files are < 10 GB SRA)
-- **550 GB budget**: comfortable margin for the file size distribution
-
-**Cleanup is explicit and verified:**
 ```bash
-cleanup_scratch() {
-    local srr_id="$1"
-    rm -rf "/scratch/${srr_id}"
-    # Verify cleanup succeeded
-    if [ -d "/scratch/${srr_id}" ]; then
-        echo "ERROR: cleanup failed for ${srr_id}" >&2
-        exit 1
-    fi
-}
-trap "cleanup_scratch ${SRR_ID}" EXIT
+#!/bin/bash
+# stage1_entrypoint.sh
+set -euo pipefail
+
+SAMPLE_ID="${SAMPLE_ID}"        # e.g., SRR12345678
+TISSUE_ID="${TISSUE_ID}"        # e.g., liver
+WORK_DIR="/tmp/work/${SAMPLE_ID}"
+COUNTS_BUCKET="atlas-rnaseq-data"
+
+mkdir -p "${WORK_DIR}"
+cd "${WORK_DIR}"
+
+# Update DynamoDB: DOWNLOADING
+python3 /opt/scripts/update_status.py "${SAMPLE_ID}" "${TISSUE_ID}" DOWNLOADING
+
+# NCBI SRA files are available at s3://sra-pub-run-odp/sra/{accession}/{accession}.sra
+# prefetch uses this S3 path automatically within us-east-1 (free transfer)
+prefetch \
+  --type sra \
+  --location s3 \
+  --output-directory "${WORK_DIR}" \
+  "${SAMPLE_ID}"
+
+# Convert SRA to FASTQ (paired-end)
+fasterq-dump \
+  --outdir "${WORK_DIR}" \
+  --temp "${WORK_DIR}/tmp" \
+  --threads 7 \
+  --split-3 \               # handles paired-end and single-end gracefully
+  --bufsize 1000MB \
+  "${WORK_DIR}/${SAMPLE_ID}/${SAMPLE_ID}.sra"
+
+# Verify paired-end output exists
+if [[ ! -f "${WORK_DIR}/${SAMPLE_ID}_1.fastq" ]] || \
+   [[ ! -f "${WORK_DIR}/${SAMPLE_ID}_2.fastq" ]]; then
+  echo "ERROR: Expected paired-end FASTQ not found. May be single-end sample." >&2
+  python3 /opt/scripts/update_status.py "${SAMPLE_ID}" "${TISSUE_ID}" ERROR \
+    "Paired-end FASTQ not produced. Sample may be single-end."
+  exit 1
+fi
+
+# Compress FASTQs for handoff to Stage 2 (optional: if writing to S3)
+# NOTE: In the primary design, FASTQ files are consumed locally by Stage 2
+#       if run on the same instance. In the decoupled design described here,
+#       FASTQs are written to S3 with a 7-day lifecycle policy.
+pigz -p 7 "${WORK_DIR}/${SAMPLE_ID}_1.fastq" "${WORK_DIR}/${SAMPLE_ID}_2.fastq"
+
+aws s3 cp "${WORK_DIR}/${SAMPLE_ID}_1.fastq.gz" \
+  "s3://${COUNTS_BUCKET}/fastq/${TISSUE_ID}/${SAMPLE_ID}_1.fastq.gz"
+aws s3 cp "${WORK_DIR}/${SAMPLE_ID}_2.fastq.gz" \
+  "s3://${COUNTS_BUCKET}/fastq/${TISSUE_ID}/${SAMPLE_ID}_2.fastq.gz"
+
+python3 /opt/scripts/update_status.py "${SAMPLE_ID}" "${TISSUE_ID}" DOWNLOADED
 ```
 
-The `trap ... EXIT` pattern ensures cleanup happens even if the script exits due to an error, preventing accumulated scratch data from filling the EBS volume across multiple samples on long-lived workers.
+### 5.2 Instance Sizing for Stage 1
+
+| Resource | Requirement | Instance |
+|---|---|---|
+| CPU | fasterq-dump uses 8 threads (`--threads 7` + 1 main) | m5.2xlarge (8 vCPU) |
+| RAM | fasterq-dump peak: ~4 GB for 30 GB SRA file | 32 GB (m5.2xlarge) sufficient |
+| Scratch disk | SRA file + temp dir + output FASTQ: up to 3× SRA size | 200 GB EBS gp3 |
+| Network | NCBI S3 to EC2 same-region: up to 10 Gbps | m5.2xlarge supports 10 Gbps |
+
+**EBS storage per job**: For a 30 GB SRA file (max case), FASTQ can be ~90 GB uncompressed. With SRA + temp + FASTQ + compressed output: ~250 GB peak. Provision 300 GB gp3 EBS via launch template.
+
+### 5.3 Note on Single-Stage Combined Option
+
+It is technically possible to combine download and alignment into one job (fasterq-dump pipes to STAR via named pipes), eliminating the FASTQ intermediate entirely. This is faster and cheaper in storage. However, **it couples two stages that have different resource profiles and failure modes**, making it harder to retry only the alignment when STAR crashes (you'd have to re-download). The separate-stage design is preferred for maintainability, with the cost being S3 FASTQ storage subject to a 7-day lifecycle rule.
+
+---
+
+## 6. Stage 2 — STAR Alignment & Gene Counting
+
+### 6.1 What the Job Does
+
+```bash
+#!/bin/bash
+# stage2_entrypoint.sh
+set -euo pipefail
+
+SAMPLE_ID="${SAMPLE_ID}"
+TISSUE_ID="${TISSUE_ID}"
+WORK_DIR="/tmp/work/${SAMPLE_ID}"
+COUNTS_BUCKET="atlas-rnaseq-data"
+STAR_INDEX="/ref/star_index/GRCh38_Ensembl109"   # Lustre mount
+
+mkdir -p "${WORK_DIR}/star_out"
+
+# Download FASTQ from S3
+aws s3 cp "s3://${COUNTS_BUCKET}/fastq/${TISSUE_ID}/${SAMPLE_ID}_1.fastq.gz" \
+  "${WORK_DIR}/${SAMPLE_ID}_1.fastq.gz"
+aws s3 cp "s3://${COUNTS_BUCKET}/fastq/${TISSUE_ID}/${SAMPLE_ID}_2.fastq.gz" \
+  "${WORK_DIR}/${SAMPLE_ID}_2.fastq.gz"
+
+python3 /opt/scripts/update_status.py "${SAMPLE_ID}" "${TISSUE_ID}" ALIGNING
+
+STAR \
+  --runMode alignReads \
+  --genomeDir "${STAR_INDEX}" \
+  --readFilesIn "${WORK_DIR}/${SAMPLE_ID}_1.fastq.gz" \
+                "${WORK_DIR}/${SAMPLE_ID}_2.fastq.gz" \
+  --readFilesCommand zcat \
+  --runThreadN 8 \
+  --outSAMtype BAM SortedByCoordinate \
+  --outSAMattributes NH HI AS NM \
+  --quantMode GeneCounts \           # Produces ReadsPerGene.out.tab
+  --outFileNamePrefix "${WORK_DIR}/star_out/${SAMPLE_ID}." \
+  --outBAMsortingThreadN 4 \
+  --limitBAMsortRAM 20000000000 \    # 20 GB for BAM sorting buffer
+  --outSAMstrandField intronMotif \  # for unstranded libraries
+  --outFilterIntronMotifs RemoveNoncanonical  # standard for RNA-seq
+
+# Extract mapping rate from Log.final.out
+MAPPING_RATE=$(grep "Uniquely mapped reads %" \
+  "${WORK_DIR}/star_out/${SAMPLE_ID}.Log.final.out" | \
+  awk '{print $NF}' | tr -d '%')
+
+# Upload gene counts and log
+aws s3 cp \
+  "${WORK_DIR}/star_out/${SAMPLE_ID}.ReadsPerGene.out.tab" \
+  "s3://${COUNTS_BUCKET}/counts/${TISSUE_ID}/${SAMPLE_ID}.ReadsPerGene.out.tab"
+
+aws s3 cp \
+  "${WORK_DIR}/star_out/${SAMPLE_ID}.Log.final.out" \
+  "s3://${COUNTS_BUCKET}/logs/${TISSUE_ID}/${SAMPLE_ID}.Log.final.out"
+
+# Update DynamoDB with mapping rate (status updated by orchestrator after QC check)
+python3 /opt/scripts/update_status.py \
+  "${SAMPLE_ID}" "${TISSUE_ID}" ALIGNED \
+  --mapping-rate "${MAPPING_RATE}"
+
+# Cleanup local files
+rm -rf "${WORK_DIR}"
+```
+
+### 6.2 STAR Parameter Notes
+
+| Parameter | Value | Rationale |
+|---|---|---|
+| `--quantMode GeneCounts` | Required | Produces `ReadsPerGene.out.tab` with 4 columns: gene ID, unstranded, + strand, − strand |
+| `--runThreadN` | 8 | Match vCPU count of r5.2xlarge |
+| `--outSAMtype BAM SortedByCoordinate` | Required | Needed for downstream BAM inspection; skip with `None` to save time if only counts needed |
+| `--limitBAMsortRAM` | 20 GB | Prevents OOM during BAM sort on 64 GB instance |
+| `--outFilterIntronMotifs` | RemoveNoncanonical | Standard filter; reduces false splice junctions |
+| Strandedness | Determined from metadata | `GeneCounts` output provides all three count columns; normalization script selects correct column |
+
+**BAM output decision**: Writing sorted BAMs is optional since only `ReadsPerGene.out.tab` is needed for normalization. BAMs are useful for QC (IGV inspection, RSeQC) and forensic debugging. They are written to the 7-day lifecycle prefix in S3 and deleted automatically. If BAMs are not needed, replace `--outSAMtype BAM SortedByCoordinate` with `--outSAMtype None` to reduce Stage 2 runtime by ~30%.
+
+### 6.3 Instance Sizing for Stage 2
+
+| Resource | Requirement | Instance |
+|---|---|---|
+| RAM | STAR index: ~28-30 GB loaded into RAM; alignment working set: ~8 GB | r5.2xlarge (64 GB) |
+| CPU | STAR `--runThreadN 8`; BAM sort threads | r5.2xlarge (8 vCPU) |
+| Scratch disk | FASTQ input (~5-15 GB gz) + BAM output (~5-15 GB) | 100 GB EBS gp3 |
+| FSx Lustre | STAR index read at startup | Mount on EC2 host |
+
+**Key constraint**: STAR loads the entire genome index into RAM at startup. Using an instance with less than ~34 GB RAM (index + working memory) causes an OOM crash. The r5.2xlarge with 64 GB provides a comfortable 2× headroom.
+
+---
+
+## 7. Stage 3 — DESeq2 Normalization
+
+### 7.1 Normalization Trigger
+
+Stage 3 is triggered per tissue type, by the orchestrator Lambda, when **all samples for a tissue** have reached a terminal state (PASSED or QC_FAILED). The normalization job uses only QC-PASSED samples.
+
+**Minimum sample threshold**: If fewer than 50 samples pass QC for a tissue, the normalization job logs a warning and produces a normalized matrix with a caveat flag in the output metadata. DESeq2's size-factor estimation is unreliable below ~6 samples, but 50 is a conservative practical minimum for atlas-quality data.
+
+### 7.2 What the Job Does
+
+```bash
+#!/bin/bash
+# stage3_entrypoint.sh
+TISSUE_ID="${TISSUE_ID}"
+COUNTS_BUCKET="atlas-rnaseq-data"
+WORK_DIR="/tmp/norm/${TISSUE_ID}"
+mkdir -p "${WORK_DIR}/counts"
+
+# Retrieve list of PASSED sample IDs for this tissue from DynamoDB
+python3 /opt/scripts/get_passed_samples.py "${TISSUE_ID}" > \
+  "${WORK_DIR}/passed_samples.txt"
+
+SAMPLE_COUNT=$(wc -l < "${WORK_DIR}/passed_samples.txt")
+echo "Normalizing ${SAMPLE_COUNT} samples for tissue: ${TISSUE_ID}"
+
+# Download all count files for PASSED samples
+while IFS= read -r sample_id; do
+  aws s3 cp \
+    "s3://${COUNTS_BUCKET}/counts/${TISSUE_ID}/${sample_id}.ReadsPerGene.out.tab" \
+    "${WORK_DIR}/counts/${sample_id}.ReadsPerGene.out.tab"
+done < "${WORK_DIR}/passed_samples.txt"
+
+# Run DESeq2 normalization
+Rscript /opt/scripts/stage3_normalize.R \
+  --counts-dir "${WORK_DIR}/counts" \
+  --sample-list "${WORK_DIR}/passed_samples.txt" \
+  --tissue "${TISSUE_ID}" \
+  --output-dir "${WORK_DIR}/output" \
+  --count-column 4              # Column 4 = unstranded counts from GeneCounts
+                                # (or 2/3 for stranded; determined by metadata)
+
+# Upload normalized expression matrix
+aws s3 cp "${WORK_DIR}/output/${TISSUE_ID}_normalized_vst.tsv" \
+  "s3://${COUNTS_BUCKET}/normalized/${TISSUE_ID}_normalized_vst.tsv"
+
+aws s3 cp "${WORK_DIR}/output/${TISSUE_ID}_normalized_rlog.tsv" \
+  "s3://${COUNTS_BUCKET}/normalized/${TISSUE_ID}_normalized_rlog.tsv"
+
+aws s3 cp "${WORK_DIR}/output/${TISSUE_ID}_metadata.json" \
+  "s3://${COUNTS_BUCKET}/normalized/${TISSUE_ID}_metadata.json"
+```
+
+### 7.3 DESeq2 R Script (stage3_normalize.R — core logic)
+
+```r
+library(DESeq2)
+library(optparse)
+
+# ... argument parsing ...
+
+# Load count files (STAR GeneCounts column 4 = unstranded)
+count_files <- list.files(counts_dir, pattern="*.ReadsPerGene.out.tab",
+                          full.names=TRUE)
+sample_names <- gsub(".ReadsPerGene.out.tab", "", basename(count_files))
+
+# Read and merge counts (skip first 4 header lines from STAR output)
+counts_list <- lapply(count_files, function(f) {
+  dat <- read.table(f, sep="\t", header=FALSE, skip=4)
+  dat[, c(1, as.integer(count_column))]  # gene_id, count
+})
+
+counts_matrix <- Reduce(function(x, y) merge(x, y, by="V1"), counts_list)
+rownames(counts_matrix) <- counts_matrix$V1
+counts_matrix <- counts_matrix[, -1]
+colnames(counts_matrix) <- sample_names
+
+# Build DESeq2 object
+coldata <- data.frame(
+  row.names = sample_names,
+  condition = rep("baseline", length(sample_names))
+)
+dds <- DESeqDataSetFromMatrix(countData=counts_matrix,
+                              colData=coldata,
+                              design=~1)   # intercept-only; no groups
+
+# Filter low-count genes: remove genes with <10 counts in ≥90% of samples
+keep <- rowSums(counts(dds) >= 10) >= (0.1 * ncol(counts_matrix))
+dds <- dds[keep, ]
+
+# Size factor estimation and normalization
+dds <- estimateSizeFactors(dds)
+vst_mat <- assay(varianceStabilizingTransformation(dds, blind=TRUE))
+rlog_mat <- assay(rlog(dds, blind=TRUE))
+
+# Write outputs
+write.table(vst_mat,  paste0(output_dir, "/", tissue, "_normalized_vst.tsv"),
+            sep="\t", quote=FALSE)
+write.table(rlog_mat, paste0(output_dir, "/", tissue, "_normalized_rlog.tsv"),
+            sep="\t", quote=FALSE)
+
+# Write metadata JSON
+metadata <- list(
+  tissue = tissue,
+  n_samples = ncol(counts_matrix),
+  n_genes_before_filter = nrow(counts(dds)),
+  n_genes_after_filter = nrow(vst_mat),
+  size_factors = as.list(sizeFactors(dds)),
+  normalization_methods = c("VST", "rlog"),
+  deseq2_version = as.character(packageVersion("DESeq2")),
+  run_date = Sys.time()
+)
+jsonlite::write_json(metadata, paste0(output_dir, "/", tissue, "_metadata.json"),
+                     pretty=TRUE, auto_unbox=TRUE)
+```
+
+**Both VST and rlog** are produced: VST is fast and appropriate for large sample counts (N > 30); rlog is preferred for small N but slower. Users of the Atlas can choose based on their downstream analysis needs.
+
+### 7.4 Strandedness Handling
+
+STAR `GeneCounts` produces three count columns:
+- Column 2: unstranded
+- Column 3: sense strand
+- Column 4: antisense strand
+
+The correct column is determined by the SRA metadata (LibraryLayout, experiment protocol). The orchestrator records strandedness in DynamoDB per sample. If samples within a tissue have mixed strandedness (which would indicate a metadata curation problem), Stage 3 logs this as a warning and uses unstranded (column 2) as a safe fallback.
+
+---
+
+## 8. Data Flow & Storage Lifecycle
+
+### 8.1 S3 Bucket Layout
+
+```
+s3://atlas-rnaseq-ref/              (reference data, permanent)
+  genome/GRCh38.dna.toplevel.fa
+  annotations/Ensembl.GRCh38.109.gtf
+  star-index/GRCh38_Ensembl109/
+
+s3://atlas-rnaseq-data/             (pipeline outputs)
+  fastq/
+    {tissue}/
+      {sample}_1.fastq.gz           ← 7-day expiry lifecycle rule
+      {sample}_2.fastq.gz           ← 7-day expiry lifecycle rule
+  counts/
+    {tissue}/
+      {sample}.ReadsPerGene.out.tab ← KEEP (permanent; ~1 MB each)
+  bam/
+    {tissue}/
+      {sample}.Aligned.sortedByCoord.out.bam  ← 30-day expiry lifecycle
+  logs/
+    {tissue}/
+      {sample}.Log.final.out        ← KEEP (permanent; ~5 KB each)
+      {sample}.Log.out              ← 30-day expiry lifecycle
+  normalized/
+    {tissue}_normalized_vst.tsv     ← KEEP (final output)
+    {tissue}_normalized_rlog.tsv    ← KEEP (final output)
+    {tissue}_metadata.json          ← KEEP (final output)
+  qc/
+    sample_manifest.tsv             ← KEEP (all samples, all statuses, mapping rates)
+    qc_failed_samples.tsv           ← KEEP (samples removed, with reason)
+```
+
+### 8.2 S3 Lifecycle Rules
+
+| Prefix | Expiry | Rationale |
+|---|---|---|
+| `fastq/*` | 7 days | Stage 1 output consumed by Stage 2; not needed after alignment |
+| `bam/*` | 30 days | Useful for QC/debugging for 30 days; too expensive to keep long-term |
+| `logs/*/Log.out` | 30 days | Full STAR log; verbose; keep for debugging window |
+| `counts/*` | None (permanent) | Core intermediate; needed for rerunning normalization |
+| `normalized/*` | None (permanent) | Final atlas output |
+| `logs/*/Log.final.out` | None (permanent) | Per-sample QC metrics |
+| `qc/*` | None (permanent) | Pipeline audit trail |
+
+### 8.3 Data Volume Estimates
+
+| Data Type | Per Sample | Total (7,250 samples) | Duration |
+|---|---|---|---|
+| SRA file (at NCBI S3) | 2.3 GB avg (17TB / 7250) | ~17 TB | Source; never in our S3 |
+| FASTQ compressed (Stage 1 output) | ~8 GB (≈3× SRA avg) | ~58 TB peak | 7-day lifecycle → 0 |
+| BAM (Stage 2, optional) | ~8 GB | ~58 TB | 30-day lifecycle → 0 |
+| Gene counts (Stage 2 output) | ~1 MB | ~7 GB | Permanent |
+| STAR log (final) | 5 KB | ~37 MB | Permanent |
+| Normalized matrices (Stage 3) | 100-500 MB | ~4 GB (20 tissues) | Permanent |
+
+**Peak intermediate storage (S3)**: ~116 TB (FASTQ + BAM simultaneously). With lifecycle rules and staggered processing, the actual peak is much lower — approximately 30-50 TB at any given time depending on batch submission cadence.
+
+**Permanent storage (S3 after completion)**: ~11 GB. At $0.023/GB/month, this is <$1/month ongoing.
+
+---
+
+## 9. Error Handling Strategy
+
+### 9.1 Error Categories & Responses
+
+| Error | Stage | Detection | Response |
+|---|---|---|---|
+| SRA file not in S3 (wrong accession) | Stage 1 | prefetch exits non-zero | Retry 1× with direct HTTPS; if still fails, mark ERROR; continue other samples |
+| Download interrupted (network or Spot) | Stage 1 | Batch job FAILED | Batch automatic retry up to 3×; exponential backoff |
+| SRA converts to single-end FASTQ only | Stage 1 | Missing `_2.fastq` file | Mark ERROR "single-end"; log; skip Stage 2 |
+| fasterq-dump disk exhaustion | Stage 1 | Exit code 1 + "No space" in stderr | Mark ERROR "disk-full"; alert; increase EBS if systematic |
+| STAR OOM (genome index + working set) | Stage 2 | Batch job FAILED (exit 137) | Retry on larger instance (`r5.4xlarge` 128GB); if systematic, investigate |
+| STAR malformed input | Stage 2 | STAR error in Log.out | Mark ERROR "malformed-fastq"; sample excluded |
+| Spot interruption during Stage 2 | Stage 2 | Batch job FAILED | Batch retry up to 3×; Stage 2 is idempotent (S3 output is overwritten) |
+| Low mapping rate (<50%) | Stage 2 | Parsed from Log.final.out | Mark QC_FAILED; record rate in DynamoDB; do NOT fail the job |
+| Tissue has <50 QC-passing samples | Stage 3 | Checked before DESeq2 | Produce matrix with warning flag in metadata; proceed anyway |
+| DESeq2 convergence failure | Stage 3 | R error | Log full R traceback to S3; mark tissue NORMALIZATION_FAILED; alert |
+
+### 9.2 Retry Configuration (AWS Batch)
+
+```json
+{
+  "attempts": 3,
+  "evaluateOnExit": [
+    {
+      "onStatusReason": "Host EC2*terminated",
+      "action": "RETRY"
+    },
+    {
+      "onReason": "CannotPullContainerError*",
+      "action": "RETRY"
+    },
+    {
+      "onExitCode": "1",
+      "action": "FAILED"
+    }
+  ]
+}
+```
+
+Spot interruptions are retried automatically. Application-level failures (non-zero exit from scripts) are NOT retried at the Batch level — instead, the orchestrator Lambda handles intelligent retry decisions based on the error type logged in DynamoDB.
+
+### 9.3 Dead-Letter Handling
+
+Samples that fail all 3 Batch retries are written to a DynamoDB status of `ERROR`. The orchestrator Lambda does not resubmit ERROR samples automatically. An operator can:
+1. Query DynamoDB for `status = ERROR` samples
+2. Inspect the error message
+3. Fix the underlying issue (e.g., update the SRA accession list)
+4. Reset the sample status to `PENDING` via a provided script (`reset_samples.py --status ERROR --tissue liver`)
+5. The orchestrator will pick them up on the next poll cycle
 
 ---
 
 ## 10. Quality Filtering
 
-Quality filtering has two implementation points; keeping them separate maintains clear responsibility.
+### 10.1 Mapping Rate Threshold
 
-### 10.1 Pre-queue Metadata Filtering
+Primary QC criterion: **≥50% uniquely mapped reads** (from STAR `Log.final.out`).
 
-Applied by `generate_manifest.py` during SRA metadata query. Filters applied in sequence:
-- Organism: `Homo sapiens` (note: metadata false positives are expected; downstream mapping rate filtering is the real guard)
-- Platform: ILLUMINA
-- Library layout: PAIRED
-- Library strategy: RNA-Seq (exclude WGS, WXS, AMPLICON)
-- Compressed file size: 200 MB – 30 GB
+This threshold is chosen because:
+- Human bulk RNA-seq to GRCh38 typically achieves 75-90% unique mapping
+- Samples below 50% likely represent non-human contamination, highly degraded RNA, library preparation artifacts, or SRA metadata errors (e.g., non-human sample mislabeled as human)
+- ENCODE uses 70% as its threshold; 50% is more permissive to accommodate older or lower-quality public datasets
 
-The filter logic is **configurable** (filter thresholds in SSM) and **auditable** (manifest records rejected SRR IDs with `selected=false` and `filter_reason`).
+A secondary criterion: **minimum 500,000 total reads** (from STAR log). Samples with very few reads produce unreliable count estimates.
 
-### 10.2 Early Stopping (In-band Quality Filter)
+### 10.2 QC Decision Point in Workflow
 
-A sidecar monitor process runs alongside STAR and monitors `Log.progress.out`:
-
-```python
-# early_stop_monitor.py — runs as background process alongside STAR
-import time, os, signal, re, sys
-
-STAR_PID = int(sys.argv[1])
-PROGRESS_FILE = sys.argv[2]
-SRR_ID = sys.argv[3]
-
-MIN_MAP_RATE = float(get_param("/pipeline/star/min_mapping_rate_early_stop_pct"))
-CHECK_AFTER_PCT = float(get_param("/pipeline/star/early_stop_after_read_pct"))
-
-while os.path.exists(f"/proc/{STAR_PID}"):
-    time.sleep(30)
-    stats = parse_progress_file(PROGRESS_FILE)
-    if stats and stats["pct_reads_done"] >= CHECK_AFTER_PCT:
-        if stats["mapped_pct"] < MIN_MAP_RATE:
-            os.kill(STAR_PID, signal.SIGTERM)
-            update_dynamo(SRR_ID, status="LOW_QUALITY",
-                         filter_reason=f"early_stop:{stats['mapped_pct']:.1f}%<{MIN_MAP_RATE}%",
-                         early_stopped=True)
-            sys.exit(0)
-        sys.exit(0)  # Passed threshold; stop monitoring
+```
+Stage 2 completes → mapping rate written to DynamoDB
+                          ↓
+Orchestrator Lambda evaluates:
+  mapping_rate_pct ≥ 50 AND total_reads ≥ 500000 → status = PASSED
+  otherwise                                        → status = QC_FAILED
+                                                     (reason written to DynamoDB)
 ```
 
-**The monitor is a separate script** (`early_stop_monitor.py`), not embedded in the STAR wrapper. This makes it independently testable: feed it synthetic `Log.progress.out` content and verify that `SIGTERM` is sent at the correct threshold.
+QC filtering happens in the orchestrator (Python), not in the container script. This means the threshold can be changed and reapplied to existing alignment results without rerunning STAR — just reset ALIGNED samples back through the QC evaluation.
 
-### 10.3 Post-alignment Quality Filter
+### 10.3 QC Report Output
 
-After STAR completes, the alignment worker parses `Log.final.out` and applies the final mapping rate threshold:
+After all samples in a tissue are processed, the orchestrator writes a QC report:
 
-```python
-FINAL_MIN = float(get_param("/pipeline/star/min_mapping_rate_final_pct"))
-mapping_rate = parse_final_mapping_rate("Log.final.out")  # unit-testable function
+```
+s3://atlas-rnaseq-data/qc/sample_manifest.tsv:
+  sample_id, tissue_id, status, mapping_rate_pct, total_reads, error_message
 
-if mapping_rate < FINAL_MIN:
-    update_dynamo(srr_id, status="LOW_QUALITY", mapping_rate_pct=mapping_rate,
-                 filter_reason=f"final_rate:{mapping_rate:.1f}%<{FINAL_MIN}%")
-else:
-    validate_reads_per_gene("ReadsPerGene.out.tab")  # schema check before upload
-    upload_to_s3(...)
-    update_dynamo(srr_id, status="ALIGNED", mapping_rate_pct=mapping_rate)
+s3://atlas-rnaseq-data/qc/qc_summary.json:
+  {
+    "liver": {
+      "submitted": 387,
+      "downloaded": 380,
+      "aligned": 375,
+      "qc_passed": 312,
+      "qc_failed": 63,
+      "qc_failed_reasons": {
+        "low_mapping_rate": 58,
+        "low_read_count": 5
+      },
+      "median_mapping_rate_pct": 83.4
+    },
+    ...
+  }
 ```
 
-**Two thresholds, two purposes:**
-- Early-stop (30%): Fast rejection of obviously bad samples to save compute time (~23% savings across the full dataset per Kica et al.)
-- Final threshold (60%): Biological quality gate on the complete alignment result
-
-Both thresholds are independently tunable via SSM. Raising the final threshold from 60% to 70% — without touching the early-stop logic — requires one SSM parameter update.
-
-### 10.4 Minimum Sample Count Gate (Tissue-level)
-
-Before DESeq2 runs, a Lambda function queries DynamoDB for `tissue=${TISSUE} AND status=ALIGNED`. If fewer than `min_samples_per_tissue` (default: 20) samples pass quality filtering, normalization is skipped and a `INSUFFICIENT_SAMPLES` status is recorded. DESeq2's size factor estimation is statistically unreliable below this threshold.
-
-This gate is separate from the per-sample quality filters — it operates at a different granularity and can be tuned independently (`/pipeline/deseq2/min_samples_per_tissue`).
+This report is the primary instrument for deciding whether to expand or contract the target SRA accession list for a given tissue.
 
 ---
 
-## 11. Error Handling
+## 11. Cost Estimation
 
-Error handling is classified by type; each type has a clear ownership and response path.
+### 11.1 Compute Costs
 
-### 11.1 Error Classification and Response
+Spot pricing for us-east-1 as of early 2026 (estimates):
 
-| Error type | Detection | Response | Maintainability note |
-|---|---|---|---|
-| `prefetch` network timeout | Non-zero exit; missing S3 output | Batch retry up to 3× with exponential backoff; after 3 retries → `DOWNLOAD_FAILED` | Retry count in SSM (`/pipeline/batch/download_max_retries`) |
-| SRA file not found or invalid | `prefetch` exits with specific code | `DOWNLOAD_FAILED` immediately; do not retry (not a transient error) | Error codes documented in `download_worker.py` docstring |
-| `fasterq-dump` OOM or corrupt SRA | Non-zero exit | `DOWNLOAD_FAILED`; do not retry | Distinguish from network errors via exit code |
-| STAR OOM (BAM sort) | Out-of-memory kill signal (exit 137) | Retry on fallback `r7a.4xlarge` queue (128 GB); if OOM again → `ALIGN_FAILED` | Fallback queue defined as separate Batch queue; zero code change needed |
-| Low mapping rate (early stop) | Monitor sends SIGTERM | `LOW_QUALITY`; delete SQS message; do not retry | Not a transient error; sample quality is a data property |
-| Low mapping rate (post-alignment) | Parse `Log.final.out` | `LOW_QUALITY`; do not retry | Same as above |
-| Spot interruption (mid-job) | Batch automatically detects | Batch retries job; DynamoDB idempotency prevents double processing | Zero special handling needed in worker code |
-| DESeq2 R script failure | Non-zero exit from R | CloudWatch alarm; SNS notification; tissue status → `NORMALIZE_FAILED` | R errors are rare; human intervention required |
-| Insufficient samples per tissue | Lambda count check | `INSUFFICIENT_SAMPLES`; SNS notification; tissue does not block other tissues | Implemented in Step Functions gate state |
-
-### 11.2 Dead Letter Queue
-
-Each SQS queue has a DLQ. Messages that fail after all Batch retries are routed to the DLQ. A CloudWatch alarm fires when DLQ depth exceeds 10 messages. DLQ messages contain the full SQS message body (SRR ID, tissue) and can be replayed with `aws sqs send-message` after the underlying issue is resolved.
-
-### 11.3 Blast Radius Containment
-
-- A single sample failure never blocks other samples (Step Functions Map state, each sample is an independent child execution).
-- A tissue with widespread failures (all samples `LOW_QUALITY`) triggers `INSUFFICIENT_SAMPLES` for that tissue but does not affect other tissues.
-- A normalization failure for one tissue does not affect other tissues (separate Batch jobs).
-
----
-
-## 12. Monitoring and Observability
-
-Observability is a core maintainability enabler: a system you cannot observe is a system you cannot maintain.
-
-### 12.1 Structured Logging
-
-All worker scripts emit JSON logs to stdout, which Batch routes to CloudWatch Logs. JSON is queryable with CloudWatch Logs Insights without custom log parsing.
-
-```json
-{"level": "INFO", "srr_id": "SRR13696760", "stage": "alignment",
- "event": "alignment_complete", "mapping_rate_pct": 84.7,
- "star_runtime_sec": 487, "timestamp": "2026-03-18T16:15:00Z"}
-```
-
-**CloudWatch Logs Insights query** (example — no grep needed):
-```
-fields srr_id, mapping_rate_pct, star_runtime_sec
-| filter stage = "alignment" and event = "alignment_complete"
-| stats avg(mapping_rate_pct), p50(star_runtime_sec) by bin(1h)
-```
-
-### 12.2 Custom CloudWatch Metrics
-
-Workers emit custom metrics via `put-metric-data` after each sample:
-
-| Metric | Dimensions | Purpose |
-|---|---|---|
-| `SamplesProcessed` | `Tissue`, `Status` | Track progress per tissue |
-| `MappingRatePct` | `Tissue`, `EarlyStopped` | Monitor data quality |
-| `AlignmentRuntimeSec` | `InstanceType` | Detect performance regressions |
-| `EBSUsedGB` | `Stage` | Catch EBS overflow risk early |
-| `EarlyStopCount` | `Tissue` | Monitor quality filter effectiveness |
-
-### 12.3 CloudWatch Dashboard
-
-A single dashboard showing:
-- SQS queue depth (remaining work) — rolling 1h
-- Active Batch job counts per stage
-- Success/low-quality/failed breakdown per tissue (from DynamoDB GSI query, emitted every 5 min by a scheduled Lambda)
-- Average mapping rate (rolling 1h) with alarm threshold line at 40%
-- Spot interruption events (from EC2 fleet events)
-- EBS usage P95 across alignment workers
-
-### 12.4 Alarms and Escalation
-
-| Alarm | Threshold | Action |
-|---|---|---|
-| DLQ depth | > 10 messages | SNS → Slack/email |
-| Average mapping rate | < 40% over 1h | SNS → team (data quality concern) |
-| Alignment failure rate | > 10% of completions | SNS → team (systematic issue) |
-| SQS queue empty but success < 7,000 | End of run | SNS → incomplete run |
-| EFS throughput | > 80% of provisioned | SNS → consider throughput increase |
-
----
-
-## 13. Testing Approach
-
-Testing is structured in four layers, each independently executable.
-
-### 13.1 Unit Tests (No AWS, No Docker)
-
-Unit tests for every function that contains logic. Target: 80% code coverage on worker scripts.
-
-**`test_download_worker.py`:**
-```python
-def test_idempotency_skips_existing(mock_s3, mock_dynamo):
-    """Worker must exit 0 without downloading if DOWNLOADED status and S3 files exist."""
-    mock_dynamo.set_status("SRR123", "DOWNLOADED")
-    mock_s3.set_exists("samples/SRR123/fastq/SRR123_1.fastq.gz", True)
-    result = download_worker.run("SRR123")
-    assert result == 0
-    assert mock_s3.upload_calls == []  # No upload happened
-
-def test_marks_failed_on_prefetch_error(mock_s3, mock_dynamo, mock_subprocess):
-    """Non-zero prefetch exit must mark DOWNLOAD_FAILED in DynamoDB."""
-    mock_subprocess.set_returncode("prefetch", 1)
-    download_worker.run("SRR456")
-    assert mock_dynamo.get_status("SRR456") == "DOWNLOAD_FAILED"
-```
-
-**`test_align_worker.py`:**
-```python
-def test_early_stop_monitor_triggers_sigterm(tmp_path):
-    """Monitor must send SIGTERM when mapping rate < threshold after 10% reads."""
-    progress_file = write_progress_file(tmp_path, pct_done=15.0, mapped_pct=12.5)
-    with mock.patch("os.kill") as mock_kill:
-        early_stop_monitor.run(star_pid=99999, progress_file=str(progress_file),
-                               srr_id="SRR789", min_rate=30.0, check_after_pct=10.0)
-    mock_kill.assert_called_once_with(99999, signal.SIGTERM)
-
-def test_parse_final_mapping_rate():
-    """Parsing function must extract rate from STAR Log.final.out."""
-    log_content = "Uniquely mapped reads % |\t84.73%\n"
-    assert parse_final_mapping_rate_from_string(log_content) == 84.73
-```
-
-**`test_validate_reads_per_gene.py`:**
-```python
-def test_valid_star_output_passes():
-    content = "N_unmapped\t100\t100\t100\nN_multimapping\t50\t50\t50\n..."
-    validate_reads_per_gene_content(content)  # Should not raise
-
-def test_missing_summary_rows_raises():
-    content = "ENSG00000000001\t500\t400\t450\n"
-    with pytest.raises(AssertionError, match="N_unmapped"):
-        validate_reads_per_gene_content(content)
-```
-
-**`test_deseq2_normalizer.R`** (using `testthat`):
-```R
-test_that("read_star_counts reads unstranded column (column 2)", {
-  counts <- read_star_counts("fixtures/SRR123_ReadsPerGene.out.tab")
-  expect_equal(counts["ENSG00000000003", "count"], 1423)  # known value from fixture
-  expect_equal(nrow(counts), 60650)
-})
-
-test_that("normalized output has no negative values and no NaN", {
-  result <- run_deseq2_normalization("fixtures/counts_5sample/")
-  expect_true(all(result >= 0))
-  expect_false(anyNA(result))
-})
-```
-
-### 13.2 Integration Test: Smoke Test (5 Samples)
-
-Runs the complete pipeline end-to-end on 5 curated SRR IDs with known properties:
-
-| SRR ID | Expected outcome | Purpose |
-|---|---|---|
-| Known-good liver, ~2 GB | `ALIGNED`, mapping rate ≥ 70% | Happy path |
-| Known-good kidney, ~10 GB | `ALIGNED`, mapping rate ≥ 70% | Large file handling |
-| Known-good brain, ~500 MB | `ALIGNED`, mapping rate ≥ 70% | Small file handling |
-| Known non-human (mouse) | `LOW_QUALITY`, early stopped | Early stopping validation |
-| Known single-cell library | `LOW_QUALITY`, early stopped | Early stopping validation |
-
-```bash
-# Deploy to dev environment
-./scripts/smoke-test.sh --srr-ids SRR_A,SRR_B,SRR_C,SRR_D,SRR_E \
-                        --env dev \
-                        --max-workers 2
-
-# Validate outputs
-./scripts/validate-smoke-test.sh --run-id smoke-$(date +%Y%m%d)
-```
-
-Validation checks:
-- [ ] `ReadsPerGene.out.tab` exists in S3 for the 3 good samples
-- [ ] `ReadsPerGene.out.tab` schema passes `validate_reads_per_gene()` for all uploaded files
-- [ ] DynamoDB status is `ALIGNED` for 3 samples, `LOW_QUALITY` for 2
-- [ ] `alignment.log` JSON is valid and fields are populated
-- [ ] DESeq2 runs successfully on 3-sample matrix (verifies R environment)
-- [ ] `normalized_counts.tsv` has ≥ 20,000 rows and 3 columns
-- [ ] CloudWatch receives custom metrics
-
-**Expected runtime:** 30–60 minutes on 2 workers.
-
-### 13.3 Integration Test: Single-Tissue Full Scale
-
-Run one tissue (e.g., liver) at full scale (~400 candidate SRR IDs) before the full production run. This validates:
-- Spot interruption handling at realistic scale (>50 workers)
-- SQS throughput at hundreds of concurrent jobs
-- EFS throughput under concurrent load (key uncertainty — see Self-Assessment)
-- DESeq2 normalization with realistic sample count (~100–200 qualifying samples)
-- Cost estimate accuracy (compare projected vs. actual)
-
-**Expected cost:** ~$25–35. **Expected runtime:** ~2–4 hours.
-
-### 13.4 Output Schema Regression Test
-
-Run as a post-normalization automated check after every tissue completes:
-```python
-def validate_normalized_counts(tsv_path: str, metadata_path: str) -> None:
-    df = pd.read_csv(tsv_path, sep="\t", index_col=0)
-    meta = json.load(open(metadata_path))
-
-    assert df.shape[0] >= 20000, f"Too few genes: {df.shape[0]}"
-    assert df.shape[1] >= meta["sample_count"], "Column count mismatch with metadata"
-    assert (df.values >= 0).all(), "Negative normalized counts detected"
-    assert not df.isnull().any().any(), "NaN values in normalized counts"
-    assert df.index.str.startswith("ENSG").all(), "Non-Ensembl gene IDs in index"
-```
-
-This test runs as a Step Functions state immediately after the normalization Batch job completes. Failure triggers a CloudWatch alarm and prevents the tissue from being marked `NORMALIZED`.
-
----
-
-## 14. Cost Estimation
-
-Based on Kica et al. (ICCS 2025): 7,216 files processed at $477 total with 50 r7a.2xlarge Spot instances. The breakdown below aligns with this validated figure.
-
-### 14.1 Compute
-
-| Stage | Instance | Count | Hours | Spot rate | Cost |
+| Stage | Instance | Spot Price | Avg Runtime | Samples | Total |
 |---|---|---|---|---|---|
-| Download | c6i.2xlarge Spot | ~200 peak | ~50 total hours | ~$0.09/hr | ~$50 |
-| Alignment | r7a.2xlarge Spot | 50 | ~1,100 node-hours | ~$0.27/hr | ~$297 |
-| Normalization | r7a.2xlarge On-demand | 20 | ~1 hr each | ~$0.50/hr | ~$10 |
-| Index build | r6i.8xlarge On-demand | 1 | 4 hr | ~$2.50/hr | ~$10 |
-| **Compute total** | | | | | **~$367** |
+| Stage 1 (Download + FASTQ) | m5.2xlarge | ~$0.10/hr | 45 min | 7,250 | **~$544** |
+| Stage 2 (STAR Alignment) | r5.2xlarge | ~$0.15/hr | 60 min | 7,250 | **~$1,088** |
+| Stage 3 (DESeq2 Norm) | r5.xlarge OD | $0.252/hr | 90 min | 20 tissues | **~$13** |
+| Index build (one-time) | r5.4xlarge OD | $1.008/hr | 2.5 hr | 1 | **~$3** |
 
-### 14.2 Storage
+**Total compute (Spot for Stages 1-2): ~$1,648**
 
-| Resource | Size | Duration | Rate | Cost |
+With Spot interruption overhead (estimate 5% of jobs need one retry): +$82
+
+**Realistic compute total: ~$1,730**
+
+On-Demand equivalent (if Spot is avoided): ~$6,200
+
+### 11.2 Storage Costs
+
+| Resource | Size | Price | Duration | Total |
 |---|---|---|---|---|
-| EFS One Zone (index) | 30 GB | 1 month | $0.16/GB-month | ~$5 |
-| EBS (alignment scratch, ephemeral) | 550 GB × 50 workers × 22h / 720h | — | $0.08/GB-month | ~$68 |
-| S3 (FASTQ, 30-day lifecycle) | ~50 TB peak-month | transient | $0.023/GB | ~$50 |
-| S3 (count files, permanent) | ~15 GB | ongoing | $0.023/GB | ~$0.35/month |
-| S3 (atlas outputs, permanent) | ~5 GB | ongoing | $0.023/GB | ~$0.12/month |
-| **Storage total (run period)** | | | | **~$123** |
+| FSx for Lustre (STAR index) | 1.2 TB min | $0.14/GB/month | 3 weeks | **~$130** |
+| S3 intermediate (FASTQ, 7-day lifecycle) | ~50 TB peak-average | $0.023/GB/month | ~3 weeks rolling | **~$800** |
+| S3 BAM (30-day lifecycle) | ~50 TB | $0.023/GB/month | ~4 weeks | **~$1,150** |
+| S3 permanent (counts, logs, output) | ~11 GB | $0.023/GB/month | Ongoing | **<$1/month** |
+| Reference data (S3) | ~32 GB | $0.023/GB/month | Ongoing | **<$1/month** |
+| EBS (scratch, per job lifecycle) | 200 GB × N parallel | $0.08/GB/month | Per-job | **~$150** |
 
-### 14.3 Auxiliary Services
+**Note**: BAM storage is optional. If BAMs are not needed, eliminate the 30-day BAM prefix and save ~$1,150. Replace `--outSAMtype BAM SortedByCoordinate` with `--outSAMtype None` in Stage 2.
 
-| Service | Cost |
+### 11.3 Data Transfer Costs
+
+| Transfer | Cost |
 |---|---|
-| Step Functions Express (per state transition at ~$1/million) | ~$1 |
-| SQS (7,250 messages × ~20 API calls) | <$1 |
-| DynamoDB (on-demand, 7,250 samples × write-heavy) | ~$5 |
-| CloudWatch Logs + Metrics | ~$20 |
-| Lambda (orchestration callbacks) | ~$1 |
-| SNS | <$1 |
-| **Auxiliary total** | **~$28** |
+| NCBI SRA → EC2 (same region, us-east-1) | **$0** (NCBI S3 bucket is public in same region) |
+| EC2 → S3 (FASTQ, counts, logs) | **$0** (no charge for EC2 to S3 in same region) |
+| FSx → EC2 (STAR index reads) | **$0** (intra-VPC) |
+| S3 → users (final output download) | ~$0.09/GB × 4 GB = **~$0.36** |
 
-### 14.4 Summary
+### 11.4 Total Cost Summary
 
 | Category | Cost |
 |---|---|
-| Compute | ~$367 |
-| Storage | ~$123 |
-| Auxiliary | ~$28 |
-| **Grand total** | **~$518** |
-| With aggressive Spot (70% discount on all compute) | **~$420–480** |
+| Compute (Spot) | $1,730 |
+| Storage (S3 intermediates) | $1,950 |
+| FSx for Lustre | $130 |
+| EBS scratch | $150 |
+| Misc (Lambda, DynamoDB, CloudWatch) | ~$50 |
+| **Total (without BAMs)** | **~$2,010** |
+| **Total (with BAMs)** | **~$3,160** |
 
-This aligns with the published benchmark of $477. Recommend budgeting **$600–700** to accommodate Spot price variability, retries for low-quality samples, and EFS throughput testing.
+**Recommendation**: Run without BAMs ($2,010). BAMs can be regenerated from SRA+FASTQ if needed for specific samples. The savings of ~$1,150 are substantial relative to the total.
 
-**Cost per sample:** ~$0.058–$0.072 — consistent with published results.
+### 11.5 Cost Optimization Opportunities
 
----
-
-## 15. Coupling Analysis and Maintainability Risk Register
-
-This section is the core of the maintainability lens: identifying where tight coupling exists, what it costs if not mitigated, and what the mitigation is.
-
-### 15.1 Tightly Coupled Components
-
-| Coupling | Risk without mitigation | Mitigation |
-|---|---|---|
-| **STAR version ↔ genome index** | Upgrading STAR requires rebuilding the index (4 hours, ~$10). Mismatched versions produce silent errors. | Encode both in the S3/EFS path (`star-2.7.10b-index/`). Upgrading requires: (1) build new index, (2) upload to new path, (3) update SSM parameter. Old index stays until new one is validated. |
-| **`ReadsPerGene.out.tab` format ↔ DESeq2 reader** | A STAR minor version change could alter column order or add rows, silently breaking normalization. | Schema test (`validate_reads_per_gene()`) runs on every Stage 2 output before upload. Catches format changes before they reach Stage 3. |
-| **Tissue name strings ↔ S3 paths and DynamoDB keys** | Renaming a tissue (e.g., "nervous cells" → "neuron") requires data migration across S3, DynamoDB, and manifests. | Treat tissue names as **immutable identifiers** throughout the pipeline. Use a separate display-name mapping (`tissues_display.json`) for human-readable labels. Changing display names does not affect pipeline data. |
-| **SRR ID list ↔ genome version** | Re-running old SRR IDs against a new genome produces incomparable results. Without tracking, this is silent. | `run_metadata.json` per tissue records genome release. DynamoDB records `genome_release` per sample. Old and new results are distinguishable by `run_id`. |
-| **FASTQ gzip encoding ↔ STAR `--readFilesCommand`** | If Stage 1 outputs uncompressed FASTQ, Stage 2's `zcat` command fails at runtime. | Stage 2 worker checks file magic bytes before invoking STAR. If FASTQ is not gzip-compressed, fail immediately with a clear error message — not a STAR error buried in `Log.out`. |
-| **DESeq2 `design = ~ 1` assumption ↔ sample heterogeneity** | The `~ 1` design assumes no batch effects. Public SRA samples from different labs/protocols may violate this. Size factor estimates may be biologically questionable. | Document this assumption explicitly in `run_metadata.json`. Log a warning if sample diversity metrics (PCA spread) exceed a threshold. Future maintainers must know this is an assumption, not a validated guarantee. |
-
-### 15.2 Problematic Patterns to Avoid (from HPC Reference Scripts)
-
-The original SLURM scripts contain several patterns that would create costly coupling in the AWS pipeline:
-
-| Pattern in HPC scripts | Why it's problematic | AWS replacement |
-|---|---|---|
-| `--soloType CB_UMI_Simple` in STAR invocation | This is a single-cell option incompatible with `--quantMode GeneCounts` for bulk RNA-seq. Using verbatim would silently produce wrong output. | Use `--quantMode GeneCounts` exclusively. Make this a documented constant, not a command-line argument that varies between runs. |
-| `fastq-dump` instead of `fasterq-dump` | `fastq-dump` is single-threaded and significantly slower. Using 8 threads with `fasterq-dump` is critical for I/O efficiency. | Always use `fasterq-dump --threads 8`. |
-| No idempotency checks | HPC scripts use `mkdir -p` and overwrite outputs. In a cloud environment with Spot interruptions, this causes double-processing. | DynamoDB status check + S3 existence check before every stage begins. |
-| Hardcoded SLURM email notifications | Not portable to cloud environment. | SNS topic with configurable subscribers. Topic ARN in SSM. |
-| 180 GB RAM allocation in SLURM scripts | Based on Ensembl Release 108 (85 GB index). Unnecessary with Release 111 (29.5 GB). | 64 GB (`r7a.2xlarge`) with Release 111 index. Document this decision explicitly in deployment guide. |
-
-### 15.3 Future Change Scenarios and Their Impact
-
-| Change scenario | Impact without this plan's patterns | Impact with this plan's patterns |
-|---|---|---|
-| Upgrade genome to Ensembl Release 112 | Edit index path in 3+ scripts, rebuild containers, re-test everything | Build new index to new EFS path, update 1 SSM parameter, run smoke test |
-| Raise final mapping rate threshold from 60% to 70% | Edit scripts, rebuild containers, re-deploy | Update 1 SSM parameter; re-evaluate ALIGNED samples via DynamoDB scan |
-| Add a MultiQC aggregate QC report stage | Modify alignment worker to generate MultiQC input; update deployment | Add 1 new Step Functions state, 1 new Batch job definition, 1 new container; zero changes to existing stages |
-| Re-run normalization only (new DESeq2 version) | Manual; no tracking of which samples contributed | Query DynamoDB for `status=ALIGNED AND tissue=X`, submit normalization job with new container image tag |
-| Process 2 additional tissue types | Edit hard-coded tissue lists in multiple scripts | Add 2 lines to `tissues_list.txt`, re-run `generate_manifest.py` |
-| Upgrade STAR to 2.8.x | Unclear which results used which version | New container tag, new index path; DynamoDB `star_version` per sample; old and new results distinguishable |
-| Debug why one tissue has lower sample counts | Parse CloudWatch Logs across 400 jobs | DynamoDB query: `tissue=X AND status=LOW_QUALITY`; scan `filter_reason` attribute |
-| Reproduce historical atlas results | Unclear what parameters/versions were used | Manifest TSV + `run_metadata.json` + DynamoDB records contain full provenance |
+1. **Fargate for Stage 1**: fasterq-dump is CPU-bound and low-memory. AWS Fargate Spot could reduce Stage 1 cost by ~40% vs EC2 Spot for some instance families.
+2. **S3 Intelligent-Tiering for counts/logs**: Since counts may not be accessed after normalization, move to IA tier after 30 days. Saves ~40% on storage for these objects.
+3. **Parallelism tuning**: Running 200 Stage 1 jobs simultaneously requires only ~5 days for all downloads. Reducing to 100 simultaneous doubles the wall-clock time but has identical compute cost.
 
 ---
 
-## 16. Infrastructure as Code
+## 12. Testing Approach
 
-All AWS resources are defined in Terraform for reproducibility and teardown.
+### 12.1 Phase 0 — Unit Testing of Scripts
 
-### 16.1 Module Structure
+Before any AWS resources are used:
+
+**Stage 1 script unit tests:**
+- Test `update_status.py` with a DynamoDB local mock (DynamoDB Local via Docker)
+- Verify FASTQ validation logic: provide a test .sra file with known properties
+- Test error path: simulate missing `_2.fastq` → verify ERROR status update
+
+**Stage 2 script unit tests:**
+- Test mapping rate parsing: feed known Log.final.out files with different rates
+- Verify STAR command construction (dry-run mode: `--runMode alignReads --readFilesIn /dev/null ... --outSAMtype None`)
+
+**Stage 3 R script unit tests (testthat):**
+- Test with synthetic count matrix (small toy dataset: 100 genes × 10 samples)
+- Verify low-count gene filtering logic
+- Verify metadata JSON schema output
+
+### 12.2 Phase 1 — Micro Test (2 tissues × 5 samples = 10 samples)
+
+Select 5 SRA accessions per tissue for 2 tissues (e.g., liver and brain). Choose accessions with:
+- Small SRA files (<500 MB each) for fast turnaround
+- Known mapping rates from published studies (to validate our pipeline matches expected rates)
+
+**Goal**: Validate the full pipeline from DynamoDB initialization through normalized output in <4 hours.
+
+**Checklist:**
+- [ ] All 10 samples reach PASSED status
+- [ ] Gene count files produced for all 10 samples
+- [ ] Mapping rates within 10% of published rates for the same samples
+- [ ] DESeq2 produces normalized matrices for both tissues
+- [ ] S3 lifecycle rules correctly tag FASTQ files
+- [ ] DynamoDB state table accurately reflects terminal states
+- [ ] CloudWatch logs show complete execution traces
+
+### 12.3 Phase 2 — Pilot Run (2 tissues × 400 samples each)
+
+**Goal**: Validate at scale for 2 tissues, stress-test error handling, and calibrate cost estimates.
+
+Run the pipeline at full scale for 2 representative tissues (e.g., liver, brain). This validates:
+- Batch concurrency and queue depth behavior at 400 simultaneous jobs
+- Spot interruption recovery (statistically expected ~5-10 interruptions)
+- QC failure rate (expected 15-25% of samples fail mapping rate threshold)
+- FSx Lustre performance under concurrent read load from 150 STAR jobs
+- Actual runtime vs. estimate (key for cost validation)
+
+**Success criteria**:
+- ≥75% of submitted samples reach PASSED
+- Normalized matrices produced for both tissues with N_passed ≥ 100
+- Total cost for 800 samples ≤ $250 (scales linearly from full-run estimate)
+- Wall-clock time for 800 samples ≤ 8 hours
+
+### 12.4 Phase 3 — Full Production Run
+
+After Phase 2 succeeds, run all 20 tissues with no changes to pipeline configuration.
+
+**Canary approach**: Submit the 20 tissues in waves of 5, with a 30-minute hold between waves to catch systematic failures early.
+
+### 12.5 Reproducibility Test
+
+A critical test: re-run normalization for one tissue (without re-running alignment) by resetting only Stage 3 and feeding the same count files. The normalized output must be **bit-for-bit identical** (DESeq2 uses a deterministic algorithm when `set.seed()` is called in the R script). This validates that the pipeline is reproducible.
+
+---
+
+## 13. Maintainability Analysis
+
+This section provides the lens-focused assessment requested: modularity, reusability, analysability, and testability.
+
+### 13.1 Modularity Assessment
+
+**Strong modular boundaries:**
+
+| Boundary | Coupling Type | Strength |
+|---|---|---|
+| Stage 1 ↔ Stage 2 | S3 objects (FASTQ.gz) | Loose: well-defined file format, independent container images |
+| Stage 2 ↔ Stage 3 | S3 objects (ReadsPerGene.out.tab) | Loose: STAR output format is a versioned standard |
+| All stages ↔ State | DynamoDB (string status fields) | Loose: any stage can be rerun without affecting others |
+| Orchestrator ↔ Compute | Batch job submission (JSON event) | Loose: container logic is fully opaque to orchestrator |
+| Scripts ↔ Containers | S3-hosted scripts pulled at startup | Loose: scripts updated without container rebuild |
+
+**Weak modular boundaries (risks):**
+
+1. **STAR version ↔ Index format**: STAR index built by version X can only be used by the same version X. If the container is upgraded to STAR 2.7.12, the entire index must be rebuilt. This creates a hidden coupling between container version and reference data.
+
+2. **GTF annotation ↔ Count column schema**: The `ReadsPerGene.out.tab` gene list is determined by the GTF file used for index building. If the GTF is updated (e.g., Ensembl 110 → 111), old count files and new count files have different gene sets. This breaks normalization if samples from different GTF versions are mixed.
+
+3. **Strandedness ↔ Count column selection**: The column of `ReadsPerGene.out.tab` used (column 2, 3, or 4) is determined by experiment metadata. If metadata is wrong, counts are incorrect but the pipeline produces no error. This is a semantic coupling not enforced by the file schema.
+
+### 13.2 Reusability Assessment
+
+| Component | Reusability | Notes |
+|---|---|---|
+| Stage 1 container | High | Any SRA-based pipeline can reuse `stage1-download` image |
+| Stage 2 container | High | STAR container is standard; reusable for any STAR-based RNA-seq pipeline |
+| Stage 3 container | Medium | DESeq2 R container is standard; normalization script is specific to this pipeline's input format |
+| DynamoDB schema | Medium | The status state machine is general enough for multi-stage bioinformatics pipelines |
+| Orchestrator Lambda | Low | The orchestrator is tightly coupled to this specific 3-stage structure |
+| `update_status.py` | High | Generic DynamoDB state updater; reusable across pipeline stages |
+
+**Opportunity**: The orchestrator Lambda could be parameterized with a stage graph description (JSON config) to become a reusable multi-stage batch pipeline manager. This would be a meaningful refactoring investment if the team expects to run other multi-tissue omics pipelines.
+
+### 13.3 Analysability Assessment
+
+**What is easy to analyze:**
+- DynamoDB table provides a real-time, queryable view of all 7,250 samples by status
+- Per-sample STAR `Log.final.out` files provide detailed alignment statistics
+- The `qc_summary.json` aggregates QC outcomes per tissue
+- CloudWatch Logs Insights can query across all Batch job logs by tissue/sample
+
+**What is hard to analyze:**
+- **Batch job attribution**: CloudWatch logs for AWS Batch jobs do not automatically include `SAMPLE_ID` unless the script explicitly prefixes log lines with it. If this is not enforced, diagnosing failures requires correlating Batch job IDs with DynamoDB records.
+- **Cross-stage timing**: There is no automatic trace linking Stage 1 and Stage 2 for the same sample. Adding AWS X-Ray tracing or embedding a correlation ID in all log lines would close this gap.
+
+**Recommendation**: Mandate that all container scripts prepend `[SAMPLE_ID=${SAMPLE_ID}]` to every log line written to stdout/stderr. This makes CloudWatch Logs Insights queries like `filter @message like /SRR12345678/` work across all three stages.
+
+### 13.4 Testability Assessment
+
+| Component | Testability | Current Design |
+|---|---|---|
+| Stage 1 script | High | Stateless bash + Python; inputs/outputs are files and DynamoDB; mockable |
+| Stage 2 STAR alignment | Medium | STAR itself is not unit-testable; testable via small reference genome (1 chr) |
+| Stage 3 DESeq2 script | High | Pure R function with synthetic count matrix inputs; `testthat` compatible |
+| Orchestrator Lambda | High | Can be unit-tested by mocking DynamoDB and Batch API calls |
+| End-to-end | Medium | Requires actual AWS infrastructure (no offline simulation of S3 + Batch + FSx) |
+
+**Key testability gap**: STAR alignment cannot be tested without the 28 GB genome index. For integration testing, a **reduced reference genome** (e.g., only chr22, ~50 MB) should be provided in the test environment. This allows Stage 2 to complete in ~30 seconds during CI, producing correct (if genomically incomplete) count files.
+
+The test `GRCh38_chr22_index/` S3 prefix should be maintained alongside the production index for this purpose.
+
+---
+
+## 14. Identified Coupling Risks & Mitigations
+
+### 14.1 STAR Version ↔ Genome Index
+
+**Risk**: STAR index format is version-locked. Upgrading STAR (for bug fixes or performance improvements) requires re-indexing the entire genome (2.5 hours, one-time compute cost).
+
+**Mitigation**:
+- Store STAR index with a version-tagged S3 prefix: `star-index/GRCh38_Ensembl109_STAR2711b/`
+- The Stage 2 Batch job definition references this prefix as an environment variable (`STAR_INDEX_S3_PREFIX`)
+- When upgrading STAR, build a new index into a new prefix; update only the environment variable in the Batch job definition — no pipeline code changes required
+- Both old and new indices can coexist in S3 (28 GB × 2 versions = $1.50/month) during transition
+
+### 14.2 GTF Annotation Version ↔ Gene Counts Schema
+
+**Risk**: Gene IDs in `ReadsPerGene.out.tab` are determined by the GTF. If the GTF is updated between runs, the gene sets will differ, breaking cross-tissue or cross-run comparisons.
+
+**Mitigation**:
+- Lock GTF version explicitly in the index prefix: `star-index/GRCh38_Ensembl109_STAR2711b/`
+- Record `ensembl_version: "109"` in the normalization metadata JSON
+- Document that mixing annotation versions requires a recount step; provide a recount script that re-runs Stage 2 with the new GTF for affected samples
+- Treat an annotation upgrade as equivalent to a schema migration: it requires reprocessing all samples
+
+### 14.3 Strandedness Metadata Correctness
+
+**Risk**: If SRA metadata incorrectly reports strandedness (common for older submissions), the wrong count column is used in Stage 3. The pipeline produces no error — only silently wrong counts.
+
+**Mitigation**:
+- Run an automated strandedness inference check using `RSeQC infer_experiment.py` on a random subset of reads for each sample (add to Stage 2 as an optional step)
+- Compare inferred strandedness to SRA metadata; flag discrepancies in DynamoDB (`strandedness_warning = true`)
+- In Stage 3, treat samples with strandedness warnings as `unstranded` (column 2) and record this in metadata
+- Document the known failure mode so downstream users of the Atlas understand the caveat
+
+### 14.4 Orchestrator Lambda as Monolithic Controller
+
+**Risk**: The orchestrator Lambda currently implements all coordination logic: QC evaluation, stage transition, tissue aggregation logic, error escalation. As the pipeline evolves (new QC steps, new output formats, additional normalization methods), the orchestrator grows into a controller monolith.
+
+**Mitigation**:
+- Factor the orchestrator into three single-responsibility modules:
+  - `sample_state_machine.py` — per-sample status transitions
+  - `tissue_aggregator.py` — per-tissue readiness checks
+  - `batch_submitter.py` — Batch job submission logic
+- Each module is independently unit-testable and deployable as a separate Lambda function
+- The EventBridge rule triggers `batch_submitter.py`; state transitions are event-driven via DynamoDB Streams → Lambda
+
+### 14.5 FSx for Lustre as Single Point of Failure
+
+**Risk**: All 150 concurrent STAR jobs read the genome index from the same FSx filesystem. An FSx availability event would stall all alignment jobs simultaneously.
+
+**Mitigation**:
+- FSx for Lustre is deployed in a specific AZ; Batch compute environment is constrained to the same AZ (avoiding cross-AZ latency and failure isolation issues)
+- If FSx is unavailable for > 10 minutes (CloudWatch alarm), automatically fall back to S3 direct download mode (controlled by an environment variable `INDEX_SOURCE=s3` vs `INDEX_SOURCE=fsx`)
+- The fallback adds 5 min per job but allows work to continue
+- FSx has a 99.9% SLA; expected annual downtime is <9 hours
+
+### 14.6 Per-Sample Scratch Disk Sizing
+
+**Risk**: SRA files are selected in the range 200 MB–30 GB (compressed). A 30 GB SRA file expands to ~90 GB FASTQ. The EBS volume must accommodate the worst-case size, but most samples will not use it — paying for provisioned but unused capacity.
+
+**Mitigation**:
+- Record compressed SRA size per sample in DynamoDB (obtainable from SRA metadata before download)
+- Use the `sra_size_gb` field to select the appropriate EBS volume size when submitting Batch jobs
+- Provide three job definition variants: `atlas-align-small` (50 GB EBS, <2 GB SRA), `atlas-align-medium` (150 GB EBS, 2-10 GB SRA), `atlas-align-large` (350 GB EBS, 10-30 GB SRA)
+- The orchestrator selects the correct variant based on `sra_size_gb` in DynamoDB
+
+---
+
+## Appendix A — Tissue Types Reference
+
+The 20 target tissue types (consistent with GTEx v8 tissue classification):
+
+| # | Tissue | Expected Samples (post-QC) |
+|---|---|---|
+| 1 | Brain (cortex) | 100–200 |
+| 2 | Brain (cerebellum) | 100–200 |
+| 3 | Heart (left ventricle) | 100–200 |
+| 4 | Liver | 100–200 |
+| 5 | Kidney (cortex) | 100–200 |
+| 6 | Lung | 100–200 |
+| 7 | Skeletal muscle | 100–200 |
+| 8 | Whole blood | 100–200 |
+| 9 | Skin | 100–200 |
+| 10 | Colon (sigmoid) | 100–200 |
+| 11 | Small intestine (terminal ileum) | 100–200 |
+| 12 | Stomach | 100–200 |
+| 13 | Pancreas | 100–200 |
+| 14 | Thyroid | 100–200 |
+| 15 | Ovary | 100–200 |
+| 16 | Testis | 100–200 |
+| 17 | Placenta | 100–200 |
+| 18 | Adipose tissue | 100–200 |
+| 19 | Spleen | 100–200 |
+| 20 | Lymph node | 100–200 |
+
+---
+
+## Appendix B — AWS Infrastructure Checklist
 
 ```
-terraform/
-├── modules/
-│   ├── compute/          # Batch compute environments, job queues, job definitions
-│   ├── storage/          # S3 buckets, lifecycle policies, EFS filesystem
-│   ├── orchestration/    # Step Functions, SQS, Lambda
-│   ├── state/            # DynamoDB tables
-│   ├── config/           # SSM Parameter Store defaults
-│   ├── observability/    # CloudWatch dashboards, alarms, log groups
-│   └── network/          # VPC, subnets, security groups, EFS mount targets
-├── environments/
-│   ├── dev/              # Development environment (small capacity limits)
-│   └── prod/             # Production environment
-└── main.tf
+□ S3 Buckets
+  □ atlas-rnaseq-ref          (versioning enabled, lifecycle: none)
+  □ atlas-rnaseq-data         (versioning disabled, lifecycle rules configured)
+
+□ IAM Roles
+  □ atlas-batch-job-role      (S3 read/write, DynamoDB read/write)
+  □ atlas-orchestrator-role   (Batch submit, DynamoDB read/write, FSx describe)
+  □ atlas-ecr-build-role      (ECR push for container builds)
+
+□ Networking
+  □ VPC with private subnets in us-east-1a, us-east-1b
+  □ VPC endpoints: S3, DynamoDB, ECR, Batch (avoids NAT Gateway costs)
+  □ NAT Gateway for outbound HTTPS (SRA metadata, package installs)
+
+□ ECR Repositories
+  □ atlas-pipeline/stage1-download
+  □ atlas-pipeline/stage2-align
+  □ atlas-pipeline/stage3-normalize
+
+□ AWS Batch
+  □ Compute Environment: atlas-ce-download (Spot, m5.2xlarge, max 200 vCPU × 8 = 1600 vCPU)
+  □ Compute Environment: atlas-ce-align (Spot, r5.2xlarge, max 150 vCPU × 8 = 1200 vCPU)
+  □ Compute Environment: atlas-ce-norm (On-Demand, r5.xlarge, max 20 vCPU × 4 = 80 vCPU)
+  □ Job Queues: atlas-download, atlas-align, atlas-norm
+  □ Job Definitions: stage1, stage2 (×3 sizes), stage3
+  □ Launch Templates: scratch disk sizing per job definition variant
+
+□ DynamoDB
+  □ Table: atlas_samples (PK: sample_id, SK: tissue_id)
+  □ GSI: by_status_and_tissue (GSI PK: tissue_id, GSI SK: status) for orchestrator queries
+
+□ FSx for Lustre
+  □ Filesystem in same AZ as Batch compute environments
+  □ Linked to s3://atlas-rnaseq-ref/star-index/ prefix
+  □ Hydrate trigger: submit a one-time Batch job that reads the index on first setup
+
+□ Monitoring
+  □ CloudWatch Log Groups: /aws/batch/job/atlas-{stage1,stage2,stage3}
+  □ CloudWatch Alarms: FSx unavailable, Batch job failure rate > 20%, DynamoDB throttling
+  □ SNS Topic: atlas-pipeline-alerts → email/Slack
+
+□ Scripts S3 Prefix
+  □ s3://atlas-rnaseq-ref/scripts/stage1_entrypoint.sh
+  □ s3://atlas-rnaseq-ref/scripts/stage2_entrypoint.sh
+  □ s3://atlas-rnaseq-ref/scripts/stage3_entrypoint.sh
+  □ s3://atlas-rnaseq-ref/scripts/stage3_normalize.R
+  □ s3://atlas-rnaseq-ref/scripts/update_status.py
+  □ s3://atlas-rnaseq-ref/scripts/get_passed_samples.py
 ```
 
-**Why separate modules:** Each module has a single responsibility and a defined interface (outputs). Updating the EFS throughput setting does not require understanding the Batch job definition structure. Adding a new CloudWatch alarm does not require modifying the S3 lifecycle rules.
+---
 
-### 16.2 Key Terraform Resources
+## Appendix C — Pipeline Initialization
 
-```hcl
-# Alignment job definition — container image is a variable, not hardcoded
-resource "aws_batch_job_definition" "alignment" {
-  name = "star-alignment-${var.git_sha}"
-  type = "container"
+Before the first sample runs, the following initialization sequence must be executed:
 
-  container_properties = jsonencode({
-    image   = "${aws_ecr_repository.star_aligner.repository_url}:${var.git_sha}"
-    vcpus   = 8
-    memory  = 61440   # 60 GB (leave 4 GB for OS)
+```bash
+# 1. Populate DynamoDB with sample manifest
+python3 init_pipeline.py \
+  --sample-manifest tissues_list.txt \   # SRR accessions + tissue assignments
+  --table atlas_samples
 
-    mountPoints = [{
-      sourceVolume  = "star-index"
-      containerPath = "/mnt/efs/star-index"
-      readOnly      = true
-    }]
+# 2. Build STAR index (one-time, submit as a single Batch job)
+aws batch submit-job \
+  --job-name "build-star-index" \
+  --job-queue atlas-align \
+  --job-definition atlas-build-index
 
-    volumes = [{
-      name = "star-index"
-      efsVolumeConfiguration = {
-        fileSystemId      = aws_efs_file_system.star_index.id
-        transitEncryption = "ENABLED"
-        authorizationConfig = {
-          accessPointId = aws_efs_access_point.star_index.id
-        }
-      }
-    }]
+# 3. Hydrate FSx Lustre from S3 (trigger data repository import)
+aws fsx create-data-repository-task \
+  --file-system-id fs-xxxx \
+  --type IMPORT_METADATA_ON_CREATE \
+  --paths ["star-index/GRCh38_Ensembl109_STAR2711b/"]
 
-    environment = [
-      { name = "AWS_DEFAULT_REGION", value = var.aws_region },
-      { name = "SSM_PREFIX",         value = "/pipeline" }
-    ]
-  })
-
-  retry_strategy {
-    attempts = 3
-  }
-}
+# 4. Start orchestrator EventBridge rule
+aws events enable-rule --name atlas-orchestrator-schedule
 ```
 
-**The container image tag (`var.git_sha`) is passed at `terraform apply` time**, not hard-coded in the module. Deploying a new container version is: `terraform apply -var="git_sha=abc123def456"` — a deliberate, auditable action.
-
----
-
-## 17. Deployment Checklist
-
-Before the production run, all of the following must pass:
-
-**Infrastructure:**
-- [ ] STAR index built from Ensembl Release 111 GRCh38 toplevel FASTA and uploaded to S3
-- [ ] EFS populated from S3 index archive; test alignment completed against EFS index
-- [ ] All three container images built and pushed to ECR with `${GIT_SHA}` tag
-- [ ] Terraform applied to production environment (`terraform plan` reviewed first)
-- [ ] SSM Parameter Store populated with all parameters from §7
-- [ ] S3 bucket created with lifecycle policies applied
-- [ ] DynamoDB tables created with GSIs
-- [ ] EFS mount targets provisioned in all AZs (same AZ as Batch compute)
-- [ ] Step Functions state machine deployed and validated in dev environment
-
-**Testing:**
-- [ ] Unit test suite passes (all four test modules)
-- [ ] Smoke test (5 samples including 2 known-bad) passed in dev environment
-- [ ] Schema validation test passes on smoke test outputs
-- [ ] Single-tissue integration test (liver, ~400 candidates) completed and cost matches estimate ±30%
-
-**Monitoring:**
-- [ ] CloudWatch dashboard deployed and showing data from integration test
-- [ ] All CloudWatch alarms active
-- [ ] SNS topic configured with correct subscriber list
-- [ ] Budget alert set in AWS Cost Explorer at $400 and $700
-
-**Documentation:**
-- [ ] `run_metadata.json` schema documented in project README
-- [ ] DynamoDB status transitions documented
-- [ ] SSM parameter catalog documented (§7 of this plan)
-- [ ] `ReadsPerGene.out.tab` column selection (unstranded = column 2) decision documented with biological justification (requires domain expert sign-off)
-
----
-
-## 18. Summary of Key Maintainability Decisions
-
-| Decision | Choice | Maintainability rationale |
-|---|---|---|
-| Orchestration | Step Functions Express Workflow | Stage dependencies are explicit in state graph; adding a stage = adding one state |
-| Stage communication | S3 only (no shared filesystems) | Each stage independently re-runnable; stage boundary is a defined S3 path |
-| Configuration | SSM Parameter Store | Threshold changes require no code deployment; version history; reversible |
-| State tracking | DynamoDB per-sample and per-tissue | Post-hoc analysis without log parsing; idempotent re-runs; audit trail |
-| Index distribution | EFS (versioned path) + S3 canonical | Genome updates don't require AMI rebuilds; index version is path-encoded |
-| Container images | One per stage, Git SHA tagged | Changes isolated to one container; no `latest` in production |
-| Inter-stage contract | S3 paths + schema validation | Breaking changes caught before reaching downstream stage |
-| Configuration coupling | `FASTQ_S3_PREFIX_TEMPLATE` constant | Single point of coupling between Stage 1 and Stage 2 |
-| Tissue names | Immutable identifiers | Renaming doesn't require data migration |
-| Provenance | `run_metadata.json` per tissue | Full audit trail for atlas reproducibility |
-
----
-
-## Self-Assessment
-
-### 1. Blind Spots
-
-**a) Biology domain knowledge gaps:** This plan focuses on software architecture and maintainability patterns, and therefore under-specifies the biological domain decisions that cannot be automated away. The most critical: the selection of column 2 ("unstranded") from `ReadsPerGene.out.tab` assumes all SRA samples use unstranded library preparation. In practice, RNA-seq libraries can be stranded (forward or reverse), and selecting the wrong column produces systematically wrong expression values. Strandedness detection (e.g., via `RSeQC infer_experiment.py`) should precede column selection. This is a functional correctness issue, not an architectural one, but it is easily overlooked in a maintainability-focused plan.
-
-**b) SRA data heterogeneity at scale:** Public SRA data from 20 tissue types spans many years of technology evolution, multiple library kits, and diverse experimental contexts. The `design = ~ 1` in DESeq2 ignores batch effects across labs, protocols, and collection dates. This plan documents this as an assumption but does not specify when the assumption breaks down or what to do when it does. Downstream users of the atlas may encounter systematic biases that are not visible in the pipeline outputs without additional metadata.
-
-**c) Network topology and cost for EFS at 500 workers:** The plan recommends EFS One Zone for simplicity, but 500 concurrent alignment workers all reading a 29.5 GB index involves non-trivial EFS throughput. The plan notes this as a risk and recommends a load test, but does not provide a fallback design if EFS throughput is inadequate (e.g., S3 Express One Zone, or instance-level RAM disk via `tmpfs` with index pre-load).
-
-### 2. Low Confidence Areas
-
-**a) EFS throughput at full concurrency:** 500 STAR workers simultaneously reading a 29.5 GB index from EFS One Zone could saturate EFS throughput. EFS Elastic Throughput bursts to 3 GiB/s but baseline is ~0.2 GiB/s. Whether the burst capacity is sufficient for staggered loads across a 22-hour run is not validated. This is the highest-uncertainty technical decision in the plan.
-
-**b) Cost estimate accuracy:** The $518 estimate extrapolates from a 1,000-file published benchmark. The file size distribution across all 20 tissue types may differ from the benchmark distribution, affecting both EBS usage and alignment runtime. ±30% variance is likely; ±50% is possible.
-
-**c) Step Functions Express Workflow execution limits:** Express Workflows have a maximum execution duration of 5 minutes. The outer workflow (all 20 tissues) will likely exceed this. Standard Workflows support longer durations but cost more per state transition ($0.025 per 1,000 vs $1 per million for Express). This plan assumes Express Workflows for inner per-sample executions and a Standard Workflow for the outer tissue-level orchestration — but this boundary is not fully specified.
-
-### 3. Suggestions for Other Analytical Perspectives
-
-**For the performance reviewer:** The EFS throughput question is the highest-priority performance uncertainty. Also examine STAR's `--genomeLoad LoadAndKeep` shared-memory option (multiple STAR processes on the same instance sharing one in-memory index copy) as an alternative to per-job index loads from EFS — potentially enabling multiple alignment jobs per EC2 instance rather than one per instance.
-
-**For the security reviewer:** This plan uses a single S3 bucket with prefix-based isolation. Examine whether download workers require write access to the `atlas/` prefix (they should not). IAM roles should be scoped per-stage: download workers should only write to `samples/*/fastq/`; alignment workers should only write to `samples/*/star/`; normalization workers should write only to `atlas/`. Also examine whether SRA metadata (which may contain sample donor information or disease status) requires data governance controls under applicable regulations.
-
-**For the critical reviewer:** Challenge the choice of Step Functions over the simpler SQS+AutoScaling pattern validated in the published papers. The baseline architecture (SQS queue + AutoScaling EC2 worker pool) is battle-tested at this exact scale and avoids Step Functions complexity (state machine definition, Express vs Standard lifecycle, execution history limits). For a pipeline that runs once or twice per year, the operational overhead of Step Functions — debugging failed state machine executions, managing Express Workflow 5-minute limits, understanding the state machine ASL definition — may exceed its benefit of explicit stage dependency tracking.
+The orchestrator then drives the pipeline to completion autonomously, with human intervention required only when the `ERROR` count exceeds a configurable threshold (default: 10% of submitted samples for a tissue).

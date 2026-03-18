@@ -1,977 +1,774 @@
 # Plan
 
-## AWS-Based RNA-seq Pipeline for a Human Transcriptomics Atlas — Performance-Focused Implementation Plan
+## AWS-Based RNA-seq Pipeline for Human Transcriptomics Atlas — Performance-Focused Implementation Plan
 
-**Dataset**: ~7,250 SRA files, ~17 TB compressed, 20 tissue types
-**Goal**: Uniform gene expression matrices (TSV) per tissue type, normalized via DESeq2
-**Region**: us-east-1 (co-located with NCBI SRA on AWS)
-
----
-
-## Table of Contents
-
-1. [Architecture Overview](#1-architecture-overview)
-2. [Pipeline Orchestration](#2-pipeline-orchestration)
-3. [Resource Management and Instance Sizing](#3-resource-management-and-instance-sizing)
-4. [STAR Genome Index Distribution](#4-star-genome-index-distribution)
-5. [Data Flow and Storage Lifecycle](#5-data-flow-and-storage-lifecycle)
-6. [Error Handling](#6-error-handling)
-7. [Quality Filtering](#7-quality-filtering)
-8. [Cost Estimation](#8-cost-estimation)
-9. [Testing Approach](#9-testing-approach)
-10. [Performance Analysis: Bottlenecks, Benchmarks, and Scalability](#10-performance-analysis-bottlenecks-benchmarks-and-scalability)
+**Scope:** 7,250 SRA files (~17 TB compressed) across 20 human tissue types
+**Goal:** Uniformly processed, normalized gene expression matrices (DESeq2) per tissue
+**Primary objective of this plan:** Maximize throughput, minimize wall-clock time, identify bottlenecks, and provide empirically-grounded cost estimates
 
 ---
 
-## 1. Architecture Overview
+## 1. System Architecture Overview
 
-The pipeline translates the existing HPC/SLURM scripts into a cloud-native AWS workflow. The core insight driving the architecture is that **STAR's 30 GB genome index must be amortized across many samples per worker** — spinning up a fresh instance per sample is prohibitively expensive in startup overhead.
+The pipeline is structured as a pull-based, worker-queue architecture on AWS, mirroring the production system validated in Kica et al. (ICCS 2025) on the identical 7,216-file dataset. All primary compute occurs in **us-east-1** — the same region as the NCBI-owned S3 bucket hosting the SRA files — eliminating intra-region data transfer fees for downloads.
+
+### Core AWS services
+
+| Service | Role |
+|---|---|
+| **EC2 AutoScaling Group** | Homogeneous pool of spot worker instances |
+| **Amazon SQS** | Job queue of SRA accession IDs; decouples submission from execution |
+| **Amazon S3** | Persistent storage for reference data, results, and logs |
+| **Amazon DynamoDB** | Per-sample status tracking; prevents duplicate reprocessing |
+| **Amazon CloudWatch** | Real-time metrics, CPU/memory dashboards, alarms |
+| **EC2 (NFS server)** | Single dedicated instance exports the STAR genome index via NFS |
+| **Terraform** | Idempotent infrastructure-as-code for repeatable deployment |
+
+### Pipeline data flow (end-to-end)
 
 ```
-┌──────────────────────────────────────────────────────────────────────┐
-│                        AWS Step Functions                            │
-│  (per-tissue state machine: fan-out → gather → normalize)           │
-└────────────────────────┬─────────────────────────────────────────────┘
-                         │ triggers
-              ┌──────────▼──────────┐
-              │   AWS Batch         │
-              │  (Spot EC2 Fleet)   │
-              │                     │
-              │  Job Queue A        │   Stage 1+2: Download + Align
-              │  r6i.2xlarge Spot   │   (per-sample jobs, batched to
-              │  64 GB RAM          │    amortize index loading)
-              │                     │
-              │  Job Queue B        │   Stage 3: Normalize (per-tissue)
-              │  m6i.xlarge On-Dem  │   DESeq2 R script
-              └──────────┬──────────┘
-                         │ reads/writes
-         ┌───────────────▼───────────────────────────┐
-         │               Amazon S3                    │
-         │  s3://atlas-pipeline/                      │
-         │  ├── reference/                            │
-         │  │   ├── star-index/        (27 GB tar)    │
-         │  │   └── Homo_sapiens.GRCh38.gtf           │
-         │  ├── sra-lists/             (per-tissue)   │
-         │  ├── counts/                               │
-         │  │   └── {tissue}/{srr_id}_ReadsPerGene.out│
-         │  ├── logs/                                 │
-         │  │   └── {tissue}/{srr_id}/                │
-         │  └── output/                               │
-         │      └── {tissue}_normalized.tsv           │
-         └───────────────────────────────────────────┘
+NCBI SRA (S3, us-east-1)
+        │  prefetch
+        ▼
+  [EBS: SRA file]
+        │  fasterq-dump
+        ▼
+  [EBS: FASTQ files]  ←── STAR index (NFS mount, loaded to RAM)
+        │  STAR --quantMode GeneCounts
+        ▼
+  [EBS: BAM + ReadsPerGene.out.tab]
+        │  upload results
+        ▼
+  S3 (results bucket)
+        │  (after tissue batch completes)
+        ▼
+  DESeq2 (R) normalization  →  S3: normalized TSV per tissue
 ```
 
-**Key architectural decisions:**
-
-| Decision | Choice | Rationale |
-|---|---|---|
-| Orchestrator | AWS Step Functions | Native fan-out/gather, retry logic, per-tissue state |
-| Compute | AWS Batch on Spot EC2 | ~70% cost saving over On-Demand; Spot interruption handled by checkpointing |
-| Worker model | Long-lived multi-sample workers | Amortizes 5–10 min STAR index load across 10–20 samples |
-| Index delivery | S3 download on worker start | EFS too expensive for 30 GB accessed once per worker |
-| Temp storage | NVMe instance store + gp3 EBS | Instance store for FASTQ scratch; EBS for index cache |
-| Normalization compute | On-Demand (small) | DESeq2 is short-lived and correctness-critical; Spot not appropriate |
+Intermediate files (SRA, FASTQ, BAM) are kept only on local EBS and deleted after successful result upload. Only the count files and logs are persisted to S3.
 
 ---
 
 ## 2. Pipeline Orchestration
 
-### 2.1 Step Functions State Machine (per tissue)
+### 2.1 Queue population
 
-Each tissue type gets its own Step Functions execution, triggered by a central coordinator Lambda. This provides independent progress tracking, retry scoping, and parallelism across tissues.
+Before workers launch, a lightweight **coordinator** (Lambda or a single EC2 t3.micro) performs:
+1. Queries NCBI SRA metadata API (entrez) for each tissue type in `tissues_list.txt`, filtering: human origin, Illumina platform, paired-end, compressed size 200 MB–30 GB
+2. Selects up to 400 SRA accession IDs per tissue (to yield 100–200 after quality filtering)
+3. Writes IDs into SQS in batches of 10 (SQS batch send API)
+4. Creates DynamoDB items with status `QUEUED` for each accession
 
-```
-[Start]
-   │
-   ▼
-[PrepareJobList]          Lambda: reads SRA ID list for tissue from S3,
-   │                      chunks into batches of 15 samples per worker
-   │
-   ▼
-[Map: SubmitAlignBatches] Fan-out: one AWS Batch job per chunk
-   │  (maxConcurrency=80) Waits for all chunks to complete
-   │
-   ▼
-[CheckYieldCount]         Lambda: count SRRs with mapping_rate >= threshold
-   │                      If < 100 good samples: mark tissue INSUFFICIENT
-   │
-   ▼
-[RunDESeq2Normalization]  AWS Batch job (On-Demand): DESeq2 R script
-   │                      reads all count files from S3 for this tissue
-   │
-   ▼
-[PublishOutputs]          Lambda: copy TSV to output/, write manifest
-   │
-   ▼
-[End]
-```
+**SQS configuration:**
+- **Visibility timeout:** 90 minutes (generous upper bound for a single-file pipeline run, including initialization)
+- **Message retention:** 14 days
+- **Dead-letter queue (DLQ):** After 3 receive attempts (maxReceiveCount=3), messages routed to DLQ for manual inspection
+- Queue type: Standard (at-least-once delivery; DynamoDB deduplication prevents double-processing)
 
-### 2.2 Central Coordinator
+### 2.2 Worker lifecycle
 
-A single Lambda function (triggered manually or by EventBridge schedule) initiates one Step Functions execution per tissue. All 20 executions run concurrently, allowing cross-tissue parallelism.
-
-```python
-# coordinator/lambda_handler.py (pseudocode)
-TISSUES = load_tissues_from_s3('s3://atlas-pipeline/sra-lists/')
-sfn = boto3.client('stepfunctions')
-for tissue in TISSUES:
-    sfn.start_execution(
-        stateMachineArn=STATE_MACHINE_ARN,
-        name=f"{tissue}-{timestamp}",
-        input=json.dumps({'tissue': tissue, 'sra_list_key': f'sra-lists/{tissue}.txt'})
-    )
-```
-
-### 2.3 Per-Sample Job Design: Multi-Sample Batches
-
-**Critical performance decision**: Rather than submitting one Batch job per SRA file (7,250 jobs), workers process **batches of 15 samples sequentially**, loading the STAR index once at container startup and reusing it for all samples in the batch.
+Each EC2 worker (AMI pre-baked with all software) runs the following loop on startup:
 
 ```
-Worker container lifecycle for a 15-sample batch:
-  [0:00] Container starts on r6i.2xlarge
-  [0:01] Download STAR index tar from S3 → /scratch/star-index/ (~5 min, ~900 MB/s peak)
-  [0:06] STAR --genomeLoad LoadAndKeep → load index into shared memory (~3 min)
-  [0:09] For each SRR_ID in batch:
-           prefetch SRR_ID → /scratch/sra/
-           fasterq-dump → /scratch/fastq/
-           STAR align (--genomeLoad LoadAndKeep) → /scratch/star_out/
-           upload counts file to S3
-           upload log to S3
-           rm -rf /scratch/fastq/ /scratch/sra/  ← clean up immediately
-  [~5:30] All 15 samples done
-  [5:31] STAR --genomeLoad Remove
-  [5:32] Container exits
+1. INITIALIZATION (once per instance)
+   a. Mount NFS share from index server
+   b. STAR reads index from NFS directly into RAM (~14 min for 50 concurrent workers)
+   c. Signal CloudWatch: worker READY
+
+2. PROCESSING LOOP (repeat until queue empty)
+   a. SQS ReceiveMessage (long-poll, 20s)
+   b. Check DynamoDB: if status != QUEUED → delete message, continue
+   c. Update DynamoDB: status = IN_PROGRESS, worker_id, start_time
+   d. prefetch <SRA_ID> --max-size 30g --output-directory /data/sra/
+   e. fasterq-dump <SRA_ID> --split-files --threads 4 --outdir /data/fastq/
+   f. STAR --runThreadN 8 --genomeDir /mnt/nfs/index \
+           --readFilesIn R1.fastq R2.fastq \
+           --quantMode GeneCounts \
+           --outSAMtype BAM SortedByCoordinate \
+           --outFileNamePrefix /data/star/<SRA_ID>/ \
+           [early-stopping monitor in parallel]
+   g. If mapping rate >= 30%:
+        - Copy ReadsPerGene.out.tab + Log.final.out → S3
+        - Update DynamoDB: status = COMPLETED, mapping_rate, end_time
+      Else:
+        - Update DynamoDB: status = FILTERED_LOW_QUALITY, mapping_rate
+        - Log to CloudWatch
+   h. Cleanup /data/{sra,fastq,star} for this sample
+   i. SQS DeleteMessage
+
+3. SHUTDOWN (when queue empty for >5 min or scale-in signal)
 ```
 
-This amortizes the ~8-minute index startup across 15 samples, reducing per-sample overhead from ~8 min to ~32 seconds.
+### 2.3 DESeq2 orchestration
 
-### 2.4 Job Submission Parameters
+DESeq2 normalization is a **per-tissue batch step** that runs only after sufficient good-quality samples have accumulated for a tissue. Two triggering strategies:
 
-```json
-{
-  "jobDefinition": "rnaseq-align-worker:5",
-  "jobQueue": "rnaseq-spot-queue",
-  "containerOverrides": {
-    "environment": [
-      {"name": "TISSUE", "value": "liver"},
-      {"name": "SRR_BATCH", "value": "SRR12345678,SRR12345679,..."},
-      {"name": "S3_COUNTS_PREFIX", "value": "s3://atlas-pipeline/counts/liver/"},
-      {"name": "S3_INDEX", "value": "s3://atlas-pipeline/reference/star-index.tar.gz"}
-    ],
-    "resourceRequirements": [
-      {"type": "VCPU", "value": "8"},
-      {"type": "MEMORY", "value": "58000"}
-    ]
-  }
-}
-```
+**Option A — Lambda trigger (recommended):** A DynamoDB Stream triggers a Lambda function on each COMPLETED update. Lambda counts completed samples per tissue; when a tissue reaches the target (e.g., 100 samples), it submits a DESeq2 job to AWS Batch or launches a dedicated EC2 instance. This allows tissues to be finalized incrementally without waiting for all 20 tissues to complete.
 
-### 2.5 DESeq2 Normalization Job
+**Option B — Post-hoc trigger:** After the entire SQS queue is drained (AutoScaling scale-in event triggers CloudWatch alarm → SNS → Lambda), launch 20 parallel DESeq2 jobs in AWS Batch, one per tissue.
 
-After all alignment batches for a tissue complete:
+Option A is preferred because it overlaps normalization compute with ongoing alignment, and avoids a long tail where a few slow tissues delay the final output by hours.
 
-```bash
-# deseq2_normalize.R (key invocations)
-library(DESeq2)
+### 2.4 Parallelism and scaling
 
-# Collect all ReadsPerGene.out.tab files from S3 for this tissue
-count_files <- aws.s3::s3find(prefix=paste0("counts/", tissue, "/"))
-counts <- lapply(count_files, function(f) {
-    tab <- read.table(aws.s3::s3read_using(read.table, object=f, skip=4), ...)
-    setNames(tab[,2], tab[,1])  # unstranded counts
-})
-count_matrix <- do.call(cbind, counts)
-
-# Filter: remove samples with total counts < 1M
-keep <- colSums(count_matrix) >= 1e6
-count_matrix <- count_matrix[, keep]
-
-dds <- DESeqDataSetFromMatrix(countData=count_matrix,
-                               colData=data.frame(row.names=colnames(count_matrix),
-                                                  condition=rep("baseline", ncol(count_matrix))),
-                               design=~1)
-dds <- estimateSizeFactors(dds)
-normalized <- counts(dds, normalized=TRUE)
-write.table(normalized, file=output_tsv, sep="\t", quote=FALSE)
-```
+- **Worker pool size:** 50 EC2 instances as validated in the large-scale experiment. This is not an architectural ceiling — it is the tested operational point. The SQS + AutoScaling pattern scales linearly to 100+ workers (see §10 for NFS ceiling).
+- **AutoScaling policy:** Target tracking on SQS `ApproximateNumberOfMessagesVisible`. Target: 5 messages per instance (so 7,250 files → start with ~50 instances; scale down as queue drains).
+- **Instance-level parallelism:** One SRA file processed at a time per instance. STAR uses all 8 vCPUs for a single alignment. Running two parallel alignments per instance would reduce per-job memory headroom below the required ~50 GB and halve STAR's thread count, degrading efficiency (see §3).
 
 ---
 
 ## 3. Resource Management and Instance Sizing
 
-### 3.1 Alignment Worker: r6i.2xlarge
+### 3.1 Recommended instance type: r7a.2xlarge
 
-| Spec | Value | Rationale |
-|---|---|---|
-| vCPUs | 8 | STAR uses `--runThreadN 8`; saturates all cores during alignment |
-| RAM | 64 GB | STAR index: ~30 GB; OS + STAR working set: ~8 GB; headroom: ~26 GB |
-| Instance store | None (NVMe on r6i.2xlarge: 0) | Use gp3 EBS for scratch |
-| EBS scratch | 500 GB gp3, 500 MB/s provisioned | Holds index (30 GB) + 1 sample FASTQ at a time (up to 120 GB decompressed) + safety margin |
-| Network | Up to 12.5 Gbps | SRA download and S3 upload |
+Based on benchmarking across current-generation 64 GiB RAM instances (Kica et al. ICCS 2025, Table 1):
 
-**Why r6i.2xlarge and not r6i.xlarge (32 GB)?**
-The STAR GRCh38 index (with all contigs including unlocalized scaffolds as required by `Homo_sapiens.GRCh38.dna.toplevel.fa`) occupies **~30 GB RAM**. The 32 GB r6i.xlarge leaves <2 GB for the OS and STAR working memory, causing OOM kills. The r6i.2xlarge (64 GB) is the minimum safe choice.
+| Instance | vCPU | Physical Cores | RAM (GiB) | On-demand $/h | STAR time (50 files) | Total cost |
+|---|---|---|---|---|---|---|
+| r6a.2xlarge | 8 | 4 | 64 | $0.4536 | 8.00 h | $3.63 |
+| r6i.2xlarge | 8 | 4 | 64 | $0.5040 | 8.04 h | $4.05 |
+| **r7a.2xlarge** | **8** | **8** | **64** | **$0.6086** | **5.48 h** | **$3.33** |
+| r7i.2xlarge | 8 | 4 | 64 | $0.5292 | 7.66 h | $4.05 |
 
-**Alternative: r6i.4xlarge (128 GB, 16 vCPU)**
-Would allow two concurrent STAR processes sharing the same loaded index via Linux shared memory (`--genomeLoad LoadAndKeep` writes to `/dev/shm`). However, STAR shared memory on Linux requires `--genomeLoad NoSharedMemory` or careful `ipcs`/`ipcrm` management between containers. In a Docker/Batch environment, shared memory between containers is not supported. **Stick with r6i.2xlarge, one STAR process per container.**
+The **r7a.2xlarge** (AMD EPYC 9R14, 7th generation) is simultaneously the fastest and cheapest option because it provides 8 physical cores (no SMT sharing), which STAR exploits efficiently. At 16 threads, SMT-based instances (m6a, r6i) show only 72–84% efficiency; the r7a's 8 physical cores maintain high efficiency through the full alignment.
 
-### 3.2 EBS Volume Configuration
+**Spot pricing:** r7a.2xlarge spot runs 50–60% below on-demand, approximately **$0.24–$0.30/h** in us-east-1, with relatively low interruption rates in the validated experiment (138 interruptions across 7,216 files = 1.9% of jobs).
 
-```
-Volume type:  gp3
-Size:         500 GB
-IOPS:         3,000 (default; sufficient for sequential workloads)
-Throughput:   500 MB/s (provisioned; gp3 default is 125 MB/s — must provision)
-```
+**Why not larger instances?**
+- r7a.4xlarge (16 vCPU, 128 GB): would require running two parallel STAR jobs to utilize CPU, halving memory headroom per job and complicating the worker logic
+- Memory-optimized r7a.8xlarge: unnecessary; memory utilization was 45–55% on 64 GB instances in 93% of runs
 
-Provisioning 500 MB/s throughput on gp3 adds ~$0.04/GB/month but is essential: `fasterq-dump` writes FASTQ at disk speed, and at 125 MB/s a 30 GB FASTQ takes 4 min to write; at 500 MB/s it takes 60 seconds.
+### 3.2 Memory budget (per worker, r7a.2xlarge: 64 GiB)
 
-**Cost of EBS per worker**: 500 GB × $0.08/GB/month × (5.5 hrs / 730 hrs) = **$0.030 per worker run**. Negligible.
-
-### 3.3 Normalization Worker: m6i.xlarge
-
-| Spec | Value |
+| Component | Size |
 |---|---|
-| vCPUs | 4 |
-| RAM | 16 GB |
-| Instance type | On-Demand |
-| EBS | 50 GB gp3 |
+| STAR genome index (GRCh38, Ensembl Release 111) | 29.5 GiB |
+| STAR working memory during alignment | ~2–4 GiB |
+| BAM sort memory (typical) | 1–2 GiB |
+| BAM sort memory (outlier, worst case) | up to 20.5 GiB |
+| OS + software overhead | ~2 GiB |
+| **Safe headroom for typical files** | ~26 GiB remaining |
+| **Minimum for worst-case BAM sort** | ~9 GiB margin (tight) |
 
-DESeq2 for 200 samples × ~60,000 genes: the count matrix is ~200 × 60,000 × 8 bytes ≈ 96 MB. R overhead and DESeq2 internals stay well within 16 GB.
+For large files (>10 GB SRA), BAM sort memory spikes may exceed 64 GB. Mitigation: pass `--outBAMsortingBinsN 100` and `--limitBAMsortRAM 30000000000` to STAR to cap sort memory at 30 GB; STAR will spill to disk rather than OOM. This was the source of the 1% error rate in the production run.
 
-### 3.4 Concurrency Limits
+**STAR thread count:** `--runThreadN 8` (matches physical core count; going beyond 8 on r7a.2xlarge degrades efficiency).
 
-| Limit | Value | Notes |
+### 3.3 EBS configuration (per worker)
+
+| Parameter | Value | Rationale |
 |---|---|---|
-| Max concurrent Batch jobs (alignment) | 500 vCPUs / 8 = 62 workers | Default Batch vCPU limit is 256 in new accounts; request 500 via Service Quotas |
-| Max concurrent Step Functions Map branches | 80 per tissue × 20 tissues = 1,600 | Step Functions supports 1M open branches; not a bottleneck |
-| SRA download concurrency | Up to 10 concurrent prefetch per worker | NCBI rate limits per IP: ≤ 10 concurrent SRA connections |
-| S3 request rate | ~3,500 PUT/s per prefix | Partition count prefix by tissue to distribute load |
+| Volume size | 550 GiB | Accommodates SRA (up to 30 GB) + FASTQ (up to 17× = 510 GB for outliers) + BAM overhead |
+| Volume type | GP3 | Predictable baseline performance |
+| Throughput | 500 MiB/s | Required for large FASTQ files; fasterq-dump is I/O bound |
+| IOPS | 3000 | GP3 baseline; sufficient per benchmarks |
 
-### 3.5 Spot Instance Interruption Rate
+**Disk lifecycle per sample:**
+- Peak usage: SRA (up to 30 GB) + FASTQ pair (up to 210 GB for 30 GB SRA) + BAM (up to 100 GB for large samples) = up to ~340 GB simultaneously
+- After upload of count file and log (< 5 MB), all intermediates are deleted
+- Average sample uses ~20–40 GB peak disk (median SRA file is ~2.5 GB → FASTQ ~18 GB)
 
-r6i.2xlarge in us-east-1 has a historical Spot interruption frequency of **< 5%** (AWS Spot Advisor, 2025). Given a ~5.5-hour average job duration, the probability of interruption during a single job is approximately 27% at 5% hourly rate. This is unacceptably high without checkpointing.
+### 3.4 NFS index server
 
-**Mitigation**: Batch jobs process samples one at a time within the loop, uploading count files to S3 immediately after each alignment. On Spot interruption, the job is retried (up to 3 times), and already-uploaded samples are skipped by checking S3 existence before re-running.
+A single **c6in.xlarge** (4 vCPU, 8 GiB RAM, 12.5 Gbps network) exports the STAR index via NFS. The c6in family is network-optimized and provides sufficient bandwidth to distribute the 29.5 GiB index to 50 workers in approximately 14 minutes.
+
+Workers mount the NFS share read-only and STAR `mmap`s the index directly from the mount — no local copy is required. This means workers can start processing immediately after loading the index, without waiting for a local copy operation.
+
+### 3.5 STAR index build (one-time)
 
 ```bash
-# Worker script checkpoint pattern
-for SRR in $SRR_BATCH; do
-    DEST="s3://atlas-pipeline/counts/${TISSUE}/${SRR}_ReadsPerGene.out.tab"
-    if aws s3 ls "$DEST" > /dev/null 2>&1; then
-        echo "SKIP $SRR: already exists in S3"
-        continue
-    fi
-    run_prefetch_and_align "$SRR" || { echo "FAILED $SRR"; continue; }
-    aws s3 cp "/scratch/star_out/${SRR}_ReadsPerGene.out.tab" "$DEST"
-    aws s3 cp "/scratch/star_out/${SRR}Log.final.out" "s3://atlas-pipeline/logs/${TISSUE}/${SRR}Log.final.out"
-    cleanup_sample "$SRR"
-done
+STAR --runThreadN 8 \
+     --runMode genomeGenerate \
+     --genomeDir /data/index_hg38 \
+     --genomeFastaFiles Homo_sapiens.GRCh38.dna.toplevel.fa \
+     --sjdbGTFfile Homo_sapiens.GRCh38.111.gtf \
+     --limitGenomeGenerateRAM 60000000000
 ```
+
+- Uses Ensembl Release **111** toplevel FASTA (29.5 GiB index vs. 85 GiB for Release 108)
+- One-time operation on an r7a.2xlarge with 180 GiB RAM headroom (`limitGenomeGenerateRAM` set accordingly)
+- Index stored on S3 and pre-loaded onto the NFS server EBS volume before workers launch
+
+**Critical:** Release 111 vs. 108 is not cosmetic — the 12× speedup and 3× memory reduction are the single largest non-parallelism optimization in the pipeline. Always use Release 111 (or later) toplevel.
 
 ---
 
-## 4. STAR Genome Index Distribution
+## 4. STAR Index Distribution
 
-### 4.1 Index Build (One-Time, Pre-Pipeline)
+### 4.1 NFS-based approach (current, recommended)
 
-```bash
-STAR \
-  --runMode genomeGenerate \
-  --genomeDir /ref/star-index \
-  --genomeFastaFiles Homo_sapiens.GRCh38.dna.toplevel.fa \
-  --sjdbGTFfile Homo_sapiens.GRCh38.110.gtf \
-  --sjdbOverhang 99 \
-  --runThreadN 16 \
-  --genomeSAindexNbases 14
-```
+**Setup:**
+1. Build index once, store in S3 (`s3://atlas-reference/star-index-r111/`)
+2. On pipeline launch, Terraform provisions the c6in.xlarge NFS server
+3. Instance startup script downloads index from S3 to a 100 GiB EBS gp3 volume
+4. Exports `/data/star-index` via NFS: `/etc/exports` with `*(ro,sync,no_subtree_check,no_root_squash)`
+5. All workers mount at `/mnt/nfs/star-index` via `/etc/fstab` on boot
 
-- **Instance for build**: r6i.4xlarge (128 GB, 16 vCPU), ~45 minutes, ~$0.10
-- **Index size on disk**: ~27–30 GB
-- **Pack and upload**:
-  ```bash
-  tar -czf star-index-GRCh38-110.tar.gz -C /ref star-index/
-  aws s3 cp star-index-GRCh38-110.tar.gz s3://atlas-pipeline/reference/ \
-      --storage-class STANDARD
-  ```
+**Performance characteristics:**
+- Load time: 14 minutes for 50 concurrent workers to pull 29.5 GiB each (total: 50 × 29.5 GiB = 1,475 GiB transferred at 12.5 Gbps = ~950 seconds ≈ 16 min; empirically observed: 14 min)
+- Cross-AZ transfer cost: $0.01/GB × 29.5 GiB × 50 workers = **$14.75** (one-time per run)
+- If all workers are in the same AZ as the NFS server (achievable with AutoScaling zone specification), cross-AZ cost is **$0**
 
-### 4.2 Index Delivery to Workers
+**Optimization: pin all resources to one AZ** (e.g., us-east-1a). This eliminates cross-AZ data transfer fees entirely. The spot availability risk of single-AZ is mitigated by r7a's broad spot pool. In the validated experiment, cross-AZ costs were ~$0.30/worker.
 
-**Approach: Download from S3 at container startup (not EFS)**
+### 4.2 Alternative: Amazon EFS (simpler, higher cost)
 
-Rationale for rejecting EFS:
-- EFS General Purpose mode: ~100–150 MB/s max throughput per client
-- 30 GB index: ~3–5 minutes download from EFS
-- EFS cost: $0.30/GB/month = $9/month for 30 GB, plus data transfer to EC2 = $0.01/GB
-- EFS is appropriate only if workers are long-running and reuse the mount; with Spot workers living 5–6 hours, S3 is simpler and cheaper
+Amazon EFS (General Purpose, Bursting) can replace the NFS server:
+- No instance to manage
+- Automatic scaling
+- Baseline throughput: 1 MiB/s per GiB; with 29.5 GiB index, burst credits needed at start
+- Cost: ~$0.30/GB-month; storing 29.5 GiB for 1 day = $0.09 — negligible
+- EFS throughput limit at burst: 300 MiB/s shared among all workers → at 50 workers simultaneously loading 29.5 GiB, initialization becomes a bottleneck (~25 min vs. 14 min for NFS)
+- **Verdict:** EFS is acceptable for <20 workers or where operational simplicity is preferred; NFS is faster at full scale
 
-**S3 download speed**: r6i.2xlarge achieves up to 10 Gbps = ~1.25 GB/s. The 30 GB index tar downloads in **~24 seconds** from S3. Extraction adds ~60 seconds. Total index setup: ~90 seconds. This is negligible compared to the 5-minute index load into RAM (`--genomeLoad LoadAndKeep`).
+### 4.3 Future: Amazon S3 Express One Zone
 
-**Worker startup sequence**:
-```bash
-# 1. Download and extract index (~90 seconds)
-aws s3 cp s3://atlas-pipeline/reference/star-index-GRCh38-110.tar.gz /tmp/
-tar -xzf /tmp/star-index-GRCh38-110.tar.gz -C /scratch/
-
-# 2. Pre-load index into RAM (~3–5 minutes for GRCh38 toplevel)
-STAR --genomeDir /scratch/star-index \
-     --genomeLoad LoadAndKeep \
-     --runMode alignReads \
-     --outSAMtype None \
-     --readFilesIn /dev/null /dev/null  # dummy alignment to trigger load
-
-# 3. Process all samples in batch (index stays in RAM between alignments)
-for SRR in $SRR_BATCH; do
-    align_sample "$SRR"
-done
-
-# 4. Release index from RAM
-STAR --genomeDir /scratch/star-index --genomeLoad Remove
-```
-
-**Note on `genomeLoad LoadAndKeep` in Docker**: This mode uses Linux System V shared memory (`shmget`). Docker containers by default have a 64 MB `/dev/shm` limit. Workers must be launched with `--shm-size 35g` in the Batch job definition (set via `linuxParameters.sharedMemorySize` in the Batch container definition, value in MiB: `35840`).
-
-### 4.3 Index Caching with EBS (Optional Optimization)
-
-For a second run or re-processing, an AMI baked with the STAR index pre-extracted to a dedicated EBS snapshot would eliminate the ~90-second download and extraction entirely. Create a "warm" AMI:
-
-1. Launch r6i.2xlarge, attach 50 GB gp3 volume
-2. Download and extract STAR index to EBS
-3. Create snapshot, create AMI with this volume as a secondary EBS
-4. Configure Batch compute environment to use this AMI
-
-This reduces per-worker startup overhead by 90 seconds. With 483 total worker invocations (7,250 samples / 15 per batch), savings = 483 × 1.5 min = **~12 hours of aggregate wasted time** — worth doing for any re-processing run.
+S3 Express One Zone (available since 2023) supports >1 million requests/second and single-digit millisecond latency. Workers could load the index from S3 Express directly into RAM without an NFS intermediary, eliminating the dedicated index server. This is the highest-potential future optimization but requires STAR to be modified to read its index lazily from object storage (not currently supported).
 
 ---
 
 ## 5. Data Flow and Storage Lifecycle
 
-### 5.1 Per-Sample Data Flow
+### 5.1 Stage 1: Download and convert
 
-```
-NCBI SRA (S3, us-east-1)
-        │  prefetch (SRA protocol, ~200 MB–30 GB)
-        ▼
-/scratch/sra/{SRR}.sra          ← instance EBS scratch, 200 MB–30 GB
-        │  fasterq-dump (expand 3–4×)
-        ▼
-/scratch/fastq/{SRR}_1.fastq    ← 600 MB–90 GB (delete immediately after align)
-/scratch/fastq/{SRR}_2.fastq
-        │  STAR alignment (~8–60 min depending on file size)
-        ▼
-/scratch/star_out/{SRR}ReadsPerGene.out.tab  ← ~1 MB (keep)
-/scratch/star_out/{SRR}Log.final.out          ← ~5 KB (keep)
-/scratch/star_out/{SRR}Aligned.sortedByCoord.out.bam  ← DO NOT PRODUCE
-        │  aws s3 cp (immediate)
-        ▼
-s3://atlas-pipeline/counts/{tissue}/{SRR}_ReadsPerGene.out.tab
-s3://atlas-pipeline/logs/{tissue}/{SRR}Log.final.out
-        │  cleanup: rm -rf /scratch/fastq/ /scratch/sra/
-        ▼
-[Ready for next sample in batch]
+```bash
+# Step 1: prefetch (downloads SRA file from NCBI S3, no egress charge)
+prefetch ${SRA_ID} --max-size 30g --output-directory /data/sra/
+
+# Step 2: fasterq-dump (converts SRA → paired FASTQ)
+fasterq-dump /data/sra/${SRA_ID}/${SRA_ID}.sra \
+    --split-files \
+    --threads 4 \
+    --outdir /data/fastq/ \
+    --temp /data/fastq/tmp/
 ```
 
-**Critical**: Do **not** produce BAM output (`--outSAMtype None` is sufficient — `--quantMode GeneCounts` writes counts independently of BAM). BAM files for GRCh38 are ~10 GB each; storing 7,250 BAMs would require ~70 TB and $1,600/month in S3. The task only requires count matrices.
+**Note on fasterq-dump threads:** 4 threads is optimal for fasterq-dump — it is primarily I/O bound, not CPU bound. Using all 8 threads does not improve throughput and wastes CPU that could be used for other tasks.
 
-### 5.2 Scratch Space Sizing
+**FASTQ expansion ratio:** FASTQ files are on average 7.5× the size of the compressed SRA file; outliers reach 17×. A 30 GB SRA file can produce up to 510 GB of FASTQ. The 550 GB EBS volume accommodates this.
 
-Worst-case single sample:
-- SRA file: 30 GB (upper bound per spec)
-- FASTQ expansion (paired-end): 30 GB × 4 = 120 GB
-- STAR index: 30 GB
-- STAR working memory: ~8 GB
+**Decompression:** FASTQ files output by fasterq-dump are uncompressed. STAR can read gzip-compressed FASTQ (`--readFilesCommand zcat`) but the I/O overhead is typically not worth the storage savings on ephemeral EBS.
 
-**Peak scratch requirement**: 30 + 120 + 30 + 8 = **188 GB**
-**EBS volume size**: 500 GB provides 2.7× headroom, accommodating unexpected large files and OS overhead.
+### 5.2 Stage 2: Alignment
 
-However, the average sample is ~2.3 GB compressed (17 TB / 7,250). For the median case, scratch use is ~20 GB, leaving abundant room. The 500 GB volume is sized for the 99th-percentile worst case.
+```bash
+STAR \
+  --runThreadN 8 \
+  --genomeDir /mnt/nfs/star-index \
+  --readFilesIn /data/fastq/${SRA_ID}_2.fastq /data/fastq/${SRA_ID}_1.fastq \
+  --quantMode GeneCounts \
+  --outSAMtype BAM SortedByCoordinate \
+  --outFileNamePrefix /data/star/${SRA_ID}/ \
+  --outBAMsortingBinsN 100 \
+  --limitBAMsortRAM 30000000000 \
+  --outSAMattributes NH HI AS NM \
+  --runRNGseed 12345
+```
 
-### 5.3 S3 Storage Lifecycle
+**Note on read order:** The SLURM script (`star.slurm`) places R2 before R1. This may be sample-specific. For standard Illumina paired-end RNA-seq, R1 is typically the forward read; verify with a test sample and inspect the Log.final.out for strand-specificity metrics.
 
-| Stage | Data | Size | Retention |
-|---|---|---|---|
-| Active pipeline | Reference (index tar, GTF) | ~30 GB | Permanent |
-| Active pipeline | SRA lists, manifests | < 1 MB | Permanent |
-| Pipeline in progress | Count files (per sample) | ~1 MB × 7,250 = 7.25 GB | Permanent |
-| Pipeline in progress | Log files | ~5 KB × 7,250 = 36 MB | Permanent |
-| Final output | Normalized TSVs (per tissue) | ~500 MB × 20 = 10 GB | Permanent |
-| Intermediate | FASTQ, SRA files | Never stored in S3 | N/A (EBS only) |
+**Output files used:**
+- `${SRA_ID}/ReadsPerGene.out.tab` → input to DESeq2 (gene-level counts)
+- `${SRA_ID}/Log.final.out` → alignment summary (mapping rate, number of reads)
+- `${SRA_ID}/Log.progress.out` → real-time mapping rate for early stopping
 
-**S3 Intelligent-Tiering** is not needed — total S3 data is under 50 GB permanent, plus 30 GB reference. Total S3 cost is negligible (~$2/month).
+**Files not persisted to S3:**
+- `Aligned.sortedByCoord.out.bam` — large; deleted after count file confirmed
+- FASTQ files — deleted after STAR completes
 
-### 5.4 Cleanup Policy
+### 5.3 Stage 3: Upload and cleanup
 
-Workers clean up immediately after each sample (FASTQ + SRA). At job completion, all EBS scratch data is lost (Batch terminates the container). No S3 lifecycle policies needed for intermediate data because intermediates never reach S3.
+```bash
+# Upload results
+aws s3 cp /data/star/${SRA_ID}/ReadsPerGene.out.tab \
+    s3://atlas-results/counts/${TISSUE}/${SRA_ID}.ReadsPerGene.out.tab
+aws s3 cp /data/star/${SRA_ID}/Log.final.out \
+    s3://atlas-results/logs/${TISSUE}/${SRA_ID}.Log.final.out
 
-Reference data (STAR index tar, GTF) on S3 uses `STANDARD` storage class — access patterns during pipeline execution are frequent and high-bandwidth.
+# Record in DynamoDB
+aws dynamodb update-item \
+    --table-name atlas-samples \
+    --key "{\"sra_id\": {\"S\": \"${SRA_ID}\"}}" \
+    --update-expression "SET #s = :completed, mapping_rate = :rate, end_time = :ts" \
+    ...
+
+# Cleanup local storage
+rm -rf /data/sra/${SRA_ID} /data/fastq/${SRA_ID}* /data/star/${SRA_ID}
+```
+
+### 5.4 Stage 4: DESeq2 normalization
+
+DESeq2 runs per tissue type on a dedicated instance (m5.4xlarge, 16 vCPU, 64 GiB RAM) after sufficient samples are collected:
+
+```r
+library(DESeq2)
+
+# Collect all count files for tissue from S3
+count_files <- list.files("counts/liver_tissues/",
+                           pattern = "*.ReadsPerGene.out.tab",
+                           full.names = TRUE)
+
+# Import STAR GeneCounts (column 2: unstranded counts)
+counts <- lapply(count_files, function(f) {
+  d <- read.table(f, skip=4, col.names=c("gene","unstranded","sense","antisense"))
+  setNames(d$unstranded, d$gene)
+})
+count_matrix <- do.call(cbind, counts)
+
+# DESeq2 size factor estimation and normalization
+dds <- DESeqDataSetFromMatrix(count_matrix,
+                               colData=data.frame(sample=colnames(count_matrix)),
+                               design=~1)
+dds <- estimateSizeFactors(dds)
+normalized_counts <- counts(dds, normalized=TRUE)
+
+# Export
+write.table(normalized_counts,
+            file=paste0(tissue, "_normalized_counts.tsv"),
+            sep="\t", quote=FALSE, col.names=NA)
+```
+
+**Memory for DESeq2:** With 200 samples × 60,000 genes (GRCh38 including non-coding) × 4 bytes = ~48 MB. The m5.4xlarge (64 GB RAM) is vastly over-provisioned; an m5.xlarge (16 GB) would suffice. However, m5.4xlarge provides faster parallelism for the variance estimation step and runs each tissue in ~5–10 minutes.
 
 ---
 
 ## 6. Error Handling
 
-### 6.1 Error Taxonomy and Responses
+### 6.1 Download failures (prefetch)
 
-| Error Type | Detection | Response |
+| Failure type | Detection | Response |
 |---|---|---|
-| SRA download failure (network/NCBI outage) | `prefetch` exit code ≠ 0 | Retry up to 3× with exponential backoff (30s, 120s, 480s) |
-| `fasterq-dump` failure | Exit code ≠ 0 or output file missing | Retry up to 2× |
-| STAR OOM kill | Exit code 137 | Log as FAILED, skip sample, continue batch |
-| Low mapping rate (< 50%) | Parse `Log.final.out` for `% of reads mapped to multiple loci` | Mark sample REJECTED in manifest, do not include in DESeq2 |
-| False positive (non-human data) | Mapping rate < 10% | Mark as CONTAMINATED, log warning |
-| Spot interruption | Batch automatically retries job | Checkpoint skip logic re-uses already-uploaded count files |
-| DESeq2 < 100 samples | Count files after QC filter | Trigger additional SRR sampling from reserve list (up to 400 per tissue) |
-| S3 upload failure | `aws s3 cp` exit code ≠ 0 | Retry up to 5× (boto3 retry policy); S3 is highly reliable |
-| Batch job timeout | Job runs > 8 hours | Terminate and fail; investigate if systemic |
+| Network timeout | Non-zero exit code | Retry up to 3× with exponential backoff (30s, 60s, 120s) |
+| SRA file not found (false positive metadata) | Exit code 3 / stderr "No data" | Mark DynamoDB status=SKIPPED_NOT_FOUND; do not retry |
+| Disk full | Exit code + df check | Alert via CloudWatch; abort sample; resize EBS or skip |
+| Spot interruption during download | Instance termination signal (2-min warning) | SQS visibility timeout expires; message becomes visible again; new worker picks it up |
 
-### 6.2 Mapping Rate Failure Handling
+### 6.2 fasterq-dump failures
 
-STAR's `Log.final.out` contains the line:
-```
-                        Uniquely mapped reads % |	82.14%
-```
+| Failure type | Detection | Response |
+|---|---|---|
+| Corrupt SRA file | Non-zero exit code | Delete local SRA, re-prefetch once, retry fasterq-dump once |
+| Non-human data / wrong library type | STAR produces 0 mapped reads | Handled at alignment quality filter stage |
+| Disk space exhaustion | Exit code, df check | Clean up; mark SKIPPED_DISK_FULL; return message to queue |
 
-Worker script checks this immediately after alignment:
+### 6.3 STAR alignment failures
 
-```bash
-MAPPING_RATE=$(grep "Uniquely mapped reads %" \
-    /scratch/star_out/${SRR}Log.final.out | \
-    awk '{print $NF}' | sed 's/%//')
+| Failure type | Detection | Response |
+|---|---|---|
+| OOM during BAM sort | STAR error in Log.out: "EXITING: FATAL INPUT ERROR" | Retry with `--limitBAMsortRAM 30000000000 --outBAMsortingBinsN 200` |
+| Non-human sample | Mapping rate < 5% immediately | Early stopping terminates; mark FILTERED_NON_HUMAN |
+| Corrupt FASTQ | STAR error parsing reads | Mark FAILED_CORRUPT; skip |
+| Index not loaded | NFS mount check fails | Re-mount; wait; retry alignment |
 
-if (( $(echo "$MAPPING_RATE < 50" | bc -l) )); then
-    echo "WARN: $SRR mapping rate ${MAPPING_RATE}% below threshold — REJECTED"
-    # Upload log but NOT count file
-    aws s3 cp "/scratch/star_out/${SRR}Log.final.out" \
-        "s3://atlas-pipeline/logs/${TISSUE}/${SRR}Log.final.out"
-    aws s3 cp /dev/stdin \
-        "s3://atlas-pipeline/rejected/${TISSUE}/${SRR}.rejected" \
-        <<< "mapping_rate=${MAPPING_RATE}"
-    continue  # skip to next sample in batch
-fi
-```
+**OOM handling detail:** BAM sorting is the primary source of the 1% error rate observed in production. The `--limitBAMsortRAM` flag prevents OOM by directing STAR to use disk-based sort when the limit is approached. Setting it to 30 GB leaves ~30 GB for the index and other overhead. For the rare large file (>15 GB SRA), this may slow sorting significantly.
 
-### 6.3 Batch-Level Retry Strategy
+### 6.4 Spot instance interruption
 
-AWS Batch job retry configuration:
-```json
-{
-  "attempts": 3,
-  "evaluateOnExit": [
-    {
-      "onStatusReason": "Host EC2*terminated",
-      "action": "RETRY"
-    },
-    {
-      "onReason": "CannotPullContainerError*",
-      "action": "RETRY"
-    },
-    {
-      "onExitCode": "1",
-      "action": "FAILED"
-    }
-  ]
-}
-```
+AWS provides a **2-minute warning** before spot termination. Workers should:
+1. On receiving SIGTERM (spot interruption notice via instance metadata): stop current STAR process
+2. Do **not** delete the SQS message (visibility timeout will expire in 90 min, making it visible again)
+3. Update DynamoDB: status=INTERRUPTED
+4. The AutoScaling group launches a replacement instance that picks up the message
 
-Spot interruptions (`Host EC2*terminated`) trigger automatic retry. Application errors (exit code 1) do not retry at Batch level — the worker script handles per-sample retries internally.
+Since mean processing time per file is ~8 minutes, and interruptions cause a full restart of that file (no checkpointing is practical with STAR), the cost per interruption is one file-worth of wasted compute. At 138 interruptions / 7,216 files = 1.9% interruption rate observed in production, and 50% compute savings from spot pricing, spot remains strongly cost-effective.
 
-### 6.4 Dead Letter and Monitoring
+### 6.5 Dead-letter queue (DLQ)
 
-- Failed jobs (after all retries exhausted) publish to an SNS topic → email/PagerDuty alert
-- A DynamoDB table tracks per-SRR status: `{srr_id, tissue, status, mapping_rate, timestamp}`
-- A daily Lambda reads DynamoDB and emits CloudWatch custom metrics: `AcceptedSamples`, `RejectedSamples`, `FailedSamples` per tissue
-- CloudWatch alarm fires if `FailedSamples` for any tissue exceeds 20% of submitted
+After 3 failed receive attempts (implying 3 instance failures or timeouts on the same message), the SRA ID moves to the DLQ. A daily Lambda function scans the DLQ and emails a report listing failed accessions for manual review. Common causes: files >30 GB (outside size filter), non-human false positives, AWS service outages.
+
+### 6.6 Resume capability
+
+DynamoDB's status field enables safe resume. If the pipeline is stopped and restarted:
+1. Re-populate SQS from DynamoDB, sending only records with status=QUEUED or status=INTERRUPTED
+2. Records with status=COMPLETED are skipped
+3. No reprocessing of successfully completed files
 
 ---
 
 ## 7. Quality Filtering
 
-### 7.1 Filtering Strategy
+### 7.1 Early stopping during STAR alignment
 
-Quality cannot be determined before alignment (SRA metadata is unreliable), so filtering is purely post-alignment.
+The most impactful per-sample optimization. STAR writes real-time mapping rate to `Log.progress.out` approximately every 1 million reads. A monitoring process runs in parallel with STAR:
 
-**Primary filter**: Uniquely mapping rate ≥ 50%
-**Rationale**: GTEx (the gold standard for human tissue expression atlases) uses 70% as a threshold. Given that NCBI SRA contains legacy libraries, stranded/unstranded mismatches, and polyA/total RNA mixtures, 50% is a pragmatic floor that excludes clearly wrong data while retaining borderline samples.
+```bash
+# Monitor STAR progress in parallel
+(
+  sleep 120  # Allow STAR to process initial reads
+  while kill -0 $STAR_PID 2>/dev/null; do
+    if [ -f /data/star/${SRA_ID}/Log.progress.out ]; then
+      # Extract current mapping rate from progress log
+      RATE=$(grep "Mapped" /data/star/${SRA_ID}/Log.progress.out | \
+             tail -1 | awk '{print $NF}' | tr -d '%')
+      SPOTS=$(grep "Number of input reads" /data/star/${SRA_ID}/Log.progress.out | \
+              tail -1 | awk '{print $NF}')
 
-**Secondary filters** (implemented in DESeq2 pre-processing step):
-- Total count ≥ 1,000,000 reads (library size filter)
-- Number of detected genes (count > 0) ≥ 10,000 (complexity filter)
-
-```R
-# DESeq2 preprocessing QC
-total_counts <- colSums(count_matrix)
-detected_genes <- colSums(count_matrix > 0)
-keep <- total_counts >= 1e6 & detected_genes >= 1e4
-cat(sprintf("QC filter: keeping %d/%d samples\n", sum(keep), ncol(count_matrix)))
-count_matrix <- count_matrix[, keep]
+      # Only evaluate after 10% of reads processed
+      if [ -n "$SPOTS" ] && [ "$SPOTS" -gt "$((TOTAL_READS / 10))" ]; then
+        if (( $(echo "$RATE < 30" | bc -l) )); then
+          echo "Early stopping: mapping rate ${RATE}% after ${SPOTS} reads"
+          kill -TERM $STAR_PID
+          STATUS="FILTERED_LOW_QUALITY"
+          break
+        fi
+      fi
+    fi
+    sleep 30
+  done
+) &
+MONITOR_PID=$!
 ```
 
-### 7.2 Reserve Sampling Logic
+**Threshold:** 30% mapping rate (validated for Transcriptomics Atlas use case)
+**Evaluation point:** After 10% of input reads processed
+**Effect:** 23% reduction in total STAR runtime (saves ~254 h of the 1,102.5 node-hours at full scale)
+**Identified cause of low mapping:** Primarily single-cell sequencing data (different library structure) or non-human false positives that pass the metadata filter
 
-The pipeline samples up to 400 SRR IDs per tissue to yield 100–200 good-quality samples after filtering. The reserve list (IDs 201–400) is activated if the primary yield (IDs 1–200) produces fewer than 100 accepted samples after alignment QC.
+**Adjustable threshold:** The 30% threshold is appropriate for standard bulk RNA-seq. For specific downstream uses (novel transcript discovery), lower thresholds may be acceptable. For immunology studies requiring high-quality read assignment, higher thresholds (e.g., 60%) may be warranted.
 
-Step Functions handles this with a conditional branch:
+### 7.2 Pre-alignment filtering opportunities
+
+**Metadata-based filtering (before download):**
+- Filter out SRA records flagged as "single cell" in the library strategy metadata field — these will produce low mapping rates against a bulk reference
+- This alone could eliminate a significant fraction of false positives without downloading them
+- Requires parsing the `library_strategy` and `library_source` fields from NCBI SRA metadata XML
+
+**Post-fasterq-dump checks (optional):**
+- Verify that two FASTQ files exist and are non-empty (paired-end check)
+- Check read length consistency; extremely short reads (<50 bp) are poor input for STAR's default parameters
+- These checks add minimal overhead (<1 second)
+
+### 7.3 Tissue-level quality gates
+
+After all samples for a tissue are processed:
+1. Count samples with mapping_rate >= 30%
+2. If count >= 100: proceed to DESeq2
+3. If count < 100: flag tissue for manual review; optionally expand the candidate pool (re-query SRA for additional samples)
+
+This gate prevents DESeq2 from running on under-represented tissues where normalization would be unreliable.
+
+### 7.4 Per-sample QC recording
+
+All quality metrics stored in DynamoDB:
 
 ```
-[CheckYieldCount]
-    │
-    ├─(count < 100)──► [SubmitReserveBatches] ──► [CheckYieldCount again]
-    │
-    └─(count >= 100)─► [RunDESeq2Normalization]
+atlas-samples table schema:
+  sra_id (PK)
+  tissue
+  status: QUEUED | IN_PROGRESS | COMPLETED | FILTERED_LOW_QUALITY |
+           SKIPPED_NOT_FOUND | FAILED_CORRUPT | INTERRUPTED
+  mapping_rate (float)
+  total_reads (int)
+  uniquely_mapped_reads (int)
+  worker_id
+  start_time
+  end_time
+  sra_file_size_gb
+  fastq_size_gb
 ```
 
-A second reserve (IDs 401–600, if available) can be added similarly, but this is unlikely to be needed for well-represented tissues.
-
-### 7.3 Minimum Sample Enforcement
-
-If a tissue yields fewer than 50 accepted samples even after the reserve list is exhausted, the tissue is flagged in the output manifest with `status: INSUFFICIENT`. The pipeline does not run DESeq2 for insufficient tissues — normalization with very few samples is statistically unreliable and downstream users should be warned.
+This data enables post-hoc analysis: mapping rate distributions per tissue, correlation of mapping rate with SRA file size, interruption rate per instance type.
 
 ---
 
 ## 8. Cost Estimation
 
-### 8.1 Throughput and Duration Assumptions
+### 8.1 Empirical baseline (from Kica et al. ICCS 2025, large-scale experiment)
 
-| Parameter | Value | Basis |
-|---|---|---|
-| Average SRA file size | 2.3 GB compressed | 17 TB / 7,250 files |
-| Average FASTQ size per sample | ~8 GB (paired FASTQ) | ~3.5× expansion |
-| STAR alignment time (median sample) | 30 min | ~150M paired reads, 8 threads, GRCh38 |
-| STAR alignment time (95th pctile) | 90 min | Large files (30 GB SRA) |
-| Download time per sample | 3–5 min | 2.3 GB from NCBI SRA over S3 |
-| Batch size | 15 samples/worker | See §2.3 |
-| Worker run time | 15 × (3+30) min + 8 min startup = ~9 hrs | Median case |
-| Workers needed | 7,250 / 15 = 484 workers | |
-| Max concurrent workers (500 vCPU limit) | 62 workers | 500 vCPU / 8 vCPU per worker |
-| Wall-clock time (fully parallel) | 484 / 62 × 9 hrs ≈ 70 hrs | ~3 days end-to-end |
+The paper reports processing 7,216 SRA files (2.5 GB avg, 17.9 TB total) with:
+- 50 r7a.2xlarge spot instances, us-east-1
+- 1,102.5 total node-hours
+- **Total cost: $477**
+  - Compute: 70% = **$334**
+  - Storage: 18.5% = **$88**
+  - Data transfer: 11.5% = **$55**
+- Cost per FASTQ file: **$0.066**
+- Spot instances reduced compute cost by ~50% vs. on-demand
 
-### 8.2 Compute Costs
+Wall clock time: 1,102.5 node-hours / 50 instances ≈ **22 hours** for the full 7,216-file dataset.
 
-**EC2 Spot (r6i.2xlarge, us-east-1, ~$0.13/hr Spot)**
+### 8.2 Component-level breakdown (estimated for 7,250 files)
 
-| Item | Calculation | Cost |
-|---|---|---|
-| Worker compute | 484 workers × 9 hrs × $0.13/hr | $566 |
-| Index build (one-time) | 1 × r6i.4xlarge × 1 hr × $0.23 Spot | $0.23 |
-| DESeq2 normalization | 20 tissues × 1 hr × m6i.xlarge On-Demand $0.192/hr | $3.84 |
-| Spot interruption overhead (+10%) | | $57 |
-| **Total compute** | | **~$627** |
+**Compute (EC2 Spot r7a.2xlarge):**
+- Spot price: ~$0.25/h (conservative estimate; 50-60% below $0.6086 on-demand)
+- 50 instances × 22 hours = 1,100 instance-hours
+- Compute cost: 1,100 × $0.25 = **$275**
+- Index server (c6in.xlarge on-demand ~$0.216/h × 24h): **$5**
 
-**EBS Storage**
+**Storage (EBS GP3):**
+- 50 workers × 550 GiB × 22/720 month × $0.08/GiB-month = **$67**
+- Index server EBS (100 GiB × 1 day): $0.27 ≈ **$0**
+- S3 results storage (~10 GB count files + logs × $0.023/GB-month): **< $1/month**
 
-| Item | Calculation | Cost |
-|---|---|---|
-| Worker EBS (500 GB gp3, ~9 hrs) | 484 workers × 500 GB × (9/730) mo × $0.08/GB/mo | $23.9 |
-| EBS throughput provisioning | 484 × 500 GB × 375 MB/s provision × (9/730) mo × $0.040/MB/s/mo | $1.1 |
-| **Total EBS** | | **~$25** |
+**Data transfer:**
+- NFS cross-AZ (if unavoidable): 50 workers × 29.5 GiB × $0.01/GB ≈ **$15**
+  (eliminable by pinning all resources to one AZ → $0)
+- S3 upload (results, < 10 GB total): **$0** (free within same region)
+- NCBI SRA download: **$0** (NCBI data on AWS in same region, no egress)
 
-**S3 Storage and Requests**
+**DESeq2 compute:**
+- 20 tissues × 1 m5.xlarge instance × 30 min × $0.192/h = **< $2**
 
-| Item | Cost |
-|---|---|
-| Reference storage (30 GB, permanent) | $0.69/mo |
-| Count files + logs (7.5 GB) | $0.17/mo |
-| Output TSVs (10 GB) | $0.23/mo |
-| S3 GET requests (index downloads: 484 × $0.0004) | $0.19 |
-| S3 PUT requests (count files: 7,250 × $0.005/1000) | $0.04 |
-| **Total S3 (one-time run + 1 month storage)** | **~$1.32** |
+**AWS managed services (SQS, DynamoDB, CloudWatch):**
+- SQS: 7,250 messages × ~10 receives/message = 72,500 requests × $0.40/million = **< $0.05**
+- DynamoDB: ~7,250 items, minimal reads/writes: **< $1**
+- CloudWatch metrics + logs: **~$5**
 
-**Data Transfer**
+**Total estimated cost: $370–$480**
 
-| Item | Calculation | Cost |
-|---|---|---|
-| SRA download (NCBI SRA on AWS → EC2, same region) | Free (NCBI SRA is in us-east-1, same as compute) | $0 |
-| S3 → EC2 (index download: 484 × 30 GB) | Free (S3 → EC2 in same region) | $0 |
-| EC2 → S3 (count files + logs: ~7.5 GB total) | Free (EC2 → S3) | $0 |
+The measured $477 in the paper includes all of the above. The $370 estimate assumes single-AZ deployment (eliminating cross-AZ transfer costs) and slightly more aggressive spot pricing.
 
-**Total Estimated Cost: ~$655 for the full 7,250-sample run**
+### 8.3 On-demand alternative
 
-This breaks down to approximately **$0.09 per sample**.
+If spot unavailability is a concern (e.g., time-critical deadline):
+- On-demand r7a.2xlarge: $0.6086/h
+- 50 instances × 22h = $670 compute alone
+- Total: ~$800–$900
 
-### 8.3 Cost Sensitivity
+Spot is strongly recommended; the 1.9% interruption rate adds <1 hour to wall-clock time.
 
-| Scenario | Cost Estimate |
-|---|---|
-| All On-Demand (r6i.2xlarge, $0.504/hr) | ~$2,200 |
-| Spot + 20% interruption overhead | ~$700 |
-| Spot (baseline) | ~$655 |
-| Using r6i.4xlarge instead (2× cost) | ~$1,300 |
+### 8.4 Scaling cost with worker count
 
-**Recommendation**: Spot with interruption checkpointing gives the best cost-to-reliability ratio. Request a Savings Plan or Reserved Instance only if this pipeline runs monthly.
+| Workers | Wall clock | Spot compute | Total (estimated) |
+|---|---|---|---|
+| 10 | ~110 h | ~$275 | ~$430 |
+| 25 | ~44 h | ~$275 | ~$430 |
+| 50 | ~22 h | ~$275 | ~$430 |
+| 100 | ~11 h | ~$275 | ~$460* |
+
+*100 workers requires a more capable NFS server; slight cost increase. Compute cost stays nearly constant (same total node-hours); wall clock halves. The pipeline is **cost-neutral** to scaling up workers — the only incentive to run more workers is shorter wall-clock time.
 
 ---
 
 ## 9. Testing Approach
 
-### 9.1 Stage 1: Local Docker Test (< 1 hour)
+### 9.1 Phase 0: Single-sample smoke test (Day 1)
 
-Before touching AWS, validate the worker container locally with 2–3 small SRA files (< 1 GB each) from diverse tissues.
+**Goal:** Verify the end-to-end pipeline works on one sample.
+**Configuration:** 1 r7a.2xlarge on-demand instance, no AutoScaling
+**Input:** 1 SRA ID from a tissue with known good mapping rates (e.g., liver, expected 70%+ mapping)
+**Expected duration:** ~30–45 min (including index load)
+**Success criteria:**
+- `ReadsPerGene.out.tab` generated with >20,000 non-zero gene entries
+- Mapping rate > 60%
+- Log.final.out shows "Uniquely mapped reads %" > 60%
+- File uploaded to S3, DynamoDB status = COMPLETED
 
-```bash
-docker run --rm \
-  -e SRR_BATCH="SRR000001,SRR000002" \
-  -e TISSUE="liver" \
-  -e S3_COUNTS_PREFIX="s3://atlas-pipeline-test/counts/liver/" \
-  --shm-size 35g \
-  -v ~/.aws:/root/.aws \
-  rnaseq-worker:latest
-```
+### 9.2 Phase 1: Per-tissue mini-batch (Week 1)
 
-Verify:
-- [ ] STAR index downloads and extracts correctly
-- [ ] `genomeLoad LoadAndKeep` succeeds with `--shm-size 35g`
-- [ ] `prefetch` + `fasterq-dump` produce paired FASTQ
-- [ ] STAR alignment produces `ReadsPerGene.out.tab` with non-zero counts
-- [ ] Count files appear in S3
-- [ ] Scratch cleanup works (no FASTQ left after sample)
-- [ ] Checkpoint logic skips already-uploaded SRRs on re-run
+**Goal:** Validate tissue coverage and identify tissue-specific failure modes.
+**Configuration:** 5 r7a.2xlarge spot instances
+**Input:** 10 SRA IDs per tissue × 20 tissues = 200 files
+**Expected duration:** ~4–6 hours
+**Success criteria:**
+- At least 7/10 files per tissue achieve mapping rate > 30%
+- Early stopping triggers on at least 1 file (validates the monitor works)
+- Spot interruption recovery demonstrated on at least 1 file
+- Per-tissue mapping rate distribution matches expected values (liver/kidney: >70%, lymphocytes: variable)
 
-### 9.2 Stage 2: AWS Batch Smoke Test (1 day, < $20)
+### 9.3 Phase 2: Medium-scale validation (Week 1–2)
 
-Submit 5 Batch jobs, each processing 3 samples from 5 different tissues (15 samples total).
+**Goal:** Reproduce the published 50-file benchmark to validate instance configuration.
+**Configuration:** 10 r7a.2xlarge spot instances
+**Input:** 50 SRA files (mix of tissue types, representative size distribution)
+**Expected duration:** ~8–12 hours
+**Success criteria:**
+- STAR execution time comparable to published 5.48h/worker figure
+- CPU utilization 75–80% during alignment (validates core affinity)
+- Memory usage 45–55% (validates 64 GB is right-sized)
+- No OOM errors (validates `--limitBAMsortRAM` flag)
 
-```bash
-# Submit test batch
-python submit_batch.py \
-  --tissue liver --srr-list test-data/liver-test.txt --batch-size 3 \
-  --queue rnaseq-spot-queue-test \
-  --job-definition rnaseq-align-worker:5
-```
+### 9.4 Phase 3: Full-scale validation (Week 2–3)
 
-Verify:
-- [ ] Jobs complete successfully (< 2 hrs each)
-- [ ] CloudWatch logs show correct progress
-- [ ] DynamoDB status table populated correctly
-- [ ] S3 count files are well-formed (`wc -l` ≈ 60,714 for GRCh38 annotation)
-- [ ] STAR `Log.final.out` reports mapping rate > 50% for known good samples
-- [ ] Spot interruption simulation: manually terminate an instance, verify retry succeeds and skips completed samples
+**Goal:** Process 3 tissues end-to-end including DESeq2.
+**Configuration:** 50 r7a.2xlarge spot instances (full production configuration)
+**Input:** Up to 400 SRA IDs per tissue for 3 tissues (~1,200 files)
+**Expected duration:** ~5–6 hours
+**Success criteria:**
+- 100–200 good-quality samples per tissue after filtering
+- DESeq2 completes without error
+- Normalized count matrix TSV exported to S3
+- Size factors distribution reasonable (median ~1.0, no extreme outliers >5)
 
-### 9.3 Stage 3: Per-Tissue Pilot Run (1 week, < $100)
+### 9.5 Full run (Week 3+)
 
-Run 2 tissues end-to-end (e.g., liver and brain) through the full pipeline:
-- Alignment of 30–40 samples per tissue
-- DESeq2 normalization
-- Output TSV validation
+Process all 20 tissues. With Phase 3 validated, scale directly to full configuration.
 
-Validate DESeq2 output:
-```R
-# Sanity checks on normalized matrix
-mat <- read.table("liver_normalized.tsv", sep="\t", header=TRUE)
-stopifnot(nrow(mat) > 50000)           # gene count
-stopifnot(ncol(mat) >= 30)             # sample count
-stopifnot(all(mat >= 0))               # non-negative
-stopifnot(var(colSums(mat)) < 1e10)    # size factors applied (columns ~equalized)
-hist(log2(rowMeans(mat) + 1))          # should show bimodal: unexpressed + expressed
-```
+### 9.6 Validation of output quality
 
-Cross-reference a known highly-expressed liver gene (ALB, ENSG00000163631) — should have high normalized counts in liver but not brain.
-
-### 9.4 Stage 4: Scalability Test (2 days, < $200)
-
-Run 5 tissues in parallel (max concurrency):
-- Monitor Spot interruption rate
-- Measure actual wall-clock time vs. estimate
-- Verify Batch autoscaling responds correctly (no queue backup > 2 hrs)
-- Check DynamoDB for any unexpected FAILED statuses
-
-Calibrate estimates:
-- Measure actual median alignment time (update §8.1 if different)
-- Measure actual EBS I/O utilization (adjust gp3 throughput if needed)
-- Check if 500 MB/s EBS throughput is ever saturated (CloudWatch `VolumeWriteBytes`)
-
-### 9.5 Stage 5: Full Production Run
-
-After pilot validation:
-1. Submit all 20 tissues simultaneously via coordinator Lambda
-2. Monitor via CloudWatch dashboard
-3. Run for ~3 days (70 hrs estimated wall clock)
-4. Validate all 20 output TSVs
+After DESeq2 normalization:
+- **Housekeeping gene check:** ACTB, GAPDH, B2M should show low variance and medium-high expression across all samples within a tissue
+- **Known tissue markers:** ALB (liver), TTN (heart muscle), PTPRC (lymphocytes) should show high tissue-specific expression
+- **PCA plot:** Samples from the same tissue should cluster; no extreme outliers
+- **Size factor distribution:** Should span 0.3–3.0; values outside this range suggest normalization failure
 
 ---
 
-## 10. Performance Analysis: Bottlenecks, Benchmarks, and Scalability
+## 10. Performance Analysis: Bottlenecks, Resource Utilization, and Scalability Ceilings
 
-### 10.1 Critical Path and Time Budget
+### 10.1 Observed resource utilization (large-scale experiment, Kica et al. 2025)
 
-For the median sample (2.3 GB SRA, 150M read pairs):
-
-| Step | Duration | Parallelizable? |
+| Metric | Value | Implication |
 |---|---|---|
-| S3 index download + extract | 2 min | Per-worker, once |
-| STAR index load into RAM | 5 min | Per-worker, once |
-| `prefetch` SRR file | 3 min | Sequential within batch |
-| `fasterq-dump` conversion | 4 min | Sequential within batch |
-| STAR alignment | 30 min | Sequential within batch |
-| S3 upload (count + log) | 5 sec | Negligible |
-| Cleanup | 30 sec | Negligible |
-| **Per-sample amortized startup cost** | 0.5 min (7 min / 15 samples) | — |
-| **Per-sample total** | ~38 min | — |
+| Average CPU utilization (pipeline-wide) | 58% | Non-STAR steps (prefetch, fasterq-dump) are I/O bound, not CPU bound |
+| Average CPU utilization (STAR only) | 78% | Near-optimal for 8 physical cores |
+| Memory utilization (45–55%) | 93% of runtime | 64 GB is right-sized for typical files |
+| Memory > 60% | 1.7% of runtime | Caused by large-file BAM sorting; manageable |
+| STAR fraction of total workload time | 71% | Download/convert is 29% — significant but not dominant |
+| Error rate | 1% | Primarily OOM during BAM sort on large files |
+| Effective throughput | ~330 files/hour (50 workers) | 7,216 files / 22h ≈ 328 files/h |
 
-**Wall-clock estimate**: With 62 concurrent workers, each processing 15 samples (~9.5 hrs per worker), and 484 total workers needed: 484 / 62 ≈ 7.8 batches → **~74 hours** (3.1 days).
+### 10.2 Bottleneck analysis
 
-### 10.2 Bottleneck Analysis
+**Bottleneck 1: STAR index initialization (8.3 min for 50 workers)**
+All workers load the 29.5 GiB index simultaneously at startup. This causes a 8–14 minute "cold start" period where no useful work is done. Mitigation:
+- Pre-warm workers 15 minutes before queue is populated
+- Use a rolling start (stagger instance launches by 30 seconds) to spread NFS load
+- Alternatively, use EFS or S3 Express for lazy loading
 
-#### Bottleneck 1: STAR Index Load Time (HIGH IMPACT)
+**Bottleneck 2: BAM sort memory spikes**
+1% of files (primarily large single-cell datasets that passed early stopping) cause OOM during BAM sort. Mitigation: `--limitBAMsortRAM 30000000000 --outBAMsortingBinsN 200` forces disk spilling. Trade-off: slower for these files but prevents failures.
 
-**Problem**: Loading GRCh38 `toplevel` STAR index (which includes all scaffolds and alternate contigs) takes 5–8 minutes per worker. With a batch size of 5 (instead of 15), overhead would be 1–1.6 min per sample instead of 32 sec — a 3–5× throughput hit.
+**Bottleneck 3: fasterq-dump I/O throughput**
+fasterq-dump is the primary I/O bottleneck. It generates uncompressed FASTQ at 300–500 MB/s on GP3. For large SRA files (>10 GB), this step can take 30–60 minutes. The GP3 volume configured at 500 MiB/s throughput is at the GP3 baseline limit. EBS io2 would provide higher throughput but at 4× the cost.
 
-**Mitigation**: Batch size 15 reduces per-sample overhead to ~32 sec. Going to batch size 20+ risks OOM if large samples arrive; 15 is the safe maximum.
+**Missing benchmark:** No published measurement of fasterq-dump throughput vs. SRA file size on r7a.2xlarge with GP3. The 24–31% of total time attributed to "non-STAR steps" includes both download and conversion but doesn't isolate fasterq-dump. This should be profiled in Phase 1 testing.
 
-**Missing benchmark**: The exact load time for `Homo_sapiens.GRCh38.dna.toplevel.fa` STAR index is not well-documented for r6i.2xlarge. The toplevel assembly includes ~3,000 sequences (vs ~25 for primary assembly). **Measure this in Stage 2 testing.** If load time exceeds 10 minutes, consider using the primary assembly index instead (loses ~3% of reads mapping to alternate contigs — acceptable for a baseline atlas).
+**Bottleneck 4: NFS saturation above 50 workers**
+The c6in.xlarge NFS server has 12.5 Gbps network bandwidth. At 50 workers loading simultaneously: 50 × 29.5 GiB / 14 min = 1.76 GiB/s = 14 Gbps. This is at the limit of the c6in.xlarge's bandwidth. Scaling beyond 50 workers requires either:
+- c6in.2xlarge or c6in.4xlarge NFS server (25 Gbps or 50 Gbps network)
+- Amazon EFS with provisioned throughput
+- Staggered worker start (solves peak load but extends total initialization time)
 
-#### Bottleneck 2: `fasterq-dump` I/O Throughput (MEDIUM IMPACT)
+**Scalability ceiling: NFS server is the primary horizontal scaling limit.** Up to 50 simultaneous workers: proven. 51–100 workers: requires NFS server upgrade. Beyond 100: consider EFS or S3 Express.
 
-**Problem**: `fasterq-dump` is CPU-bound during decompression and I/O-bound during FASTQ writing. At 125 MB/s (gp3 default), writing a 30 GB FASTQ pair takes 4 minutes. This is on the critical path per sample.
+**Bottleneck 5: Spot instance availability**
+In the large-scale experiment, spot availability fluctuations caused the active instance count to dip below 50 at several points (visible in Fig. 9). The r7a.2xlarge was selected partly for its spot availability, but highly parallel workloads competing for the same instance type can cause pool exhaustion. Mitigation:
+- Specify 2–3 instance types in the AutoScaling group (r7a.2xlarge, r6a.2xlarge, r7i.2xlarge) with a weighted capacity policy
+- The capacity-optimized allocation strategy maximizes spot availability at slight cost increase
 
-**Mitigation**: Provision 500 MB/s EBS throughput (addressed in §3.2). With 500 MB/s, writing drops to 60 seconds.
+**Bottleneck 6: DESeq2 normalization (potential)**
+DESeq2 must hold all samples for a tissue in memory simultaneously. With 200 samples × 60,000 genes = ~12 million matrix entries. At 8 bytes per double: ~96 MB. This is trivial. However, if sample counts increase significantly (e.g., 1,000 samples per tissue), memory requirements remain modest. DESeq2 is **not** a bottleneck for this workload.
 
-**Additional tuning**: `fasterq-dump --mem 8GB --threads 6` enables parallel decompression. This consumes 6 of 8 vCPUs during the conversion step, which is fine since STAR is not running simultaneously.
+### 10.3 Scalability ceilings
 
-**Missing benchmark**: Confirm `fasterq-dump` throughput on gp3 with 500 MB/s vs. NVMe instance store. Consider switching to r6id.2xlarge (has 474 GB NVMe instance store, ~1.5 GB/s sequential write) if EBS throughput remains a bottleneck. r6id.2xlarge is ~$0.02/hr more on Spot but eliminates EBS throughput costs.
+| Component | Current limit | Ceiling | Mitigation if exceeded |
+|---|---|---|---|
+| NFS server (c6in.xlarge) | 50 workers | ~60 workers | Upgrade to c6in.2xlarge (25 Gbps) |
+| SQS queue | 7,250 messages | 120,000 messages/s throughput | No practical ceiling for this workload |
+| EC2 spot pool (r7a.2xlarge) | 50 instances | Depends on AZ | Multi-instance-type launch template |
+| EBS throughput (GP3, 500 MiB/s) | 1 file/instance | 500 MiB/s per volume | GP3 allows provisioned throughput up to 1,000 MiB/s at higher cost |
+| S3 upload (results) | ~10 GB total | No practical ceiling | N/A |
+| DynamoDB | 7,250 items | Scales to billions | N/A |
 
-#### Bottleneck 3: NCBI SRA Download Rate (MEDIUM IMPACT)
+### 10.4 Time behavior under expected and peak loads
 
-**Problem**: `prefetch` uses NCBI's SRA protocol, which is throttled server-side. Observed rates from NCBI SRA on AWS are typically 100–500 MB/s per stream, but can be lower during peak hours.
+**Expected load (50 workers, 7,250 files, median 2.5 GB SRA):**
+- Initialization: 14–15 min (index load)
+- Processing: ~22 h at full concurrency (7,216 / 50 / rate)
+- Tail: last 50 files processed sequentially as workers drain; tail adds <30 min
+- Total wall clock: **~23–24 hours**
 
-**Mitigation**:
-- Use `prefetch --max-size 30g` to set size limits
-- Run prefetch for the next sample while STAR is aligning the current one (pipeline overlap):
+**Peak load (worker surge to 100 at start):**
+- NFS bandwidth saturated; initialization extends to ~25–30 min
+- 100 workers process 7,250 files in ~11 hours
+- Cost is essentially unchanged (same total compute)
 
-```bash
-# Overlapped prefetch + align
-for i in "${!BATCH[@]}"; do
-    SRR="${BATCH[$i]}"
-    NEXT_SRR="${BATCH[$((i+1))]}"
+**Small file tail effect:** ~3% of files are < 200 MB (very fast, <2 min each). These are processed rapidly; workers will be idle at the end as the queue drains. AutoScaling should be configured to scale down when queue depth < 2 × number of workers to avoid paying for idle instances.
 
-    # Start prefetching next sample in background
-    [ -n "$NEXT_SRR" ] && prefetch "$NEXT_SRR" --output-directory /scratch/sra &
-    PREFETCH_PID=$!
+### 10.5 Missing benchmarks
 
-    # Align current sample (foreground)
-    run_align "$SRR"
+The following measurements are not available from published papers and should be collected during Phase 1–2 testing:
 
-    # Wait for prefetch to finish before next iteration
-    wait $PREFETCH_PID
-done
+1. **fasterq-dump throughput vs. file size:** Critical for understanding whether large files (>10 GB SRA) are primarily bottlenecked on conversion or alignment
+2. **Per-tissue early stopping rate:** The published 23% total time saving is aggregate; knowing which tissues have high false-positive rates (expected: lymphocytes, neutrophils due to single-cell data contamination) enables tissue-specific queue prioritization
+3. **NFS concurrent load behavior at 100 workers:** The c6in.xlarge ceiling is theoretical; empirical testing with 100 workers would confirm or refute the 50-worker ceiling
+4. **DESeq2 size factor stability:** With 100 vs. 200 samples per tissue, do size factors converge? This determines the minimum viable sample count for reliable normalization
+5. **prefetch download rate from NCBI S3:** Since NCBI data is in us-east-1 and workers are in us-east-1, download should be at full network speed. However, NCBI may rate-limit concurrent connections per IP. With 50 workers simultaneously downloading, the observed throughput per worker should be measured
+6. **Spot price volatility over 22 hours:** The experiment was run at a specific time; spot prices and availability vary. Measuring the actual spot discount realized vs. the estimated 50% would refine the cost model
+
+### 10.6 Identified areas for improvement (from paper's future work section)
+
+1. **Double-queue architecture:** Separate SQS queues for files < 10 GB and files ≥ 10 GB. Smaller files can use smaller instances (r6a.xlarge, 32 GB RAM) if the index is pre-loaded; this reduces per-file cost by ~40% for the 97% of files that are < 10 GB. Requires STAR index to be resident in RAM already when the job starts.
+
+2. **Metadata-based single-cell filtering:** Adding `library_strategy != "OTHER" AND library_strategy NOT LIKE "%single cell%"` to the initial SRA metadata query could eliminate the primary early-stopping trigger at zero download cost. Estimated saving: reduce the 23% STAR time saved by early stopping by ~50% (those files wouldn't be downloaded at all).
+
+3. **EFS or S3 Express for index distribution:** Eliminates the NFS server operational overhead and cross-AZ transfer costs, and removes the 50-worker NFS ceiling. S3 Express is particularly promising given its high request throughput.
+
+4. **Streaming alignment (future):** Pipe fasterq-dump stdout directly to STAR stdin, eliminating FASTQ disk writes. STAR supports `--readFilesIn <(fasterq-dump ...)`. This would reduce disk I/O by ~7.5× for the FASTQ stage. Requires careful testing for correctness with paired-end data.
+
+---
+
+## 11. Infrastructure-as-Code Summary
+
+### 11.1 Terraform resources
+
+```hcl
+# Core infrastructure
+- aws_sqs_queue (main + DLQ)
+- aws_dynamodb_table (atlas-samples)
+- aws_s3_bucket (atlas-results, atlas-reference)
+- aws_iam_role (worker role: S3 read/write, SQS, DynamoDB, CloudWatch)
+
+# Compute
+- aws_ami (custom AMI with STAR 2.7.10b, SRA Toolkit, R/DESeq2)
+- aws_launch_template (r7a.2xlarge, spot, 550 GB GP3 EBS, user_data)
+- aws_autoscaling_group (min=0, max=100, target capacity=50)
+- aws_autoscaling_policy (target tracking: SQS messages/instance = 5)
+- aws_instance (NFS server: c6in.xlarge, 100 GB GP3)
+
+# Monitoring
+- aws_cloudwatch_dashboard (CPU, memory via CloudWatch Agent, SQS depth)
+- aws_cloudwatch_metric_alarm (queue depth = 0 → scale down)
+- aws_sns_topic + subscription (DLQ alerts)
 ```
 
-This hides the 3–5 minute download latency behind the 30-minute alignment, improving per-sample throughput by ~10%.
+### 11.2 AMI contents
 
-**Missing benchmark**: Measure actual `prefetch` throughput for large (10–30 GB) SRA files in us-east-1. Some large SRA files are not stored on AWS and require external download — these would be significantly slower. Check `vdb-dump --info SRR_ID | grep Location` to confirm S3 storage before submission.
+The custom AMI pre-installs all software to eliminate per-instance setup time:
+- STAR 2.7.10b (from source, optimized build)
+- SRA Toolkit 3.0+ (prefetch, fasterq-dump)
+- R 4.x + DESeq2 + BiocManager
+- AWS CLI v2
+- CloudWatch Agent (for memory/disk metrics not in default EC2 metrics)
+- nfs-utils (for NFS mount)
+- Python 3 + boto3 (for DynamoDB/SQS interaction in worker script)
 
-#### Bottleneck 4: Batch Job Queue Depth (LOW IMPACT)
+AMI build time: ~20 minutes. Build once, reuse across all runs. Store in ECR or as AMI snapshot.
 
-**Problem**: Submitting 484 jobs simultaneously to AWS Batch may cause scheduling latency. Batch processes job submissions asynchronously; there's no documented queue depth limit, but empirically > 1,000 jobs per queue per account can cause 5–15 minute scheduling delays for the last jobs.
+---
 
-**Mitigation**: Distribute jobs across 4 job queues (one per 5 tissues) with 121 jobs each. Cross-queue submission is parallelized in the Step Functions Map state.
+## 12. Summary and Recommendations
 
-**Scalability ceiling**: AWS Batch vCPU limit defaults to 256 in new accounts. At 8 vCPU/worker, this limits concurrency to 32 workers. **Request a Service Quota increase to 500–1,000 vCPU before the production run.** At 1,000 vCPU (125 workers), wall-clock drops to ~37 hours.
+### Recommended configuration
 
-#### Bottleneck 5: DESeq2 Memory for Large Tissue Cohorts (LOW IMPACT)
-
-**Problem**: If the reserve list is exhausted and 400 samples are submitted per tissue, the count matrix for DESeq2 is 400 × 60,714 integers = ~96 MB. This is well within 16 GB. However, DESeq2 also creates intermediate matrices during `estimateSizeFactors` and model fitting. For 400 samples, peak memory is ~3–4 GB — safely within m6i.xlarge's 16 GB.
-
-**Scalability ceiling**: DESeq2 scales O(n_samples) in memory. For >1,000 samples, memory would approach 8–10 GB. The m6i.xlarge handles up to ~700 samples safely; above that, switch to m6i.2xlarge (32 GB).
-
-#### Bottleneck 6: S3 Request Rate During Mass Upload (LOW IMPACT)
-
-**Problem**: At peak, 62 workers simultaneously uploading count files could generate ~124 S3 PUT requests/second (2 files per sample × 2 concurrent uploads per worker). S3 supports 3,500 PUTs/prefix/second — no bottleneck at this scale.
-
-**Scalability ceiling**: If concurrency exceeds 1,750 workers (highly unlikely), distribute uploads across multiple S3 prefixes (already done by tissue).
-
-### 10.3 Scalability Summary
-
-| Dimension | Current Ceiling | Mitigation if Needed |
+| Parameter | Value | Source |
 |---|---|---|
-| vCPU quota | 256 (default) → 500 (requested) | Service Quota increase to 1,000 |
-| Concurrent workers | 62 (at 500 vCPU) | Request 1,000 vCPU → 125 workers |
-| Wall-clock at 500 vCPU | ~74 hours | Acceptable for a one-time build |
-| Wall-clock at 1,000 vCPU | ~37 hours | Available via quota increase |
-| EBS throughput | 500 MB/s per volume | Switch to r6id.2xlarge (NVMe) if bottlenecked |
-| STAR index load | 5–8 min (unverified for toplevel) | Benchmark and consider primary assembly |
-| DESeq2 memory | ~4 GB for 400 samples | m6i.xlarge sufficient; upgrade to 2xlarge if needed |
-| S3 PUT rate | 124/s vs. 3,500/s ceiling | No action needed |
+| Instance type | r7a.2xlarge (spot) | Kica et al. 2025, Table 1 |
+| Workers | 50 | Validated at scale; NFS ceiling at ~60 |
+| STAR threads | 8 | Matches physical cores; >8 degrades efficiency |
+| STAR index | Ensembl Release 111 toplevel | 12× faster than Release 108 |
+| EBS per worker | 550 GB GP3, 500 MiB/s, 3000 IOPS | Empirically sized for worst-case files |
+| Early stopping threshold | 30% mapping rate after 10% reads | Saves 23% STAR runtime |
+| Index distribution | NFS (c6in.xlarge) | 14 min init for 50 workers |
+| Queue | SQS Standard + DLQ (3 retries) | Industry standard; free tier covers this workload |
+| Metadata | DynamoDB | Prevents reprocessing; enables resume |
+| Infrastructure | Terraform | Reproducible, version-controlled |
 
-### 10.4 Missing Benchmarks (Must Measure During Testing)
+### Expected outcomes at full scale
 
-The following benchmarks are **unknown** and must be measured empirically during Stage 2 testing before committing to full-scale production:
+- **Wall clock time:** ~22–24 hours for 7,250 files
+- **Total cost:** $370–$480 (spot) or $800–$900 (on-demand)
+- **Cost per file:** ~$0.065–$0.066
+- **Expected yield:** ~80–90% of input files produce usable count data (10–20% filtered by early stopping or errors)
+- **Output:** 20 normalized TSV matrices in S3, plus per-sample logs in DynamoDB and S3
 
-1. **STAR index load time for `toplevel` assembly on r6i.2xlarge** — could be 5 min (primary) to 15 min (toplevel). This directly affects optimal batch size.
-
-2. **`fasterq-dump` throughput on gp3 500 MB/s vs. NVMe** — determines whether EBS provisioning is sufficient or r6id is needed.
-
-3. **`prefetch` download rate for large SRA files (> 10 GB)** — determines whether pipelined prefetch is necessary or sufficient headroom exists.
-
-4. **Actual STAR alignment time distribution** — the 30-min median assumes 150M read pairs. The SRA dataset includes files from 200 MB to 30 GB; the 95th percentile is estimated at 90 min but unverified.
-
-5. **Spot interruption rate for r6i.2xlarge in us-east-1** — historical data suggests < 5%/hr, but current market conditions may differ. If > 10%/hr, consider On-Demand or Reserved for alignment jobs and use Spot only for the download step.
-
-6. **DESeq2 runtime for 200 samples** — expected < 10 min, but should be verified. If > 30 min, the m6i.xlarge On-Demand cost remains negligible ($0.096) but the Step Functions timeout must be set appropriately.
-
-### 10.5 Risk Register
+### Key performance risks and mitigations
 
 | Risk | Probability | Impact | Mitigation |
 |---|---|---|---|
-| STAR OOM on large samples (memory > 64 GB) | Low (< 1%) | Medium | Monitor Batch job exit codes; add `--limitBAMsortRAM` / set `STAR_LIMIT_GENOME_GENERATE_RAM` |
-| NCBI SRA access throttling at scale | Medium | Medium | Limit prefetch parallelism to 10/worker; stagger job starts |
-| Spot price spike above On-Demand | Low | High | Set Spot bid cap at On-Demand price; Batch falls back automatically |
-| Non-human contamination > 20% of samples | Medium (per spec) | Medium | Post-alignment QC rejects these; reserve list absorbs yield loss |
-| AWS Batch service disruption | Very Low | High | Maintain idempotent checkpoint — rerun is safe |
-| DESeq2 convergence failure | Very Low | Low | Falls back to `useT=TRUE` option; log warning |
-| GRCh38 toplevel assembly too slow to index-load | Medium | High | **Benchmark first**; alternative: use primary assembly STAR index |
-
----
-
-## Appendix A: Reference Data Sizes
-
-| File | Size | Source |
-|---|---|---|
-| `Homo_sapiens.GRCh38.dna.toplevel.fa` | ~3.1 GB compressed, ~54 GB uncompressed | Ensembl release 110 |
-| `Homo_sapiens.GRCh38.110.gtf` | ~1.3 GB compressed | Ensembl release 110 |
-| STAR index (toplevel, sjdbOverhang=99) | ~27–30 GB | Built from above |
-| STAR index (primary assembly only) | ~25–27 GB | Smaller alternative |
-
----
-
-## Appendix B: Docker Image Contents
-
-```dockerfile
-FROM ubuntu:22.04
-
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    wget curl awscli parallel bc \
-    libncurses5-dev libz-dev libbz2-dev liblzma-dev
-
-# STAR 2.7.11a
-RUN wget https://github.com/alexdobin/STAR/releases/download/2.7.11a/STAR_2.7.11a.tar.gz \
-    && tar -xzf STAR_2.7.11a.tar.gz \
-    && mv STAR_2.7.11a/bin/Linux_x86_64_static/STAR /usr/local/bin/
-
-# SRA Toolkit 3.1.1
-RUN wget https://ftp-trace.ncbi.nlm.nih.gov/sra/sdk/3.1.1/sratoolkit.3.1.1-ubuntu64.tar.gz \
-    && tar -xzf sratoolkit.3.1.1-ubuntu64.tar.gz \
-    && cp sratoolkit.3.1.1-ubuntu64/bin/{prefetch,fasterq-dump,vdb-dump} /usr/local/bin/
-
-# R and DESeq2 (for normalization job — separate Dockerfile in practice)
-RUN apt-get install -y r-base \
-    && R -e "install.packages('BiocManager'); BiocManager::install('DESeq2')"
-
-COPY scripts/worker.sh /usr/local/bin/worker.sh
-ENTRYPOINT ["/usr/local/bin/worker.sh"]
-```
-
----
-
-## Appendix C: 20 Tissue Types
-
-Based on representative GTEx/HPA tissue categories (as would be found in `tissues_list.txt`):
-
-1. Brain (cortex)
-2. Brain (cerebellum)
-3. Heart (left ventricle)
-4. Liver
-5. Kidney (cortex)
-6. Lung
-7. Skeletal muscle
-8. Adipose tissue
-9. Whole blood
-10. Spleen
-11. Pancreas
-12. Thyroid
-13. Ovary
-14. Testis
-15. Colon (sigmoid)
-16. Small intestine
-17. Skin (sun-exposed)
-18. Breast
-19. Adrenal gland
-20. Esophagus (mucosa)
-
----
-
-## Appendix D: Step Functions State Machine (Abridged JSON)
-
-```json
-{
-  "Comment": "RNA-seq alignment and normalization for one tissue",
-  "StartAt": "PrepareJobList",
-  "States": {
-    "PrepareJobList": {
-      "Type": "Task",
-      "Resource": "arn:aws:lambda:us-east-1:ACCOUNT:function:rnaseq-prepare-jobs",
-      "ResultPath": "$.batches",
-      "Next": "SubmitAlignBatches"
-    },
-    "SubmitAlignBatches": {
-      "Type": "Map",
-      "ItemsPath": "$.batches",
-      "MaxConcurrency": 80,
-      "Iterator": {
-        "StartAt": "SubmitBatchJob",
-        "States": {
-          "SubmitBatchJob": {
-            "Type": "Task",
-            "Resource": "arn:aws:states:::batch:submitJob.sync",
-            "Parameters": {
-              "JobName.$": "States.Format('align-{}-{}', $.tissue, $.batch_id)",
-              "JobDefinition": "rnaseq-align-worker:5",
-              "JobQueue": "rnaseq-spot-queue",
-              "ContainerOverrides": {
-                "Environment.$": "$.env_vars",
-                "ResourceRequirements": [
-                  {"Type": "VCPU", "Value": "8"},
-                  {"Type": "MEMORY", "Value": "58000"}
-                ]
-              },
-              "RetryStrategy": {"Attempts": 3}
-            },
-            "End": true
-          }
-        }
-      },
-      "Next": "CheckYieldCount"
-    },
-    "CheckYieldCount": {
-      "Type": "Task",
-      "Resource": "arn:aws:lambda:us-east-1:ACCOUNT:function:rnaseq-check-yield",
-      "Next": "YieldSufficient"
-    },
-    "YieldSufficient": {
-      "Type": "Choice",
-      "Choices": [
-        {
-          "Variable": "$.accepted_count",
-          "NumericGreaterThanEquals": 100,
-          "Next": "RunDESeq2"
-        },
-        {
-          "Variable": "$.reserve_available",
-          "BooleanEquals": true,
-          "Next": "SubmitReserveBatches"
-        }
-      ],
-      "Default": "MarkInsufficient"
-    },
-    "RunDESeq2": {
-      "Type": "Task",
-      "Resource": "arn:aws:states:::batch:submitJob.sync",
-      "Parameters": {
-        "JobName.$": "States.Format('deseq2-{}', $.tissue)",
-        "JobDefinition": "rnaseq-deseq2:3",
-        "JobQueue": "rnaseq-ondemand-queue"
-      },
-      "Next": "PublishOutputs"
-    },
-    "PublishOutputs": {
-      "Type": "Task",
-      "Resource": "arn:aws:lambda:us-east-1:ACCOUNT:function:rnaseq-publish",
-      "End": true
-    },
-    "MarkInsufficient": {
-      "Type": "Task",
-      "Resource": "arn:aws:lambda:us-east-1:ACCOUNT:function:rnaseq-mark-insufficient",
-      "End": true
-    }
-  }
-}
-```
+| Spot unavailability for r7a.2xlarge | Medium | +4h wall clock | Multi-type launch template |
+| NFS saturation at scale-up | Low | Init time doubles | c6in.2xlarge upgrade |
+| BAM sort OOM on large files | Low (1%) | File retry | `--limitBAMsortRAM 30000000000` |
+| Tissue under-representation (<100 good samples) | Low-Medium | Re-query SRA | Oversampling buffer (400 candidates per tissue) |
+| Single-AZ spot pool exhaustion | Low | Fall back to multi-AZ | Accept cross-AZ NFS transfer cost |
