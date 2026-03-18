@@ -272,6 +272,7 @@ For each dimension, extract:
    - \`uncontested\` — only one variant addresses the topic
 4. **Unique insights** — ideas appearing in only one variant
 5. **Strongest variant** — which variant is strongest on this dimension, with a one-sentence justification
+6. **Verbatim excerpts** — for each variant, copy 1-3 paragraphs from the source plan that are most relevant to this dimension. These MUST be exact quotes, not paraphrases.
 
 ## ComparisonTables JSON Schema
 
@@ -296,6 +297,9 @@ Output a JSON object with this structure:
       ],
       "uniqueInsights": [
         { "variant": "<name>", "insight": "<the unique idea>" }
+      ],
+      "excerpts": [
+        { "variant": "<name>", "text": "<verbatim paragraph from the plan>" }
       ],
       "strongest": {
         "variant": "<name>",
@@ -341,6 +345,18 @@ function formatDimensionTable(table: DimensionTable): string {
     "",
     `**Strongest variant:** ${table.strongest.variant} — ${table.strongest.justification}`,
   ];
+
+  const excerpts = table.excerpts ?? [];
+  if (excerpts.length > 0) {
+    sections.push(
+      "",
+      "**Verbatim excerpts from source plans:**",
+      ...excerpts.map(e =>
+        `- **${e.variant}:** "${e.text}"`
+      ),
+    );
+  }
+
   return sections.join("\n");
 }
 
