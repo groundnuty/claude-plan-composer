@@ -42,6 +42,14 @@ export async function loadMergeConfig(mode: EvalMode): Promise<MergeConfig> {
   });
 }
 
+/** Load two-stage merge config for the current eval mode */
+export async function loadMergeConfig2Stage(mode: EvalMode): Promise<MergeConfig> {
+  const dir = getConfigDir(mode);
+  return resolveMergeConfig({
+    cliConfigPath: path.join(dir, "merge-config-2stage.yaml"),
+  });
+}
+
 /**
  * Check if Claude auth is available (API key or logged-in CLI).
  * Same pattern as test/e2e/pipeline.test.ts.
