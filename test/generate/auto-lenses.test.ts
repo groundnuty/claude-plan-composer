@@ -1,37 +1,51 @@
 import { describe, it, expect } from "vitest";
 import {
-  buildLensPrompt,
+  buildLensSelectionPrompt,
   sanitizeLensName,
-  parseLensResponse,
+  parseLensSelectionResponse,
+  applySelectionConstraints,
 } from "../../src/generate/auto-lenses.js";
 import { LensGenerationError } from "../../src/types/errors.js";
+import { LENS_CATALOG } from "../../src/generate/lens-catalog.js";
+import type { LensDefinition } from "../../src/generate/lens-catalog.js";
+import type { Variant } from "../../src/types/plan.js";
 
-describe("buildLensPrompt", () => {
-  const basePrompt = "Design a caching layer for the API.";
+describe("buildLensSelectionPrompt", () => {
+  const task = "Design a caching layer for the API.";
 
   it("includes the lens count in the prompt", () => {
-    const result = buildLensPrompt(basePrompt, 5);
-    expect(result).toContain("exactly 5 maximally different");
+    const result = buildLensSelectionPrompt(task, 5);
+    expect(result).toContain("select the 5 most relevant");
+    expect(result).toContain("Select exactly 5 lenses");
   });
 
-  it("includes adversarial perspective instruction", () => {
-    const result = buildLensPrompt(basePrompt, 3);
-    expect(result).toContain("adversarial");
-    expect(result).toContain("weaknesses");
+  it("includes all catalog lens summaries", () => {
+    const result = buildLensSelectionPrompt(task, 4);
+    for (const lens of LENS_CATALOG) {
+      expect(result).toContain(lens.id);
+      expect(result).toContain(lens.name);
+      expect(result).toContain(`[${lens.category}]`);
+    }
   });
 
-  it("includes the base prompt at the end", () => {
-    const result = buildLensPrompt(basePrompt, 3);
-    expect(result).toMatch(/The task:\n.*Design a caching layer/s);
-    expect(result.trimEnd().endsWith(basePrompt)).toBe(true);
+  it("includes the task description", () => {
+    const result = buildLensSelectionPrompt(task, 4);
+    expect(result).toContain("## Task");
+    expect(result).toContain("Design a caching layer for the API.");
+  });
+
+  it("includes selection rules about supplementary/atam and diversity", () => {
+    const result = buildLensSelectionPrompt(task, 4);
+    expect(result).toContain('"supplementary" or "atam"');
+    expect(result).toContain("3 distinct quality areas");
   });
 
   it("includes YAML format instructions", () => {
-    const result = buildLensPrompt(basePrompt, 3);
+    const result = buildLensSelectionPrompt(task, 3);
     expect(result).toContain("Output ONLY valid YAML");
-    expect(result).toContain("perspectives:");
-    expect(result).toContain("name:");
-    expect(result).toContain("guidance:");
+    expect(result).toContain("selected:");
+    expect(result).toContain("id:");
+    expect(result).toContain("reason:");
   });
 });
 
@@ -65,100 +79,252 @@ describe("sanitizeLensName", () => {
   });
 });
 
-describe("parseLensResponse", () => {
-  it("parses valid YAML with perspectives", () => {
+describe("parseLensSelectionResponse", () => {
+  it("parses valid YAML with selected lens IDs", () => {
     const yaml = [
-      "perspectives:",
-      "  - name: risk-first",
-      '    guidance: Focus on risks and mitigations.',
-      "  - name: user-centric",
-      '    guidance: Prioritize user experience above all.',
+      "selected:",
+      "  - id: security",
+      "    reason: Security is critical for API design.",
+      "  - id: performance",
+      "    reason: Caching is all about performance.",
     ].join("\n");
 
-    const result = parseLensResponse(yaml);
+    const result = parseLensSelectionResponse(yaml);
 
     expect(result).toHaveLength(2);
     expect(result[0]).toEqual({
-      name: "risk-first",
-      guidance: "Focus on risks and mitigations.",
+      name: "security",
+      guidance: expect.stringContaining("confidentiality"),
     });
     expect(result[1]).toEqual({
-      name: "user-centric",
-      guidance: "Prioritize user experience above all.",
+      name: "performance",
+      guidance: expect.stringContaining("time behavior"),
     });
   });
 
   it("strips markdown code fences before parsing", () => {
     const yaml = [
       "```yaml",
-      "perspectives:",
-      "  - name: cost-benefit",
-      "    guidance: Weigh costs against benefits.",
+      "selected:",
+      "  - id: reliability",
+      "    reason: Must be reliable.",
       "```",
     ].join("\n");
 
-    const result = parseLensResponse(yaml);
+    const result = parseLensSelectionResponse(yaml);
 
     expect(result).toHaveLength(1);
-    expect(result[0]!.name).toBe("cost-benefit");
+    expect(result[0]!.name).toBe("reliability");
   });
 
-  it("deduplicates lens names keeping the first occurrence", () => {
+  it("deduplicates lens IDs keeping the first occurrence", () => {
     const yaml = [
-      "perspectives:",
-      "  - name: risk-first",
-      "    guidance: First occurrence guidance.",
-      "  - name: risk-first",
-      "    guidance: Duplicate that should be skipped.",
+      "selected:",
+      "  - id: security",
+      "    reason: First mention.",
+      "  - id: security",
+      "    reason: Duplicate that should be skipped.",
     ].join("\n");
 
-    const result = parseLensResponse(yaml);
+    const result = parseLensSelectionResponse(yaml);
 
     expect(result).toHaveLength(1);
-    expect(result[0]!.guidance).toBe("First occurrence guidance.");
+    expect(result[0]!.name).toBe("security");
   });
 
-  it("skips entries with missing name or guidance", () => {
+  it("skips unknown lens IDs with a warning", () => {
     const yaml = [
-      "perspectives:",
-      "  - name: valid-one",
-      "    guidance: Has both fields.",
-      "  - name: no-guidance",
-      "  - guidance: No name field.",
-      "  - name: also-valid",
-      "    guidance: Another complete entry.",
+      "selected:",
+      "  - id: security",
+      "    reason: Valid lens.",
+      "  - id: nonexistent-lens",
+      "    reason: This lens does not exist.",
+      "  - id: maintainability",
+      "    reason: Another valid lens.",
     ].join("\n");
 
-    const result = parseLensResponse(yaml);
+    const result = parseLensSelectionResponse(yaml);
 
     expect(result).toHaveLength(2);
-    expect(result[0]!.name).toBe("valid-one");
-    expect(result[1]!.name).toBe("also-valid");
+    expect(result[0]!.name).toBe("security");
+    expect(result[1]!.name).toBe("maintainability");
   });
 
-  it("throws LensGenerationError when no perspectives key", () => {
+  it("skips entries with missing id", () => {
     const yaml = [
-      "lenses:",
-      "  - name: oops",
-      "    guidance: Wrong top-level key.",
+      "selected:",
+      "  - id: security",
+      "    reason: Valid.",
+      "  - reason: No id field.",
+      "  - id: reliability",
+      "    reason: Also valid.",
     ].join("\n");
 
-    expect(() => parseLensResponse(yaml)).toThrow(LensGenerationError);
-    expect(() => parseLensResponse(yaml)).toThrow(
-      "Response did not contain 'perspectives' array",
+    const result = parseLensSelectionResponse(yaml);
+
+    expect(result).toHaveLength(2);
+    expect(result[0]!.name).toBe("security");
+    expect(result[1]!.name).toBe("reliability");
+  });
+
+  it("throws LensGenerationError when no selected key", () => {
+    const yaml = [
+      "lenses:",
+      "  - id: oops",
+      "    reason: Wrong top-level key.",
+    ].join("\n");
+
+    expect(() => parseLensSelectionResponse(yaml)).toThrow(LensGenerationError);
+    expect(() => parseLensSelectionResponse(yaml)).toThrow(
+      "Response did not contain 'selected' array",
     );
   });
 
   it("returns empty array when all entries are invalid", () => {
     const yaml = [
-      "perspectives:",
-      "  - name: ''",
-      "    guidance: Empty name becomes empty after sanitize.",
-      "  - guidance: Missing name entirely.",
+      "selected:",
+      "  - id: ''",
+      "    reason: Empty id.",
+      "  - id: totally-fake-lens",
+      "    reason: Unknown lens.",
     ].join("\n");
 
-    const result = parseLensResponse(yaml);
+    const result = parseLensSelectionResponse(yaml);
 
     expect(result).toEqual([]);
+  });
+
+  it("uses catalog guidance, not custom text", () => {
+    const yaml = [
+      "selected:",
+      "  - id: critical-review",
+      "    reason: Need adversarial perspective.",
+    ].join("\n");
+
+    const result = parseLensSelectionResponse(yaml);
+
+    expect(result).toHaveLength(1);
+    // Should use catalog guidance, not the reason text
+    expect(result[0]!.guidance).toContain("devil's advocate");
+  });
+});
+
+describe("applySelectionConstraints", () => {
+  // Helper to make Variant from lens ID
+  const variantFromId = (id: string): Variant => {
+    const lens = LENS_CATALOG.find((l) => l.id === id);
+    if (!lens) throw new Error(`Test helper: unknown lens ${id}`);
+    return { name: lens.id, guidance: lens.guidance };
+  };
+
+  it("returns unchanged when all constraints are met", () => {
+    const selected: Variant[] = [
+      variantFromId("security"),        // iso25010
+      variantFromId("stakeholder-impact"), // atam
+      variantFromId("critical-review"), // supplementary
+      variantFromId("performance"),     // iso25010
+    ];
+
+    const result = applySelectionConstraints(selected, LENS_CATALOG);
+
+    expect(result).toHaveLength(4);
+    expect(result.map((v) => v.name)).toEqual([
+      "security",
+      "stakeholder-impact",
+      "critical-review",
+      "performance",
+    ]);
+  });
+
+  it("swaps last entry to add adversarial lens when none present", () => {
+    // All iso25010, no supplementary/atam
+    const selected: Variant[] = [
+      variantFromId("security"),
+      variantFromId("performance"),
+      variantFromId("reliability"),
+      variantFromId("maintainability"),
+    ];
+
+    const result = applySelectionConstraints(selected, LENS_CATALOG);
+
+    // Should have replaced one with a supplementary or atam lens
+    const categories = result.map((v) => {
+      const lens = LENS_CATALOG.find((l) => l.id === v.name);
+      return lens?.category;
+    });
+    expect(
+      categories.some((c) => c === "supplementary" || c === "atam"),
+    ).toBe(true);
+    // Last entry should have been replaced
+    expect(result).toHaveLength(4);
+  });
+
+  it("ensures at least 3 distinct categories when possible", () => {
+    // All iso25010 lenses — only 1 category
+    const selected: Variant[] = [
+      variantFromId("security"),
+      variantFromId("performance"),
+      variantFromId("reliability"),
+      variantFromId("maintainability"),
+    ];
+
+    const result = applySelectionConstraints(selected, LENS_CATALOG);
+
+    const categories = new Set(
+      result.map((v) => {
+        const lens = LENS_CATALOG.find((l) => l.id === v.name);
+        return lens?.category;
+      }),
+    );
+    // Should have at least 3 categories after constraints applied
+    // (adversarial constraint adds supplementary/atam, diversity adds another)
+    expect(categories.size).toBeGreaterThanOrEqual(3);
+  });
+
+  it("does not duplicate lenses when applying constraints", () => {
+    const selected: Variant[] = [
+      variantFromId("security"),
+      variantFromId("performance"),
+      variantFromId("reliability"),
+      variantFromId("usability"),
+    ];
+
+    const result = applySelectionConstraints(selected, LENS_CATALOG);
+
+    const ids = result.map((v) => v.name);
+    const uniqueIds = new Set(ids);
+    expect(ids.length).toBe(uniqueIds.size);
+  });
+
+  it("handles empty input gracefully", () => {
+    const result = applySelectionConstraints([], LENS_CATALOG);
+    expect(result).toEqual([]);
+  });
+
+  it("handles single-element input", () => {
+    const selected: Variant[] = [variantFromId("critical-review")];
+
+    const result = applySelectionConstraints(selected, LENS_CATALOG);
+
+    // Can't satisfy 3-category constraint with 1 lens, but adversarial is met
+    expect(result).toHaveLength(1);
+    expect(result[0]!.name).toBe("critical-review");
+  });
+
+  it("preserves top-ranked selections when possible", () => {
+    // First two are high-priority; last two should be candidates for swap
+    const selected: Variant[] = [
+      variantFromId("security"),        // iso25010
+      variantFromId("performance"),     // iso25010
+      variantFromId("reliability"),     // iso25010
+      variantFromId("maintainability"), // iso25010
+    ];
+
+    const result = applySelectionConstraints(selected, LENS_CATALOG);
+
+    // Security and performance should still be present (top-ranked)
+    const ids = result.map((v) => v.name);
+    expect(ids).toContain("security");
+    expect(ids).toContain("performance");
   });
 });
