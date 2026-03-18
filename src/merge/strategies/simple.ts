@@ -32,7 +32,11 @@ export class SimpleStrategy implements MergeStrategy {
     evalResult?: EvalResult,
     onStatusMessage?: OnStatusMessage,
   ): Promise<MergeResult> {
-    if (config.mergeStages === 2) {
+    if (config.mergeStages === 2 && config.holistic) {
+      console.error(
+        "Warning: holistic mode incompatible with two-stage merge — falling back to single-stage",
+      );
+    } else if (config.mergeStages === 2) {
       return this.mergeTwoStage(plans, config, mergePlanPath, evalResult, onStatusMessage);
     }
 

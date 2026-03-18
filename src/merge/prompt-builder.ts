@@ -511,6 +511,33 @@ ${rationaleSchema}
 After writing both files, output a brief confirmation.`;
 }
 
+/** Build holistic simple merge prompt — no dimension decomposition */
+export function buildHolisticSimplePrompt(
+  plans: PlanSet,
+  config: MergeConfig,
+  mergePlanPath: string,
+): string {
+  const embeddedPlans = plans.plans.map(p => embedPlan(p)).join("\n\n");
+  const constitutionRules = formatConstitution(config);
+
+  return `You are ${config.role}. Below are ${plans.plans.length} plans for ${config.projectDescription || "the project"}, each generated with different focus areas.
+
+${embeddedPlans}
+
+## Your Task
+
+Combine these plans into one comprehensive plan. Draw the best elements from each variant. Produce a single, coherent, well-structured plan.
+
+- ${config.outputGoal}
+
+## Quality Principles
+
+Verify the merged plan against these quality principles before finalizing:
+${constitutionRules}
+
+${buildMergeOutputInstruction(config, mergePlanPath)}`;
+}
+
 /** Build merge prompt based on comparison method */
 export function buildMergePrompt(
   plans: PlanSet,
@@ -518,6 +545,9 @@ export function buildMergePrompt(
   mergePlanPath: string,
   evalResult?: EvalResult,
 ): string {
+  if (config.holistic) {
+    return buildHolisticSimplePrompt(plans, config, mergePlanPath);
+  }
   if (config.comparisonMethod === "pairwise") {
     return buildPairwiseMergePrompt(plans, config, mergePlanPath, evalResult);
   }
