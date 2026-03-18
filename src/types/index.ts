@@ -29,6 +29,12 @@ export type {
 } from "./evaluation.js";
 export type { PipelineConfig, PipelineResult } from "./pipeline.js";
 export type { DiversityResult } from "./diversity.js";
+export type {
+  RetentionReport,
+  InsightCheck,
+  InsightStatus,
+  ResolutionCheck,
+} from "./retention-report.js";
 export {
   CpcError,
   ConfigValidationError,
