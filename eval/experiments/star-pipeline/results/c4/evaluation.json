@@ -1,0 +1,178 @@
+{
+  "scores": [
+    {
+      "dimension": "Infrastructure Design",
+      "pass": true,
+      "critique": "Clearly articulates modular stage boundaries using Step Functions, separate Batch job queues per stage, DynamoDB for state, and explicit module isolation patterns with single-responsibility principles. | Practical design using SQS + EC2 AutoScaling with NFS index distribution; details instance types (r7a.2xlarge benchmark validation), Spot interruption handling via checkpointing, and batch sizing (15 samples/worker) to amortize index load. | Identifies gaps (NFS cross-AZ charges, VPC endpoint requirement, NAT costs, single point of failure) rather than proposing complete alternative; diagnostic rather than prescriptive for infrastructure."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "pass": true,
+      "critique": "Provides $518 cost estimate but omits critical hidden costs: NAT gateway for 17TB ($765), BAM output storage (36–72TB @ $828–1,656/month if enabled), and lacks scenario analysis for infrastructure configuration choices. | Detailed cost breakdown ($655 total, $0.09/sample) with scenario modeling; correctly identifies free intra-region S3 transfers and validates against published Kica et al. benchmark data. | Identifies critical cost blindspots: NAT gateway ($765 for 17TB), BAM storage (36–72TB @ $828–$1,656/month), cross-AZ NFS transfers; provides revised estimate showing 10× range ($329–$3,483) exposing configuration sensitivity."
+    },
+    {
+      "dimension": "Data Management",
+      "pass": false,
+      "critique": "Comprehensive data flow design with versioned S3 paths, schema validation (ReadsPerGene.out.tab), idempotent re-runs, and provenance tracking via run_metadata.json and DynamoDB audit trails. | Describes S3 structure and per-sample checkpointing but lacks schema validation detail, strand specificity handling, and metadata provenance; DESeq2 script section briefly mentions Salmon input (not STAR) without correction. | Identifies data management issues (strandedness undetermined, DESeq2 script reads Salmon not STAR, FASTQ cleanup sequence errors, NCBI S3 config missing) but focuses on problems rather than proposing integrated solutions."
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "pass": false,
+      "critique": "Three separate container images tagged by Git SHA with tool versions encoded in labels; ECR lifecycle rules prevent drift; strict no-latest-in-production policy ensures reproducibility. | Provides example Dockerfile but omits versioning strategy; no Git SHA tagging, ECR lifecycle policy, or approach to ensuring tool version consistency across runs. | Identifies reproducibility risks (Ensembl version drift, missing MD5 checksums, STAR version coupling, gene ID changes) but proposes requirements rather than implementation patterns for versioning and validation."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "pass": false,
+      "critique": "Provides deployment checklist but lacks granular phasing strategy; no explicit progression from single-tissue pilot to full 20-tissue atlas with rollback procedures. | Excellent five-stage testing progression (local Docker → AWS smoke test → single-tissue pilot → scalability test → production) with cost estimates per stage and clear validation criteria at each step. | Specifies critical validation tests (GTEx correlation r > 0.80, spot interruption recovery, NFS resilience) but does not propose overall deployment sequencing or integration into incremental rollout plan."
+    }
+  ],
+  "summary": "The three plans address the same RNA-seq pipeline problem with overlapping but distinct approaches. Maintainability and Performance plans differ substantially in orchestration (Step Functions/Batch vs. SQS/AutoScaling), modularity, and optimization philosophy, yet converge on infrastructure basics (EC2 instances, S3, DynamoDB, Ensembl R111). The Critical Review plan functions as a diagnostic lens, identifying significant gaps in both others (cost blindspots, scientific validation, data handling) but does not propose a unified alternative architecture. All three plans share critical blindspots: inadequate strand specificity handling, incomplete STAR index specification, missing batch effect correction for multi-lab data, and lack of scientific validation gates. The Performance plan excels at cost analysis and migration sequencing; Maintainability at modular design and containerization; Critical Review at identifying hidden costs and data integrity risks. None integrates all three strengths into a complete, production-ready specification.",
+  "planScores": [
+    {
+      "variantName": "maintainability",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Clearly articulates modular stage boundaries using Step Functions, separate Batch job queues per stage, DynamoDB for state, and explicit module isolation patterns with single-responsibility principles."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": false,
+          "critique": "Provides $518 cost estimate but omits critical hidden costs: NAT gateway for 17TB ($765), BAM output storage (36–72TB @ $828–1,656/month if enabled), and lacks scenario analysis for infrastructure configuration choices."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Comprehensive data flow design with versioned S3 paths, schema validation (ReadsPerGene.out.tab), idempotent re-runs, and provenance tracking via run_metadata.json and DynamoDB audit trails."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "Three separate container images tagged by Git SHA with tool versions encoded in labels; ECR lifecycle rules prevent drift; strict no-latest-in-production policy ensures reproducibility."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": false,
+          "critique": "Provides deployment checklist but lacks granular phasing strategy; no explicit progression from single-tissue pilot to full 20-tissue atlas with rollback procedures."
+        }
+      ]
+    },
+    {
+      "variantName": "performance",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Practical design using SQS + EC2 AutoScaling with NFS index distribution; details instance types (r7a.2xlarge benchmark validation), Spot interruption handling via checkpointing, and batch sizing (15 samples/worker) to amortize index load."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Detailed cost breakdown ($655 total, $0.09/sample) with scenario modeling; correctly identifies free intra-region S3 transfers and validates against published Kica et al. benchmark data."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": false,
+          "critique": "Describes S3 structure and per-sample checkpointing but lacks schema validation detail, strand specificity handling, and metadata provenance; DESeq2 script section briefly mentions Salmon input (not STAR) without correction."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Provides example Dockerfile but omits versioning strategy; no Git SHA tagging, ECR lifecycle policy, or approach to ensuring tool version consistency across runs."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Excellent five-stage testing progression (local Docker → AWS smoke test → single-tissue pilot → scalability test → production) with cost estimates per stage and clear validation criteria at each step."
+        }
+      ]
+    },
+    {
+      "variantName": "critical-review",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": false,
+          "critique": "Identifies gaps (NFS cross-AZ charges, VPC endpoint requirement, NAT costs, single point of failure) rather than proposing complete alternative; diagnostic rather than prescriptive for infrastructure."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Identifies critical cost blindspots: NAT gateway ($765 for 17TB), BAM storage (36–72TB @ $828–$1,656/month), cross-AZ NFS transfers; provides revised estimate showing 10× range ($329–$3,483) exposing configuration sensitivity."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": false,
+          "critique": "Identifies data management issues (strandedness undetermined, DESeq2 script reads Salmon not STAR, FASTQ cleanup sequence errors, NCBI S3 config missing) but focuses on problems rather than proposing integrated solutions."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Identifies reproducibility risks (Ensembl version drift, missing MD5 checksums, STAR version coupling, gene ID changes) but proposes requirements rather than implementation patterns for versioning and validation."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": false,
+          "critique": "Specifies critical validation tests (GTEx correlation r > 0.80, spot interruption recovery, NFS resilience) but does not propose overall deployment sequencing or integration into incremental rollout plan."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Data Management",
+      "description": "None of the plans adequately specify how to determine per-sample strand specificity (stranded forward, reverse, or unstranded) for correct STAR ReadsPerGene.out.tab column selection; all plans select column 2 (unstranded) globally without validating applicability across diverse SRA libraries."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "description": "All plans under-specify STAR genome index generation: missing --sjdbGTFfile parameter (critical for --quantMode GeneCounts), --sjdbOverhang tuning, handling of alternate contigs in toplevel assembly, and RAM requirements for GRCh38 Release 111 (29.5 GB vs. Release 108's 85 GB)."
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "description": "No plan specifies how to track atlas version lineage (which exact container image commit, Ensembl release version, STAR version, and reference genome build produced each tissue's normalized matrix); critical for reproducibility and downstream use."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "description": "Plans omit or under-estimate costs for: NCBI SRA requester-pays (if applicable), VPC NAT gateway for data transfer ($0.045/GB could exceed $1,500), CloudWatch data ingestion limits, DynamoDB on-demand write capacity for 7,250 samples, and worst-case Spot price spikes or instance unavailability."
+    },
+    {
+      "dimension": "Data Management",
+      "description": "All plans use DESeq2's native size factor normalization designed for single-lab experiments; no plan addresses batch effect correction (ComBat-seq, limma-voom, or alternative) for multi-lab, multi-protocol SRA data spanning years; size factors correct depth but not protocol/platform heterogeneity."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "description": "None of the plans include scientific validation gates (correlation to GTEx v10 reference data) before declaring the atlas production-ready; Ensembl gene list validation (are counts for expected tissue markers in top 100 expressed genes?) is mentioned only in critical review, not integrated into any deployment checklist."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "description": "Performance plan's NFS index server is a single point of failure with no specified redundancy, automatic failover, or graceful degradation; critical review identifies the issue but no plan proposes a complete mitigation (HA NFS, S3 direct copy with retries, or pre-baked AMI snapshots)."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "description": "Plans do not specify NCBI SRA toolkit configuration for S3-direct access (`/repository/remote/main/AWS/root = s3://sra-pub-run-odp`) which is necessary to avoid NCBI HTTP rate limits and achieve high throughput; omission significantly impacts download phase performance."
+    }
+  ],
+  "convergence": 0.58,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "maintainability",
+        "b": "performance",
+        "similarity": 0
+      },
+      {
+        "a": "maintainability",
+        "b": "critical-review",
+        "similarity": 0
+      },
+      {
+        "a": "performance",
+        "b": "critical-review",
+        "similarity": 0
+      }
+    ],
+    "mean": 0,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}
