@@ -4,6 +4,7 @@ import {
   formatEvalSummary,
   buildMergeOutputInstruction,
   buildHolisticMergePrompt,
+  buildHolisticSimplePrompt,
   buildPairwiseMergePrompt,
   buildMergePrompt,
   buildAnalysisPrompt,
@@ -179,6 +180,81 @@ describe("buildHolisticMergePrompt", () => {
 });
 
 // ---------------------------------------------------------------------------
+// buildHolisticSimplePrompt (#149: holistic merge mode)
+// ---------------------------------------------------------------------------
+
+describe("buildHolisticSimplePrompt", () => {
+  const planA = makePlan({
+    variant: { name: "alpha", guidance: "" },
+    content: "Plan Alpha content",
+  });
+  const planB = makePlan({
+    variant: { name: "beta", guidance: "" },
+    content: "Plan Beta content",
+  });
+  const plans = makePlanSet([planA, planB]);
+  const config = makeDefaultMergeConfig({ holistic: true });
+  const mergePlanPath = "/output/merged.md";
+
+  it("includes all embedded plans", () => {
+    const result = buildHolisticSimplePrompt(plans, config, mergePlanPath);
+    expect(result).toContain('name="alpha"');
+    expect(result).toContain("Plan Alpha content");
+    expect(result).toContain('name="beta"');
+    expect(result).toContain("Plan Beta content");
+  });
+
+  it("does NOT list dimensions", () => {
+    const result = buildHolisticSimplePrompt(plans, config, mergePlanPath);
+    for (const dim of config.dimensions) {
+      const name = typeof dim === "string" ? dim : dim.name;
+      expect(result).not.toContain(`- ${name}`);
+    }
+  });
+
+  it("does NOT include per-dimension comparison tables or phases", () => {
+    const result = buildHolisticSimplePrompt(plans, config, mergePlanPath);
+    expect(result).not.toContain("Phase 1");
+    expect(result).not.toContain("ANALYSIS");
+    expect(result).not.toContain("comparison table");
+    expect(result).not.toContain("GENUINE TRADE-OFF");
+    expect(result).not.toContain("PAIRWISE COMPARISONS");
+    expect(result).not.toContain("TOURNAMENT TALLY");
+  });
+
+  it("includes simple synthesis instruction", () => {
+    const result = buildHolisticSimplePrompt(plans, config, mergePlanPath);
+    expect(result).toContain("Combine these plans into one comprehensive plan");
+    expect(result).toContain("Draw the best elements from each variant");
+    expect(result).toContain("single, coherent, well-structured plan");
+  });
+
+  it("includes constitution rules", () => {
+    const result = buildHolisticSimplePrompt(plans, config, mergePlanPath);
+    for (const rule of config.constitution) {
+      expect(result).toContain(rule);
+    }
+  });
+
+  it("includes output instruction with merge plan path", () => {
+    const result = buildHolisticSimplePrompt(plans, config, mergePlanPath);
+    expect(result).toContain(mergePlanPath);
+    expect(result).toContain("Write tool");
+  });
+
+  it("includes outputGoal from config", () => {
+    const result = buildHolisticSimplePrompt(plans, config, mergePlanPath);
+    expect(result).toContain(config.outputGoal);
+  });
+
+  it("does NOT include eval summary (no dimensions to contextualize)", () => {
+    const result = buildHolisticSimplePrompt(plans, config, mergePlanPath);
+    expect(result).not.toContain("Pre-merge evaluation summary");
+    expect(result).not.toContain("Per-dimension scores");
+  });
+});
+
+// ---------------------------------------------------------------------------
 // buildPairwiseMergePrompt
 // ---------------------------------------------------------------------------
 
@@ -278,6 +354,26 @@ describe("buildMergePrompt", () => {
     // Pairwise prompt has Phase 1 as PAIRWISE COMPARISONS
     expect(result).toContain("PAIRWISE COMPARISONS");
     expect(result).toContain("TOURNAMENT TALLY");
+  });
+
+  it("dispatches to holistic simple when holistic=true", () => {
+    const config = makeDefaultMergeConfig({ holistic: true });
+    const result = buildMergePrompt(plans, config, mergePlanPath);
+    // Holistic simple has no phases or dimension decomposition
+    expect(result).toContain("Combine these plans into one comprehensive plan");
+    expect(result).not.toContain("ANALYSIS");
+    expect(result).not.toContain("PAIRWISE COMPARISONS");
+    expect(result).not.toContain("Phase 1");
+  });
+
+  it("holistic=true takes precedence over comparisonMethod=pairwise", () => {
+    const config = makeDefaultMergeConfig({
+      holistic: true,
+      comparisonMethod: "pairwise",
+    });
+    const result = buildMergePrompt(plans, config, mergePlanPath);
+    expect(result).toContain("Combine these plans into one comprehensive plan");
+    expect(result).not.toContain("PAIRWISE COMPARISONS");
   });
 });
 
