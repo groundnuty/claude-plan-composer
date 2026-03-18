@@ -1,0 +1,15 @@
+model: sonnet
+work_dir: /tmp/DeepFRI
+max_turns: 120
+timeout_ms: 3600000
+prompt: eval/experiments/deepfri/prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+variants:
+  - name: variant-1
+    guidance: ""
+  - name: variant-2
+    guidance: ""
+  - name: variant-3
+    guidance: ""
+  - name: variant-4
+    guidance: ""
