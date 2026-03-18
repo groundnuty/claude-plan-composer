@@ -1,0 +1,327 @@
+{
+  "resolutions": [
+    {
+      "dimension": "Service Decomposition",
+      "topic": "Whether full six-service decomposition is justified at all",
+      "classification": "trade-off",
+      "resolution": "Full six-service decomposition is the default path, but is conditioned on a formal proof-of-concept gate at Month 9 (Gate G2). Quote Service extraction serves as the PoC. If the PoC shows that operational complexity does not justify benefits, the plan pivots to Selective Extraction (Option B). This decision is documented in ADR-002 and cannot be waived.",
+      "rationale": "security, maintainability, and performance all assume full decomposition is correct without measuring outcomes first. critical-review correctly identifies that 45% of microservices migrations partially or fully fail, and that decomposition must be justified by measurement. Accepting full decomposition unconditionally creates R1 (Distributed Monolith anti-pattern). The PoC gate preserves the full decomposition path while providing an off-ramp if evidence shows it is not warranted. The alternatives (Modular Monolith, Selective Extraction) are formally evaluated in Section 8."
+    },
+    {
+      "dimension": "Service Decomposition",
+      "topic": "Saga pattern choice: orchestration vs. choreography",
+      "classification": "trade-off",
+      "resolution": "Orchestrated saga (centralized state machine in order-service) as per ADR-001. Choreography is rejected. The ORDER_SAGA_STATE table provides observable, queryable state. The coupling cost within order-service is explicitly accepted.",
+      "rationale": "maintainability provides the strongest justification via ADR-001: complex failure modes (insufficient funds, partial execution) require explicit state tracking that choreography cannot provide without making saga state invisible in production. performance's choice of choreography is overridden because choreography would make the debugging and testability gains of the orchestration approach unavailable. critical-review's concern that 'both options have problems' is addressed by documenting the orchestration trade-off explicitly in ADR-001 rather than leaving it implicit."
+    },
+    {
+      "dimension": "Service Decomposition",
+      "topic": "Whether Account Service creates a synchronous chokepoint",
+      "classification": "uncontested",
+      "resolution": "Account Service IS a synchronous chokepoint if services validate JWT tokens by calling Account Service on every request. Mitigation: JWT validation is performed locally by each service using Account Service's public key. Account Service is consulted only for token revocation, via a revocation cache with TTL ≤ 60s. This eliminates the session-validation dependency chain documented as Risk R2.",
+      "rationale": "critical-review is the only variant to identify this risk clearly. security, maintainability, and performance do not address it. The risk is real: if Account Service degrades, every other service that depends on it for real-time token validation degrades. The local validation pattern eliminates this dependency while preserving centralized JWT issuance. The revocation cache TTL of 60s is the trade-off between security (immediate revocation) and availability (no per-request Account Service call)."
+    },
+    {
+      "dimension": "Service Decomposition",
+      "topic": "Frontend (JSP/Servlet) decomposition gap",
+      "classification": "uncontested",
+      "resolution": "The JSP/Servlet frontend decomposition gap is acknowledged as a structural omission. A frontend migration workstream must be scheduled concurrently with Phase 2+ (Account Service extraction) or the system will be left in a permanent hybrid state. This creates Risk R16.",
+      "rationale": "maintainability is the only variant to identify this gap. The JSP layer calling EJBs via JNDI creates a coupling that cannot be resolved by backend service extraction alone. If the frontend is not migrated, the strangler proxy cannot transparently route JSP-rendered pages, creating a hybrid architecture harder to maintain than either extreme. Scheduling this as a parallel workstream (not this plan's primary focus) is the correct resolution — it cannot be ignored."
+    },
+    {
+      "dimension": "Data Strategy",
+      "topic": "GDPR erasure mechanism in Kafka event store",
+      "classification": "trade-off",
+      "resolution": "Per-user DEK crypto-erasure via HashiCorp Vault is the proposed technical mechanism (from security). All PII fields in Kafka event payloads are encrypted with the user's DEK; DEK revocation renders the data unreadable without physical deletion from the immutable Kafka log. However, this mechanism is proposed pending legal review (Gate G1) — the legal opinion may require pseudonymisation of order records rather than crypto-erasure if MiFID II retention obligations require the records to remain accessible.",
+      "rationale": "security's per-user DEK is the most technically complete solution to the Kafka immutability problem. maintainability's pseudonymisation approach is operationally simpler but less complete. critical-review correctly identifies that GDPR Art. 17 and MiFID II Art. 25 directly conflict, and that a legal opinion must precede any implementation. The merged plan adopts security's technical mechanism as the implementation target while making it conditional on the legal review outcome documented in Gate G1."
+    },
+    {
+      "dimension": "Data Strategy",
+      "topic": "Migration write strategy: dual-write vs. API-based",
+      "classification": "trade-off",
+      "resolution": "API-based integration is the preferred strategy: update the monolith to call the new service's API instead of writing to the database directly. CDC (Debezium) dual-write is used only when API-based integration is not feasible. When dual-write is unavoidable, a strict write ownership protocol must be defined first, followed by a 7-day zero-divergence reconciliation gate and a 60-second CDC lag cutover gate.",
+      "rationale": "critical-review's warning about dual-write split-brain is correct: for financial data, partial write failure producing inconsistency is not recoverable without manual reconciliation. maintainability's API-based integration preference is the safer approach and should be the default. security's dual-write with reconciliation job is retained as the fallback for cases where API-based migration is not feasible (e.g., high-volume write paths where synchronous API calls would add unacceptable latency). performance's approach of CDC reverse sync is retained as the dual-write synchronization mechanism when dual-write is used."
+    },
+    {
+      "dimension": "Data Strategy",
+      "topic": "Saga pattern: orchestration vs. choreography",
+      "classification": "trade-off",
+      "resolution": "Orchestration (ADR-001). Same resolution as Service Decomposition dimension — consistent across both dimensions.",
+      "rationale": "Consistency check: ADR-001 is referenced in both Service Decomposition (Section 2.6) and Data Strategy (Section 3.6 ORDER_SAGA_STATE table). The orchestration decision is the same in both dimensions. performance's choreography-based approach is overridden for the same reasons stated in the Service Decomposition resolution."
+    },
+    {
+      "dimension": "Data Strategy",
+      "topic": "Event sourcing for Order Service",
+      "classification": "trade-off",
+      "resolution": "Adopt the append-only ORDER_EVENTS table and ORDER_SAGA_STATE as mandatory. Full event sourcing (event log as system of record, state derived purely from projections) is conditional on the team having prior production experience with event sourcing. If not, use a standard ORDERS table as the primary store with ORDER_EVENTS as a secondary audit log.",
+      "rationale": "maintainability and security recommend full event sourcing for audit trail and Kafka replay capabilities. critical-review correctly cautions that event sourcing is operationally complex — projection rebuild times, snapshot management, and debugging event-replay side effects are non-trivial without prior experience. The merged resolution retains the audit trail benefits (append-only log, observable saga state) while making the operationally complex parts conditional on team capability. performance's approach (standard relational table as primary) is the fallback if the team lacks experience."
+    },
+    {
+      "dimension": "Data Strategy",
+      "topic": "PgBouncer connection pooling",
+      "classification": "uncontested",
+      "resolution": "PgBouncer transaction-mode pooling is a mandatory prerequisite deployed before Order Service extraction (Phase 5). At peak pod count, PostgreSQL max_connections=200 is exceeded by 300 connections, causing cascading failures. pool_size=50 per service; monitor pg_stat_activity.count at 80% threshold.",
+      "rationale": "Only performance identified this risk with specific numbers. The calculation is unambiguous: 12 Quote + 10 Order + 8 Account pods × 10 connections = 300, which exceeds max_connections=200. This is not a performance optimization — it is a mandatory correctness requirement. Deploying PgBouncer during Phase 4 (Portfolio Service, Month 15–18) ensures it is fully validated before Phase 5 (Order Service, Month 18–24) creates the peak connection load."
+    },
+    {
+      "dimension": "Risk Management",
+      "topic": "Primary risk framing: security threats vs. coupling vs. performance bottlenecks vs. architectural justification",
+      "classification": "complementary",
+      "resolution": "All four risk framings are included in the merged risk register. The unified risk register (Section 4.1) covers: STRIDE threat model and security flags (from security), coupling anti-patterns and MRAT scorecard (from maintainability), performance bottleneck catalog with thresholds (from performance), and architectural/organizational failure modes with residual risk assessment (from critical-review).",
+      "rationale": "These four framings are genuinely complementary perspectives on the same system from different lenses. A risk register that only captures security threats (security) misses architectural failure modes. A risk register that only captures performance bottlenecks (performance) misses compliance risks. The merged plan uses critical-review's residual risk assessment format (unique among variants) as the structure, populated with risks from all four variants."
+    },
+    {
+      "dimension": "Risk Management",
+      "topic": "APAC 100ms latency SLA risk",
+      "classification": "complementary",
+      "resolution": "critical-review's classification as HIGH likelihood (physically infeasible given ~150ms US→APAC RTT) is adopted. Performance's three mitigation options are retained in priority order: (1) renegotiate SLA to 150ms (recommended), (2) AWS Global Accelerator, (3) edge Market Data Streaming deployment. Actual RTT must be measured in Phase 0 before committing to any option (ADR-008).",
+      "rationale": "performance provides the most quantitative analysis (85–120ms measured vs. 100ms budget, three options with cost/risk). critical-review's insight that the SLA may be physically infeasible is essential context that makes the performance analysis actionable. maintainability's threshold-based alert is retained as a monitoring mechanism. The merged resolution treats SLA renegotiation as the preferred option because it resolves the root cause rather than fighting physics with infrastructure."
+    },
+    {
+      "dimension": "Risk Management",
+      "topic": "Organizational/team capability as an explicit risk",
+      "classification": "uncontested",
+      "resolution": "Adopted from critical-review as Risk R12 (Platform Engineering Capacity). Platform management consumes 30–50% of engineering capacity in early phases. A dedicated platform engineer must be hired before Month 1 as a prerequisite, not absorbed into feature teams.",
+      "rationale": "Only critical-review identifies this as a first-class risk. security, maintainability, and performance do not address it. The risk is commonly underestimated: teams that plan for N feature engineers implicitly assume platform management is free. The requirement for a dedicated platform engineer hired before Month 1 is a concrete, verifiable action that mitigates this risk."
+    },
+    {
+      "dimension": "Risk Management",
+      "topic": "Whether the migration itself is the primary risk",
+      "classification": "uncontested",
+      "resolution": "critical-review's framing is adopted: the migration itself — specifically the Distributed Monolith anti-pattern (R1) — is the highest-likelihood risk. The decision checklist, PoC gate at Month 9, and formally evaluated alternatives exist precisely to address this. The other variants' assumption that decomposition is correct is replaced with conditional commitment subject to measurement.",
+      "rationale": "The 45% partial/full failure rate for microservices migrations cited by critical-review is the empirical backdrop. R1 (Distributed Monolith) has HIGH likelihood because teams routinely underestimate the discipline required to avoid it. The merged plan's safeguards (schema registry, ArchUnit, Pact, ADR discipline, no shared JAR, observable saga state, PoC gate) are specifically designed to avoid R1."
+    },
+    {
+      "dimension": "Deployment and Migration",
+      "topic": "Whether to commit to full decomposition or start with a proof-of-concept",
+      "classification": "trade-off",
+      "resolution": "Start with Quote Service as a formal PoC (Months 6–9), measure outcomes, then decide on full decomposition at Gate G2 (Month 9). Full decomposition is the default path; Selective Extraction is the formal fallback. The plan is not committed to all 30 months of full decomposition based on a whiteboard architecture.",
+      "rationale": "critical-review's 'prove the case with Quote Service extraction only' is the correct risk-management approach. security, maintainability, and performance all commit to full decomposition without measuring outcomes. The PoC gate adds 0 cost (Quote Service extraction is planned regardless) but provides a binding decision point. This resolves the disagreement by making full decomposition conditional rather than assumed, while preserving it as the default path."
+    },
+    {
+      "dimension": "Deployment and Migration",
+      "topic": "Rollback complexity after database cutover",
+      "classification": "complementary",
+      "resolution": "Three-tier rollback model: (1) Shadow mode: weight flip <1 min; (2) Post-cutover <24h: weight flip + reconciliation job, RTO <2 min (Quote/Account) or 5–10 min (Order, saga drain required); (3) Post-cutover 48h+: weight flip + full data reconciliation, potentially hours. Rollback procedure documented and dry-run tested before each phase's first traffic shift.",
+      "rationale": "critical-review's insight that rollback is not a simple weight flip after database writes have diverged is essential and missing from the other variants. performance's per-service RTOs are retained as quantitative targets. maintainability's reconciliation job approach is retained as the mechanism for the second tier. The three-tier model is additive: it preserves the fast-path rollback for early-stage cutover while making the harder cases explicit."
+    },
+    {
+      "dimension": "Deployment and Migration",
+      "topic": "Istio sidecar overhead acceptability",
+      "classification": "complementary",
+      "resolution": "Istio sidecar overhead is quantified (performance: +0.5–1ms P50, +2–5ms P99 per hop; 50–80Mi, 200–400mCPU at 10K req/s). For a trading platform with 4+ service call chains, cumulative P99 overhead is 8–20ms. This must be benchmarked against the 100ms latency budget in Phase 0. Cilium eBPF is identified as a lower-overhead alternative to be benchmarked in parallel (critical-review). Istio is not assumed to be acceptable without measurement.",
+      "rationale": "performance's quantification is included verbatim as the best available data. critical-review's concern about cumulative latency for trading platforms is legitimate and not addressed by security or maintainability. The merged plan requires a Phase 0 benchmark comparison of Istio vs. Cilium eBPF before committing to either, turning an assumption into a measured decision."
+    },
+    {
+      "dimension": "Deployment and Migration",
+      "topic": "Strangler facade complexity as a risk",
+      "classification": "uncontested",
+      "resolution": "Adopted from critical-review as Risk R14. Facade routing rules are limited to <200 lines generated from versioned configuration. Facade complexity is a CI metric. No business logic is permitted in the facade.",
+      "rationale": "Only critical-review explicitly identifies facade complexity as a risk. The merged plan adopts the <200 lines constraint as a concrete, enforceable limit. This is practical and verifiable in CI, making it an actionable mitigation rather than an aspirational warning."
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "topic": "Total timeline duration",
+      "classification": "trade-off",
+      "resolution": "30 months (critical-review). The plan must not be compressed below 24 months without explicitly accepting proportionally higher risk. security's 30 weeks and maintainability's 42 weeks are not credible timelines for a financial system migration of this complexity.",
+      "rationale": "The timeline disagreement is the starkest in the comparison tables: 30 weeks vs. 42 weeks vs. 18 months vs. 30 months. Order Service alone requires a minimum 4-week shadow period plus 6 weeks of TradeSLSBBean analysis plus chaos testing. Settlement Adapter requires 10 EOD dry-run cycles. The GDPR legal review is a dedicated 3-month gate. Adding up the minimum credible time for each component, 24 months is the floor, 30 months is the honest plan. security's 30-week timeline would require cutting every validation gate — guaranteeing the Distributed Monolith outcome."
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "topic": "GDPR legal review as an explicit sequencing gate",
+      "classification": "uncontested",
+      "resolution": "Adopted from critical-review as Non-Negotiable Gate G1: dedicated Month 3–6 phase; no EU data routing to any new service until written legal opinion is obtained and DPO sign-off is received. This is a blocking gate, not a parallel track.",
+      "rationale": "Only critical-review sequences the GDPR legal review as a blocking gate. security, maintainability, and performance treat GDPR compliance as a parallel technical track during Account Service extraction. This is incorrect: the legal opinion determines the technical mechanism (crypto-erasure vs. pseudonymisation vs. another approach). Implementing the technical mechanism before the legal framework is established risks building the wrong thing. Making it a blocking gate at Month 3–6 ensures the implementation is correct from the start."
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "topic": "Settlement Adapter placement in the sequence",
+      "classification": "trade-off",
+      "resolution": "Month 24–27 (critical-review's placement), after Order Service extraction is complete. This is the final service extraction before decommission.",
+      "rationale": "Settlement Adapter is a COBOL integration bridge that depends on Order Service providing the orders to settle. Extracting Settlement Adapter before Order Service (as security and maintainability suggest) creates a situation where Settlement Adapter must integrate with the monolith's Order Service first, then re-integrate with the extracted Order Service — doubling the integration work. Placing Settlement Adapter after Order Service eliminates this double integration and ensures the 10 dry-run cycles are performed against the final production data path."
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "topic": "Number of EOD dry-run cycles required for Settlement Adapter",
+      "classification": "uncontested",
+      "resolution": "Exactly 10 consecutive EOD dry-run cycles without reconciliation error (critical-review). This is Non-Negotiable Gate G4.",
+      "rationale": "Only critical-review specifies a concrete number (10) with the qualification 'consecutive' (not cumulative). A single successful dry run might be lucky; 10 consecutive cycles provides meaningful statistical confidence for a batch system that processes financial transactions. The 'consecutive' qualification ensures that a failure mid-sequence resets the count, preventing pass criteria from being met with a scattered set of successes."
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "topic": "Order Service phase duration",
+      "classification": "trade-off",
+      "resolution": "6 months (critical-review). This includes: 6 weeks of TradeSLSBBean manual analysis, saga orchestration implementation, minimum 4-week shadow period, chaos injection testing, and traffic ramp-up at 2 weeks per increment.",
+      "rationale": "security's 6-week Order Service phase and performance's 4-month phase are insufficient when the minimum components are enumerated: the god-service analysis alone requires 6 weeks, the shadow mode requires 4 weeks minimum, and chaos testing cannot be rushed for a financial write path. maintainability's 10-week phase does not account for the TradeSLSBBean analysis time or the saga chaos testing rigor required by Gate G3. The 6-month estimate from critical-review is the only one that accounts for all mandatory activities."
+    }
+  ],
+  "tradeoffs": [
+    {
+      "description": "Adopting saga orchestration (ADR-001) creates coupling within order-service between the saga coordinator and the participating services. This is accepted in exchange for observable, testable saga state (ORDER_SAGA_STATE table) and directly unit-testable state machine logic. The coupling is bounded within order-service and does not extend to Account or Portfolio Service.",
+      "dimensionsAffected": ["Service Decomposition", "Data Strategy", "Risk Management"]
+    },
+    {
+      "description": "Committing to full six-service decomposition maximises long-term scalability and bounded-context independence but increases operational complexity (R1, R12), requires a dedicated platform engineer, and mandates a 30-month timeline. This cost is explicitly accepted and is re-evaluated at Gate G2 rather than assumed correct from the outset.",
+      "dimensionsAffected": ["Service Decomposition", "Deployment and Migration", "Implementation Sequencing", "Risk Management"]
+    },
+    {
+      "description": "Per-user DEK crypto-erasure via HashiCorp Vault introduces a dependency on Vault availability for the account creation and erasure paths. Vault outage blocks new account creation and erasure processing. This is accepted because the alternative (storing PII in Kafka without encryption) is not compliant with GDPR, and because Vault is already required for certificate management in the mTLS mesh.",
+      "dimensionsAffected": ["Data Strategy", "Risk Management", "Deployment and Migration"]
+    },
+    {
+      "description": "Accepting eventual consistency for Order→Portfolio (Portfolio Service consumes order.completed events asynchronously) is a deliberate choice that introduces a financial correctness risk (R3): portfolio display can show stale data after order execution. This is not a UX inconvenience but a correctness issue. The mitigation (staleness warning in UI, settlement reconciliation) reduces but does not eliminate the risk. The alternative — synchronous consistency — would require a distributed transaction or saga with much higher latency.",
+      "dimensionsAffected": ["Service Decomposition", "Data Strategy", "Risk Management"]
+    },
+    {
+      "description": "Adopting Istio for mTLS, policy, and traffic management adds quantified overhead (+0.5–1ms P50, +2–5ms P99 per hop) that may threaten the 100ms APAC latency SLA. The mTLS and AuthorizationPolicy capabilities are required for security (deny-all baseline, SPIFFE identity). Phase 0 must benchmark Istio vs. Cilium eBPF to verify the latency budget is achievable before committing.",
+      "dimensionsAffected": ["Deployment and Migration", "Risk Management", "Implementation Sequencing"]
+    },
+    {
+      "description": "Preferring API-based migration over dual-write (Data Strategy) requires the monolith to be modified to call new service APIs — adding refactoring work not present in the dual-write approach. This increases short-term implementation effort (Implementation Sequencing) but eliminates the split-brain risk (R8) that dual-write creates for financial data.",
+      "dimensionsAffected": ["Data Strategy", "Implementation Sequencing", "Risk Management"]
+    },
+    {
+      "description": "JWT local validation (each service validates JWTs independently using Account Service's public key) eliminates the Account Service synchronous chokepoint (R2) but introduces a revocation lag of up to 60s (the revocation cache TTL). A revoked token can still be used for up to 60 seconds after revocation. This is the accepted trade-off between availability and real-time revocation.",
+      "dimensionsAffected": ["Service Decomposition", "Risk Management"]
+    },
+    {
+      "description": "The 30-month timeline (Implementation Sequencing) requires sustained organizational commitment and platform engineering investment across multiple planning cycles. Budget pressure is the most likely cause of timeline compression, which critical-review identifies as the direct cause of the Distributed Monolith outcome. This cross-dimension trade-off links the timeline decision to the primary failure mode risk (R1).",
+      "dimensionsAffected": ["Implementation Sequencing", "Risk Management"]
+    },
+    {
+      "description": "The PoC gate at Month 9 (Gate G2) introduces a formal off-ramp to Selective Extraction. Choosing Selective Extraction at Gate G2 eliminates saga complexity, Order→Portfolio eventual consistency risk, and 12+ months of work, but sacrifices independent scalability for the core trading path (Account/Portfolio/Order remain coupled). This is a positive trade-off if PoC outcomes show the full decomposition complexity cost exceeds its benefits.",
+      "dimensionsAffected": ["Service Decomposition", "Deployment and Migration", "Implementation Sequencing", "Risk Management"]
+    }
+  ],
+  "retainedInsights": [
+    {
+      "insight": "Per-service security scope: Account Service issues JWTs used mesh-wide; all other services receive only opaque user IDs, never PII fields. Market Simulation must be explicitly DENY-listed from production Order Service via Istio AuthorizationPolicy (SF-10) from Phase 0.",
+      "source": "security"
+    },
+    {
+      "insight": "Per-user DEK (Data Encryption Key) issued by HashiCorp Vault at account creation. All PII fields in Kafka event payloads encrypted with user's DEK. DEK revocation constitutes GDPR-compliant crypto-erasure without requiring physical deletion from the immutable Kafka log.",
+      "source": "security"
+    },
+    {
+      "insight": "Deny-all mesh-wide baseline AuthorizationPolicy (empty spec = deny all) deployed from Phase 0, with explicit ALLOW policies added per service pair. Unannotated traffic paths fail closed.",
+      "source": "security"
+    },
+    {
+      "insight": "SF-11: audit.events Kafka topic as an attack surface. Strict Write ACLs per SPIFFE identity, cleanup.policy=delete (not compact), and sequence-gap monitoring by Audit Sink Service are mandatory.",
+      "source": "security"
+    },
+    {
+      "insight": "ADR-001 formalizes the saga orchestration choice with an explicit alternatives-considered section (choreography rejected, XA rejected), making the coupling trade-off a documented architectural decision rather than an implicit assumption.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "ADR-003: Schema Registry mandatory for all Kafka events. No unstructured JSON. Schema registry enforces compatibility rules at publish time, preventing invisible contract drift.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Shared library creep (daytrader-common JAR) is a modularity trap: changes force recompilation of all dependent services. Only event schema definitions should be shared, via schema registry stubs — not a JAR.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "MRAT scorecard comparing current monolith, microservices done right, and microservices done wrong explicitly quantifies the failure cost of each anti-pattern. The 'done wrong' column is as useful as the target-state column.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "CDC lag as a cutover gate: cutover is blocked if Debezium lag exceeds 60 seconds, preventing the new service from going live with a stale database snapshot.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Decommission treated as a full separate phase (4 weeks) with explicit 90-day zero-traffic requirement before Liberty instance teardown, rather than the last step of the final extraction phase.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Frontend (JSP/Servlet) decomposition is a structural omission: daytrader-ee7-web JSPs call EJBs via JNDI lookup; extracting backend without migrating frontend creates a harder-to-maintain hybrid architecture.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Consumer-driven contract testing (Pact) as a per-phase gate before any service deployment. Primary protection against producer-breaking-consumer schema drift.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Detailed cluster sizing table with normal/peak pod counts and vCPU/memory per service, plus Istio sidecar overhead quantified (50–80 Mi, 200–400 mCPU at 10K req/s per pod). At 37 pods peak: ~11 vCPU and ~2.96 Gi additional cluster-wide.",
+      "source": "performance"
+    },
+    {
+      "insight": "PgBouncer connection pooler is a mandatory prerequisite before Phase 3 (Order Service extraction). At peak: 12 Quote + 10 Order + 8 Account pods × 10 connections = 300, exceeding PG max_connections=200.",
+      "source": "performance"
+    },
+    {
+      "insight": "CQRS for Quote Service: separate write model (Kafka→PG) and read model (Redis write-through cache TTL=5s + PG replica). Cache ownership exclusively by quote-service.",
+      "source": "performance"
+    },
+    {
+      "insight": "Formal benchmark cadence with five distinct checkpoints: baseline capture, shadow mode validation, pre-cutover load test, post-cutover smoke, monthly full peak simulation.",
+      "source": "performance"
+    },
+    {
+      "insight": "'Missing Benchmarks' section: 6 explicitly identified benchmark gaps that must be closed before production — PgBouncer saturation, Redis primary failover, Kafka broker re-election, Istio pilot restart, Settlement SFTP unavailability, WebSocket reconnection storm.",
+      "source": "performance"
+    },
+    {
+      "insight": "Pre-scale CronJob: Kubernetes CronJob scales Account pods to 8 at T-5 minutes before market open, preventing BCrypt queue overflow during login burst. Proactive capacity management built into the deployment sequence.",
+      "source": "performance"
+    },
+    {
+      "insight": "APAC latency budget analysis: P50 total 100–112ms exceeds 100ms budget. Three mitigation options with cost/risk analysis: renegotiate SLA (preferred), AWS Global Accelerator, edge Market Sim deployment.",
+      "source": "performance"
+    },
+    {
+      "insight": "HPA includes custom Kafka consumer lag metric (scale when lag >1,000 msgs) alongside CPU, enabling proactive scale-out before latency degrades.",
+      "source": "performance"
+    },
+    {
+      "insight": "Rollback RTOs specified per phase: Quote/Account <2 min, Order 5–10 min (must drain active sagas first). Rollback is not uniformly fast.",
+      "source": "performance"
+    },
+    {
+      "insight": "Decision checklist of 8 questions that must have documented answers before a single line of migration code is written. Undocumented assumptions are pre-conditions, not post-hoc risks.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Selective Extraction as a formal fallback: extract only Quote Service + Market Data Streaming + Settlement Adapter; keep Account/Portfolio/Order as a modular monolith. Eliminates saga complexity and cross-service transaction debugging.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Rollback is not free: if a new service has been writing to its own database for 48 hours, rollback requires data reconciliation, not just a routing weight flip. This is a qualitatively harder problem.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Three non-negotiable gates with explicit pass criteria: GDPR legal opinion obtained (not just started), Order Saga chaos testing completed (not just designed), 10 consecutive EOD dry-run cycles passed (not just one). Budget pressure cannot override these gates.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "30-month timeline with explicit reasoning: a 12-month timeline will produce a distributed monolith. Must not be compressed below 24 months without accepting proportionally higher risk.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "GDPR Art. 17 and MiFID II Art. 25 directly conflict for EU trading data. Legal opinion must be obtained before any EU data architecture implementation — not after. This is a blocking gate, not a parallel track.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "R12 (Platform Engineering Capacity): platform management consumes 30–50% of engineering capacity early. A dedicated platform engineer must be hired before Month 1.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Istio pilot restart causes ~15–30s of stale xDS data. Trading platform routing stability during control plane restarts must be benchmarked. Cilium eBPF is a lower-overhead alternative.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Strangler facade complexity: after 12 months, facades routinely grow to thousands of lines nobody fully understands. Limit facade routing rules to <200 lines generated from configuration.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Order Service requires minimum 4-week shadow mode before any live traffic — financial write paths require extended validation, not just a 2-week shadow period.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Risk register includes residual risk assessment after mitigation — the only variant to do so. This makes the risk register actionable by distinguishing managed risks from unmanaged ones.",
+      "source": "critical-review"
+    }
+  ],
+  "excludedInsights": []
+}

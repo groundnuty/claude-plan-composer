@@ -1,0 +1,218 @@
+{
+  "scores": [
+    {
+      "dimension": "Service Decomposition",
+      "pass": true,
+      "critique": "Eight microservices with explicit responsibility statements, extracted-from mappings, API endpoints, and service dependency graph. Most granular decomposition (includes separate Notification Service); highly actionable. | Six microservices with clear APIs, event contracts, and service interaction matrix. Less granular than Variant-1 (omits separate Notification service) but sufficient for implementation; includes open questions identifying remaining decisions. | Six primary services using bounded context model with explicit responsibilities and event contracts. Clear API specifications. Benchmark/Admin service mentioned but less detailed; decomposition actionable and well-reasoned. | Seven microservices with bounded context definitions, API contracts, and service interaction matrix showing sync vs. async communication patterns. Clear and comprehensive; interaction matrix provides clarity on cross-service dependencies."
+    },
+    {
+      "dimension": "Data Strategy",
+      "pass": true,
+      "critique": "Dual-write phases (shadow → cutover → cleanup), saga choreography, outbox pattern, event sourcing for orders, and read-your-writes via sticky sessions. Comprehensive with clear transition mechanics. | Database-per-service with explicit dual-write/Strangler phases (extract, cutover, cleanup), saga choreography, outbox pattern, event bus topic conventions, and eventual consistency via idempotency keys. Comprehensive. | Database-per-service with per-region deployment (EU-West for EU users) integrated into data residency strategy. Dual-write via shadow tables and CDC detailed. Saga and outbox pattern explained. CQRS for Portfolio. Strongest regional/GDPR integration in data layer. | Database-per-service with specific technology choices (TimescaleDB, Redis for cache). Outbox + Debezium CDC detailed. CQRS explicitly used for Portfolio (write: quantity, read: materialized valuation). Dual-write migration with change-data-capture. Strongest on CQRS pattern application."
+    },
+    {
+      "dimension": "Risk Management",
+      "pass": true,
+      "critique": "Eleven-item risk register with likelihood, impact, and specific mitigations. Testing strategy spans unit through GDPR and settlement. Rollback procedures and runbook references provided. | Twelve-item risk register with likelihood, impact, and mitigation. Testing strategy detailed. Rollback strategy and operational readiness sections included; runbooks referenced. | Ten-item risk register with probability, impact, and specific mitigations. Testing strategy spans unit through GDPR. Multiple rollback mechanisms (traffic, data, service) explicitly defined with clear decision criteria. | Ten-item risk register with specific technical mitigations (crypto-shredding, file validation, network policies). SRE capacity requirements and team structure mentioned. Rollback decision matrix provided; less granular count but technically specific."
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "pass": true,
+      "critique": "Strangler Fig clearly explained with Istio VirtualService examples, dual-write mechanics detailed, data consistency strategies (sticky sessions, event sourcing) specified, and rollback procedures documented. | Strangler Fig with Istio weighted routing and header-based canary examples. Database migration phases (shadow, cutover, cleanup) clearly outlined. Dual-write consistency and rollback procedures explained. | Strangler Fig with shadow mode testing before canary. Sticky sessions for consistency during transition. Change-data-capture database migration. Multiple rollback paths clearly specified; migration mechanics well-articulated. | Strangler Fig with pre-migration baseline capture. Six waves with explicit canary percentages (5%→25%→50%→100%) and observation periods. Debezium change-data-capture for migration. Clear traffic shift strategy with detailed rollback decision matrix."
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "pass": true,
+      "critique": "Five sequential phases with explicit exit criteria including SLO targets. Timeline 18–24 months; logical ordering (Quote→Account+GDPR→Order+Portfolio→Settlement→Decommission) with measurable gates per phase. | Five phases with some overlap (e.g., Settlement Adapter during Account weeks 18–26). Phase tasks clear but timeline complexity higher; open questions section reveals gaps in architectural decisions requiring resolution. | Six phases (Foundation, Quote, Account+GDPR, Portfolio, Order+Settlement, Decommission) with clear exit criteria. Timeline 18–24 months; logical ordering with complex dependencies well-managed; each phase lists tasks and validation checkpoints. | Six waves (Week 1–30) with explicit tasks, exit criteria, team assignments, Definition of Done checklist, and milestone targets. Most detailed timeline (week-by-week) across all variants; minor inconsistency between 30-week stated schedule and 18–24 month summary estimate."
+    }
+  ],
+  "summary": "All four plans converge on core strategy: Strangler Fig pattern, Kafka event backbone, database-per-service architecture, 5–6 sequential phases, and 18–24 month timeline. Service decomposition is highly similar (6–8 services with Quote extracted first, Order last). Variant-1 is most granular (8 services); Variant-4 is most detailed on sequencing (week-by-week tasks, team assignments, Definition of Done). Variant-3 best integrates per-region GDPR considerations into data strategy. Variant-4 emphasizes CQRS patterns most explicitly. All five evaluation dimensions are substantively addressed in all plans, but shared gaps exist: lack of operational runbooks for critical incidents, no SLI/SLO capture methodology, no feature flag platform strategy, absent schema evolution guidance, no multi-region failover procedures, missing cost/capacity analysis, and no training/knowledge transfer plan. These gaps reflect strong architectural soundness but lighter operational and financial rigor in planning.",
+  "planScores": [
+    {
+      "variantName": "variant-1",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Eight microservices with explicit responsibility statements, extracted-from mappings, API endpoints, and service dependency graph. Most granular decomposition (includes separate Notification Service); highly actionable."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Dual-write phases (shadow → cutover → cleanup), saga choreography, outbox pattern, event sourcing for orders, and read-your-writes via sticky sessions. Comprehensive with clear transition mechanics."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Eleven-item risk register with likelihood, impact, and specific mitigations. Testing strategy spans unit through GDPR and settlement. Rollback procedures and runbook references provided."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Strangler Fig clearly explained with Istio VirtualService examples, dual-write mechanics detailed, data consistency strategies (sticky sessions, event sourcing) specified, and rollback procedures documented."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "Five sequential phases with explicit exit criteria including SLO targets. Timeline 18–24 months; logical ordering (Quote→Account+GDPR→Order+Portfolio→Settlement→Decommission) with measurable gates per phase."
+        }
+      ]
+    },
+    {
+      "variantName": "variant-2",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Six microservices with clear APIs, event contracts, and service interaction matrix. Less granular than Variant-1 (omits separate Notification service) but sufficient for implementation; includes open questions identifying remaining decisions."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Database-per-service with explicit dual-write/Strangler phases (extract, cutover, cleanup), saga choreography, outbox pattern, event bus topic conventions, and eventual consistency via idempotency keys. Comprehensive."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Twelve-item risk register with likelihood, impact, and mitigation. Testing strategy detailed. Rollback strategy and operational readiness sections included; runbooks referenced."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Strangler Fig with Istio weighted routing and header-based canary examples. Database migration phases (shadow, cutover, cleanup) clearly outlined. Dual-write consistency and rollback procedures explained."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "Five phases with some overlap (e.g., Settlement Adapter during Account weeks 18–26). Phase tasks clear but timeline complexity higher; open questions section reveals gaps in architectural decisions requiring resolution."
+        }
+      ]
+    },
+    {
+      "variantName": "variant-3",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Six primary services using bounded context model with explicit responsibilities and event contracts. Clear API specifications. Benchmark/Admin service mentioned but less detailed; decomposition actionable and well-reasoned."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Database-per-service with per-region deployment (EU-West for EU users) integrated into data residency strategy. Dual-write via shadow tables and CDC detailed. Saga and outbox pattern explained. CQRS for Portfolio. Strongest regional/GDPR integration in data layer."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Ten-item risk register with probability, impact, and specific mitigations. Testing strategy spans unit through GDPR. Multiple rollback mechanisms (traffic, data, service) explicitly defined with clear decision criteria."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Strangler Fig with shadow mode testing before canary. Sticky sessions for consistency during transition. Change-data-capture database migration. Multiple rollback paths clearly specified; migration mechanics well-articulated."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "Six phases (Foundation, Quote, Account+GDPR, Portfolio, Order+Settlement, Decommission) with clear exit criteria. Timeline 18–24 months; logical ordering with complex dependencies well-managed; each phase lists tasks and validation checkpoints."
+        }
+      ]
+    },
+    {
+      "variantName": "variant-4",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Seven microservices with bounded context definitions, API contracts, and service interaction matrix showing sync vs. async communication patterns. Clear and comprehensive; interaction matrix provides clarity on cross-service dependencies."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Database-per-service with specific technology choices (TimescaleDB, Redis for cache). Outbox + Debezium CDC detailed. CQRS explicitly used for Portfolio (write: quantity, read: materialized valuation). Dual-write migration with change-data-capture. Strongest on CQRS pattern application."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Ten-item risk register with specific technical mitigations (crypto-shredding, file validation, network policies). SRE capacity requirements and team structure mentioned. Rollback decision matrix provided; less granular count but technically specific."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Strangler Fig with pre-migration baseline capture. Six waves with explicit canary percentages (5%→25%→50%→100%) and observation periods. Debezium change-data-capture for migration. Clear traffic shift strategy with detailed rollback decision matrix."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "Six waves (Week 1–30) with explicit tasks, exit criteria, team assignments, Definition of Done checklist, and milestone targets. Most detailed timeline (week-by-week) across all variants; minor inconsistency between 30-week stated schedule and 18–24 month summary estimate."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Deployment and Migration Approach",
+      "description": "No plan provides detailed operational runbooks or incident response procedures for critical failure scenarios (e.g., order saga stuck mid-transaction, COBOL settlement file parsing error, Redis cache corruption). All mention runbooks are needed but none include templates or actual troubleshooting content."
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "description": "No plan provides methodology for capturing baseline SLIs from monolith or defines comprehensive SLO framework (error budget calculation, alerting thresholds, escalation policies, post-incident review cadence). All cite SLO targets (e.g., P99 latency) but lack systematic definition and enforcement approach."
+    },
+    {
+      "dimension": "Service Decomposition",
+      "description": "No plan specifies feature flag platform choice (LaunchDarkly, Unleash, etc.), flag lifecycle management (creation, rollout, deprecation), or audit requirements. All plans mention toggling between monolith and microservice paths but lack implementation guidance."
+    },
+    {
+      "dimension": "Data Strategy",
+      "description": "No plan addresses schema evolution and backward compatibility during dual-write coexistence phase. Contract testing is mentioned but schema versioning strategy, compatibility rules, and breaking change protocols are absent."
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "description": "No plan details multi-region failover and disaster recovery, particularly for GDPR-regulated EU data. Question remains: how is data residency maintained if EU-West cluster fails? What is the RTO/RPO per region?"
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "description": "No plan includes infrastructure cost estimation, storage sizing (IOPS, object store, network bandwidth), or capacity planning. All plan 18–24 month migration but lack TCO analysis or resource consumption forecasts."
+    },
+    {
+      "dimension": "Risk Management",
+      "description": "No plan addresses developer onboarding, on-call team runbook training, or knowledge base maintenance during migration. Training and knowledge transfer strategy is largely absent despite 18–24 month initiative scale and team changes."
+    }
+  ],
+  "convergence": 0.7,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "variant-1",
+        "b": "variant-2",
+        "similarity": 0.14285714285714285
+      },
+      {
+        "a": "variant-1",
+        "b": "variant-3",
+        "similarity": 0.10714285714285714
+      },
+      {
+        "a": "variant-1",
+        "b": "variant-4",
+        "similarity": 0.10344827586206896
+      },
+      {
+        "a": "variant-2",
+        "b": "variant-3",
+        "similarity": 0.16
+      },
+      {
+        "a": "variant-2",
+        "b": "variant-4",
+        "similarity": 0.1111111111111111
+      },
+      {
+        "a": "variant-3",
+        "b": "variant-4",
+        "similarity": 0.20833333333333334
+      }
+    ],
+    "mean": 0.1388154533844189
+  }
+}

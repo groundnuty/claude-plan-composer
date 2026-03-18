@@ -1,0 +1,222 @@
+{
+  "scores": [
+    {
+      "dimension": "Service Decomposition",
+      "pass": true,
+      "critique": "Identifies 7 services with clear responsibilities and threat modeling per service; includes attack surface inventory and security boundaries. Lacks evaluation of alternative decompositions or critique of boundary choices. | Strong DDD-based decomposition with explicit guiding principles (API-first contracts, ACL, event-driven). Detailed Saga state machine and saga ownership model; critiques Portfolio as CQRS but does not resolve the tension. | 6 services with explicit traffic characterization and communication matrix. Services prioritized by scaling value (Quote 40%, Order 38% of traffic). Lacks critique of whether the decomposition actually solves the stated scaling bottlenecks. | Interrogates service boundaries (Portfolio as CQRS, Quote extraction timing, over-granularity risk) and uncovers hidden coupling (KeySequenceDirect ownership). Proposes alternatives and raises organizational questions. Most intellectually rigorous but less actionable without consensus."
+    },
+    {
+      "dimension": "Data Strategy",
+      "pass": true,
+      "critique": "Three-phase dual-write migration with regional GDPR enforcement and encryption at rest. Addresses data residency and erasure comprehensively; lacks detail on backward-compatibility handling during schema evolution. | Comprehensive coverage of database-per-service, event-sourcing (Outbox pattern), CQRS read model for Portfolio, and GDPR erasure saga. Includes Avro schema registry and backward-compatibility enforcement. | Database-per-service with CDC-driven migration, eventual consistency SLAs per boundary, Outbox pattern for Order events, CQRS for Portfolio. Includes GDPR pseudonymization for financial retention conflict; lacks schema versioning strategy. | Identifies critical tensions: GDPR erasure vs. financial retention (5–7 year MiFID II), crypto-shredding necessity for backups, temporal anomalies in financial transactions under eventual consistency. Flags these as business risks, not just technical ones."
+    },
+    {
+      "dimension": "Risk Management",
+      "pass": true,
+      "critique": "Risk Register with 10 risks, security-focused (mTLS misconfiguration, Kafka injection, COBOL tampering); detailed FLAGS for specific vulnerabilities. Misses organizational/discovery risks and realistic timeline pressure. | Focuses on testability and consistency risks (dual-write divergence, contract test gaps, saga failures). Includes chaos engineering plan. Misses organizational and external (COBOL discovery) risks. | Comprehensive risk register (10 items), capacity planning (HPA/KEDA configs), identified bottlenecks (connection pool exhaustion, WebSocket fanout at scale, Argon2 login CPU). Missing organizational and discovery risks. | Risk register includes 12 items with organizational risks (R10 Conway's Law). Identifies failure modes (distributed monolith, Saga inconsistency, COBOL reverse engineering, financial reconciliation) with high realism. Most comprehensive risk analysis of all plans."
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "pass": true,
+      "critique": "Clear strangler fig with Istio VirtualService weighted routing and feature flags; mTLS and circuit breakers defined. Lacks concrete operational runbooks and post-cutover rollback procedures. | Strangler fig with shadow mode comparison, dual-write validation, and compatibility shim in monolith. Zero-downtime deployment via rolling updates. Lacks concrete shadow comparator implementation details. | Strangler fig with performance gates (p99 latency SLOs per phase, throughput benchmarks). Includes resource requests/limits and HPA tuning. Lacks explicit rollback triggers or operational incident response procedures. | Critically evaluates strangler fig limitations (shadow comparator complexity, write-path cutover unsafety, Istio operational expense). Identifies gaps in health checks and circuit breaker sufficiency. Proposes realistic gates with organizational preconditions."
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "pass": true,
+      "critique": "6 phases spanning 40 weeks with explicit gates per phase and dependencies. Timeline and gates are realistic but lack team/organizational prerequisites. | 5 phases over 6–9 months, dependency-driven extraction order (Market Sim first, Orders last). Rationale is clear; lacks real-world organizational onboarding and team structure setup time. | 4 phases over 36 weeks (weeks 1–36) with latency/throughput gates. Benchmarking gaps identified (B1–B8) and treated as first-class deliverables. Timeline is specific but optimistic; lacks organizational change management. | Proposes 24-month timeline vs. optimistic 6-36 weeks in other plans. Includes hard gates (GDPR compliance at Gate 0, financial reconciliation at Gate 4) and an MVP alternative (stop after Quote + Account + Adapter). Most realistic but requires organizational alignment."
+    }
+  ],
+  "summary": "The four plans converge strongly on the core architecture: 6–7 services (Account, Quote, Order, Portfolio, Market Simulation, Settlement Adapter) using database-per-service, strangler fig migration, Kafka event bus, Istio service mesh, and GDPR regional enforcement. Differences emerge in risk perspective (security vs. performance vs. maintainability), timeline realism (6–9 months vs. 24 months), and treatment of organizational/discovery risks. The **critical-review plan** is the most intellectually honest, flagging temporal-consistency challenges in financial transactions, GDPR-regulatory conflicts, COBOL reverse-engineering as a major discovery effort, and proposing a realistic 24-month timeline with an MVP fallback. The **performance plan** excels at latency budgeting and capacity planning with explicit HPA/KEDA configurations. The **maintainability plan** provides the clearest design patterns (CQRS, Outbox, Saga state machine). The **security plan** addresses confidentiality/integrity threats but underestimates timeline. All plans share critical gaps: no concrete test automation strategy, no team organization model matching services, no operational runbooks for failure scenarios, and no COBOL discovery schedule. The high convergence on technical architecture (0.72) combined with these shared operational gaps suggests the plans are architecturally sound but organizationally and procedurally incomplete.",
+  "planScores": [
+    {
+      "variantName": "security",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Identifies 7 services with clear responsibilities and threat modeling per service; includes attack surface inventory and security boundaries. Lacks evaluation of alternative decompositions or critique of boundary choices."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Three-phase dual-write migration with regional GDPR enforcement and encryption at rest. Addresses data residency and erasure comprehensively; lacks detail on backward-compatibility handling during schema evolution."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Risk Register with 10 risks, security-focused (mTLS misconfiguration, Kafka injection, COBOL tampering); detailed FLAGS for specific vulnerabilities. Misses organizational/discovery risks and realistic timeline pressure."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Clear strangler fig with Istio VirtualService weighted routing and feature flags; mTLS and circuit breakers defined. Lacks concrete operational runbooks and post-cutover rollback procedures."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "6 phases spanning 40 weeks with explicit gates per phase and dependencies. Timeline and gates are realistic but lack team/organizational prerequisites."
+        }
+      ]
+    },
+    {
+      "variantName": "maintainability",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Strong DDD-based decomposition with explicit guiding principles (API-first contracts, ACL, event-driven). Detailed Saga state machine and saga ownership model; critiques Portfolio as CQRS but does not resolve the tension."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Comprehensive coverage of database-per-service, event-sourcing (Outbox pattern), CQRS read model for Portfolio, and GDPR erasure saga. Includes Avro schema registry and backward-compatibility enforcement."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Focuses on testability and consistency risks (dual-write divergence, contract test gaps, saga failures). Includes chaos engineering plan. Misses organizational and external (COBOL discovery) risks."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Strangler fig with shadow mode comparison, dual-write validation, and compatibility shim in monolith. Zero-downtime deployment via rolling updates. Lacks concrete shadow comparator implementation details."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "5 phases over 6–9 months, dependency-driven extraction order (Market Sim first, Orders last). Rationale is clear; lacks real-world organizational onboarding and team structure setup time."
+        }
+      ]
+    },
+    {
+      "variantName": "performance",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "6 services with explicit traffic characterization and communication matrix. Services prioritized by scaling value (Quote 40%, Order 38% of traffic). Lacks critique of whether the decomposition actually solves the stated scaling bottlenecks."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Database-per-service with CDC-driven migration, eventual consistency SLAs per boundary, Outbox pattern for Order events, CQRS for Portfolio. Includes GDPR pseudonymization for financial retention conflict; lacks schema versioning strategy."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Comprehensive risk register (10 items), capacity planning (HPA/KEDA configs), identified bottlenecks (connection pool exhaustion, WebSocket fanout at scale, Argon2 login CPU). Missing organizational and discovery risks."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Strangler fig with performance gates (p99 latency SLOs per phase, throughput benchmarks). Includes resource requests/limits and HPA tuning. Lacks explicit rollback triggers or operational incident response procedures."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "4 phases over 36 weeks (weeks 1–36) with latency/throughput gates. Benchmarking gaps identified (B1–B8) and treated as first-class deliverables. Timeline is specific but optimistic; lacks organizational change management."
+        }
+      ]
+    },
+    {
+      "variantName": "critical-review",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Interrogates service boundaries (Portfolio as CQRS, Quote extraction timing, over-granularity risk) and uncovers hidden coupling (KeySequenceDirect ownership). Proposes alternatives and raises organizational questions. Most intellectually rigorous but less actionable without consensus."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Identifies critical tensions: GDPR erasure vs. financial retention (5–7 year MiFID II), crypto-shredding necessity for backups, temporal anomalies in financial transactions under eventual consistency. Flags these as business risks, not just technical ones."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Risk register includes 12 items with organizational risks (R10 Conway's Law). Identifies failure modes (distributed monolith, Saga inconsistency, COBOL reverse engineering, financial reconciliation) with high realism. Most comprehensive risk analysis of all plans."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Critically evaluates strangler fig limitations (shadow comparator complexity, write-path cutover unsafety, Istio operational expense). Identifies gaps in health checks and circuit breaker sufficiency. Proposes realistic gates with organizational preconditions."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "Proposes 24-month timeline vs. optimistic 6-36 weeks in other plans. Includes hard gates (GDPR compliance at Gate 0, financial reconciliation at Gate 4) and an MVP alternative (stop after Quote + Account + Adapter). Most realistic but requires organizational alignment."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Testing Strategy",
+      "description": "None of the plans comprehensively define contract testing framework (Pact), integration test automation, or CI/CD gate strategy. Test pyramid, coverage thresholds, and regression detection are mentioned but not detailed."
+    },
+    {
+      "dimension": "Service Decomposition",
+      "description": "No plan addresses team organization to match service boundaries (Conway's Law). Service ownership model, team autonomy, and inter-team communication patterns are critical but absent."
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "description": "Concrete operational runbooks for failure scenarios are missing from all plans. What happens if Order Service crashes at settlement cutover? If COBOL system rejects files? If GDPR erasure saga hangs? No decision trees provided."
+    },
+    {
+      "dimension": "Data Strategy",
+      "description": "Schema versioning and backward-compatibility during dual-write period are underspecified. If monolith and microservice add different fields to the same entity, reconciliation strategy is unclear."
+    },
+    {
+      "dimension": "Risk Management",
+      "description": "COBOL copybook reverse engineering is flagged as high-risk only in critical-review plan. This is a common multi-month discovery effort that other plans optimize away without evidence."
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "description": "Multi-region failover behavior (RTO/RPO per region, quota management, EU user handling if EU-West fails) is not addressed. Three-region architecture assumed without operational procedures."
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "description": "Post-cutover success criteria are not defined. SLO violations observed after cutover — at what threshold do you declare failure and roll back? No specific metrics or time windows provided."
+    },
+    {
+      "dimension": "Observability",
+      "description": "OpenTelemetry instrumentation is mentioned in all plans but concrete SDK configuration, trace sampling strategy, and mandatory metadata fields are not specified. Implementation guidance is absent."
+    }
+  ],
+  "convergence": 0.72,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "security",
+        "b": "maintainability",
+        "similarity": 0.08
+      },
+      {
+        "a": "security",
+        "b": "performance",
+        "similarity": 0.09375
+      },
+      {
+        "a": "security",
+        "b": "critical-review",
+        "similarity": 0.07692307692307693
+      },
+      {
+        "a": "maintainability",
+        "b": "performance",
+        "similarity": 0.13333333333333333
+      },
+      {
+        "a": "maintainability",
+        "b": "critical-review",
+        "similarity": 0.125
+      },
+      {
+        "a": "performance",
+        "b": "critical-review",
+        "similarity": 0.09375
+      }
+    ],
+    "mean": 0.10045940170940171
+  }
+}

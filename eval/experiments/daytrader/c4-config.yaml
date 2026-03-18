@@ -1,0 +1,13 @@
+# C4: ISO lenses + two-stage merge (no typed resolution)
+model: sonnet
+max_turns: 80
+timeout_ms: 600000
+prompt: eval/experiments/daytrader/prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+# Same 4 ISO lenses
+variants:
+  - name: security
+  - name: maintainability
+  - name: performance
+  - name: critical-review

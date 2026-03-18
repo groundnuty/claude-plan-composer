@@ -1,0 +1,17 @@
+# C1: Repetition diversity — same prompt repeated 4x, single-stage merge
+model: sonnet
+max_turns: 80
+timeout_ms: 600000
+prompt: eval/experiments/daytrader/prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+# 4 variants with NO lens guidance — tests repetition diversity
+variants:
+  - name: variant-1
+    guidance: ""
+  - name: variant-2
+    guidance: ""
+  - name: variant-3
+    guidance: ""
+  - name: variant-4
+    guidance: ""
