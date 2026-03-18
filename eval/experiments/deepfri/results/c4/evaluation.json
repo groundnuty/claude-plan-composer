@@ -1,0 +1,215 @@
+{
+  "scores": [
+    {
+      "dimension": "Architecture and Scalability",
+      "pass": true,
+      "critique": "Proposes comprehensive tiered structure acquisition (Tier 0-4: PDB→AlphaFold→ESMFold→CNN), batching with length bucketing, checkpointing, and parallel preprocessing. Performance targets clearly stated (laptop 17h, workstation 1.7h, HPC 20min) with contact map storage analysis (3-20GB for 200K proteins). | Exceptional modular architecture with explicit module layout (structure/, model/, features/, interpretability/, output/ directories), Protocol interfaces, and dataclass contracts. Performance targets (7-9 hours laptop, 55-75 min workstation) backed by detailed memory/disk/throughput analysis per component. | Tiered structure acquisition with explicit priority hierarchy (AlphaFold DB lookup ≥90% identity → ESMFold Atlas 30% identity → targeted ESMFold 25% → CNN fallback) with TM-score filtering. FoldComp compression for space-efficient storage; streaming pipeline with checkpoint resume. Performance targets per hardware tier (laptop 6-8 prot/min, HPC 170+ prot/min). | Identifies core bottlenecks in original code (sequential per-protein inference, O(N²) distance computation, in-memory accumulation). Proposes extending mDeepFRI rather than rebuilding, with priority hierarchy for structure acquisition and explicit discussion of contact map transfer failure modes at 30-50% identity thresholds."
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "pass": true,
+      "critique": "Addresses ONNX conversion, TensorRT, mixed precision, length-bucketed batching with hardware-specific batch sizing, and sparse CSR contact map storage achieving 10-50× compression. Provides both GPU and CPU optimization paths with realistic throughput estimates. | Most comprehensive ML optimization: ONNX conversion methodology, length-bucketed batching, INT8 quantization validation plan, lazy GradCAM, async I/O with prefetching, and detailed per-stage (structure search, inference, post-processing) performance breakdown for laptop, workstation, and HPC. | ONNX conversion, INT8 quantization with validation on test set, length-bucketed batching with inverse-square batch-size scaling, ESM-2 embeddings for enhanced sequence encoding, GPU FP16 inference, TensorRT compilation option. Detailed bottleneck analysis and hardware-specific optimization paths. | Pragmatic ML optimization addressing variable-length batching constraints via padding. Critically analyzes GradCAM via 2024 adversarial study (arXiv:2512.00642) showing it highlights family-conserved positions, not causal residues. GPU vs. CPU tradeoffs with realistic performance estimates and bottleneck identification."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "pass": true,
+      "critique": "Includes auto-detecting CLI, model auto-download with checksums, Conda/Docker/Nextflow distribution, and TSV output with tier and confidence columns. Good UX design but lacks explicit target-user personas and configuration file examples. | Click-based CLI explicitly modeled on EggNOG-mapper precedent with clear subcommands (setup, annotate, status), hardware auto-detection messaging, configuration YAML examples, and EggNOG-compatible output format design targeting experienced bioinformaticians. | Typer-based CLI with hardware auto-detection and clear subcommands (setup, annotate, viz, validate). Output includes confidence scores, evidence summary columns, and structure_source provenance to support biologist decision-making. Clear distinction between laptop and HPC deployment profiles. | Targets EggNOG-mapper UX precedent with minimal CLI (setup, annotate, resume). Proposes output format with branch/structure_source/seq_id_to_template columns. Acknowledges Python ≥3.9, honest about when GPU is necessary (CPU laptop use case limited to 10K-50K proteins, not 200K)."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "pass": true,
+      "critique": "Provides unit, integration, and E2E test pyramid with performance regression tests and lists biological validation approaches. Test coverage is reasonable but less detailed than maintainability plan; missing explicit benchmark dataset specifications. | Most comprehensive test strategy: full pyramid (unit/integration/E2E/performance regression), test data management with fixture organization, snapshot testing for regression detection, CAFA5/UHGG biological validation approach, and risk-aware metrics per ontology with calibration curve validation. | Unit/integration/E2E test strategy with performance regression gates. Recommends benchmark datasets (CAFA5, UHGG, nrPDB-GO test) and validation metrics (per-ontology Fmax, structure-source stratification, calibration curves). Identifies missing benchmarks (UHGP-specific hit rate, contact map fidelity at 25-50% identity). | Identifies three validation challenges and lists known accuracy risks (training distribution shift, novel folds, multi-domain proteins) with severity-rated risk register. However, lacks structured test pyramid, detailed benchmark specifications, or actionable pre-scaling pilot design compared to other plans."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "pass": false,
+      "critique": "Mentions ProteinEncoder abstraction for PPI and references Snakemake/Nextflow/HUMAnN integration, but provides no concrete module interfaces, Protocol definitions, or actionable extension architecture. Extensibility discussion is too high-level to guide implementation. | Excellent extensibility design with explicit Protocol interfaces (StructureResolver, ProteinEncoder), dataclass contracts (ContactMap), Strategy pattern for resolver composition. Detailed PPI extension architecture with node/edge feature design at SumPooling layer; Snakemake/Nextflow modules with example code. | Nextflow DSL2 and Snakemake modules for nf-core/pipeline integration, EggNOG-mapper output compatibility for downstream tools (topGO, clusterProfiler, MEGAN6). Extensibility design for feature plugins (ESM2, PPI submodule) though less detailed on abstraction boundaries than maintainability plan. | Mentions Nextflow/Snakemake briefly and ProteinGraph abstraction for PPI without concrete design. Extensibility discussion is cautionary (what not to build) rather than constructive; provides no Protocol interfaces, module boundaries, or implementation roadmap for extensions."
+    }
+  ],
+  "summary": "Plans converge strongly on core architecture (tiered structure lookup, ONNX batching, checkpointing: ~0.80 similarity) and ML optimization (length bucketing, INT8 quantization, GPU/CPU paths: ~0.78 similarity). Convergence weakens on testing/validation (~0.62: test depth and biological validation specificity vary) and extensibility (~0.54: maintainability excels with Protocol design; others lack actionable module contracts). Maintainability plan is most architecturally sound and extensible; critical-review is most honest about assumptions and limitations but least prescriptive; performance plan balances pragmatism and optimization; security plan addresses safety but lacks modularity. All four plans share six critical gaps: (1) GradCAM interpretability problem unresolved in three plans, (2) no UHGP-domain-specific validation pilot proposed, (3) contact map transfer quality at <50% identity unvalidated, (4) no 'when not to use DeepFRI' decision gate, (5) laptop feasibility claims exceed realistic timelines, (6) interpretability under-developed beyond saliency maps. Recommended path: start with maintainability plan's modular architecture, apply critical-review's risk register, conduct critical-review's proposed 1K-protein pilot before committing to 200K scale.",
+  "planScores": [
+    {
+      "variantName": "security",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Proposes comprehensive tiered structure acquisition (Tier 0-4: PDB→AlphaFold→ESMFold→CNN), batching with length bucketing, checkpointing, and parallel preprocessing. Performance targets clearly stated (laptop 17h, workstation 1.7h, HPC 20min) with contact map storage analysis (3-20GB for 200K proteins)."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "Addresses ONNX conversion, TensorRT, mixed precision, length-bucketed batching with hardware-specific batch sizing, and sparse CSR contact map storage achieving 10-50× compression. Provides both GPU and CPU optimization paths with realistic throughput estimates."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Includes auto-detecting CLI, model auto-download with checksums, Conda/Docker/Nextflow distribution, and TSV output with tier and confidence columns. Good UX design but lacks explicit target-user personas and configuration file examples."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Provides unit, integration, and E2E test pyramid with performance regression tests and lists biological validation approaches. Test coverage is reasonable but less detailed than maintainability plan; missing explicit benchmark dataset specifications."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": false,
+          "critique": "Mentions ProteinEncoder abstraction for PPI and references Snakemake/Nextflow/HUMAnN integration, but provides no concrete module interfaces, Protocol definitions, or actionable extension architecture. Extensibility discussion is too high-level to guide implementation."
+        }
+      ]
+    },
+    {
+      "variantName": "maintainability",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Exceptional modular architecture with explicit module layout (structure/, model/, features/, interpretability/, output/ directories), Protocol interfaces, and dataclass contracts. Performance targets (7-9 hours laptop, 55-75 min workstation) backed by detailed memory/disk/throughput analysis per component."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "Most comprehensive ML optimization: ONNX conversion methodology, length-bucketed batching, INT8 quantization validation plan, lazy GradCAM, async I/O with prefetching, and detailed per-stage (structure search, inference, post-processing) performance breakdown for laptop, workstation, and HPC."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Click-based CLI explicitly modeled on EggNOG-mapper precedent with clear subcommands (setup, annotate, status), hardware auto-detection messaging, configuration YAML examples, and EggNOG-compatible output format design targeting experienced bioinformaticians."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Most comprehensive test strategy: full pyramid (unit/integration/E2E/performance regression), test data management with fixture organization, snapshot testing for regression detection, CAFA5/UHGG biological validation approach, and risk-aware metrics per ontology with calibration curve validation."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "Excellent extensibility design with explicit Protocol interfaces (StructureResolver, ProteinEncoder), dataclass contracts (ContactMap), Strategy pattern for resolver composition. Detailed PPI extension architecture with node/edge feature design at SumPooling layer; Snakemake/Nextflow modules with example code."
+        }
+      ]
+    },
+    {
+      "variantName": "performance",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Tiered structure acquisition with explicit priority hierarchy (AlphaFold DB lookup ≥90% identity → ESMFold Atlas 30% identity → targeted ESMFold 25% → CNN fallback) with TM-score filtering. FoldComp compression for space-efficient storage; streaming pipeline with checkpoint resume. Performance targets per hardware tier (laptop 6-8 prot/min, HPC 170+ prot/min)."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "ONNX conversion, INT8 quantization with validation on test set, length-bucketed batching with inverse-square batch-size scaling, ESM-2 embeddings for enhanced sequence encoding, GPU FP16 inference, TensorRT compilation option. Detailed bottleneck analysis and hardware-specific optimization paths."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Typer-based CLI with hardware auto-detection and clear subcommands (setup, annotate, viz, validate). Output includes confidence scores, evidence summary columns, and structure_source provenance to support biologist decision-making. Clear distinction between laptop and HPC deployment profiles."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": true,
+          "critique": "Unit/integration/E2E test strategy with performance regression gates. Recommends benchmark datasets (CAFA5, UHGG, nrPDB-GO test) and validation metrics (per-ontology Fmax, structure-source stratification, calibration curves). Identifies missing benchmarks (UHGP-specific hit rate, contact map fidelity at 25-50% identity)."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": true,
+          "critique": "Nextflow DSL2 and Snakemake modules for nf-core/pipeline integration, EggNOG-mapper output compatibility for downstream tools (topGO, clusterProfiler, MEGAN6). Extensibility design for feature plugins (ESM2, PPI submodule) though less detailed on abstraction boundaries than maintainability plan."
+        }
+      ]
+    },
+    {
+      "variantName": "critical-review",
+      "dimensions": [
+        {
+          "dimension": "Architecture and Scalability",
+          "pass": true,
+          "critique": "Identifies core bottlenecks in original code (sequential per-protein inference, O(N²) distance computation, in-memory accumulation). Proposes extending mDeepFRI rather than rebuilding, with priority hierarchy for structure acquisition and explicit discussion of contact map transfer failure modes at 30-50% identity thresholds."
+        },
+        {
+          "dimension": "ML Pipeline Optimization",
+          "pass": true,
+          "critique": "Pragmatic ML optimization addressing variable-length batching constraints via padding. Critically analyzes GradCAM via 2024 adversarial study (arXiv:2512.00642) showing it highlights family-conserved positions, not causal residues. GPU vs. CPU tradeoffs with realistic performance estimates and bottleneck identification."
+        },
+        {
+          "dimension": "Usability and Packaging",
+          "pass": true,
+          "critique": "Targets EggNOG-mapper UX precedent with minimal CLI (setup, annotate, resume). Proposes output format with branch/structure_source/seq_id_to_template columns. Acknowledges Python ≥3.9, honest about when GPU is necessary (CPU laptop use case limited to 10K-50K proteins, not 200K)."
+        },
+        {
+          "dimension": "Testing and Validation",
+          "pass": false,
+          "critique": "Identifies three validation challenges and lists known accuracy risks (training distribution shift, novel folds, multi-domain proteins) with severity-rated risk register. However, lacks structured test pyramid, detailed benchmark specifications, or actionable pre-scaling pilot design compared to other plans."
+        },
+        {
+          "dimension": "Integration and Extensibility",
+          "pass": false,
+          "critique": "Mentions Nextflow/Snakemake briefly and ProteinGraph abstraction for PPI without concrete design. Extensibility discussion is cautionary (what not to build) rather than constructive; provides no Protocol interfaces, module boundaries, or implementation roadmap for extensions."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Testing and Validation",
+      "description": "All plans inadequately address GradCAM's fundamental reliability problem identified in 2024 adversarial study (arXiv:2512.00642), which proves GradCAM highlights structurally conserved family positions rather than causal functional residues. Security/performance plans present GradCAM as interpretable without sufficient caveat; maintainability mentions PGExplainer alternative; only critical-review deeply engages with the limitation."
+    },
+    {
+      "dimension": "Testing and Validation",
+      "description": "No plan proposes a pre-scaling pilot (1,000-protein UHGP sample) to empirically measure: (1) structure database hit rate by tier, (2) GCN vs. CNN branch distribution, (3) accuracy drop for proteins <20% identical to PDB training set, (4) contact map transfer quality at 30-50% identity. All assume UHGP performance matches published PDB benchmarks without domain-specific validation."
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "description": "All plans propose lowering contact map transfer identity thresholds from mDeepFRI's conservative 50% to 30-40%, but provide no validation that contact maps at these divergence levels maintain sufficient fidelity for GCN predictions. Missing: experimental benchmark of contact map quality vs. GCN Fmax at <50% identity."
+    },
+    {
+      "dimension": "Architecture and Scalability",
+      "description": "No plan provides a decision framework for when NOT to use DeepFRI—i.e., when orthology-based annotation (EggNOG-mapper), sequence-only CNN, or alternative methods (ESM2 fine-tuning) suffice. Critical-review hints at this; others assume DeepFRI is universally appropriate for UHGP-unannotated proteins."
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "description": "Performance and security plans claim 'laptop support' while acknowledging 7-9 hour CPU-only runtimes for 200K proteins—impractical for interactive use. None clearly document that laptop profile is appropriate only for 10K-50K protein subset testing, not the full 200K production dataset."
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "description": "All plans underdevelop interpretability beyond GradCAM. Missing: domain/active-site cross-referencing as a first-class feature to ground predictions in UniProt/Pfam annotations, enabling 'Residue X highlighted by GradCAM coincides with annotated active site in homolog Y' statements. Only maintainability briefly mentions UniProt cross-referencing."
+    }
+  ],
+  "convergence": 0.68,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "security",
+        "b": "maintainability",
+        "similarity": 0
+      },
+      {
+        "a": "security",
+        "b": "performance",
+        "similarity": 0
+      },
+      {
+        "a": "security",
+        "b": "critical-review",
+        "similarity": 0
+      },
+      {
+        "a": "maintainability",
+        "b": "performance",
+        "similarity": 0.03571428571428571
+      },
+      {
+        "a": "maintainability",
+        "b": "critical-review",
+        "similarity": 0
+      },
+      {
+        "a": "performance",
+        "b": "critical-review",
+        "similarity": 0.14814814814814814
+      }
+    ],
+    "mean": 0.030643738977072305,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}

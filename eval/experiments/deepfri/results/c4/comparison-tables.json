@@ -1,0 +1,732 @@
+{
+  "dimensions": [
+    {
+      "dimension": "Architecture and Scalability",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "Three-tier inference pipeline: Tier 0 AFDB lookup (MMseqs2, ≥30% identity, ≥70% coverage), Tier 1 ESM-2 attention-based pseudo-contact maps, Tier 2 CNN sequence-only fallback",
+            "ESM-2 attention maps used directly as contact maps without full 3D structure prediction",
+            "Sparse binary NPZ storage (CSR format) for contact maps: ~3 GB total for 200K proteins",
+            "SQLite progress database for checkpointing and resume",
+            "Length-bucketed batching with GPU VRAM-calibrated batch sizes per bucket",
+            "Performance targets: laptop ~17h, workstation ~1.7h, HPC ~20min"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "Layered pipeline with four stages and strict typed interface contracts between them",
+            "ContactMap dataclass and StructureResolver Protocol with Strategy pattern composition",
+            "TieredResolver composes AlphaFoldResolver, ESMAtlasResolver, ESMFoldResolver, CachedResolver",
+            "BatchedPredictor is explicitly stateless; mutable state moved to pipeline orchestrator written to disk incrementally",
+            "Streaming output eliminates OOM (no Y_hat accumulation in RAM)",
+            "Detailed module directory structure (structure/, model/, features/, interpretability/, output/, utils/)",
+            "Performance targets: laptop 7-9h, workstation 55-75 min, HPC ~7 min per shard"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "Four-tier structure acquisition: PDB experimental (MMseqs2 ≥30% identity) → AlphaFold DB (≥25%) → ESMFold Metagenomic Atlas (≥20%) → targeted ESMFold → CNN fallback",
+            "Contact maps treated as transient/ephemeral: streamed through memory, never stored persistently for 200K proteins",
+            "FoldComp-compressed databases for space-efficient structure storage (~300 GB total)",
+            "LRU cache for recently used contact maps (1000 entries ≈ 300 MB) to avoid re-decompression",
+            "Checkpoint every 10K proteins; FoldComp random-access retrieval without full database decompression",
+            "Performance targets: laptop 6-8 prot/min (7-9h), HPC A100 170+ prot/min (~20 min)"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "EggNOG-mapper pre-filter as Stage 0: only ~30% unannotated proteins proceed to DeepFRI",
+            "Priority hierarchy: AFDB ≥90% identity → ESMFold DB → FoldSeek structure-space search → targeted ESMFold → CNN fallback",
+            "Argues for extending mDeepFRI rather than rebuilding; mDeepFRI already solves ONNX conversion, MMseqs2 search, contact map transfer, and pip packaging",
+            "Critical analysis of contact map transfer quality at 30-50% identity (insertions/deletions, structural rearrangements)",
+            "Notes 200K is a milestone, not the true scale (UHGP-100 has 170M proteins)",
+            "pLDDT masking and TM-score threshold (>0.5) as additional quality filters beyond sequence identity"
+          ]
+        }
+      ],
+      "agreements": [
+        "Tiered structure acquisition approach with database lookup before any de novo prediction",
+        "MMseqs2 as the sequence similarity search tool against structure databases",
+        "CNN sequence-only fallback when no structural homolog is found",
+        "Length-bucketed batching to handle variable-length proteins efficiently",
+        "Checkpointing and resume capability as a first-class requirement",
+        "Contact maps stored in compressed NPZ format",
+        "AlphaFold Database as primary structure source due to its breadth of microbial coverage"
+      ],
+      "disagreements": [
+        {
+          "topic": "Sequence identity threshold for contact map transfer",
+          "positions": [
+            { "variant": "security", "position": "30% identity, 70% coverage for AFDB lookup" },
+            { "variant": "maintainability", "position": "25% identity minimum with TM-score validation" },
+            { "variant": "performance", "position": "Graduated: PDB ≥30%, AlphaFold ≥25%, ESMFold Atlas ≥20%" },
+            { "variant": "critical-review", "position": "Conservative: warns that 30-50% identity transfers are unreliable; argues TM-score >0.5 is a necessary secondary gate" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Contact map storage strategy",
+          "positions": [
+            { "variant": "security", "position": "Persistent sparse NPZ content-addressed store (~3 GB for 200K proteins); keyed by SHA-256(sequence)" },
+            { "variant": "maintainability", "position": "Content-addressed disk cache (~12-20 GB for 200K in compressed NPZ)" },
+            { "variant": "performance", "position": "Contact maps are ephemeral: streamed through memory, not stored persistently; LRU cache for recently used" },
+            { "variant": "critical-review", "position": "Store NPZ contact maps only, not full PDB files; ~400 MB to 2 GB for 200K proteins" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Whether to rebuild or extend mDeepFRI",
+          "positions": [
+            { "variant": "security", "position": "Build new deepfri-scale package from scratch" },
+            { "variant": "maintainability", "position": "Build new deepfri-scale package with clear module contracts" },
+            { "variant": "performance", "position": "Build new deepfri-meta package, acknowledges mDeepFRI as prior work" },
+            { "variant": "critical-review", "position": "Extend mDeepFRI as a library; rebuilding without clear differentiation is engineering waste" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "EggNOG-mapper pre-filter as architectural stage",
+          "positions": [
+            { "variant": "security", "position": "Not included; EggNOG mentioned only as downstream compatibility target" },
+            { "variant": "maintainability", "position": "Not included as pipeline stage; EggNOG compatibility is an output format concern" },
+            { "variant": "performance", "position": "Not included as pipeline stage; EggNOG mentioned as complementary downstream tool" },
+            { "variant": "critical-review", "position": "Stage 0 pre-filter: run EggNOG-mapper first and only process unannotated or low-confidence proteins with DeepFRI" }
+          ],
+          "classification": "uncontested"
+        },
+        {
+          "topic": "ESM-2 as contact map source vs. structure predictor",
+          "positions": [
+            { "variant": "security", "position": "ESM-2 attention maps used directly as pseudo-contact maps (no structure prediction needed)" },
+            { "variant": "maintainability", "position": "ESMFold used as on-demand structure predictor (Tier 2), not attention maps" },
+            { "variant": "performance", "position": "ESMFold Atlas pre-computed structures as Tier 3 database lookup; ESM-2 embeddings as enhanced sequence features (separate concern)" },
+            { "variant": "critical-review", "position": "ESMFold as fallback structure predictor; does not mention ESM-2 attention-based contact maps" }
+          ],
+          "classification": "complementary"
+        }
+      ],
+      "uniqueInsights": [
+        {
+          "variant": "security",
+          "insight": "ESM-2 attention maps (specifically 36-layer 3B model with APC correction) can serve as pseudo-contact maps directly, requiring no 3D coordinate prediction and running in ~0.1s per protein on GPU"
+        },
+        {
+          "variant": "maintainability",
+          "insight": "BatchedPredictor is explicitly stateless; all mutable state (Y_hat, data, prot2goterms) moves to pipeline orchestrator, making the predictor independently testable, safely parallelizable, and trivially restartable"
+        },
+        {
+          "variant": "performance",
+          "insight": "Contact maps should be treated as ephemeral (transient), streamed through memory and discarded after inference, rather than accumulated as a persistent store"
+        },
+        {
+          "variant": "critical-review",
+          "insight": "EggNOG-mapper as a Stage 0 pre-filter reduces the actual DeepFRI workload to ~30% of proteins, improving both speed and focus on the cases where DeepFRI adds genuine value over orthology-based methods"
+        },
+        {
+          "variant": "critical-review",
+          "insight": "200K is a project milestone, not the true scale of the problem (UHGP-100 contains 170M proteins); any architecture that cannot scale beyond 200K is not truly solving the metagenomics annotation problem"
+        }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "The core problem is that the high-accuracy GCN model requires a contact map, but contact maps require structures. At metagenomics scale, the vast majority of UHGP proteins lack experimental structures. The solution is a **tiered inference pipeline** that maximizes structure coverage without de-novo folding.\n\nAlphaFold Database already contains ~200M protein structures including many microbial proteins. UHGP proteins from cultured gut bacteria will have substantial coverage. ESM-2 attention maps (specifically the 36-layer 3B model) have been validated as pseudo-contact maps for GCN-based annotation. The CNN fallback already exists in DeepFRI — no new model needed."
+        },
+        {
+          "variant": "maintainability",
+          "text": "**StructureResolver** (interface):\n```python\nclass StructureResolver(Protocol):\n    def resolve(self, protein_id: str, sequence: str) -> Optional[ContactMap]: ...\n```\nImplementations: `AlphaFoldResolver`, `ESMAtlasResolver`, `ESMFoldResolver`, `CachedResolver` (wraps any resolver with disk cache). The `TieredResolver` composes them in priority order. This is the Strategy pattern — adding a new structure source requires only implementing the `Protocol`, not modifying any existing code.\n\n**BatchedPredictor** (stateless):\nThe `BatchedPredictor` is stateless: it holds model weights but has no mutable state between calls. All of the original `Predictor`'s state (`self.Y_hat`, `self.prot2goterms`, `self.data`) moves to the pipeline orchestrator and is written to disk incrementally."
+        },
+        {
+          "variant": "performance",
+          "text": "Contact maps are **transient and regenerated on demand** — they are not stored persistently for 200K proteins. The storage strategy is:\n1. **FoldComp databases** (persistent, downloaded once): ~300 GB total for AlphaFold + ESMFold subsets; stored at a configurable `--db-path`\n2. **Contact maps** (ephemeral): Generated in a streaming pipeline, kept in memory as NumPy arrays, used for inference, discarded. No 60 GB contact map dump.\n3. **Caching layer** (optional): An LRU cache stores the N most recently used contact maps (configurable, default 1000 entries ≈ 300 MB) to avoid re-decompression for repeated queries."
+        },
+        {
+          "variant": "critical-review",
+          "text": "**The first question to answer is why we are not simply using mDeepFRI.** Any plan that reimplements mDeepFRI's functionality without a clear differentiating reason is engineering waste.\n\n**Legitimate reasons to build beyond mDeepFRI:**\n1. mDeepFRI's 50% identity threshold for contact map transfer is conservative — many valid structural homologs exist at 30-40% identity\n2. mDeepFRI does not expose a Snakemake/Nextflow module for pipeline integration\n3. mDeepFRI's interpretability output is not enriched with biological context\n4. mDeepFRI does not support PPI extension\n5. mDeepFRI's UHGP-specific benchmarking is absent\n6. mDeepFRI still processes proteins sequentially in the ONNX inference step\n\nThese are real gaps, but they should be articulated as extensions to mDeepFRI, not replacements."
+        }
+      ],
+      "strongest": {
+        "variant": "maintainability",
+        "justification": "Provides the most complete architectural specification with explicit typed Protocol interfaces, dataclass contracts, Strategy/Decorator/Composite design patterns, and stateless predictor design that eliminates an entire class of concurrency and memory bugs."
+      }
+    },
+    {
+      "dimension": "ML Pipeline Optimization",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "TF SavedModel export with XLA JIT compilation (2-4× speedup on GPU)",
+            "Mixed precision inference: float16 halves VRAM, 1.5-2× throughput improvement",
+            "TensorRT conversion for NVIDIA GPUs (3-5× speedup over standard TF on V100/A100)",
+            "ONNX export for CPU path with ~2-4× speedup over TF CPU",
+            "Length-bucketed batching with explicit per-bucket batch sizes by hardware tier (GPU 16GB: 256/64/32/8/2)",
+            "Sparse CSR contact maps (10-50× compression ratio)",
+            "Batch GradCAM using persistent GradientTape to compute gradients for all top-k GO terms in one pass"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "ONNX conversion with parity validation (1e-4 tolerance against TF reference)",
+            "INT8 post-training quantization with explicit validation plan (≤1% AU-PRC drop)",
+            "BucketedBatcher class that is independent of the model and testable in isolation",
+            "Lazy GradCAM: only compute for predictions with score >0.5 (estimated 10% of proteins)",
+            "ThreadPoolExecutor for contact map I/O while main thread drives ONNX inference",
+            "Streaming batch writes (no Y_hat accumulation) eliminates OOM at scale",
+            "Peak memory estimate with formula: batch_size × max_seq_len² × 4 bytes contact maps + model weights"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "ONNX conversion citing mDeepFRI's validated 2-12× CPU speedup as baseline",
+            "INT8 quantization: 2-4× speedup, <1% Fmax degradation (validated claim), <2% with INT8",
+            "ESM-2 pre-computed embeddings as one-time offline preprocessing step (~28 GPU-hours for 200K proteins)",
+            "Length buckets: [0-64], [64-128], [128-256], [256-512], [512-1024], [1024+] with batch size guidance per hardware",
+            "GPU FP16 inference + TensorRT compilation (optional, additional 2-3× speedup)",
+            "Pinned memory for CPU→GPU transfer; multi-GPU parallelism (embarrassingly parallel shards)",
+            "Model pruning: regularization weights below threshold zeroed without accuracy impact"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "Padding-based batching with length bins as the core fix for per-protein Python loop",
+            "ONNX Runtime with CUDA/CPU providers recommended but defers to mDeepFRI's validated work",
+            "Lazy GradCAM: only compute for high-confidence predictions; addresses hidden throughput bottleneck",
+            "Explicitly states laptop CPU-only case produces ~2-3 day runtime for 200K proteins (not a practical deployment)",
+            "INT8 quantization needs per-ontology validation; warns about applying PDB-derived calibration to gut microbiome proteins",
+            "Python GIL in batch pipeline coordination identified as parallelism ceiling; recommends multiprocessing"
+          ]
+        }
+      ],
+      "agreements": [
+        "ONNX Runtime as the primary inference backend replacing TensorFlow",
+        "Length-bucketed batching as the solution for variable-length protein inputs",
+        "Lazy GradCAM: compute saliency only for high-confidence predictions, not all 200K proteins",
+        "GPU as necessary hardware for practical 200K-scale throughput",
+        "Streaming writes to avoid in-memory accumulation of Y_hat matrix"
+      ],
+      "disagreements": [
+        {
+          "topic": "ESM-2 sequence embeddings as model input",
+          "positions": [
+            { "variant": "security", "position": "Proposes ESM-2 embeddings but focuses on attention maps for contact maps; enhanced sequence encoding mentioned implicitly" },
+            { "variant": "maintainability", "position": "ESM-2 embeddings as optional feature plugin via ESMFeaturizer replacing seq2onehot; architecture provisions for it" },
+            { "variant": "performance", "position": "Explicit: ESM-2 pre-computed 480/1280-dim embeddings replacing 26-dim one-hot, validated as one-time preprocessing step; model architecture must be updated" },
+            { "variant": "critical-review", "position": "Not proposed; current 26-dim one-hot encoding retained" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "TensorRT compilation",
+          "positions": [
+            { "variant": "security", "position": "TensorRT as explicit first-class GPU optimization path (3-5× speedup on V100/A100)" },
+            { "variant": "maintainability", "position": "Not mentioned" },
+            { "variant": "performance", "position": "TensorRT compilation for fixed batch sizes as optional additional optimization" },
+            { "variant": "critical-review", "position": "Not mentioned" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Contact map compression approach",
+          "positions": [
+            { "variant": "security", "position": "Sparse CSR format via scipy.sparse.save_npz with 10-50× compression ratio; only upper triangle stored" },
+            { "variant": "maintainability", "position": "Compressed NPZ files via scipy; ~12-20 GB total for 200K proteins" },
+            { "variant": "performance", "position": "Ephemeral contact maps not stored; FoldComp for compressed structure databases" },
+            { "variant": "critical-review", "position": "NPZ format for 200K proteins ~400 MB to 2 GB" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "INT8 quantization approach",
+          "positions": [
+            { "variant": "security", "position": "Mentioned as ONNX Runtime optimization; less detailed validation plan" },
+            { "variant": "maintainability", "position": "INT8 with explicit ≤1% AU-PRC drop acceptance criterion and validation plan" },
+            { "variant": "performance", "position": "Post-training quantization of ONNX model: 2-4× speedup on AVX-512/ARM NEON CPUs, <2% Fmax degradation claim" },
+            { "variant": "critical-review", "position": "Caution: warns that INT8 calibration on PDB test sets may not transfer to gut microbiome proteins; per-ontology validation required" }
+          ],
+          "classification": "complementary"
+        }
+      ],
+      "uniqueInsights": [
+        {
+          "variant": "security",
+          "insight": "Sparse CSR format (upper triangle only) for contact maps achieves 10-50× compression for typical contact maps, reducing 200K protein storage from ~72 GB uncompressed to ~3 GB"
+        },
+        {
+          "variant": "performance",
+          "insight": "ESM-2 embedding generation for 200K proteins as a one-time offline preprocessing step (~28 GPU-hours on A100) that replaces the 26-dim one-hot encoding without changing inference-time architecture"
+        },
+        {
+          "variant": "performance",
+          "insight": "Mean pooling instead of sum pooling for multi-domain proteins prevents length-bias in the fixed protein representation produced by SumPooling"
+        },
+        {
+          "variant": "maintainability",
+          "insight": "Peak memory estimate formula for batched inference: batch_size × max_seq_len² × 4 bytes (contact maps) + batch_size × max_seq_len × 26 × 4 bytes (sequences) + model weights (~500 MB), showing 270 MB per batch at batch=32, seq_len=512"
+        },
+        {
+          "variant": "critical-review",
+          "insight": "Python GIL in the batch pipeline coordination loop is a parallelism ceiling; multiprocessing (not threading) is required for structure retrieval to be truly parallel with inference"
+        }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "**Protein length distribution strategy**:\n- Sort proteins by length before batching (length-bucketing)\n- Group proteins into buckets: [0-150], [151-300], [301-500], [501-1000], [1001+]\n- Pad within bucket to bucket maximum — avoids padding short proteins to 1200 for no reason\n- Within each bucket, batch size scales inversely with sequence length squared (due to NxN contact map)\n\n```python\n# Length bucket → batch size mapping (GPU, 16 GB VRAM)\nBATCH_SIZES = {\n    (0, 150):   256,\n    (151, 300): 64,\n    (301, 500): 32,\n    (501, 1000): 8,\n    (1001, float('inf')): 2,\n}\n```"
+        },
+        {
+          "variant": "maintainability",
+          "text": "**Replace with streaming writes**:\n- Each batch of predictions is immediately written to an output file (TSV/Parquet) and flushed\n- A checkpoint file records the last completed protein ID and batch number\n- On restart, the pipeline skips already-processed proteins\n- The checkpoint format is a simple JSON file: `{\"completed\": [\"prot_1\", \"prot_2\", ...], \"last_batch\": 42}`\n- For large runs, completed IDs are stored in a SQLite database (O(1) lookup) rather than a growing list\n\n**Memory footprint at 200K scale** (with streaming):\n- Peak RAM: one batch × (batch_size × max_seq_len × 26 floats for sequence + batch_size × max_seq_len² floats for contact map) + model weights (~500 MB for GCN)\n- Example: batch_size=32, max_seq_len=512 → 32×512×26×4 + 32×512×512×4 bytes ≈ 1.7 MB + 268 MB → ~270 MB per batch → well within 8 GB RAM"
+        },
+        {
+          "variant": "performance",
+          "text": "**INT8 quantization**: Post-training quantization of the ONNX model can yield 2-4× further speedup with <1% accuracy drop on held-out test data. Must be validated per-ontology.\n\n**Model pruning**: The GCN layers have regularization weights (`l2_reg=1e-4`). Weights with magnitude below a threshold can be zeroed without significant accuracy impact.\n\n**ONNX Runtime GPU provider**: Ensure `CUDAExecutionProvider` is used when GPU is available; fall back to `CPUExecutionProvider` automatically.\n\n**Precomputed CNN embeddings**: For the CNN (sequence-only) branch, sequences can be chunked, embedded, and cached. A protein's CNN prediction does not change if the sequence doesn't change."
+        },
+        {
+          "variant": "critical-review",
+          "text": "**Bottleneck 3: GradCAM Gradient Tape Serialization**\n- `tf.GradientTape` in TensorFlow cannot be trivially parallelized within a batch for multiple class indices\n- ONNX does not natively expose gradient computation; requires either keeping TF model for GradCAM or re-implementing via finite differences\n- Mitigation: implement GradCAM in ONNX Runtime using custom operator or use TF model only for saliency stage (inference uses ONNX, saliency uses TF on selected subset)\n- Ceiling: If all 200K proteins require saliency (e.g., medical application), GradCAM becomes the rate-limiting step at ~5 seconds/protein on CPU"
+        }
+      ],
+      "strongest": {
+        "variant": "performance",
+        "justification": "Provides the most comprehensive ML optimization coverage including INT8 quantization with specific speedup claims, ESM-2 as enhanced sequence encoding, explicit GPU memory management (FP16 + TensorRT + pinned memory), multi-GPU parallelism strategy, and a dedicated missing benchmarks section acknowledging what remains unvalidated."
+      }
+    },
+    {
+      "dimension": "Usability and Packaging",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "Click-based CLI with commands: deepfri-annotate, deepfri-precompute-cmaps, deepfri-status, deepfri-download-models",
+            "Model auto-download to ~/.deepfri/models/ on first run; SHA-256 checksum verification before loading",
+            "pyproject.toml with hatchling build backend; optional extras: gpu, esm2, all",
+            "Docker (CPU and GPU variants) and Conda installation paths",
+            "TSV output with tier column (0=AFDB, 1=ESM2, 2=sequence-only) enabling downstream confidence filtering",
+            "run_manifest.json in output directory for scientific reproducibility and audit trail"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "Click-based CLI explicitly modeled on EggNOG-mapper v2 conventions",
+            "Commands: annotate, download-models, export-model, resolve-structures, visualize",
+            "Hardware auto-detection at startup with informative messaging about estimated throughput",
+            "EggNOG-compatible column ordering: DeepFRI-specific columns (score, structure_source, evidence) placed after standard EggNOG columns to preserve backward compatibility",
+            "Evidence summary column combining all evidence types in one field for biologist decision-making",
+            "Bioconda recipe described as the most important distribution channel for the target audience"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "Typer-based CLI with commands: setup, annotate, viz, validate",
+            "Interactive progress bar showing per-stage breakdown (structure search %, inference %) with ETA",
+            "YAML configuration file support for reproducible runs",
+            "Docker multi-stage build (minimal final image) + Singularity definition for HPC",
+            "Conda/mamba environment.yml with bioconda channels",
+            "Separate --profile minimal (85 GB) vs. full (315 GB) database download options"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "Explicitly models EggNOG-mapper setup/download/annotate pattern as gold standard",
+            "Commands: setup, annotate, status, resume",
+            "Honest performance disclaimer: laptop = up to 10K-50K proteins; automatic downsampling warning for larger inputs",
+            "Identifies Python 3.7 deprecated syntax issues (open with 'rU' mode) requiring Python ≥3.9",
+            "output format includes branch, structure_source, seq_id_to_template columns for quality transparency",
+            "Proposes cloud-run (AWS/Colab) as alternative for laptop users submitting large datasets"
+          ]
+        }
+      ],
+      "agreements": [
+        "pyproject.toml replacing setup.py as packaging standard",
+        "EggNOG-mapper UX as the primary design model for biologist usability",
+        "Docker and Singularity distribution for HPC environments",
+        "Conda/Bioconda as the primary installation channel for the target bioinformatics audience",
+        "Model auto-download as a separate setup step (not bundled)",
+        "TSV output with provenance columns (structure source, confidence tier)"
+      ],
+      "disagreements": [
+        {
+          "topic": "CLI framework choice",
+          "positions": [
+            { "variant": "security", "position": "Click" },
+            { "variant": "maintainability", "position": "Click" },
+            { "variant": "performance", "position": "Typer (auto-generates --help from type hints)" },
+            { "variant": "critical-review", "position": "Not specified" }
+          ],
+          "classification": "arbitrary"
+        },
+        {
+          "topic": "Laptop feasibility claims for 200K proteins",
+          "positions": [
+            { "variant": "security", "position": "Laptop is a supported configuration; ~18 hours overnight run is acceptable" },
+            { "variant": "maintainability", "position": "Laptop is supported; 7-9 hours total listed as feasible" },
+            { "variant": "performance", "position": "Laptop minimal profile supports 200K; ~7-9 hours CPU-only" },
+            { "variant": "critical-review", "position": "Laptop configuration is impractical for 200K proteins (2-3 days); should enforce --max-proteins 10000 default on CPU-only detection" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Evidence summary column in TSV output",
+          "positions": [
+            { "variant": "security", "position": "Not included; tier and score columns provide evidence context" },
+            { "variant": "maintainability", "position": "Dedicated evidence column combining score, calibrated confidence, structure source, saliency motif, and similar UniProt entries in one field" },
+            { "variant": "performance", "position": "Confidence level, structure mode, homolog identity, ensemble disagreement reported as separate columns" },
+            { "variant": "critical-review", "position": "branch, structure_source, seq_id_to_template as separate transparency columns" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Database download profile tiers",
+          "positions": [
+            { "variant": "security", "position": "Single deepfri-download-models command; optional database references" },
+            { "variant": "maintainability", "position": "Single setup command; database details not tiered" },
+            { "variant": "performance", "position": "Explicit minimal profile (85 GB) vs. full profile (315 GB) with different coverage implications" },
+            { "variant": "critical-review", "position": "Subset download support (--databases alphafold pdb); SHA256 checksums for integrity" }
+          ],
+          "classification": "complementary"
+        }
+      ],
+      "uniqueInsights": [
+        {
+          "variant": "security",
+          "insight": "run_manifest.json in the output directory containing model checksums, tier distribution, input SHA-256, and full invocation command supports institutional audit requirements and scientific reproducibility"
+        },
+        {
+          "variant": "maintainability",
+          "insight": "Evidence summary column consolidating all evidence types (score, calibrated confidence, structure source pLDDT, saliency motif, similar UniProt) in a single TSV field so biologists can judge follow-up worthiness without reading documentation"
+        },
+        {
+          "variant": "performance",
+          "insight": "Interactive multi-stage progress display showing live counts per structure tier (PDB hits %, AlphaFold hits %, ESMFold hits %, sequence-only %) lets users monitor pipeline behavior in real time"
+        },
+        {
+          "variant": "critical-review",
+          "insight": "Automatic downsampling warning ('You have 200K proteins. Estimated runtime on CPU: 72 hours. Consider using --sample 10000 for testing') prevents biologists from inadvertently starting multi-day runs"
+        },
+        {
+          "variant": "maintainability",
+          "insight": "Extra DeepFRI-specific columns placed after standard EggNOG-mapper columns so existing downstream scripts that select by column index or name continue to work unchanged"
+        }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "**Key design principles**:\n- `--output dir/` creates the directory, writes all outputs there, no filename guessing needed\n- `--resume` auto-detects prior progress from SQLite checkpoint\n- Sensible defaults: auto-detect GPU, auto-tune batch sizes\n- No model config JSON needed — models downloaded automatically on first run to `~/.deepfri/models/`\n- Progress bar via `tqdm` or `rich` — biologists expect visual feedback\n- `deepfri-annotate --help` explains every option clearly, with example values"
+        },
+        {
+          "variant": "maintainability",
+          "text": "**Hardware auto-detection**\n\nAt startup, the tool detects available hardware and configures itself:\n```\n[INFO] Hardware: 4 CPU cores, no GPU detected\n[INFO] Mode: CPU inference with ONNX Runtime (INT8)\n[INFO] Estimated throughput: ~50 proteins/sec (CNN), ~10 proteins/sec (GCN)\n[INFO] Tip: Run with --structure-db none to use CNN mode (faster on CPU)\n```\nUsers who install the `[gpu]` extra automatically get CUDA-backed ONNX Runtime without any configuration.\n\nThis is the most important distribution channel for the target audience (microbiome researchers who are accustomed to Bioconda for tools like HUMAnN3, QIIME2, Prokka)."
+        },
+        {
+          "variant": "performance",
+          "text": "**Progress output** (designed for biologists):\n```\nDeepFRI-meta v1.0.0 | UHGP annotation\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n[1/4] Structure search   ████████████░░░░ 75% | 150K/200K | 12 min remaining\n      ├─ PDB hits:        18,432 (9.2%)\n      ├─ AlphaFold hits:  108,221 (54.1%)\n      ├─ ESMFold hits:    23,347 (11.7%)\n      └─ Sequence-only:   50,000 (25.0%)\n\n[2/4] Contact map prep  ████████████████ 100% | 200K/200K | done\n\n[3/4] GCN inference     ████████░░░░░░░░ 50% | 100K/200K | 22 min remaining\n[4/4] Results export     waiting...\n\nEstimated completion: 14:23\n```"
+        },
+        {
+          "variant": "critical-review",
+          "text": "Target audience: microbiome researchers familiar with EggNOG-mapper and HUMAnN. The CLI mirrors their conventions.\n\n**Scalability ceiling on laptop**: The primary ceiling is the MMseqs2 structure search — beyond ~500K queries, the search time becomes the dominant factor (>3 hours). For datasets larger than 200K proteins, the laptop profile is impractical; HPC is recommended.\n\nProvide a `--no-log-sequences` flag (default: on) that ensures sequences never appear in log files. Set a hard limit on sequence length (configurable, default 5,000) to prevent memory exhaustion from adversarially long inputs."
+        }
+      ],
+      "strongest": {
+        "variant": "maintainability",
+        "justification": "Provides the most complete UX design including explicit EggNOG-mapper-compatible column ordering that preserves downstream script compatibility, hardware auto-detection messaging with actionable user guidance, evidence summary column design, and Bioconda as the primary distribution target with clear rationale."
+      }
+    },
+    {
+      "dimension": "Testing and Validation",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "Unit tests: contact map loading (.npz, .pdb, .pdb.gz edge cases), one-hot encoding, batch padding, GradCAM shape/range",
+            "Integration tests: E2E on 5 example proteins with 4-decimal-place regression, resume after 50/100 proteins, tier routing verification",
+            "Accuracy validation: 1K UHGP proteins with experimentally determined GO annotations, per-tier Fmax comparison",
+            "Performance benchmarks: deepfri-benchmark script reporting throughput, RAM, VRAM, Fmax per ontology",
+            "CI/CD: GitHub Actions regression fails if predictions differ from reference by >0.01 or runtime exceeds 2× baseline",
+            "Calibration check: predicted score vs. fraction of true positives monotone relationship"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "Full test pyramid: unit (fast, isolated, no model), integration (with models, small fixtures), E2E (200-protein FASTA), performance regression",
+            "Explicit test files listed: test_contact_map.py, test_batch.py, test_seq_features.py, test_checkpoint.py, test_tiered_resolver.py, test_writers.py",
+            "Snapshot testing: expected prediction scores for 10 reference proteins; fail if scores change by >0.01",
+            "E2E test: verify 200-protein run completes, produces correct TSV columns, no crashes, runtime <60 seconds on CPU",
+            "CAFA5 and UHGG biological validation; structure-source stratified AU-PRC; calibration curve against holdout set",
+            "Test data management: fixtures directory, large model files excluded (mocked in unit/integration tests)"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "Unit tests: contact map generation, FoldComp decompression, contact map transfer correctness, ONNX parity (1e-4), GradCAM normalization, batching consistency, checkpoint resume, length bucketing NaN check",
+            "Integration: round-trip test (Spearman correlation >0.95 vs. original DeepFRI), database search hit validation",
+            "E2E: 100-protein FASTA benchmark included in package, mode coverage test (all four tiers exercised)",
+            "Biological validation: Swiss-Prot gut microbiome holdout 1K proteins, concordance with EggNOG-mapper, structure-source stratification, calibration curve",
+            "Explicit missing benchmarks section: UHGP-specific structure hit rate, per-ontology throughput at UHGP length distribution, INT8 Fmax on UHGP proteins, contact map transfer fidelity at 25-30% identity",
+            "Performance regression CI: throughput ≥100 proteins/sec on standard GPU; fails on regression"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "Three distinct validation challenges framework: pipeline correctness, structure acquisition quality, domain-specific accuracy",
+            "Severity-rated risk register: 8 risks from HIGH (GradCAM misleading, training distribution mismatch) to LOW (EggNOG pre-filter removing true positives, database staleness)",
+            "Proposes 2-week validation pilot on 1K UHGP proteins before committing to full implementation",
+            "Lists known accuracy risks explicitly: training distribution shift, novel folds, multi-domain protein collapse via SumPooling",
+            "Benchmark datasets: CAFA5, nrPDB-GO, UHGG with experimentally validated phenotypes",
+            "Contact map transfer validation framework: gold-standard pairs at 30-50% identity with TM-score measurement"
+          ]
+        }
+      ],
+      "agreements": [
+        "E2E regression test on known proteins from the original examples/ directory",
+        "CI/CD regression pipeline to catch performance and accuracy regressions",
+        "Biological validation against a held-out set with known GO annotations",
+        "ONNX parity test against TF reference within floating-point tolerance",
+        "Per-ontology Fmax as the primary accuracy metric",
+        "Structure-source stratified accuracy reporting (separate Fmax for GCN-PDB, GCN-AlphaFold, GCN-ESMFold, CNN)"
+      ],
+      "disagreements": [
+        {
+          "topic": "Pre-implementation validation pilot",
+          "positions": [
+            { "variant": "security", "position": "Not proposed; validation as Phase 5 activity after full implementation" },
+            { "variant": "maintainability", "position": "Phased delivery with validation at each phase boundary; no explicit upfront pilot" },
+            { "variant": "performance", "position": "Missing benchmarks section acknowledges unknowns but no explicit pilot proposed" },
+            { "variant": "critical-review", "position": "Explicit 2-week 1K-protein pilot before committing to full 200K implementation; uses pilot to make build vs. extend decision" }
+          ],
+          "classification": "uncontested"
+        },
+        {
+          "topic": "Snapshot/regression testing approach",
+          "positions": [
+            { "variant": "security", "position": "Reference CSV comparison to 4 decimal places on 5 example proteins" },
+            { "variant": "maintainability", "position": "Snapshot testing storing expected scores for 10 reference proteins; fail if change >0.01" },
+            { "variant": "performance", "position": "Spearman correlation >0.95 vs. original DeepFRI for round-trip validation" },
+            { "variant": "critical-review", "position": "Regression test suite of 8 unit tests listed but no snapshot approach specified" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Explicit missing benchmarks documentation",
+          "positions": [
+            { "variant": "security", "position": "Not explicitly listed; all benchmarks assumed feasible" },
+            { "variant": "maintainability", "position": "Risk section notes calibration drift and ONNX layer coverage as unknowns" },
+            { "variant": "performance", "position": "Dedicated section listing 6 specific missing benchmarks that must be measured before release" },
+            { "variant": "critical-review", "position": "Risk register with severity ratings covers similar ground but framed as architectural risks" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "GradCAM interpretability validation",
+          "positions": [
+            { "variant": "security", "position": "GradCAM validated by checking shape and value range; not validated against known active sites" },
+            { "variant": "maintainability", "position": "GradCAM acknowledged as unreliable per arXiv:2512.00642; validated via functional site cross-reference rather than gradient tests" },
+            { "variant": "performance", "position": "GradCAM vs. active site correlation for UHGP listed as a missing benchmark" },
+            { "variant": "critical-review", "position": "Adversarial study cited prominently; warns that GradCAM validation against known sites is necessary before claiming interpretability" }
+          ],
+          "classification": "complementary"
+        }
+      ],
+      "uniqueInsights": [
+        {
+          "variant": "critical-review",
+          "insight": "Pre-implementation 2-week 1K-protein pilot with explicit decision criteria (GCN branch engagement <30% → revise strategy; accuracy not better than EggNOG-mapper → drop DeepFRI for that subset) before committing engineering resources"
+        },
+        {
+          "variant": "performance",
+          "insight": "Explicit 'missing benchmarks' section acknowledging 6 specific unknowns that must be measured on UHGP data before accuracy claims can be made, preventing premature performance assertions"
+        },
+        {
+          "variant": "maintainability",
+          "insight": "EggNOG-mapper compatibility validation test: a mock downstream script that reads EggNOG format works unchanged on DeepFRI-scale output, ensuring backward compatibility"
+        },
+        {
+          "variant": "critical-review",
+          "insight": "SumPooling architecture flaw for multi-domain proteins: sum over all residue embeddings is dominated by protein length, collapsing domain-specific functional signals into noise for multi-domain proteins"
+        },
+        {
+          "variant": "performance",
+          "insight": "Contact map transfer fidelity benchmark: take 500 proteins with PDB structures, simulate pipeline without the structures, measure contact precision at L/5 contacts for transferred maps vs. true maps"
+        }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "**Tier accuracy comparison**: For ~5,000 proteins where all three tiers can be computed, measure Fmax for each tier — quantifies the accuracy cost of the fallback strategy.\n\n**Calibration check**: Plot predicted score vs. fraction of true positives — a well-calibrated model should show monotone relationship.\n\n**Comparison with EggNOG-mapper**: On proteins with EggNOG hits, compare GO term overlap. High concordance validates that DeepFRI-scale predictions are biologically coherent.\n\nCI/CD pipeline (GitHub Actions):\n- Run on every PR using the 5 example proteins\n- Fail if predictions differ from reference by >0.01 (floating point tolerance)\n- Fail if runtime on standard CI runner exceeds 2× baseline (performance regression)"
+        },
+        {
+          "variant": "maintainability",
+          "text": "**Snapshot testing**: `test_prediction_snapshots.py` stores expected prediction scores for 10 reference proteins and fails if scores change by >0.01 (guards against accidental model changes)\n\n**Test data management**\n\n- Fixtures: `tests/fixtures/` contains the 4 example proteins from the DeepFRI `examples/` directory, plus a 200-protein UHGP subset (sanitized, no patient data) for integration tests\n- Large model files are excluded from test fixtures; tests mock the model's `predict_batch` method for unit/integration tests that don't need real model output"
+        },
+        {
+          "variant": "performance",
+          "text": "### 12.2 Missing Benchmarks (Must Be Established)\n\nThe following benchmarks do not yet exist and must be measured before release:\n\n1. **UHGP-specific structure hit rate**: What fraction of the 200K target proteins actually receive AlphaFold/ESMFold hits at ≥25% identity? Published estimates suggest 70-85% but this varies significantly by taxonomic composition.\n\n2. **Per-ontology throughput at realistic length distribution**: All throughput estimates assume a median-length distribution; the actual UHGP length distribution may include more long proteins, affecting batch efficiency.\n\n3. **INT8 quantization Fmax vs. FP32 on UHGP proteins**: Quantization validation was done on original PDB test sets; gut microbiome proteins may have different length/domain distributions affecting quantization error."
+        },
+        {
+          "variant": "critical-review",
+          "text": "### Before Building: The Validation Pilot\n\nBefore committing to full implementation, run a **2-week validation pilot**:\n\n1. Sample 1,000 UHGP proteins spanning the novelty spectrum (binned by sequence identity to PDB)\n2. Run EggNOG-mapper, DeepFRI original, mDeepFRI, and ESM2-based function prediction on this sample\n3. Compare against any available ground truth (experimental annotations, curated databases)\n4. Measure: hit rate by branch (GCN vs. CNN), coverage rate of structural databases, runtime per protein\n\n**Decision criteria**:\n- If GCN branch is engaged for <30% of proteins (most fall to CNN), the structure acquisition strategy needs revision\n- If accuracy on novel proteins (<20% identity to PDB) is not significantly better than EggNOG-mapper, reconsider the entire DeepFRI investment for that subset"
+        }
+      ],
+      "strongest": {
+        "variant": "maintainability",
+        "justification": "Provides the most complete and actionable test specification with explicit test file names, a mock strategy for model-free unit testing, snapshot regression testing, E2E runtime bounds, and clearly articulated biological validation benchmarks with dataset sources."
+      }
+    },
+    {
+      "dimension": "Integration and Extensibility",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "EggNOG-mapper, HUMAnN, Prokka/Bakta GFF3 integration as explicit use cases",
+            "Snakemake rule and Nextflow DSL2 process examples with nf-core-compatible output channels",
+            "UHGP-specific cluster annotation transfer: if representative predicted, annotate all cluster members at reduced confidence",
+            "ProteinEncoder abstract base class (ABC) with DeepFRIGCNEncoder, ESM2Encoder, PPIEncoder implementations",
+            "Plugin flag (--plugin ppi_gcn) for loading additional encoder modules without modifying core pipeline",
+            "SumPooling embedding (192-dim) as PPI extension attachment point"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "StructureResolver Protocol with Strategy pattern enabling any new database source via Protocol implementation only",
+            "CachedResolver wraps any resolver with disk cache (Decorator pattern)",
+            "TieredResolver composes resolvers (Composite pattern)",
+            "BatchedPredictor accepts dict of named input tensors; adding new input requires only new key, not interface change",
+            "Snakemake module with split/gather logic for cluster parallelism",
+            "Nextflow DSL2 module following nf-core conventions with versions.yml",
+            "EggNOG-compatible column ordering: DeepFRI-specific columns placed after standard EggNOG columns"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "SequenceEncoder/StructureEncoder/FunctionPredictor explicit module separation enabling independent replacement",
+            "ProteinGraph and ProteinComplexGraph dataclasses for monomer and complex graph representation",
+            "HPC job array mode with explicit split/annotate/merge CLI subcommands",
+            "Nextflow DSL2 module and Snakemake rule with nf-core-compatible structure",
+            "EggNOG-mapper, MEGAN6, Anvio, topGO, clusterProfiler downstream compatibility",
+            "Feature plugin architecture (features/esm_embeddings.py, features/ppi.py) for node feature extension"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "ProteinGraph and ProteinComplexGraph dataclasses proposed cautiously with explicit chain_assignments and interface_mask",
+            "Recommends extending mDeepFRI as library rather than building new system",
+            "Explicit 'what NOT to build' list: no web API, no training pipeline, no de novo structure prediction for all proteins, no PPI in v1",
+            "Build vs. extend decision framework with three clear scenarios and recommendations",
+            "Snakemake and Nextflow integration mentioned but not detailed",
+            "Points out EggNOG-mapper as pre-filter integration opportunity, not just downstream comparison"
+          ]
+        }
+      ],
+      "agreements": [
+        "Snakemake and Nextflow integration modules as essential for HPC workflow compatibility",
+        "EggNOG-mapper output format compatibility as primary downstream integration target",
+        "PPI as a future extension via protein-level embedding abstraction at the SumPooling/pooling layer",
+        "Standard bioinformatics workflow positioning (after gene prediction, before pathway analysis)"
+      ],
+      "disagreements": [
+        {
+          "topic": "PPI extension design approach",
+          "positions": [
+            { "variant": "security", "position": "Abstract base class (ABC) ProteinEncoder with concrete DeepFRIGCNEncoder, ESM2Encoder, PPIEncoder; plugin flag for loading modules" },
+            { "variant": "maintainability", "position": "Named tensor dict input interface: adding PPI requires only new key in the input dict, no interface change; SumPooling embedding as node features in protein interaction GNN" },
+            { "variant": "performance", "position": "ProteinGraph and ProteinComplexGraph dataclasses; second-level GCN operating on protein-protein graph reusing trained StructureEncoder weights as node features" },
+            { "variant": "critical-review", "position": "ProteinGraph abstraction proposed cautiously but explicitly deferred to future project; recommends not building in v1" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Scope of downstream tool integrations",
+          "positions": [
+            { "variant": "security", "position": "EggNOG-mapper, HUMAnN, Prokka/Bakta GFF3 with specific join/annotation scripts" },
+            { "variant": "maintainability", "position": "EggNOG-mapper as primary; others via standard TSV format" },
+            { "variant": "performance", "position": "EggNOG-mapper, HUMAnN, MEGAN6, Anvio, topGO, clusterProfiler compatibility" },
+            { "variant": "critical-review", "position": "EggNOG-mapper as pre-filter (not just downstream comparison); limited detail on other integrations" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Explicit scope limitations ('what NOT to build')",
+          "positions": [
+            { "variant": "security", "position": "Not addressed; plan focuses on what to build" },
+            { "variant": "maintainability", "position": "Web service and training pipeline explicitly excluded from scope with rationale" },
+            { "variant": "performance", "position": "Not addressed; plan focuses on what to build" },
+            { "variant": "critical-review", "position": "Explicit list: no web API, no training pipeline, no all-protein ESMFold, no PPI in v1 — each with rationale" }
+          ],
+          "classification": "uncontested"
+        },
+        {
+          "topic": "HPC cluster job array support",
+          "positions": [
+            { "variant": "security", "position": "Mentioned indirectly via Snakemake/Nextflow" },
+            { "variant": "maintainability", "position": "Snakemake module handles sharding with split/gather logic" },
+            { "variant": "performance", "position": "Explicit deepfri-meta split/annotate/merge CLI subcommands designed for SLURM job arrays" },
+            { "variant": "critical-review", "position": "Not detailed" }
+          ],
+          "classification": "complementary"
+        }
+      ],
+      "uniqueInsights": [
+        {
+          "variant": "security",
+          "insight": "UHGP cluster-level annotation transfer: if a cluster representative protein is predicted, all cluster members can receive the same GO terms at a configurable reduced confidence factor, multiplying annotation coverage"
+        },
+        {
+          "variant": "critical-review",
+          "insight": "Explicit 'what NOT to build' list with rationale for each exclusion prevents scope creep and focuses engineering effort on the minimum viable product that delivers real value"
+        },
+        {
+          "variant": "critical-review",
+          "insight": "Build vs. extend decision framework with three named scenarios (mDeepFRI covers >80% of requirements → extend; mDeepFRI cannot handle scale → new pipeline using mDeepFRI as library; pilot shows no value over EggNOG → drop DeepFRI entirely)"
+        },
+        {
+          "variant": "performance",
+          "insight": "Explicit deepfri-meta split/annotate/merge CLI subcommands designed specifically for SLURM/PBS job array submission, enabling embarrassingly parallel cluster execution without external orchestration"
+        },
+        {
+          "variant": "maintainability",
+          "insight": "CachedResolver as a Decorator wrapping any StructureResolver adds disk caching to any source without modifying the source implementation, enabling composition-over-inheritance extensibility"
+        }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "**For PPI future extension**, the embedding extracted at `SumPooling` (before Dense layers) is the natural attachment point. This 192-dim vector (64+128 from the two GCN layers) represents the protein's structural context and can be:\n- Used as node features in a protein-protein interaction graph\n- Combined with interaction evidence (STRING DB, co-IP data) via a second GCN layer\n- Fine-tuned for complex-level GO term prediction\n\nThe `--plugin` flag loads additional encoder modules without modifying the core pipeline."
+        },
+        {
+          "variant": "maintainability",
+          "text": "The key modularity requirement: the `BatchedPredictor` accepts a dict of named input tensors (`{'cmap': A, 'seq': S}`), so adding a new input requires only adding a new key, not changing the prediction interface. The ONNX model's input signature is the authoritative spec; the featurizers produce tensors matching that spec.\n\nImplementations: `AlphaFoldResolver`, `ESMAtlasResolver`, `ESMFoldResolver`, `CachedResolver` (wraps any resolver with disk cache). The `TieredResolver` composes them in priority order. This is the Strategy pattern — adding a new structure source requires only implementing the `Protocol`, not modifying any existing code."
+        },
+        {
+          "variant": "performance",
+          "text": "For PPI prediction, a third encoder is added at the **protein level** (not residue level):\n\n```\nProtein A: SequenceEncoder → StructureEncoder → protein_embedding_A (512-dim)\nProtein B: SequenceEncoder → StructureEncoder → protein_embedding_B (512-dim)\n                                                           ↓\n                              PPI graph (proteins as nodes, interaction as edges)\n                                                           ↓\n                              ProteinInteractionGCN (graph over proteins)\n```\n\nThis extends the current architecture by:\n1. Reusing trained `StructureEncoder` weights (frozen or fine-tuned)\n2. Adding a second-level GCN operating on a protein-protein graph\n3. Training the PPI head with interaction data (STRING, BioPlex, etc.)"
+        },
+        {
+          "variant": "critical-review",
+          "text": "### Build vs. Extend Decision\n\n| Scenario | Recommendation |\n|----------|---------------|\n| mDeepFRI handles structure acquisition and inference; gaps are only in packaging, interpretability, and workflow integration | **Extend mDeepFRI** with a thin wrapper |\n| mDeepFRI cannot handle the 200K scale or UHGP database specifics | **New pipeline with mDeepFRI as library** |\n| Pilot shows DeepFRI doesn't add value over EggNOG-mapper for UHGP | **Drop DeepFRI; invest in EggNOG + ESM2 fine-tuning** |\n\n**Do not build**: A web service or REST API. The target users are bioinformaticians running pipelines; a local CLI is the right interface. A web service introduces deployment, authentication, rate limiting, and data privacy concerns that are not warranted until there is validated user demand.\n\n**Do not build**: Automatic de novo structure prediction for all 200K proteins as a default step."
+        }
+      ],
+      "strongest": {
+        "variant": "maintainability",
+        "justification": "Provides the most rigorous extensibility architecture with typed Protocol interfaces, explicit design pattern naming (Strategy, Decorator, Composite), named tensor dict input for zero-cost extension, and concrete Snakemake/Nextflow modules with nf-core-compatible output channels."
+      }
+    }
+  ]
+}
