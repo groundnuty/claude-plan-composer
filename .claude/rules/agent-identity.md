@@ -102,6 +102,18 @@ All discussion happens in **issue comments**, not PR comments. Issue threads are
 | `blocked` | Needs help or input |
 | `agent-offline` | Auto-added when VM unreachable — pick up on startup |
 
+## Parallel Issue Execution with Teams
+
+When multiple issues are open or an issue involves long-running tasks (experiments, API calls):
+
+1. Use `TeamCreate` to spawn a worker for the issue
+2. The worker gets its own **git worktree** (`git worktree add .worktrees/<branch> -b <branch> main`)
+3. Main agent stays responsive for new prompts
+4. Worker reports back via `SendMessage` when done
+5. Main agent reviews results, merges PR
+
+**Workers MUST use worktrees** — multiple workers on the same branch will corrupt each other's state.
+
 ## Rules
 
 - One agent per issue. Don't work on issues labeled for another agent.
@@ -110,3 +122,6 @@ All discussion happens in **issue comments**, not PR comments. Issue threads are
 - Reference the issue number in PR titles and bodies (`Closes #N`).
 - If blocked, add the `blocked` label and comment explaining why.
 - Never remove your own agent label from an issue.
+- Never leave uncommitted changes in the working tree.
+- After completing an issue, immediately check for more work (`gh issue list --label "code-agent" --state open`).
+- If unclear about approach, ask science agent in issue thread before executing.
