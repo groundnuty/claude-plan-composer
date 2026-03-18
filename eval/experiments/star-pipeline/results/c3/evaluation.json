@@ -1,0 +1,174 @@
+{
+  "scores": [
+    {
+      "dimension": "Infrastructure Design",
+      "pass": true,
+      "critique": "Comprehensive security-focused infrastructure design covering VPC isolation, IMDSv2 enforcement, least-privilege IAM, encryption at rest/transit, NFS access boundaries, and threat modeling (§19). Directly actionable for implementation. | Detailed infrastructure covering AutoScaling policies per stage, SQS queue design with visibility timeout and DLQ, EFS for shared index, instance type sizing with memory budgets, and explicit trade-off rationale (monolithic worker vs. stage separation). | Systematically challenges design decisions (NFS SPOF, cross-AZ costs, BAM output) but does NOT propose a complete alternative architecture. Suggests EFS as alternative but leaves full specification to reader."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "pass": true,
+      "critique": "Detailed cost breakdown by service category with security-specific items ($11 for KMS, CloudTrail, VPC endpoints). Total estimate ~$380–$480 with clear attribution of security overhead relative to compute cost. | Comprehensive cost breakdown (~$605 total) with per-component calculations, per-instance throughput analysis, and linear extrapolation from published experiments. Identifies cost drivers and budget contingencies. | Identifies specific cost catastrophes (cross-AZ NFS = $2,138, BAM storage = $834/month) and revises baseline estimates upward, but does not prescribe a cost-optimized alternative design—only reactive correction factors."
+    },
+    {
+      "dimension": "Data Management",
+      "pass": true,
+      "critique": "Covers S3 lifecycle, DynamoDB encryption, object versioning/lock, bucket policies with SecureTransport enforcement, ephemeral scratch cleanup, and audit trail retention. Security-informed data lifecycle is well-specified. | Multi-table DynamoDB design (atlas-samples, atlas-tissues) with GSI for per-tissue tracking, S3 bucket structure with lifecycle rules, per-stage data flow diagram, and sample manifest for DESeq2 reproducibility. | Criticizes DESeq2 batch effect handling and per-tissue normalization limits but does not propose alternative normalization methods or batch correction pipeline integration. Identifies the limitation without providing a solution."
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "pass": false,
+      "critique": "No discussion of Docker containers, ECR registry, or image versioning. References 'custom AMI' and tool pinning but does not provide a reproducible container-based deployment strategy. | Explicitly defines three Docker images (atlas-download:v1, atlas-align:v1, atlas-deseq2:v1) with base images and tool lists. ECR registry referenced; versions pinned in CloudFormation. Appendix 12.2 provides concrete image structure. | Identifies critical HPC script incompatibilities (STARsolo vs. bulk `--quantMode GeneCounts`, Salmon vs. STAR input for DESeq2) and tool version pinning issues, but does not specify a container-based reproducibility framework or canonical tool version matrix."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "pass": true,
+      "critique": "Pre-run checklist (§18) validates security controls (IAM policy simulation, IMDSv2 enforcement, S3 public access checks, CloudTrail integrity). Testing tiers (§17) include security-specific gates, but are embedded within baseline plan rather than detailed as a distinct sequencing narrative. | Four-tier testing strategy (Tier 1 smoke test through Tier 4 production) with explicit acceptance criteria and cost estimates per tier. Each tier gates entry to the next; enables incremental validation before full-scale run. | Provides structured prioritization (critical, must-fix, should-fix, good design decisions preserved) with 15 numbered action items. However, this is a checklist of fixes rather than a detailed migration plan with rollback procedures or incremental deployment gates."
+    }
+  ],
+  "summary": "The three plans occupy complementary niches: Plan 1 (Security) provides threat modeling and access control; Plan 2 (Maintainability) provides testing discipline and operational architecture; Plan 3 (Critical Review) identifies technical flaws in both. There is ~70% overlap on core infrastructure (SQS+EC2+S3+DynamoDB+EFS), but Plans 1 and 2 differ significantly in emphasis—security vs. operational observability. Plan 3 challenges both without proposing complete alternatives, reducing overall convergence. All plans miss seven critical cross-cutting gaps: container orchestration strategy, long-term atlas lifecycle management, batch effect mitigation, SRA metadata curation, downstream data access API, enforcement of cost-saving constraints, and a reproducible tool version matrix. Plan 2 is the most complete on testing and operations; Plan 1 is strongest on compliance and security hardening; Plan 3 is essential for risk identification but insufficient as a standalone design.",
+  "planScores": [
+    {
+      "variantName": "security",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Comprehensive security-focused infrastructure design covering VPC isolation, IMDSv2 enforcement, least-privilege IAM, encryption at rest/transit, NFS access boundaries, and threat modeling (§19). Directly actionable for implementation."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Detailed cost breakdown by service category with security-specific items ($11 for KMS, CloudTrail, VPC endpoints). Total estimate ~$380–$480 with clear attribution of security overhead relative to compute cost."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Covers S3 lifecycle, DynamoDB encryption, object versioning/lock, bucket policies with SecureTransport enforcement, ephemeral scratch cleanup, and audit trail retention. Security-informed data lifecycle is well-specified."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "No discussion of Docker containers, ECR registry, or image versioning. References 'custom AMI' and tool pinning but does not provide a reproducible container-based deployment strategy."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Pre-run checklist (§18) validates security controls (IAM policy simulation, IMDSv2 enforcement, S3 public access checks, CloudTrail integrity). Testing tiers (§17) include security-specific gates, but are embedded within baseline plan rather than detailed as a distinct sequencing narrative."
+        }
+      ]
+    },
+    {
+      "variantName": "maintainability",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Detailed infrastructure covering AutoScaling policies per stage, SQS queue design with visibility timeout and DLQ, EFS for shared index, instance type sizing with memory budgets, and explicit trade-off rationale (monolithic worker vs. stage separation)."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Comprehensive cost breakdown (~$605 total) with per-component calculations, per-instance throughput analysis, and linear extrapolation from published experiments. Identifies cost drivers and budget contingencies."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Multi-table DynamoDB design (atlas-samples, atlas-tissues) with GSI for per-tissue tracking, S3 bucket structure with lifecycle rules, per-stage data flow diagram, and sample manifest for DESeq2 reproducibility."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "Explicitly defines three Docker images (atlas-download:v1, atlas-align:v1, atlas-deseq2:v1) with base images and tool lists. ECR registry referenced; versions pinned in CloudFormation. Appendix 12.2 provides concrete image structure."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Four-tier testing strategy (Tier 1 smoke test through Tier 4 production) with explicit acceptance criteria and cost estimates per tier. Each tier gates entry to the next; enables incremental validation before full-scale run."
+        }
+      ]
+    },
+    {
+      "variantName": "critical-review",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": false,
+          "critique": "Systematically challenges design decisions (NFS SPOF, cross-AZ costs, BAM output) but does NOT propose a complete alternative architecture. Suggests EFS as alternative but leaves full specification to reader."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": false,
+          "critique": "Identifies specific cost catastrophes (cross-AZ NFS = $2,138, BAM storage = $834/month) and revises baseline estimates upward, but does not prescribe a cost-optimized alternative design—only reactive correction factors."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": false,
+          "critique": "Criticizes DESeq2 batch effect handling and per-tissue normalization limits but does not propose alternative normalization methods or batch correction pipeline integration. Identifies the limitation without providing a solution."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Identifies critical HPC script incompatibilities (STARsolo vs. bulk `--quantMode GeneCounts`, Salmon vs. STAR input for DESeq2) and tool version pinning issues, but does not specify a container-based reproducibility framework or canonical tool version matrix."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Provides structured prioritization (critical, must-fix, should-fix, good design decisions preserved) with 15 numbered action items. However, this is a checklist of fixes rather than a detailed migration plan with rollback procedures or incremental deployment gates."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Containerization and Orchestration",
+      "description": "All plans inadequately address the container build, registry, versioning, and orchestration strategy. Plan 2 specifies Docker images but not their orchestration context (Batch vs. ECS vs. custom ASG polling). Plan 1 and 3 do not address containers at all. No plan specifies SBOM (software bill of materials), image scanning for vulnerabilities, or how container images are promoted from test to production."
+    },
+    {
+      "dimension": "Long-term Atlas Lifecycle and Maintenance",
+      "description": "All plans treat the pipeline as a one-time batch run. No plan addresses: version management (atlas v1.0, v1.1, v2.0), incremental updates when new tissues are discovered, re-processing strategy for corrected samples, or genome reference version upgrades. Critical for operational sustainability."
+    },
+    {
+      "dimension": "Batch Effect Mitigation and Cross-Tissue Normalization",
+      "description": "Plans 1 and 2 defer to per-tissue DESeq2 normalization without addressing systematic batch effects from multiple labs, sequencing protocols, and platforms. Plan 3 correctly identifies this as a fundamental limitation but does not integrate a solution (e.g., ComBat-seq). Cross-tissue comparisons remain scientifically invalid without additional normalization."
+    },
+    {
+      "dimension": "SRA Metadata Curation and False Positive Filtering",
+      "description": "All plans assume SRA metadata is sufficiently reliable and rely on post-hoc mapping rate filtering to reject false positives. No plan addresses: pre-filtering for data use restrictions (some studies have consent limitations), validating tissue type annotations, or screening for single-cell vs. bulk mislabeling before processing begins. Plan 3 mentions 10–20% metadata false positive rate but proposes no pre-filtering."
+    },
+    {
+      "dimension": "Downstream Data Consumption and Access API",
+      "description": "All plans focus entirely on data generation (download, align, normalize) with no specification of how the atlas is exposed for consumption. No plan addresses: web API vs. downloadable files, data format (HDF5, Zarr, Parquet), query interface, or access controls. Critical for the atlas to have utility beyond the initial run."
+    },
+    {
+      "dimension": "Cross-AZ Network Cost Mitigation Enforcement",
+      "description": "Plan 1 mentions cross-AZ costs exist (footnote). Plan 2 assumes single-AZ deployment without validation. Plan 3 identifies the $2,138 catastrophe but the mitigation (explicit AZ pinning in Terraform) is not guaranteed to be implemented. No plan enforces the fix (e.g., Terraform validation rule that fails if ASG spans multiple AZs)."
+    },
+    {
+      "dimension": "Tool Version Lock and Reproducibility Matrix",
+      "description": "Plan 2 specifies container image versions but not the canonical tool version combinations. Plan 1 emphasizes security of tool versioning but not reproducibility. Plan 3 identifies HPC script incompatibilities but does not provide a definitive version matrix (STAR 2.7.10b, SRA Toolkit 3.1, R 4.3, DESeq2 1.42, Ensembl Release 111). No plan provides an auditable SBOM or version lock file."
+    }
+  ],
+  "convergence": 0.55,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "security",
+        "b": "maintainability",
+        "similarity": 0.02857142857142857
+      },
+      {
+        "a": "security",
+        "b": "critical-review",
+        "similarity": 0.027777777777777776
+      },
+      {
+        "a": "maintainability",
+        "b": "critical-review",
+        "similarity": 0.03571428571428571
+      }
+    ],
+    "mean": 0.030687830687830684,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}

@@ -1,0 +1,309 @@
+{
+  "resolutions": [
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "STAR index distribution mechanism",
+      "classification": "trade-off",
+      "resolution": "Amazon EFS One Zone with 300 MB/s provisioned throughput and a version-encoded mount path (/mnt/efs/star-index/GRCh38/ensembl-r111/star-2.7.10b/). S3-per-job download (Option A) and FSx for Lustre (Option B) are documented as alternatives.",
+      "rationale": "EFS One Zone eliminates the NFS-on-EC2 single point of failure (Option C's primary weakness) and removes the ~60-worker horizontal scaling ceiling caused by the c6in.xlarge's 12.5 Gbps NIC. FSx for Lustre (Option B) was rejected as over-engineered and costlier ($130-172/month) for a single-run pipeline. S3 per-job download (Option A) was rejected due to ~600 job-hours of avoidable overhead. EFS is simpler to operate than NFS-on-EC2 and cheaper over the pipeline duration than FSx. Cross-dimension note: EFS slightly increases cost vs NFS-on-EC2 but removes the horizontal scaling ceiling, enabling future scale-out without infrastructure changes.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Worker job granularity (samples per container)",
+      "classification": "trade-off",
+      "resolution": "15 samples per worker container with --genomeLoad LoadAndKeep. DynamoDB conditional writes prevent SQS duplicate delivery races at the per-sample level within a batch. One-sample-per-job documented as the simpler alternative.",
+      "rationale": "15 samples per container saves ~967 wasted job-hours by reducing the 8-min STAR index load from 7,250x to ~484x. This is empirically validated in both the performance and critical-review variants. The fault isolation cost (up to 14 samples re-processed on Spot interruption) is mitigated by per-sample DynamoDB conditional writes and the idempotent cleanup sequence — interrupted batches skip completed samples on restart. Cross-dimension note: this decision mandates --shm-size 35g in the Batch job definition and a 12-hour SQS visibility timeout, creating a hard interdependency between Infrastructure and Data Management configuration.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Alignment instance type selection",
+      "classification": "trade-off",
+      "resolution": "r7a.2xlarge (64 GB RAM, 8 physical AMD EPYC cores, no hyperthreading). r5.4xlarge and r5.2xlarge documented as alternatives considered.",
+      "rationale": "r7a.2xlarge is supported by empirical benchmark data from Kica et al. 2024/2025 on the identical workload: 5.48h vs 8.04h on r6i.2xlarge. STAR is CPU-bound and SMT-based instances (r5, r6i) show only 72-84% core efficiency due to hyperthreading; the r7a's 8 physical cores maintain high efficiency throughout alignment. r5.4xlarge (security variant) was rejected: double the RAM is not needed since the 29.5 GB index plus working memory fits in 64 GB, and it costs more per hour for slower alignment. r5.2xlarge (maintainability variant) was rejected for the same empirical performance reason. Cross-dimension note: r7a.2xlarge selection reduces total cost by ~$150-200 vs r5.4xlarge for the full run due to faster completion time and lower hourly rate.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Top-level orchestration pattern",
+      "classification": "trade-off",
+      "resolution": "Step Functions Express Workflows for stage dependency enforcement (detecting when all samples in a tissue reach ALIGNED before triggering DESeq2) combined with SQS for per-sample fan-out. EventBridge Lambda polling documented as a simpler alternative.",
+      "rationale": "SQS alone cannot enforce the 'all samples in tissue complete before normalization begins' dependency without polling DynamoDB continuously from Lambda — this would be operationally complex and latency-prone. Step Functions Express is used narrowly (only for stage gates), avoiding the 256 KB Map state payload limit and 7,250-state inspection difficulty identified by the maintainability variant. The EventBridge Lambda polling approach (maintainability) is preserved as a documented alternative for teams preferring simplicity over declarative dependency enforcement. The DynamoDB Stream trigger (performance variant) was not adopted as its latency advantage is negligible relative to the hours-long alignment stage.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Security controls as first-class architectural concerns",
+      "classification": "complementary",
+      "resolution": "All security controls from the security variant are included as integrated pipeline requirements: four per-stage IAM roles with per-sample S3 path conditions, VPC endpoints, IMDSv2 with HttpPutResponseHopLimit=1, SCPs at Organizations level, Security Hub, CloudTrail with Object Lock, SHA-256 checksum chain, and dbGaP controlled-access guard.",
+      "rationale": "Security controls address a distinct architectural sub-aspect not covered by the other variants. The security variant's framing — that cost monitoring is also a security signal (anomalous spend may indicate compromised compute) — is a unique insight that enriches the cost monitoring section. All security controls were included without exception as they are non-overlapping with maintainability, performance, and critical-review content.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Total cost estimate for full 7,250-sample run",
+      "classification": "trade-off",
+      "resolution": "Empirical baseline of $477 from Kica et al. 2025 (performance/critical-review variants) adopted as the anchor. Recommended budget $600-700 to accommodate variability. Worst-case $3,483 documented. Other estimates ($2,010-2,800) noted as derived from pricing tables without empirical validation.",
+      "rationale": "The performance variant is the only one grounded in a measured cost baseline on the identical 7,216-file dataset. The security ($2,150-2,800) and maintainability ($2,010-3,160) estimates are both substantially higher because they use less efficient instance types (r5.4xlarge, r5.2xlarge) with worse alignment throughput, meaning more compute hours at comparable or higher instance prices. With r7a.2xlarge validated at $334 total compute for 7,216 files, the higher estimates do not represent the recommended configuration. The worst-case scenario from critical-review ($3,483) is preserved as a documented failure mode.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "BAM file output inclusion in cost model",
+      "classification": "trade-off",
+      "resolution": "--outSAMtype None hardcoded; BAMs absolutely excluded from the pipeline. Accidental BAM enablement documented as Catastrophe 2 (+$1,600/month ongoing). The maintainability variant's 30-day lifecycle BAM option is retained as a documented alternative for teams requiring BAMs.",
+      "rationale": "The critical-review and security variants both independently arrive at the same conclusion: BAMs should be disabled by default because they create a $1,150-1,600/month ongoing cost for storage that provides no benefit to the primary pipeline goal of producing normalized count matrices. BAMs are regenerable from SRA + FASTQ for any specific sample requiring downstream visualization. The maintainability variant's BAM option at +$1,150 was rejected as the default recommendation, though documented as an explicit opt-in. Cross-dimension note: disabling BAMs reduces science optionality (no BAMs for IGV visualization) but this is acceptable since BAMs can be regenerated on demand.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Empirical vs. estimated cost basis",
+      "classification": "complementary",
+      "resolution": "Both empirical baseline (performance/critical-review: $477 measured) and independent component-level estimates (security, maintainability) are presented. The empirical baseline is used as the primary anchor; component analysis provides per-stage breakdown.",
+      "rationale": "These address different analytical needs: the empirical baseline provides a validated total figure, while component analysis explains how cost is distributed across stages and enables what-if analysis (e.g., what happens with BAMs enabled, or with On-Demand instances). Both are included.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Cost anomaly detection and controls",
+      "classification": "complementary",
+      "resolution": "All four cost control mechanisms combined: daily $150/day anomaly alert (critical-review), total $5,000 budget alert (security), Spot price cap $0.40 (critical-review), AutoScaling scale-down on low queue depth (performance), framing of cost anomaly as security signal (security).",
+      "rationale": "Each variant contributes a distinct control mechanism addressing a different failure mode: the daily alert catches runaway processes in real-time; the total budget alert prevents catastrophic overspend; the Spot price cap prevents Spot market spikes from multiplying costs; AutoScaling scale-down prevents idle instances. The security variant's insight that anomalous spend may indicate compromised compute is a unique security framing that adds value beyond pure financial control.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Strandedness handling in DESeq2 count column selection",
+      "classification": "uncontested",
+      "resolution": "Per-sample strandedness inference via RSeQC infer_experiment.py on a 200,000-read subsample is mandatory before full alignment. Result stored in DynamoDB strandedness attribute. Wrong column selection is a silent error causing systematic 10-30% count errors.",
+      "rationale": "Critical-review is the only variant that identifies wrong strandedness column as a silent error source, specifies the concrete automation (RSeQC on 200k subsample), and requires the result to be stored in DynamoDB for per-sample tracking. The maintainability variant's unstranded fallback for mixed-strandedness tissues is retained as a documented edge case. The security variant's silence on this topic and the performance variant's non-automated default (column 2) were both insufficient.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Data immutability and tamper-evidence for outputs",
+      "classification": "uncontested",
+      "resolution": "S3 Object Lock COMPLIANCE mode on atlas-results (3-year retention) and atlas-logs/cloudtrail (7-year retention). MFA Delete enabled. CloudTrail with EnableLogFileValidation for cryptographic log chain. Provenance via run_metadata.json with FASTA/GTF checksums from critical-review.",
+      "rationale": "The security variant is the only one providing true immutability via S3 Object Lock COMPLIANCE mode — even the AWS root account cannot delete objects within the retention period. This is the strongest available control and is directly applicable to research outputs requiring long-term integrity. The critical-review variant's run_metadata.json provenance is complementary and adopted alongside. The maintainability (versioning only) and performance (no Object Lock) variants' approaches were insufficient for a published research atlas.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "FASTQ intermediate storage location (S3 vs local NVMe only)",
+      "classification": "trade-off",
+      "resolution": "FASTQ written to S3 atlas-fastq-tmp with 30-day lifecycle as Stage 1 output. This enables alignment job retry without re-download on Spot interruption. The performance variant's local-NVMe-only approach is documented as a cost optimization for runs where Spot interruption is rare.",
+      "rationale": "Writing FASTQ to S3 (critical-review, security, maintainability variants) decouples Stage 1 and Stage 2, enabling independent retry of alignment without re-running the download. For a 7,250-sample pipeline with Spot instances, this retry capability is operationally critical. The performance variant's point about avoiding $10-30 in S3 PUT costs is noted but is a minor saving relative to the operational risk of having to re-download if a Spot interruption occurs during Stage 2. The 30-day lifecycle (critical-review) balances retry capability against ongoing storage cost. Cross-dimension note: S3 FASTQ staging slightly increases cost (~$10-30 in PUT charges) but provides fault tolerance that reduces the expected total cost by avoiding repeat downloads.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Cleanup atomicity and ordering",
+      "classification": "uncontested",
+      "resolution": "Mandatory five-step idempotent cleanup sequence from critical-review: (1) STAR completes, (2) validate_reads_per_gene() schema check, (3) S3 upload + verify ETag, (4) DynamoDB write + verify, (5) delete local scratch. Never delete before both step 3 and 4 confirmed.",
+      "rationale": "Critical-review is the only variant that specifies the complete atomic ordering with explicit failure handling between steps 3 and 4 (upload succeeded but DynamoDB write failed). The other variants describe cleanup at varying levels of completeness but none specifies the ETag verification or the exact inter-step failure handling. This is adopted directly as it prevents silent data loss in a common failure scenario.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Container vs. AMI approach for compute workers",
+      "classification": "trade-off",
+      "resolution": "Docker containers on AWS Batch with ECR, git SHA digest pinning, and full supply chain controls (signing, SBOM, CVE scanning). AMI approach documented as a future option for r8g Graviton testing.",
+      "rationale": "Three of four variants use Docker containers on Batch. The performance variant's custom AMI approach eliminates per-instance container pull overhead (valuable for rapid Spot scale-up) but provides weaker supply chain auditability (no image signing, no SBOM, AMI build integrity relies on build process alone). For a published research atlas requiring reproducibility guarantees and security auditing, container supply chain controls outweigh the ~2-3 minute AMI pull overhead advantage. AMI is preserved as a documented future optimization for Graviton instances where compatibility testing is needed.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Script/logic location: baked into image vs. fetched at runtime from S3",
+      "classification": "trade-off",
+      "resolution": "All logic baked into container images at build time (security, performance, critical-review positions). S3 runtime script fetching explicitly rejected for production on supply chain integrity grounds. Documented as acceptable for development-phase iteration only.",
+      "rationale": "Runtime S3 fetching of executable scripts creates a supply chain injection vector: a compromised or accidentally modified S3 path executes arbitrary code without triggering container rebuild or signing workflows. The security variant articulates this risk most clearly. The maintainability variant's convenience argument (no image rebuild for parameter changes) is valid during development but the risk profile is unacceptable for production. The compromise: acknowledge the maintainability approach explicitly as a development-phase pattern, with a documented requirement to revert to baked-in scripts before production. Cross-dimension note: baking scripts into containers slightly reduces operational agility during pipeline development but is required for supply chain integrity.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Image supply chain security controls",
+      "classification": "uncontested",
+      "resolution": "Complete supply chain from security variant: ECR image signing (AWS Signer), SBOM generation per image, Trivy CVE scanning with CRITICAL build failure gates, read-only root filesystem, no privileged mode, all Linux capabilities dropped, pre-commit secret scanning (gitleaks, truffleHog).",
+      "rationale": "The security variant is the only one specifying a complete container supply chain. The maintainability and performance variants address only image versioning. The critical-review variant adds git SHA tagging and prod-YYYYMMDD retention tags but does not include image signing or SBOM. All security variant controls are adopted directly; critical-review's retention tag strategy is added as a complementary requirement. No conflicts exist between these two sets of controls.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Dependency version locking for R and Python packages",
+      "classification": "uncontested",
+      "resolution": "renv lockfile committed to repository for R/Bioconductor packages. requirements.txt with SHA-256 hashes for Python packages. Without renv, BiocManager::install('DESeq2') may pull different versions between builds, altering normalization results. Specific pinned versions documented (DESeq2 1.42, BiocManager 1.30).",
+      "rationale": "Security variant is the only one specifying both renv and requirements.txt with SHA-256 hashes. The maintainability variant acknowledges version drift risk but does not specify renv. The critical-review variant implies version pinning through digest-pinned images but does not require renv explicitly. The security variant's complete dependency locking approach is adopted directly as it addresses a real reproducibility failure mode unique to R's Bioconductor ecosystem.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Gating criteria between phases",
+      "classification": "complementary",
+      "resolution": "Explicit quantitative success criteria per phase (maintainability), GTEx Pearson r > 0.80 cross-reference gate (critical-review), cost validation gate before full production (performance), and pre-production checklist as a structural gate before Phase 4 (critical-review) are all combined.",
+      "rationale": "Each variant contributes a distinct type of gate: maintainability provides quantitative operational criteria (cost ≤ $250, wall-clock ≤ 8h, N_passed ≥ 100); critical-review provides the scientific validity gate (GTEx correlation); performance provides the configuration calibration gate (benchmark against published 5.48h/worker figure); security provides security-specific validation tests. These address different dimensions of readiness (operational, scientific, configuration, security) and are fully complementary.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Canary / progressive rollout strategy",
+      "classification": "uncontested",
+      "resolution": "Waves of 5 tissues with 30-minute holds between waves (maintainability variant). 5-tissue scalability test before full 20-tissue run (critical-review). 50% completion checkpoint with mapping rate review (security).",
+      "rationale": "The maintainability variant's named canary approach with explicit wave sizes and hold periods is the most operationally specific. It is combined with the critical-review's scalability test requirement and the security variant's mid-run 50% checkpoint. No conflicts exist; these are complementary checkpoints at different stages of the run.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Scientific output validation approach",
+      "classification": "complementary",
+      "resolution": "All validation approaches combined: GTEx v10 Pearson r > 0.80 cross-reference (critical-review), housekeeping gene variance check ACTB/GAPDH/B2M CV < 0.3 (performance), tissue-specific marker expression with named genes per tissue (performance, critical-review), PCA clustering (performance), size factor distribution 0.3-3.0 (critical-review), bit-for-bit reproducibility re-run (maintainability).",
+      "rationale": "Each validation approach tests a different failure mode: GTEx cross-reference catches systematic pipeline errors (wrong column, wrong parameters); housekeeping gene variance catches normalization failure; tissue-specific markers catch gross biological errors; PCA catches batch effects or sample swap; size factors catch outliers; reproducibility test catches non-deterministic code. None of these are redundant. All are included.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Infrastructure pre-validation scope",
+      "classification": "complementary",
+      "resolution": "Security-specific validation tests (security variant: IAM boundary, IMDSv2, dbGaP guard, checksum tamper tests) combined with the 30+ item infrastructure checklist (maintainability variant), the Spot interruption simulation (critical-review), and Cost Explorer verification after smoke test (performance, critical-review).",
+      "rationale": "Each variant addresses a different pre-validation category: security tests validate that the security architecture actually works (not just that it was configured); the infrastructure checklist validates completeness; Spot interruption simulation validates fault handling; Cost Explorer verification validates that no hidden charges exist. All four are included in §7 Pre-Production Checklist, organized into four categories.",
+      "strategyApplied": "union"
+    }
+  ],
+  "tradeoffs": [
+    {
+      "description": "Choosing EFS One Zone over NFS-on-EC2 for STAR index distribution increases monthly cost slightly (EFS provisioned throughput vs. free NFS-on-EC2) but removes the ~60-worker horizontal scaling ceiling and eliminates the NFS single point of failure, enabling future scale-out without infrastructure changes.",
+      "dimensionsAffected": ["Infrastructure Design", "Cost Analysis"]
+    },
+    {
+      "description": "15-samples-per-container job granularity mandates both --shm-size 35g in the Batch job definition (Docker shared memory) and a 12-hour SQS visibility timeout with heartbeat renewal. These are hard interdependencies — changing job granularity requires updating both Infrastructure and Data Management configuration parameters simultaneously.",
+      "dimensionsAffected": ["Infrastructure Design", "Data Management"]
+    },
+    {
+      "description": "Choosing r7a.2xlarge over r5.4xlarge reduces total compute cost by approximately $150-200 for the full run (faster completion, lower hourly rate) and validates empirically against published benchmarks, but requires confirming AMD EPYC compatibility in container builds.",
+      "dimensionsAffected": ["Infrastructure Design", "Cost Analysis"]
+    },
+    {
+      "description": "Disabling BAM output (--outSAMtype None) prevents a $1,600/month ongoing storage cost but reduces science optionality by not retaining read-level alignment data for downstream visualization or re-analysis. BAMs can be regenerated from SRA + FASTQ for specific samples on demand.",
+      "dimensionsAffected": ["Cost Analysis", "Data Management"]
+    },
+    {
+      "description": "Writing FASTQ to S3 as Stage 1 output (rather than keeping on local NVMe only) adds approximately $10-30 in S3 PUT charges but provides fault tolerance for Stage 2 Spot interruptions, reducing expected total cost through avoidance of repeat SRA downloads.",
+      "dimensionsAffected": ["Data Management", "Cost Analysis"]
+    },
+    {
+      "description": "Baking scripts into container images rather than fetching from S3 at runtime improves supply chain security and eliminates an injection vector, but reduces operational agility during pipeline development by requiring ECR rebuilds for parameter changes.",
+      "dimensionsAffected": ["Containerization and Reproducibility", "Infrastructure Design"]
+    },
+    {
+      "description": "S3 Object Lock COMPLIANCE mode on atlas-results provides true immutability (even AWS root cannot delete within retention period) but locks the storage cost of the results bucket for 3 years regardless of whether the data is still needed, creating a long-term cost commitment for storage that cannot be undone.",
+      "dimensionsAffected": ["Data Management", "Cost Analysis"]
+    }
+  ],
+  "retainedInsights": [
+    {
+      "insight": "Setting HttpPutResponseHopLimit=1 on EC2 instances prevents processes inside Docker containers from reaching the IMDS endpoint even if they know the address, because the Docker network adds a hop, blocking container-level credential theft via the metadata endpoint entirely.",
+      "source": "security"
+    },
+    {
+      "insight": "Service Control Policies (SCPs) at the AWS Organizations level can deny IMDSv1 instance launches and S3 public-access unblocking organization-wide, enforcing guardrails that individual IAM policies cannot override.",
+      "source": "security"
+    },
+    {
+      "insight": "Three Batch job definition size variants (small/medium/large EBS volumes) based on sra_size_gb enable right-sized EBS provisioning per sample, reducing over-provisioning costs for the majority of small files while accommodating worst-case large files.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Scripts stored in S3 and fetched at container startup allow operational updates without ECR rebuilds — a critical convenience during the initial pipeline development phase. Scoped strictly to development environments.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "The c6in.xlarge NFS server operates at its 12.5 Gbps NIC bandwidth ceiling when 50 workers simultaneously load the 29.5 GB index, making it the primary horizontal scaling ceiling; scaling beyond 60 workers requires upgrading to c6in.2xlarge (25 Gbps) or switching to EFS.",
+      "source": "performance"
+    },
+    {
+      "insight": "r7a.2xlarge with 8 physical AMD EPYC cores (no hyperthreading) outperforms r6i.2xlarge with 4 physical + HT for STAR alignment because STAR is CPU-bound and hyperthreading provides minimal benefit for this workload, despite the r6i being cheaper per hour.",
+      "source": "performance"
+    },
+    {
+      "insight": "The HPC reference star.slurm script uses --soloType CB_UMI_Simple (STARsolo single-cell mode) instead of --quantMode GeneCounts, producing scientifically invalid output for bulk RNA-seq; this must be corrected before any AWS implementation begins.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "The default 30-second SQS visibility timeout causes catastrophic duplicate processing for jobs that take hours; the correct value is 12 hours with a heartbeat thread calling ChangeMessageVisibility every 30 minutes.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "S3 Object Lock COMPLIANCE mode is the only control providing true immutability for S3 — even the AWS root account cannot delete objects within the retention period, protecting both the audit trail and research outputs from malicious tampering or accidental deletion.",
+      "source": "security"
+    },
+    {
+      "insight": "CloudTrail with EnableLogFileValidation creates a cryptographic digest chain for log files; tampering with any log file is detectable by verifying the chain with aws cloudtrail validate-logs, providing a tamper-evident audit trail for scientific reproducibility.",
+      "source": "security"
+    },
+    {
+      "insight": "An annotation upgrade (e.g., Ensembl 109 to 110) must be treated as equivalent to a schema migration — it changes the gene set in ReadsPerGene.out.tab, making old and new count files incompatible, requiring full reprocessing of all samples for the affected tissues.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Without the NCBI SRA S3-direct configuration (user-settings.mkfg pointing to s3://sra-pub-run-odp), prefetch downloads via NCBI HTTPS endpoints at a fraction of the throughput; this single configuration item can reduce download time by 90x and is entirely absent from the HPC reference scripts.",
+      "source": "performance"
+    },
+    {
+      "insight": "validate_reads_per_gene() verifies not just file existence but the specific row prefixes (N_unmapped, N_multimapping, N_noFeature, N_ambiguous) and Ensembl gene ID format, protecting against silent STAR output schema changes between minor versions that have occurred historically.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "SBOM (Software Bill of Materials) generated for each container image and stored in atlas-logs/sbom/ provides a queryable inventory of all transitive dependencies, enabling post-hoc vulnerability assessment when new CVEs are disclosed against bioinformatics tool chains with large dependency footprints.",
+      "source": "security"
+    },
+    {
+      "insight": "The renv lockfile for R Bioconductor packages is critical for reproducibility and security: without it, BiocManager::install('DESeq2') at build time pulls the latest versions, which may change between builds and alter normalization results, making two nominally identical atlas runs produce different outputs.",
+      "source": "security"
+    },
+    {
+      "insight": "Storing STAR version in the EFS/S3 mount path (star-index/GRCh38_Ensembl109_STAR2711b/) rather than in configuration makes the version coupling between container and index explicit at the filesystem level, and allows parallel coexistence of old and new indices during STAR version upgrades at $1.50/month per extra index version.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "The custom AMI approach eliminates ECR pull overhead and container initialization time on every new Spot instance launch, particularly valuable when the AutoScaling group is rapidly scaling up new workers during peak throughput periods. Retained as a documented future optimization for Graviton instances.",
+      "source": "performance"
+    },
+    {
+      "insight": "Production images tagged prod-YYYYMMDD and exempted from ECR lifecycle deletion rules preserve the exact container used to generate a published atlas indefinitely — a reproducibility guarantee that git SHA alone cannot provide if the ECR lifecycle policy deletes old images.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Security validation tests should be a distinct phase before full-scale rollout: explicitly test that the alignment job role cannot write to atlas-results/, that a dbGaP controlled-access accession is rejected at pre-screening, and that curl to the metadata endpoint without a token returns 401.",
+      "source": "security"
+    },
+    {
+      "insight": "A reproducibility test — re-running DESeq2 normalization from existing count files without re-aligning — and verifying bit-for-bit identical output validates that the pipeline is fully deterministic before committing to a published atlas, catching any non-deterministic R code or floating-point ordering issues.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "A canary rollout of tissues in waves of 5 with 30-minute holds between waves enables early detection of systematic failures (such as a malformed GTF or wrong strandedness column) that would affect all tissues, while limiting the blast radius to the first 5 tissues rather than all 20.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Phase 2 explicitly benchmarks alignment time against the published 5.48h/worker figure for r7a.2xlarge to validate that the configured instance matches expectations — a calibration step that catches misconfiguration (wrong instance type, wrong STAR version, wrong thread count) before committing to full-scale costs.",
+      "source": "performance"
+    },
+    {
+      "insight": "The smoke test checklist explicitly includes a Spot interruption simulation (manually terminate a mid-job instance) as a required validation step, testing the SIGTERM handler, SQS re-queuing behavior, and checkpoint skip logic under controlled conditions rather than discovering failures from the first production Spot reclamation.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Anomalously high spend may indicate a misconfigured retry loop or a compromised compute environment spinning up unauthorized resources, framing cost monitoring as a security signal rather than just a financial control.",
+      "source": "security"
+    },
+    {
+      "insight": "A NAT Gateway for SRA downloads without an S3 VPC Gateway Endpoint routes 17 TB through NAT at $0.045/GB = $765 in avoidable charges; this is a single Terraform resource that costs $0 but prevents the most expensive infrastructure mistake in the pipeline.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "The pipeline is cost-neutral to scaling workers: 10, 25, 50, or 100 workers produce identical total compute costs because total node-hours are fixed; the only incentive to run more workers is shorter wall-clock time.",
+      "source": "performance"
+    }
+  ],
+  "excludedInsights": []
+}

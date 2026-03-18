@@ -1,0 +1,329 @@
+{
+  "resolutions": [
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Orchestration engine: Step Functions vs. SQS+EC2 AutoScaling",
+      "classification": "trade-off",
+      "resolution": "Recommended AWS Step Functions + AWS Batch as the primary approach. Both options are preserved with explicit trade-off analysis. SQS+AutoScaling is retained as a documented alternative for teams with EC2 expertise, with mandatory configuration requirements (SQS visibility timeout ≥12h, same-AZ pinning, health-check Lambda).",
+      "rationale": "Step Functions provides durable state, explicit cross-stage dependency graph, and native Spot interruption handling via Batch — reducing the amount of custom operational code a team must write and maintain. The critical-review's challenge is valid (once-or-twice-per-year pipeline adds Batch learning overhead), but for teams new to cloud HPC the managed abstractions outweigh the control advantages of raw AutoScaling. Both options are preserved because the right choice genuinely depends on team expertise.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "S3 bucket structure: multiple buckets vs. single bucket with prefix namespacing",
+      "classification": "trade-off",
+      "resolution": "Recommended five separate S3 buckets (staging, results, reference, logs, config each with account ID suffix). Single-bucket alternative is preserved with its rationale.",
+      "rationale": "Five separate buckets enable IAM scoping by bucket ARN (stronger than prefix conditions), allow Compliance-mode S3 Object Lock to be applied to the results bucket without per-object governance complexity, and provide per-bucket KMS key assignment. The single-bucket approach is simpler operationally and is explicitly preserved for teams with lower security requirements, as it is a legitimate engineering choice.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "STAR genome index distribution: EFS vs. NFS-on-EC2 vs. S3-copy-per-worker",
+      "classification": "trade-off",
+      "resolution": "Recommended Amazon EFS as the primary serving layer. NFS-on-EC2 rejected due to SPOF risk and $2,138 cross-AZ hidden cost. S3-copy-per-worker documented as a fallback for >500 concurrent workers where EFS burst credits may be limiting.",
+      "rationale": "EFS eliminates both the NFS-on-EC2 SPOF risk (identified by critical-review) and the cross-AZ transfer cost trap simultaneously. The $2,138 cross-AZ NFS cost is a non-obvious budget risk invisible in three of four plans and larger than the entire compute cost in optimistic estimates. EFS's multi-AZ managed nature removes the need for same-AZ pinning constraints that reduce Spot fleet availability. The S3→NVMe copy option is preserved as a documented higher-scale fallback.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "AWS Batch vs. raw EC2 AutoScaling as compute substrate",
+      "classification": "trade-off",
+      "resolution": "Recommended AWS Batch with Managed Compute Environments. EC2 AutoScaling preserved as a benchmarking candidate for teams with relevant expertise.",
+      "rationale": "AWS Batch reduces operational burden for managed job scheduling, retry, and CloudWatch integration — particularly valuable for teams new to cloud HPC. The critical-review correctly identifies that benchmarking Batch seriously before dismissing it is the right posture; this is preserved in the plan as an explicit recommendation. The resolution is the same as the orchestration engine trade-off and the two are cross-referenced.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "VPC endpoint coverage for AWS services",
+      "classification": "complementary",
+      "resolution": "Union of all coverage levels: Gateway Endpoints for S3 and DynamoDB (all plans); Interface Endpoints for ECR API/DKR, Secrets Manager, CloudWatch Logs, Batch, Step Functions, SSM (security plan); NAT Gateway retained only for NCBI HTTPS (performance + critical-review); cross-AZ transfer cost context from critical-review included.",
+      "rationale": "Each variant addressed different sub-aspects of VPC endpoint coverage. The security plan's exhaustive Interface Endpoint list is the most complete and operationally important. The critical-review's cross-AZ NFS cost context is complementary and non-redundant. All substantive content is included.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Total cost estimate for the full 7,250-sample run",
+      "classification": "trade-off",
+      "resolution": "Adopted the critical-review's corrected baseline ($137/1,000 files full pipeline, not $96 STAR-only) as the primary anchor. Provided a realistic range: $450–$600 aggressive Spot; $600–$800 with contingency; up to $1,100 mixed On-Demand. The performance plan's $0.064/sample figure is retained as a lower-bound sanity check.",
+      "rationale": "The critical-review explicitly corrects the other plans' use of an incomplete cost figure ($96/1,000 files is STAR-only; full pipeline is ~$137). This correction is the most accurate available. A range is presented rather than a single figure because Spot pricing varies. The performance plan's optimistic estimate is preserved as a useful lower-bound reference alongside the primary estimate.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Whether the referenced papers' cost figures are complete",
+      "classification": "complementary",
+      "resolution": "Union: included the critical-review's explicit correction ($96/1,000 files is STAR-only; divide by 0.70 for full pipeline ≈ $137/1,000 files), the maintainability plan's extrapolation methodology, and the performance plan's per-sample sanity check framework.",
+      "rationale": "All three contributions address different aspects of cost estimation validation. The critical-review's correction is the most important (prevents systematic underestimation), the maintainability plan's extrapolation provides a stage-by-stage breakdown, and the performance plan's sanity check provides an independent order-of-magnitude validation. All are non-redundant.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "NAT Gateway costs",
+      "classification": "complementary",
+      "resolution": "Union: VPC Gateway Endpoint eliminates S3 NAT costs (security, then confirmed by all); $10–$45 residual NAT cost for NCBI HTTPS control-plane traffic (performance + security); $2,138 cross-AZ NFS cost identified by critical-review as the dominant network risk (mitigated by EFS choice).",
+      "rationale": "Each plan addressed a different scope of network cost. The security plan's initial $765 NAT estimate and subsequent Gateway Endpoint optimization is a useful teaching example. The critical-review's cross-AZ NFS cost is the most consequential network cost finding even though it is mitigated by the EFS architecture decision. All contributions are included.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "EBS storage costs",
+      "classification": "arbitrary",
+      "resolution": "Selected the critical-review's per-instance calculation (~$17 total for download worker EBS across the run). The maintainability plan's $440 per-sample-slot figure was not selected.",
+      "rationale": "The critical-review calculates EBS cost per concurrent instance rather than per sample-slot, which is the correct model when instances process multiple samples sequentially. The maintainability plan's $440 figure appears to treat EBS as a per-sample cost rather than a concurrent-instance cost, significantly overstating EBS expense. The critical-review's approach is more accurate.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Whether FASTQ is staged to S3 or kept local-only",
+      "classification": "trade-off",
+      "resolution": "Recommended S3 staging with 7-day lifecycle deletion, consistent with the three-container architecture. Local-NVMe-only approach preserved as a documented optimization for combined download+alignment containers.",
+      "rationale": "The three-container architecture (recommended in the containerization dimension) requires FASTQ to pass through S3 between the download and alignment stages. This choice enables independent stage retry without re-downloading from NCBI. The performance plan's local-only approach eliminates ~109 TB of intermediate writes and is preserved as an explicit optimization alternative for teams that combine stages 1+2. The trade-off is driven by the container architecture decision.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "S3 bucket security enforcement: separate buckets vs. prefix-based isolation",
+      "classification": "trade-off",
+      "resolution": "Resolved together with the S3 bucket structure disagreement in Infrastructure Design. Five separate buckets recommended; single-bucket alternative preserved.",
+      "rationale": "This disagreement is the data management manifestation of the infrastructure S3 bucket structure trade-off. The resolution is consistent across both dimensions to avoid contradictory guidance.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Data integrity verification (checksums)",
+      "classification": "complementary",
+      "resolution": "Union of all checksum chain elements: SHA256 of STAR genome index verified at alignment worker startup (security + performance); SHA256 of FASTQ stored in DynamoDB and re-verified by alignment job before processing (security); SHA256 of count files stored in DynamoDB alongside ALIGNED status transition (security); MD5/SHA256 manifest for index integrity (performance). Presented as a three-stage checksum chain.",
+      "rationale": "Each plan contributed to a different link in the integrity chain. The combined chain (index → FASTQ → counts) provides end-to-end data integrity coverage. All contributions are non-redundant and operationally valuable.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "fasterq-dump temporary directory and disk sizing",
+      "classification": "complementary",
+      "resolution": "Union: critical-review's 700 GiB EBS recommendation with detailed worst-case peak calculation (337 GB for 30 GB SRA files); fasterq-dump --temp flag requirement; performance plan's large-file routing to r5d.4xlarge (600 GB NVMe); security plan's --temp flag guidance.",
+      "rationale": "The critical-review's disk sizing analysis is the most detailed and identifies a real operational risk (550 GiB having near-zero margin). The performance plan's large-file routing complements this by preventing the worst-case files from even reaching the standard download-queue instance type. Both contributions are included as they address the same risk from different angles.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Whether stages 1 and 2 share a container or use separate containers",
+      "classification": "trade-off",
+      "resolution": "Recommended three separate containers (download, align, normalize) for stage isolation and independent rebuilding. Combined download+alignment container preserved as an explicitly documented optimization alternative for throughput-constrained deployments.",
+      "rationale": "Three separate containers provide cleaner single-responsibility separation, independent CVE scanning and rebuild cycles, and allow each stage to use instance types tuned for its workload. The performance plan's combined-container approach eliminates ~109 TB of intermediate S3 writes and is a genuine optimization — it is preserved rather than discarded because it may be the right choice for throughput-constrained teams.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Supply chain security depth",
+      "classification": "complementary",
+      "resolution": "Union of all supply chain controls: base image digest pinning and SHA256 tool verification (security); SBOM generation per build (security); AWS Signer image signing and ECR reject-unsigned policy (security); ECR lifecycle with prod-{DATE} exemption tags (maintainability); Batch job definition versioning separate from container images (maintainability); renv lockfile and Posit Package Manager snapshot (security + maintainability + performance); pre-commit secret scanning (security).",
+      "rationale": "Each plan addressed a different layer of the supply chain. The security plan covers cryptographic controls (signing, SBOM, digest pinning); the maintainability plan covers operational reproducibility controls (job definition versioning, ECR lifecycle); the performance plan covers scientific reproducibility (renv, version pinning in image labels). All layers are non-redundant and together form a comprehensive supply chain.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Base image selection",
+      "classification": "arbitrary",
+      "resolution": "Selected Amazon Linux 2023 pinned by SHA256 digest (public.ecr.aws/amazonlinux/amazonlinux@sha256:...) for download and alignment containers. ubuntu:22.04 (used by maintainability and performance plans) was not selected.",
+      "rationale": "Amazon Linux 2023 is ECR-native, AWS-supported, and integrates cleanly with the supply chain controls specified in the security plan (Inspector scanning, Signer signing). The security plan's choice of AL2023 is more specific and better evidenced for an AWS-native workload. ubuntu:22.04 remains a valid choice and is noted as the alternative.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Whether HPC scripts are reliable references for AWS pipeline parameterization",
+      "classification": "complementary",
+      "resolution": "Union: critical-review's systematic rejection of HPC scripts as references (--soloType CB_UMI_Simple incompatibility, missing GTF, DESeq2/tximport mismatch) is adopted as the primary position; maintainability's partial discrepancies (fastq-dump vs fasterq-dump, no idempotency, hardcoded email) are included as additional detail. Section 2 of the merged plan documents all discrepancies.",
+      "rationale": "The critical-review identifies correctness-breaking bugs that would silently produce wrong scientific output; the maintainability plan identifies operational anti-patterns. Both sets of findings are valuable and non-redundant. The critical-review's stronger position (full rejection) is adopted as the primary stance because the --soloType and GTF bugs are fundamental, not just stylistic.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Whether a dedicated security validation gate is a mandatory separate phase",
+      "classification": "uncontested",
+      "resolution": "Adopted directly from the security plan: a named, mandatory security validation gate between Phase 1 unit testing and Phase 2 pilot, with five specific checks (IAM Access Analyzer, network reachability, container CVE scan, encryption verification, secrets rotation test). All five checks must pass before the pilot run proceeds.",
+      "rationale": "Only the security plan specifies this as a distinct mandatory phase. The checks are concrete and actionable. No other plan contradicts this; they simply omit it. Adopted without modification.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Whether cross-validation against external references (GTEx) is part of the migration sequence",
+      "classification": "uncontested",
+      "resolution": "Adopted directly from the critical-review plan: GTEx v10 correlation > 0.85 per tissue is a mandatory Phase 3 gate before proceeding to full-scale. ENCODE biotype distribution and HPA marker gene enrichment are included as additional references.",
+      "rationale": "Only the critical-review plan includes this scientific correctness gate. It is the only check in the entire plan that validates biological accuracy rather than pipeline mechanics. A pipeline can pass all other gates and still produce scientifically invalid outputs. Adopted as a mandatory requirement without modification.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Whether unit tests with mocked tool binaries are part of the migration plan",
+      "classification": "uncontested",
+      "resolution": "Adopted from the maintainability plan: mock prefetch/fasterq-dump/STAR binaries with controlled exit codes; test DynamoDB state transitions, S3 upload/download calls, idempotency, and conditional write collision — all independently of real AWS resources.",
+      "rationale": "Only the maintainability plan includes this testing layer. Mock-based unit tests are faster, cheaper, and more reliable for validating state machine logic than live AWS runs. No other plan contradicts this approach. Adopted as Phase 1 in the testing sequence.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Timeline formality and specificity",
+      "classification": "complementary",
+      "resolution": "Union: 6-week calendar timeline with week-by-week activities from the performance plan; 16-item deployment checklist items from the maintainability plan integrated into the weekly tasks; phase descriptions and failure injection details from the critical-review plan added to Weeks 3–4.",
+      "rationale": "Each plan contributed a different dimension of timeline specificity. The performance plan provides calendar structure; the maintainability plan provides checklist granularity; the critical-review plan provides Phase 3 validation content. All three are non-redundant and together produce a more complete timeline than any single source.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Known-bad sample injection as explicit test case",
+      "classification": "complementary",
+      "resolution": "Union of both injection test sets: maintainability plan's three Phase 1 cases (non-human SRR, single-cell library, corrupt SRA) plus critical-review plan's Phase 3 post-download corruption test (manually overwrite 5 bytes in 5 SRA files, verify checksum detection).",
+      "rationale": "Both plans address different injection scenarios at different pipeline stages. The maintainability plan tests early failure classification logic; the critical-review tests the data integrity checksum chain under realistic conditions in a live AWS environment. Both sets of tests are required for complete failure isolation validation.",
+      "strategyApplied": "union"
+    }
+  ],
+  "tradeoffs": [
+    {
+      "description": "Three separate containers (Containerization) requires FASTQ files to be staged to S3 as an intermediate store (Data Management). This adds approximately $10 in intermediate S3 storage cost but enables each stage to be independently re-run without re-downloading from NCBI. Accepting combined stages 1+2 in a single container eliminates ~109 TB of intermediate S3 writes but couples download and alignment into one Batch job.",
+      "dimensionsAffected": ["Containerization and Reproducibility", "Data Management", "Cost Analysis"]
+    },
+    {
+      "description": "Amazon EFS for STAR genome index distribution (Infrastructure Design) eliminates the $2,138 cross-AZ NFS data-transfer cost identified in the Cost Analysis dimension. EFS adds approximately $18 in EFS storage cost over the 2-month run, replacing a potentially much larger hidden cost with a small, predictable one.",
+      "dimensionsAffected": ["Infrastructure Design", "Cost Analysis"]
+    },
+    {
+      "description": "Five separate S3 buckets (Infrastructure Design) enables per-bucket IAM scoping by ARN and Compliance-mode Object Lock on the results bucket (Data Management), but slightly increases the complexity of cross-bucket S3 operations and requires managing five bucket policies instead of one.",
+      "dimensionsAffected": ["Infrastructure Design", "Data Management"]
+    },
+    {
+      "description": "AWS Batch + Step Functions (Infrastructure Design) adds deployment checklist items for state machine definition validation and Batch compute environment setup (Migration Sequencing), but reduces the amount of custom operational code needed for Spot interruption handling and job state management.",
+      "dimensionsAffected": ["Infrastructure Design", "Migration Sequencing"]
+    },
+    {
+      "description": "700 GiB EBS for download workers (Data Management) increases per-instance storage cost slightly (~$0.0064/sample) relative to the paper-recommended 550 GiB, but prevents silent disk-full failures during fasterq-dump conversion of worst-case large SRA files. The cost is negligible but the operational reliability improvement is significant.",
+      "dimensionsAffected": ["Data Management", "Cost Analysis"]
+    }
+  ],
+  "retainedInsights": [
+    {
+      "insight": "IMDSv2 enforcement with HttpPutResponseHopLimit=1 prevents containers inside Docker from reaching the EC2 instance metadata endpoint, blocking SSRF-based credential theft from within containerized Batch jobs.",
+      "source": "security"
+    },
+    {
+      "insight": "Permission Boundary applied to all pipeline IAM roles blocks privilege escalation (iam:*, sts:AssumeRole) and cross-region API calls even if the primary role policy is accidentally overly broad.",
+      "source": "security"
+    },
+    {
+      "insight": "DynamoDB GSI on tissue+status (tissue-status-index) enables O(1) query for 'all ALIGNED samples for tissue X', which is the critical query pattern before DESeq2 normalization — avoids full table scan at scale.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "SSM Parameter Store centralizes all tunable pipeline values so raising the mapping rate threshold from 60% to 70% requires updating one SSM parameter — no code change, container rebuild, or redeployment.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Large-sample routing: SRA files >5 GB compressed are automatically routed to a separate r5d.4xlarge Batch queue (600 GB NVMe) to prevent disk exhaustion on the primary r7a.2xlarge alignment fleet.",
+      "source": "performance"
+    },
+    {
+      "insight": "Sort samples by compressed_size_bytes (ascending) within each tissue when populating Batch queues so that smaller, faster-to-process samples complete first, reaching the 100-sample PASS threshold and unblocking DESeq2 before large-file outliers finish.",
+      "source": "performance"
+    },
+    {
+      "insight": "Cross-AZ NFS index transfer is a $2,138 hidden cost at full scale (7,250 workers × 29.5 GiB × $0.01/GB); this cost is completely eliminated by using Amazon EFS instead of NFS-on-EC2.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "The existing SLURM reference script uses --soloType CB_UMI_Simple (STARsolo single-cell mode), which is fundamentally incompatible with the bulk RNA-seq --quantMode GeneCounts required by this pipeline. The HPC scripts are not a reliable reference.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "AWS Budgets configured with $500-increment alerts and an automatic SNS notification if total run cost exceeds $5,000 (2× expected maximum), treating cost monitoring as an operational safety control.",
+      "source": "security"
+    },
+    {
+      "insight": "Fargate Spot alternative cost implied at ~$360 for 7,250 files (~$50/1,000 files), providing a lower-cost architectural comparison point — though Fargate is not recommended for this workload due to NVMe and EFS throughput constraints.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "$0.064–$0.15/sample cost sanity check against typical bioinformatics cloud costs ($0.05–$0.20/sample) provides an independent order-of-magnitude validation anchor for the total cost estimate.",
+      "source": "performance"
+    },
+    {
+      "insight": "BAM file upload would cost $1,667–$10,005 at full scale (7,250 samples × 10–60 GB × $0.023/GB-month), making --outSAMtype None the most impactful single configuration decision for storage cost.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "S3 Object Lock in Compliance mode (90-day retention) on the results bucket prevents deletion of finalized scientific outputs even by the bucket owner, protecting against accidental or malicious deletion.",
+      "source": "security"
+    },
+    {
+      "insight": "Pre-flight check against NCBI API validates all accessions are open-access before any jobs are submitted; pipeline halts if >1% of accessions return controlled_access status, preventing wasted compute on inaccessible data.",
+      "source": "security"
+    },
+    {
+      "insight": "Tissue names should be treated as immutable IDs with a separate display-name mapping; renaming a tissue ID requires data migration across S3 path prefixes and DynamoDB keys, making the initial choice effectively irreversible.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Combining stages 1 and 2 into a single Batch job eliminates ~109 TB of intermediate S3 writes (7,250 samples × ~15 GB FASTQ/sample) at the cost of requiring STAR-capable instances for download work. Preserved as a documented optimization alternative.",
+      "source": "performance"
+    },
+    {
+      "insight": "FASTQ cleanup timing race condition: cleanup must happen after STAR exits AND after S3 upload confirms. 'run_star && upload_results && rm -rf' exit-code chaining is required to prevent permanent data loss on S3 upload failure.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "SBOM (Software Bill of Materials) generated per container build and stored in the reference S3 bucket enables rapid CVE impact assessment when new vulnerabilities are disclosed, without requiring a full image re-scan.",
+      "source": "security"
+    },
+    {
+      "insight": "Images signed with AWS Signer and ECR configured to reject unsigned images ensures that even if an attacker can push to ECR, unsigned images cannot be used in Batch job definitions.",
+      "source": "security"
+    },
+    {
+      "insight": "Batch job definition revisions are versioned separately from container images, creating a two-level versioning system: updating a container image requires a deliberate Batch job definition update, creating an auditable paper trail for every production change.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "ECR lifecycle policy tags production-used images with 'prod-{DATE}' to exempt them from the 'keep last 10 tagged images' lifecycle rule, preventing accidental deletion of images currently referenced by active Batch job definitions.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Single container for stages 1+2 amortizes the STAR index load time across multiple samples per container execution, converting a fixed per-job cost into a fixed per-instance cost. Preserved as a documented optimization alternative.",
+      "source": "performance"
+    },
+    {
+      "insight": "The GTF annotation file omission from STAR index build in existing SLURM scripts is a critical bug: without --sjdbGTFfile, --quantMode GeneCounts produces junction-only counts rather than gene counts, silently producing wrong biological output.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Ensembl release 111 (29.5 GiB STAR index) vs. release 108 (85 GiB) is a 12× size reduction that produces <1% difference in mapping rates per Kica et al. 2024 — this single choice is the most impactful performance and cost decision in the entire pipeline.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "A dedicated security validation gate with IAM Access Analyzer (rather than manual policy review) provides programmatic confirmation that no role policy allows actions beyond its intended blast radius before scale testing begins.",
+      "source": "security"
+    },
+    {
+      "insight": "DESeq2 output schema regression test (gene count ≥20,000, all-positive values, no NaN) runs automatically after every normalization job, catching format regressions from DESeq2 or R version changes before they reach downstream users.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Known-bad sample injection testing (non-human SRR ID, single-cell library, corrupt SRA) verifies that failure isolation works correctly and that bad samples cannot block tissue-level normalization for other samples.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Explicit EC2 vCPU quota increase request scheduled in Week 1 (at least one week before full-scale run); missing this causes full-scale job submission to silently fail to launch instances.",
+      "source": "performance"
+    },
+    {
+      "insight": "Quantitative validation gates with specific numeric thresholds (≥15,000 genes with non-zero counts per sample, ≥60,000 genes in DESeq2 output, <1% permanently failed samples, cost <$0.15/sample) make phase-exit criteria unambiguous and auditable.",
+      "source": "performance"
+    },
+    {
+      "insight": "GTEx cross-validation in Phase 3 (correlation >0.85 between atlas median TPM and GTEx v10) is the only plan element that validates scientific correctness of outputs — all other gates validate pipeline mechanics only.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Same-AZ placement verification for workers and shared resources is an explicit validation step in Phase 2, confirming that the EFS mount targets are available in both targeted AZs before scaling to full production.",
+      "source": "critical-review"
+    }
+  ],
+  "excludedInsights": []
+}
