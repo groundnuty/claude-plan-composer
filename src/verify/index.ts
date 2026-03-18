@@ -1,13 +1,16 @@
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import type { PlanSet } from "../types/plan.js";
 import type { MergeResult } from "../types/merge-result.js";
-import type { VerifyResult } from "../types/evaluation.js";
+import type { VerifyGateResult, VerifyResult } from "../types/evaluation.js";
+import type { RetentionReport } from "../types/retention-report.js";
 import type { OnStatusMessage } from "../monitor/types.js";
 import type { SourcePlanRef } from "./prompt-builder.js";
-import { buildVerifyPrompt } from "./prompt-builder.js";
-import { parseVerifyResponse } from "./gates.js";
+import { buildVerifyPrompt, buildRetentionVerifyPrompt } from "./prompt-builder.js";
+import { parseVerifyResponse, parseRetentionResponse } from "./gates.js";
 import { NdjsonLogger } from "../pipeline/logger.js";
+import type { PhaseEvent } from "../pipeline/logger.js";
 import { SessionProgress } from "../pipeline/progress.js";
+import { writeRetentionReport } from "../pipeline/io.js";
 
 /** Default model for verification sessions — sonnet for quality assessment */
 export const DEFAULT_VERIFY_MODEL = "claude-sonnet-4-6";
@@ -18,12 +21,30 @@ export interface VerifyOptions {
   readonly onStatusMessage?: OnStatusMessage;
 }
 
+/** Collect assistant text from an Agent SDK message stream */
+function collectAssistantText(msg: any): string {
+  if (
+    msg.type === "assistant" &&
+    "message" in msg &&
+    msg.message?.content
+  ) {
+    const textBlocks: string = msg.message.content
+      .filter((b: any) => b.type === "text")
+      .map((b: any) => b.text as string)
+      .join("\n");
+    return textBlocks || "";
+  }
+  return "";
+}
+
 /**
  * Run an LLM verification session over a MergeResult against its source PlanSet.
  *
- * Checks the merged plan against three quality gates: CONSISTENCY, COMPLETENESS,
- * and ACTIONABILITY. Returns a structured VerifyResult with per-gate results
- * and an overall pass/fail determination.
+ * Checks the merged plan against four quality gates: CONSISTENCY, COMPLETENESS,
+ * ACTIONABILITY, and FACTUAL_ACCURACY. When `mergeResult.comparisonTables` is
+ * defined (two-stage merge), also runs Gate 5: CONTENT_RETENTION in a separate
+ * LLM session. Returns a structured VerifyResult with per-gate results and an
+ * overall pass/fail determination.
  */
 export async function verify(
   mergeResult: MergeResult,
@@ -77,25 +98,123 @@ export async function verify(
       progress.onMessage(msg);
       options.onStatusMessage?.("verify", msg);
       await logger.write(msg);
-
-      // Collect text from assistant messages
-      if (
-        msg.type === "assistant" &&
-        "message" in msg &&
-        (msg as any).message?.content
-      ) {
-        const textBlocks: string = (msg as any).message.content
-          .filter((b: any) => b.type === "text")
-          .map((b: any) => b.text as string)
-          .join("\n");
-        if (textBlocks) {
-          responseText += textBlocks;
-        }
-      }
+      responseText += collectAssistantText(msg);
     }
   } finally {
     await logger.close();
   }
 
-  return parseVerifyResponse(responseText);
+  const baseResult = parseVerifyResponse(responseText);
+
+  // Gate 5: Content Retention (only when comparison tables available)
+  if (mergeResult.comparisonTables) {
+    const { retentionReport, retentionGate } = await runRetentionGate(
+      mergeResult,
+      sourcePlans,
+      planSet.runDir,
+      model,
+      options,
+      phase,
+    );
+
+    return {
+      ...baseResult,
+      retentionReport,
+      retentionGate,
+    };
+  }
+
+  return baseResult;
+}
+
+/**
+ * Run Gate 5 (content retention) in a separate LLM session.
+ *
+ * Per Huang et al. (ICLR 2024), self-correction without external feedback
+ * doesn't work — verification must run in a separate session from the merge.
+ */
+async function runRetentionGate(
+  mergeResult: MergeResult,
+  sourcePlans: readonly SourcePlanRef[],
+  runDir: string,
+  model: string,
+  options: VerifyOptions,
+  phase: PhaseEvent | undefined,
+): Promise<{
+  readonly retentionReport: RetentionReport;
+  readonly retentionGate: VerifyGateResult;
+}> {
+  const retentionPrompt = buildRetentionVerifyPrompt(
+    mergeResult.comparisonTables!,
+    mergeResult.content,
+    sourcePlans,
+    mergeResult.rationale,
+  );
+
+  const retentionLogger = new NdjsonLogger(
+    `${runDir}/retention-verify-session.ndjson`,
+    phase,
+  );
+
+  const retentionAbortController = new AbortController();
+  if (options.signal) {
+    options.signal.addEventListener(
+      "abort",
+      () => retentionAbortController.abort(),
+      { once: true },
+    );
+  }
+
+  let retentionText = "";
+  const retentionProgress = new SessionProgress("retention-verify");
+
+  try {
+    for await (const msg of query({
+      prompt: retentionPrompt,
+      options: {
+        model,
+        maxTurns: 5,
+        permissionMode: "bypassPermissions" as const,
+        allowDangerouslySkipPermissions: true,
+        settingSources: [],
+        persistSession: false,
+        abortController: retentionAbortController,
+        env: {
+          ...process.env,
+          CLAUDE_CODE_MAX_OUTPUT_TOKENS: "16000",
+          CLAUDECODE: "",
+        },
+      },
+    })) {
+      retentionProgress.onMessage(msg);
+      options.onStatusMessage?.("verify", msg);
+      await retentionLogger.write(msg);
+      retentionText += collectAssistantText(msg);
+    }
+  } finally {
+    await retentionLogger.close();
+  }
+
+  const retentionReport = parseRetentionResponse(retentionText);
+
+  // Write retention report to disk
+  await writeRetentionReport(retentionReport, runDir);
+
+  // Determine pass: retention rate >= 0.7 as a reasonable threshold
+  const pass = retentionReport.retentionRate >= 0.7;
+
+  const findings: readonly string[] = [
+    `Retention rate: ${(retentionReport.retentionRate * 100).toFixed(1)}%`,
+    `Minority preservation rate: ${(retentionReport.minorityPreservationRate * 100).toFixed(1)}%`,
+    `Resolution compliance rate: ${(retentionReport.resolutionComplianceRate * 100).toFixed(1)}%`,
+    retentionReport.summary,
+  ];
+
+  const retentionGate: VerifyGateResult = {
+    gate: "content_retention",
+    pass,
+    findings,
+  };
+
+  return { retentionReport, retentionGate };
 }

@@ -1,6 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { parseVerifyResponse } from "../../src/verify/gates.js";
+import {
+  parseVerifyResponse,
+  parseRetentionResponse,
+} from "../../src/verify/gates.js";
 import type { VerifyResult } from "../../src/types/evaluation.js";
+import type { RetentionReport } from "../../src/types/retention-report.js";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -335,5 +339,161 @@ describe("parseVerifyResponse — error cases", () => {
 
   it("throws on a non-object top level (e.g. array)", () => {
     expect(() => parseVerifyResponse("[1, 2, 3]")).toThrow();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// parseRetentionResponse — fixtures
+// ---------------------------------------------------------------------------
+
+const validRetentionPayload = {
+  insights: [
+    {
+      insight: "Consider blast radius in failure scenarios",
+      source: "security",
+      status: "retained",
+      location: "Section 3.2",
+    },
+    {
+      insight: "Use bleeding-edge framework X",
+      source: "performance",
+      status: "lost",
+      severity: "minor",
+      explanation: "Tangential to project scope",
+    },
+    {
+      insight: "Deploy with blue-green strategy",
+      source: "performance",
+      status: "transformed",
+      location: "Section 4.1",
+      explanation: "Reworded as canary deployment",
+    },
+  ],
+  resolutionChecks: [
+    {
+      dimension: "Architecture",
+      topic: "service boundaries",
+      classification: "complementary",
+      compliant: true,
+      finding: "Both microservices and monolith approaches discussed",
+    },
+    {
+      dimension: "Security",
+      topic: "auth method",
+      classification: "arbitrary",
+      compliant: true,
+      finding: "OAuth selected with brief note on API keys",
+    },
+  ],
+  retentionRate: 0.67,
+  minorityPreservationRate: 0.5,
+  resolutionComplianceRate: 1.0,
+  summary: "2 of 3 insights retained. All resolutions compliant.",
+};
+
+// ---------------------------------------------------------------------------
+// parseRetentionResponse — basic parsing
+// ---------------------------------------------------------------------------
+
+describe("parseRetentionResponse — basic parsing", () => {
+  it("parses a valid retention report from raw JSON", () => {
+    const text = JSON.stringify(validRetentionPayload);
+    const result: RetentionReport = parseRetentionResponse(text);
+    expect(result.insights).toHaveLength(3);
+    expect(result.resolutionChecks).toHaveLength(2);
+    expect(result.retentionRate).toBe(0.67);
+    expect(result.minorityPreservationRate).toBe(0.5);
+    expect(result.resolutionComplianceRate).toBe(1.0);
+    expect(result.summary).toContain("2 of 3");
+  });
+
+  it("extracts JSON from markdown code fences", () => {
+    const json = JSON.stringify(validRetentionPayload);
+    const text = `Here is the report:\n\`\`\`json\n${json}\n\`\`\`\nDone.`;
+    const result = parseRetentionResponse(text);
+    expect(result.insights).toHaveLength(3);
+  });
+
+  it("falls back to brace extraction when no fences", () => {
+    const json = JSON.stringify(validRetentionPayload);
+    const text = `Some preamble text. ${json} And trailing text.`;
+    const result = parseRetentionResponse(text);
+    expect(result.retentionRate).toBe(0.67);
+  });
+
+  it("returns correct insight statuses", () => {
+    const result = parseRetentionResponse(JSON.stringify(validRetentionPayload));
+    const retained = result.insights.find((i) => i.status === "retained");
+    const lost = result.insights.find((i) => i.status === "lost");
+    const transformed = result.insights.find((i) => i.status === "transformed");
+    expect(retained?.source).toBe("security");
+    expect(lost?.severity).toBe("minor");
+    expect(transformed?.explanation).toContain("canary");
+  });
+
+  it("returns correct resolution compliance values", () => {
+    const result = parseRetentionResponse(JSON.stringify(validRetentionPayload));
+    expect(result.resolutionChecks.every((rc) => rc.compliant)).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// parseRetentionResponse — error cases
+// ---------------------------------------------------------------------------
+
+describe("parseRetentionResponse — error cases", () => {
+  it("throws on text with no JSON object", () => {
+    expect(() => parseRetentionResponse("not json")).toThrow(
+      /no JSON object found/,
+    );
+  });
+
+  it("throws on no JSON object found", () => {
+    expect(() => parseRetentionResponse("just plain text")).toThrow();
+  });
+
+  it("throws when insights field is missing", () => {
+    const bad = {
+      resolutionChecks: [],
+      retentionRate: 1.0,
+      minorityPreservationRate: 1.0,
+      resolutionComplianceRate: 1.0,
+      summary: "No insights.",
+    };
+    expect(() => parseRetentionResponse(JSON.stringify(bad))).toThrow();
+  });
+
+  it("throws when retentionRate is out of range", () => {
+    const bad = {
+      ...validRetentionPayload,
+      retentionRate: 1.5,
+    };
+    expect(() => parseRetentionResponse(JSON.stringify(bad))).toThrow();
+  });
+
+  it("throws when insight has invalid status", () => {
+    const bad = {
+      ...validRetentionPayload,
+      insights: [
+        { insight: "x", source: "v1", status: "deleted" },
+      ],
+    };
+    expect(() => parseRetentionResponse(JSON.stringify(bad))).toThrow();
+  });
+
+  it("throws when resolution check has invalid classification", () => {
+    const bad = {
+      ...validRetentionPayload,
+      resolutionChecks: [
+        {
+          dimension: "X",
+          topic: "Y",
+          classification: "invalid",
+          compliant: true,
+          finding: "Z",
+        },
+      ],
+    };
+    expect(() => parseRetentionResponse(JSON.stringify(bad))).toThrow();
   });
 });

@@ -7,6 +7,7 @@ import type { EvalResult, VerifyResult } from "../types/evaluation.js";
 import type { PreMortemResult } from "../verify/pre-mortem.js";
 import type { DiversityResult } from "../types/diversity.js";
 import type { ComparisonTables, MergeRationale } from "../types/comparison-tables.js";
+import type { RetentionReport } from "../types/retention-report.js";
 import { PlanExtractionError } from "../types/errors.js";
 
 /** Write a PlanSet to disk: plan-*.md + plan-*.meta.json + latest symlink */
@@ -223,4 +224,15 @@ export async function writeRationale(
   outputPath: string,
 ): Promise<void> {
   await fs.writeFile(outputPath, JSON.stringify(rationale, null, 2));
+}
+
+/** Write retention report (Gate 5 output) to disk as JSON */
+export async function writeRetentionReport(
+  report: RetentionReport,
+  runDir: string,
+): Promise<void> {
+  await fs.writeFile(
+    path.join(runDir, "retention-report.json"),
+    JSON.stringify(report, null, 2),
+  );
 }
