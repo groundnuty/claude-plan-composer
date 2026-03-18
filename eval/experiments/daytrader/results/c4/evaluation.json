@@ -1,0 +1,231 @@
+{
+  "scores": [
+    {
+      "dimension": "Service Decomposition",
+      "pass": true,
+      "critique": "Clear six-service architecture with explicit security ownership per service, GDPR scope assignment, and authentication/authorization boundaries. Substantive and actionable. | Deep analysis of decomposition coupling: flags 'God Service' (TradeService.buy spans 3 domains in XA TX), saga orchestration vs. choreography trade-offs (orchestration preferred for observability despite tighter coupling), and JSP/Servlet frontend decomposition gap. | Six services with explicit resource sizing: Quote 3/12 pods, Order 3/10, Account 2/6, etc. Total normal 12 pods / 7 vCPU; peak 37 pods / 20 vCPU. Identifies BCrypt login as hardest CPU bottleneck (40–80 ms per operation, 300 req/s ceiling). | Challenges the six-service decomposition as not justified; flags 'Distributed Monolith Trap' (Account becomes chokepoint, Order→Portfolio eventual consistency is a correctness bug). Proposes 'Modular Monolith' (Maven modules + ArchUnit enforcement) or 'Selective Extraction' (Quote + Market Sim + Settlement only) as lower-risk alternatives."
+    },
+    {
+      "dimension": "Data Strategy",
+      "pass": true,
+      "critique": "Comprehensive coverage of encryption at rest/transit, per-user DEK crypto-erasure, Kafka ACLs with deny-by-default, event schema security tagging, and GDPR data residency enforcement via Vault and regional pinning. | Comprehensive Expand-Contract migration (add columns → backfill → switch reads → drop old), dual-write with daily reconciliation, event schema registry mandatory (Avro/Protobuf), Saga choreography for buy/sell, GDPR erasure as distributed saga with timeout and compensating transactions. | Database-per-service with CQRS for Quote (write: Kafka→PG; read: Redis cache + replica), dual-write consistency via Debezium CDC during migration, Saga choreography for buy/sell, GDPR data residency via regional PostgreSQL pinning. | Flags critical gaps: dual-write split-brain unrecoverable for financial data, CDC lag causes brief inconsistencies, GDPR erasure vs. 7-year retention legally conflicts (pseudonymization strategy not proposed), event sourcing operationally complex without prior experience."
+    },
+    {
+      "dimension": "Risk Management",
+      "pass": true,
+      "critique": "17 explicit Security Flags (SF-01 through SF-17) identifying threat vectors (Redis PII leakage, WebSocket JWT validation gaps, supply chain, admin endpoints, audit logs). Formal 10-item risk register with CIA/severity ratings. | Formal 11-item risk register plus explicit 'tightly coupled components' table identifying 10 hot-spots (buy/sell saga, COBOL format, quote price driving valuation, TradeConfig static state, event schema sharing via JAR, settlement timing, EU residency naming, etc.) with mitigation per coupling point. | Ranked 'Bottleneck Catalog' with 10 performance risks (BCrypt throughput, PG connection exhaustion, Kafka lag, Saga compensation, MirrorMaker2 APAC lag, Redis under fan-out, Istio pilot xDS, settlement memory, monolith WAL, OTel sampling). Plus formal 10-item risk register. | 12-item risk register with residual risk assessment (R1–R12: monolith anti-pattern, saga bugs, GDPR breach, COBOL format, 100ms APAC achievability, Istio latency, team expertise, facade unmaintainability, split-brain, legal conflict, budget cuts, platform capacity). Deep GDPR section on backup erasure conflict."
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "pass": true,
+      "critique": "Strangler Fig with mTLS mesh-wide from Phase 0, explicit security gates (Trivy scan, AuthorizationPolicy, Vault injection, pen testing, GDPR register updates) before each phase cutover. Clear threat-driven sequencing. | Strangler Fig with Istio weight-based canary routing (10%→25%→50%→100%), automatic rollback triggers (error rate >1% or P99 >150% baseline), shadow comparison for response validation, database CDC via Debezium for consistency during cutover. | Strangler fig with performance validation cadence (baseline capture, shadow mode, pre-cutover load tests, post-cutover smoke tests, monthly peak simulations). Explicit multiregion quote latency analysis (45–80 ms US-East, 85–120 ms APAC) with 3 mitigation options. | Recommends NOT committing to full strangler fig without first proving current bottlenecks exist. Proposes Quote Service extraction as proof-of-concept (6 months, measure latency/cost/velocity impact) before deciding on full decomposition. Explicitly rejects 12-month timelines as unrealistic."
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "pass": true,
+      "critique": "Five phases over 30 weeks with explicit security deliverables per phase (Phase 0: mTLS baseline; Phase 2: GDPR erasure; Phase 3: idempotency chaos; Phase 4: settlement validation). Aggressive but clearly scoped. | Detailed 42-week timeline (Phase 0–5) with team allocation (6 streams), per-phase validation gates, and explicit coupling-focused dependencies. Most granular team structure of all plans. | Realistic 18-month timeline with team allocation (2 SREs platform, 2 per Quote/Sim, 2+1 Account/GDPR, 3 Order/Portfolio/Saga, 1 Settlement, 2 QA). Most achievable timeline of all plans. | Recommends 30-month realistic timeline but NOT compressed below 24 months. Identifies non-negotiable gates (GDPR legal review before EU data moves, Saga testing before Order cutover, 10 EOD dry-runs before Settlement). Provides 8-question decision checklist that must be answered before proceeding."
+    }
+  ],
+  "summary": "The four plans converge on a shared decomposition (six services, strangler fig, Kafka, Kubernetes/Istio) but diverge significantly on risk appetite and whether the full decomposition is justified. The security, maintainability, and performance plans all assume the decomposition is correct and focus on their respective lenses (threats, coupling, bottlenecks). The critical-review plan is a meta-analysis that challenges the decomposition itself and recommends either a modular monolith or selective extraction (Quote + Settlement only) with proof-of-concept validation before full commitment. Cross-cutting gaps exist in frontend migration, GDPR/retention legal conflicts, strangler facade complexity, baseline bottleneck measurement, platform engineering readiness, monolith rollback strategy, COBOL format risk, Kafka lag monitoring, WebSocket failover, and settlement adapter crash recovery. The security plan is strongest on threat identification (17 flags). The maintainability plan is strongest on coupling analysis and saga patterns. The performance plan is strongest on bottleneck ranking and latency budgeting. The critical-review plan is strongest on risk identification and alternative approaches. All plans underestimate the legal/compliance burden of GDPR erasure under conflicting retention requirements and the organizational capability required to operate a multi-region distributed system in production.",
+  "planScores": [
+    {
+      "variantName": "security",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Clear six-service architecture with explicit security ownership per service, GDPR scope assignment, and authentication/authorization boundaries. Substantive and actionable."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Comprehensive coverage of encryption at rest/transit, per-user DEK crypto-erasure, Kafka ACLs with deny-by-default, event schema security tagging, and GDPR data residency enforcement via Vault and regional pinning."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "17 explicit Security Flags (SF-01 through SF-17) identifying threat vectors (Redis PII leakage, WebSocket JWT validation gaps, supply chain, admin endpoints, audit logs). Formal 10-item risk register with CIA/severity ratings."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Strangler Fig with mTLS mesh-wide from Phase 0, explicit security gates (Trivy scan, AuthorizationPolicy, Vault injection, pen testing, GDPR register updates) before each phase cutover. Clear threat-driven sequencing."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "Five phases over 30 weeks with explicit security deliverables per phase (Phase 0: mTLS baseline; Phase 2: GDPR erasure; Phase 3: idempotency chaos; Phase 4: settlement validation). Aggressive but clearly scoped."
+        }
+      ]
+    },
+    {
+      "variantName": "maintainability",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Deep analysis of decomposition coupling: flags 'God Service' (TradeService.buy spans 3 domains in XA TX), saga orchestration vs. choreography trade-offs (orchestration preferred for observability despite tighter coupling), and JSP/Servlet frontend decomposition gap."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Comprehensive Expand-Contract migration (add columns → backfill → switch reads → drop old), dual-write with daily reconciliation, event schema registry mandatory (Avro/Protobuf), Saga choreography for buy/sell, GDPR erasure as distributed saga with timeout and compensating transactions."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Formal 11-item risk register plus explicit 'tightly coupled components' table identifying 10 hot-spots (buy/sell saga, COBOL format, quote price driving valuation, TradeConfig static state, event schema sharing via JAR, settlement timing, EU residency naming, etc.) with mitigation per coupling point."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Strangler Fig with Istio weight-based canary routing (10%→25%→50%→100%), automatic rollback triggers (error rate >1% or P99 >150% baseline), shadow comparison for response validation, database CDC via Debezium for consistency during cutover."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "Detailed 42-week timeline (Phase 0–5) with team allocation (6 streams), per-phase validation gates, and explicit coupling-focused dependencies. Most granular team structure of all plans."
+        }
+      ]
+    },
+    {
+      "variantName": "performance",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Six services with explicit resource sizing: Quote 3/12 pods, Order 3/10, Account 2/6, etc. Total normal 12 pods / 7 vCPU; peak 37 pods / 20 vCPU. Identifies BCrypt login as hardest CPU bottleneck (40–80 ms per operation, 300 req/s ceiling)."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Database-per-service with CQRS for Quote (write: Kafka→PG; read: Redis cache + replica), dual-write consistency via Debezium CDC during migration, Saga choreography for buy/sell, GDPR data residency via regional PostgreSQL pinning."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Ranked 'Bottleneck Catalog' with 10 performance risks (BCrypt throughput, PG connection exhaustion, Kafka lag, Saga compensation, MirrorMaker2 APAC lag, Redis under fan-out, Istio pilot xDS, settlement memory, monolith WAL, OTel sampling). Plus formal 10-item risk register."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Strangler fig with performance validation cadence (baseline capture, shadow mode, pre-cutover load tests, post-cutover smoke tests, monthly peak simulations). Explicit multiregion quote latency analysis (45–80 ms US-East, 85–120 ms APAC) with 3 mitigation options."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "Realistic 18-month timeline with team allocation (2 SREs platform, 2 per Quote/Sim, 2+1 Account/GDPR, 3 Order/Portfolio/Saga, 1 Settlement, 2 QA). Most achievable timeline of all plans."
+        }
+      ]
+    },
+    {
+      "variantName": "critical-review",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Challenges the six-service decomposition as not justified; flags 'Distributed Monolith Trap' (Account becomes chokepoint, Order→Portfolio eventual consistency is a correctness bug). Proposes 'Modular Monolith' (Maven modules + ArchUnit enforcement) or 'Selective Extraction' (Quote + Market Sim + Settlement only) as lower-risk alternatives."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Flags critical gaps: dual-write split-brain unrecoverable for financial data, CDC lag causes brief inconsistencies, GDPR erasure vs. 7-year retention legally conflicts (pseudonymization strategy not proposed), event sourcing operationally complex without prior experience."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "12-item risk register with residual risk assessment (R1–R12: monolith anti-pattern, saga bugs, GDPR breach, COBOL format, 100ms APAC achievability, Istio latency, team expertise, facade unmaintainability, split-brain, legal conflict, budget cuts, platform capacity). Deep GDPR section on backup erasure conflict."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Recommends NOT committing to full strangler fig without first proving current bottlenecks exist. Proposes Quote Service extraction as proof-of-concept (6 months, measure latency/cost/velocity impact) before deciding on full decomposition. Explicitly rejects 12-month timelines as unrealistic."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "Recommends 30-month realistic timeline but NOT compressed below 24 months. Identifies non-negotiable gates (GDPR legal review before EU data moves, Saga testing before Order cutover, 10 EOD dry-runs before Settlement). Provides 8-question decision checklist that must be answered before proceeding."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Deployment and Migration Approach",
+      "description": "Frontend (JSP/Servlet) decomposition is not addressed by any plan. The strangler fig pattern routes backend services but does not explain how JSP pages calling multiple backend services will be migrated, rewritten, or served during transition."
+    },
+    {
+      "dimension": "Data Strategy",
+      "description": "GDPR Article 17 (right to erasure) directly conflicts with MiFID II / regulatory requirement for 7-year trade record retention. All plans acknowledge erasure but only critical-review flags the legal conflict. No plan proposes a tested legal resolution (pseudonymization strategy, key escrow, or dual storage)."
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "description": "Strangler facade / API Gateway complexity is underestimated. Plans mention the gateway but do not address the risk that routing logic becomes a god object (200+ lines of rules, feature flags, header inspection) with no clear ownership or testability model."
+    },
+    {
+      "dimension": "Service Decomposition",
+      "description": "No plan starts with baseline profiling to prove that the monolith actually has bottlenecks requiring microservices. All plans assume scaling/fault isolation needs but do not provide evidence from production monitoring or load tests that justify decomposition over alternatives (read replicas, modular monolith, bulkheads)."
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "description": "Platform engineering capability and Kubernetes/Istio/Saga operational readiness are assumed but not validated. Plans assume the team can operate distributed systems, Kafka, mTLS, and saga compensation in production, but do not budget for learning curve or staffing of platform engineering roles."
+    },
+    {
+      "dimension": "Risk Management",
+      "description": "Monolith rollback RTO (Recovery Time Objective) and database cold-standby strategy are not detailed. Plans say 'keep monolith for 90 days' but do not explain whether the monolith DB is kept in sync, how rollback is executed, or what the acceptable RTO is if a new service fails catastrophically in production."
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "description": "COBOL copybook format is assumed to be documented and available. No plan addresses the risk that reverse engineering the fixed-width format from legacy code requires 4–8 weeks and introduces format mismatch risk (silent data corruption in settlement)."
+    },
+    {
+      "dimension": "Risk Management",
+      "description": "Kafka consumer lag monitoring and SLA enforcement are not quantified. Only performance plan mentions consumer lag budgets (1000 msgs as HPA trigger). Security and maintainability plans do not specify how to detect and alert on replication lag, saga completion lag, or quote update lag in production."
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "description": "WebSocket state management during pod failover is not addressed. Plans mention WebSocket for quote streaming but do not explain how subscription state is maintained across Quote Service replicas, or how to prevent thundering herd reconnections during rolling updates."
+    },
+    {
+      "dimension": "Risk Management",
+      "description": "Settlement Adapter idempotency and crash recovery are not detailed. Plans describe EOD batch as a Kubernetes CronJob but do not address: file generation atomicity if the pod crashes, reconciliation if COBOL is unavailable, or how to detect and recover from partial SFTP transfers."
+    }
+  ],
+  "convergence": 0.72,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "security",
+        "b": "maintainability",
+        "similarity": 0.06896551724137931
+      },
+      {
+        "a": "security",
+        "b": "performance",
+        "similarity": 0.06060606060606061
+      },
+      {
+        "a": "security",
+        "b": "critical-review",
+        "similarity": 0.03225806451612903
+      },
+      {
+        "a": "maintainability",
+        "b": "performance",
+        "similarity": 0.13333333333333333
+      },
+      {
+        "a": "maintainability",
+        "b": "critical-review",
+        "similarity": 0.06896551724137931
+      },
+      {
+        "a": "performance",
+        "b": "critical-review",
+        "similarity": 0.09375
+      }
+    ],
+    "mean": 0.07631308215638027,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}
