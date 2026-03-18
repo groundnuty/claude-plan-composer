@@ -1,4 +1,4 @@
-.PHONY: install check test lint build clean test-e2e eval eval-full eval-save eval-full-save eval-compare eval-full-compare
+.PHONY: install check test lint build clean test-e2e eval eval-full eval-save eval-full-save eval-compare eval-full-compare experiment-c0 experiment-c5
 
 install:
 	devbox run -- npm ci
@@ -7,6 +7,9 @@ check: install build lint test
 
 build:
 	devbox run -- npx tsc --noEmit
+	@if [ -d dist ] && [ -n "$$(find src -name '*.ts' -newer dist/cli/index.js 2>/dev/null | head -1)" ]; then \
+		echo "WARNING: dist/ is stale — run 'devbox run -- npx tsc' to rebuild CLI binary"; \
+	fi
 
 lint:
 	devbox run -- npx eslint src/
@@ -37,3 +40,9 @@ eval-compare:  ## Quick eval + compare against baseline (NAME=...)
 
 eval-full-compare:  ## Full eval + compare against baseline (NAME=...)
 	EVAL_MODE=full EVAL_COMPARE_BASELINE=$(NAME) devbox run -- npx vitest run --config vitest.eval.config.ts
+
+experiment-c0:  ## Run DayTrader C0 (single-shot baseline)
+	devbox run -- npx cpc generate --config eval/experiments/daytrader/c0-config.yaml
+
+experiment-c5:  ## Run DayTrader C5 (full pipeline)
+	devbox run -- npx cpc run --config eval/experiments/daytrader/c5-config.yaml --merge-config eval/experiments/daytrader/c5-merge-config.yaml --verify

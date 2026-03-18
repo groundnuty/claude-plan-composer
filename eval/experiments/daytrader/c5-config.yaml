@@ -1,0 +1,14 @@
+# C5: Full pipeline — 4 ISO lenses, self-reflection, diverse generation
+model: sonnet
+max_turns: 80
+timeout_ms: 600000
+prompt: eval/experiments/daytrader/prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+self_reflection: true
+
+# 4 ISO-grounded lenses (I1 defaults) — guidance filled from catalog
+variants:
+  - name: security
+  - name: maintainability
+  - name: performance
+  - name: critical-review

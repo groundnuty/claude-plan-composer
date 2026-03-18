@@ -1,0 +1,315 @@
+{
+  "gates": [
+    {
+      "gate": "consistency",
+      "pass": true,
+      "findings": [
+        "The plan is internally coherent across its seven sections. Architectural decisions are consistently applied: choreography-based saga is recommended in §1.2 and consistently reinforced in §3.2 anti-pattern #2 and §7 key decisions table. The canary gate criteria (§4.3) align with the phase-level gate requirements (§5.8). GDPR scope narrowing (§2.4) is consistently referenced in §3.4, §5.4, and §6.4. One minor inconsistency detected: §1.4 states that Market Simulation Service should be extracted 'Phase 5, alongside Settlement Adapter,' but the implementation sequencing places Settlement Adapter in Phase 4 (§5.6) and Market Simulation in Phase 5 (§5.7) as separate sequential phases. The word 'alongside' is misleading given the separate months (12–15 vs 16–18+). This is a wording inconsistency, not a substantive architectural contradiction."
+      ]
+    },
+    {
+      "gate": "completeness",
+      "pass": false,
+      "findings": [
+        "Several substantive items from the main bodies of source plans are absent from the merged plan:\n\n1. Quote data integrity controls (security source §5.2): ECDSA publisher signing for quote updates, per-symbol sequence numbers to detect gaps/replays, and cross-regional price spike anomaly detection (>10% movement in <1s) are entirely absent. The merged plan covers HMAC signing for order saga events but not quote integrity.\n\n2. Container and supply chain security (security source §5.4): Cosign image signing, OPA/Gatekeeper admission controller for unsigned images, Trivy CVE scanning in CI, and SBOM generation are not mentioned in the merged plan despite being main-body content in the security source.\n\n3. APAC latency physics impossibility (critical-review §3.1): The critical-review explicitly identifies that the 100ms latency budget is physically unachievable for APAC from a US-East origin (150–200ms RTT), and requires either regional quote origination or a revised SLA. The merged plan mentions the multi-region setup but never addresses this specific physics constraint or proposes a resolution.\n\n4. Distributed tracing GDPR compliance (critical-review §7.3): EU trace data flowing to a centralized US collector is a GDPR violation. The critical-review identifies three concrete options (regional collectors, anonymization, EU-hosted backend). The merged plan includes OpenTelemetry in Phase 0 but never addresses this compliance conflict.\n\n5. Non-repudiation for orders (security source §6.4): The security plan details write-once countersigned audit records for non-repudiation. The merged plan covers HMAC signing in transit but not the long-term tamper-evident non-repudiation store.\n\n6. Load testing CI/CD integration (performance source §12.3): Pre-merge synthetic tests, post-deploy canary p99 comparisons, weekly soak tests, and quarterly chaos engineering under load are specified in the performance source but absent from the merged plan.\n\n7. Make-or-buy decision (critical-review §11, point 1): Managed Kafka (Confluent Cloud, AWS MSK) vs. self-hosted as a concrete decision point is missing.\n\n8. WebSocket sticky-session handling at HPA scale-down (performance source §5.3): Client reconnect requirements and consistent-hash load balancing for WebSocket sessions are absent."
+      ]
+    },
+    {
+      "gate": "actionability",
+      "pass": true,
+      "findings": [
+        "The plan is substantially actionable throughout. Phase 0 (§5.2) defines four parallel workstreams with named tools (Apache JMeter, Prometheus/Grafana, ArchUnit, OpenTelemetry Java agent), concrete deliverables, and a specific 30-minute test protocol. Phase gate criteria (§5.8, §5.3–§5.7) specify measurable numerical thresholds (p99 latency targets, error rate baselines, Debezium lag < 500ms for 72 hours). The canary progression table (§4.3) names specific tooling (Flagger/Argo Rollouts) and ties advancement to automated Prometheus analysis templates. The PgBouncer allocation table (§2.6) provides per-service pool sizes and pool modes. The Kafka partition table (§2.3) provides specific partition counts with rationale. The risk register (§3.1) maps each risk to a mitigation tied to a specific section. Organisational prerequisites (§5.1) are listed as a sequenced checklist. The main areas lacking concrete ownership are the legal opinion (§3.7, §5.1 item 4) and DPO sign-off (§5.1 item 5), but these are appropriate placeholders for a technical architectural document where legal ownership is inherently external."
+      ]
+    },
+    {
+      "gate": "factual_accuracy",
+      "pass": false,
+      "findings": [
+        "Two factual inaccuracies were identified via web search:\n\n1. HPA reaction time breakdown (§3.8): The plan states 'HPA reaction time: 75 seconds (15s scrape + 60s stabilisation).' The Kubernetes documentation confirms the default scrape interval is 15 seconds, but the default scale-UP stabilization window is 0 seconds (not 60 seconds). The 300-second (5-minute) stabilization window applies to scale-DOWN operations to prevent flapping. For scale-up, the HPA responds within 1–3 sync periods in practice due to metrics propagation latency, but the breakdown '15s scrape + 60s stabilisation = 75s' is factually incorrect for the default scale-up configuration. This matters because the plan uses this figure to justify the predictive pre-scaling CronJob design.\n\n2. SEC Rule 17a-4 retention period (§2.4, §3.4): The plan states 'MiFID II and SEC Rule 17a-4 (5–7 year minimum).' Verified via FINRA and the CFR: SEC Rule 17a-4 specifies a 3-year minimum for most communications and trade confirmations (first 2 years readily accessible), and 6 years for customer account records and financial statements. The '5–7 year minimum' description is accurate for MiFID II (5 years, extendable to 7 by national authorities) but overstates the SEC Rule 17a-4 floor for trade confirmations, which is 3 years. The characterisation of a uniform '5–7 year minimum' across both rules is imprecise and could lead to over-retention compliance assumptions.\n\n3. Istio latency figures (§3.8, §4.1): The plan cites '3ms p50, 10ms p99 per hop at 1,000 RPS.' These figures match the official 2019 Istio performance benchmark (16 concurrent connections, 1,000 RPS, mTLS enabled). However, a 2024–2025 technical report found that Istio with mTLS enforcement increased latency by 166% under higher loads, and that at 12,800 RPS the sidecar prevented achieving target throughput. The figures are technically sourced but represent 2019 conditions and may significantly understate overhead at market-open load levels. This is flagged as potentially misleading rather than strictly incorrect, since the plan does not specify which version or load conditions apply."
+      ]
+    }
+  ],
+  "pass": false,
+  "report": "The merged plan passes 2 of 4 quality gates (CONSISTENCY and ACTIONABILITY) and fails 2 (COMPLETENESS and FACTUAL_ACCURACY).\n\nStrengths: The plan is architecturally coherent and detailed, with only a minor wording inconsistency around the Settlement Adapter/Market Simulation phasing. It is highly actionable, providing named tooling, concrete numerical thresholds, and phase-specific gate criteria throughout.\n\nGate COMPLETENESS (FAIL): Eight substantive items from the source plans' main bodies are absent, including: quote data integrity controls (ECDSA signing, sequence numbers), container supply chain security (Cosign, Trivy, SBOM), the APAC latency physics problem that makes the 100ms SLA physically unachievable from US-East, distributed tracing GDPR compliance for EU trace data, non-repudiation audit records for orders, load testing CI/CD integration, make-or-buy decisions for Kafka, and WebSocket sticky-session handling. The most critical omission is the APAC latency physics constraint, which is not a speculative risk but a mathematical certainty that undermines the cross-regional SLA as stated.\n\nGate FACTUAL_ACCURACY (FAIL): Two factual errors identified. The HPA reaction time breakdown (75s = 15s scrape + 60s stabilisation) is incorrect for scale-up: the default scale-up stabilization window is 0 seconds, not 60 seconds, which could cause engineers to mis-calibrate the pre-scaling CronJob lead time. The SEC Rule 17a-4 retention period is stated as '5–7 year minimum' when the actual rule specifies 3 years for most trade confirmations and 6 years for account records — the '5–7' range accurately describes MiFID II but overstates the SEC floor.\n\nRecommended improvements: (1) Add a quote data integrity section covering ECDSA publisher signing and sequence number validation. (2) Add a supply chain security section (Cosign, Trivy, SBOM). (3) Add an explicit APAC latency section acknowledging the physics constraint and proposing regional quote origination or a tiered SLA. (4) Add a distributed tracing GDPR compliance section with a regional collector topology. (5) Correct the HPA reaction time breakdown to reflect 0-second default scale-up stabilization and note that total observed latency is typically 1–3 minutes due to metrics propagation. (6) Correct the SEC Rule 17a-4 description to accurately differentiate the 3-year and 6-year retention tiers.",
+  "retentionReport": {
+    "insights": [
+      {
+        "insight": "Service-level security classification matrix: each service assigned PII scope, GDPR applicability, network exposure level, and required auth type, enabling consistent enforcement decisions across all decomposition phases.",
+        "source": "security",
+        "status": "retained",
+        "location": "Section 1.5 — Security Classification Matrix; full table with all seven services and all four attributes."
+      },
+      {
+        "insight": "Schema coupling (shared JPA entity model) is identified as more expensive to break than code coupling; enforcing schema prefix isolation within the monolith DB before any physical split is a critical Phase 0 prerequisite that prevents regression during the strangler fig period.",
+        "source": "maintainability",
+        "status": "retained",
+        "location": "Section 1.1 ('schema coupling, which is more expensive to break than code coupling') and Section 2.1 (Phase 0 prerequisite with full rationale)."
+      },
+      {
+        "insight": "Temporal load profile analysis (market-open 8-12x spike, midday lull 0.6x, market-close 5-8x) directly drives the autoscaling strategy, canary sequencing, and the pre-scaling CronJob requirement — without this characterization, scaling decisions are uninformed.",
+        "source": "performance",
+        "status": "retained",
+        "location": "Section 5.2 Workstream A: 'Document the market-open spike (8–12x baseline), midday lull (0.6x baseline), and market-close spike (5–8x baseline). This profile directly drives autoscaling strategy, CronJob pre-scaling schedule, and canary sequencing.'"
+      },
+      {
+        "insight": "Conway's Law alignment is a prerequisite, not an afterthought: service boundaries should emerge from team topology, not precede it — defining six services without defining six teams produces a distributed monolith where one team owns three services, defeating independence.",
+        "source": "critical-review",
+        "status": "retained",
+        "location": "Section 1.1 'Conway's Law prerequisite'; Section 5.1 Organisational Prerequisites item 1."
+      },
+      {
+        "insight": "Field-level encryption of PII fields in Kafka messages using Vault Transit secrets engine — a control that addresses the scenario where an attacker gains broker access and reads plaintext messages, which topic-level ACLs alone cannot prevent.",
+        "source": "security",
+        "status": "retained",
+        "location": "Section 2.3 Kafka PII protection: 'Field-level encryption for PII fields in Kafka messages using HashiCorp Vault Transit secrets engine. Topic-level ACLs alone are insufficient — if an attacker gains broker access, plaintext PII in messages is exposed.'"
+      },
+      {
+        "insight": "Schema prefix isolation within the monolith DB (acct_, portfolio_, quote_, order_) as a mandatory Phase 0 step before any service extraction: this creates logical separation without physical split, making the later physical database split dramatically cheaper and reducing regression risk during coexistence.",
+        "source": "maintainability",
+        "status": "retained",
+        "location": "Section 2.1 with full prefix list, enforcement mechanism (ArchUnit), and rationale; Section 5.2 Workstream C."
+      },
+      {
+        "insight": "PgBouncer connection pool sizing arithmetic (pods × pool size per pod = total DB connections) reveals a concrete ceiling: 20 quote-service pods × 10 connections = 200 connections, and with 7 services autoscaling the total could reach 500-800 against PostgreSQL's default max_connections of 100 — making PgBouncer non-negotiable before Phase 1.",
+        "source": "performance",
+        "status": "retained",
+        "location": "Section 2.6 — full arithmetic walkthrough, per-service allocation table, and benchmark gate requirement."
+      },
+      {
+        "insight": "Trading records (order history, settlements) are subject to mandatory financial record retention under MiFID II and SEC Rule 17a-4 (5-7 years), which legally overrides GDPR Article 17 right to erasure for these records; all three constructive plans over-engineer erasure capability for legally exempt data while potentially under-engineering it for the narrower set of data that is actually erasable.",
+        "source": "critical-review",
+        "status": "retained",
+        "location": "Section 2.4 — full exemption table distinguishing erasable data from retention-mandatory records; Section 3.4 'Financial Record Retention vs. GDPR'."
+      },
+      {
+        "insight": "Settlement reconciliation job as a daily P1 incident trigger: a dedicated daily comparison of Settlement Adapter records against COBOL acknowledgment records, with discrepancies automatically escalated as P1 incidents, creates a systematic detection mechanism for settlement failures that no other plan includes.",
+        "source": "security",
+        "status": "retained",
+        "location": "Section 3.3: 'Reconciliation job: Daily comparison of Settlement Adapter records against COBOL acknowledgement records. Discrepancies automatically escalate as P1 incidents.'"
+      },
+      {
+        "insight": "Consumer-driven contract testing (Pact broker in CI, contract tests as mandatory merge gate) identified as the highest-ROI investment and the most common failure mode in microservices — without it, producer changes silently break consumers and are discovered in production.",
+        "source": "maintainability",
+        "status": "retained",
+        "location": "Section 4.6 — dedicated subsection 'Consumer-Driven Contract Testing'; also listed as Anti-Pattern #4 in Section 3.2."
+      },
+      {
+        "insight": "Kafka partition count as an irreversible architectural decision: partitions cannot be reduced after creation, so the initial count must be based on 5-year growth projection (market.quotes: 60 partitions, 20 per region; orders: 30 partitions) — getting this wrong forces topic recreation with full consumer migration.",
+        "source": "performance",
+        "status": "retained",
+        "location": "Section 2.3 'Kafka partition count as irreversible decision' with full topic/partition count table and rationale."
+      },
+      {
+        "insight": "Regulatory sign-off requirement: financial systems migrating their architecture may require notification of or approval from regulatory bodies; the dual-system period creates ambiguity about which system is the authoritative regulatory record, and this risk is entirely absent from all three constructive plans.",
+        "source": "critical-review",
+        "status": "retained",
+        "location": "Section 3.7 — dedicated subsection 'Regulatory Notification Risk'; Section 5.1 Organisational Prerequisites item 4."
+      },
+      {
+        "insight": "Session bridge service: a temporary adapter that validates monolith session tokens against the monolith's session store and issues short-lived JWTs for the new services, with explicit expiry date and rate limiting — preventing the bridge from becoming permanent infrastructure.",
+        "source": "security",
+        "status": "retained",
+        "location": "Section 4.2 — dedicated subsection with full specification including rate limiting, audit logging, and explicit expiry policy."
+      },
+      {
+        "insight": "ArchUnit tests enforced within the monolith before any service extraction to prevent module coupling from creeping in — this makes the actual coupling graph visible and enforced at the code level before the physical strangler fig begins, reducing extraction risk.",
+        "source": "maintainability",
+        "status": "retained",
+        "location": "Section 2.1 ('Enforce with ArchUnit rules in CI pipeline'); Section 5.2 Workstream C; Section 4.1 references Kiali + ArchUnit + Network policies."
+      },
+      {
+        "insight": "Shadow traffic mode as the mandatory first stage before any live traffic shift: duplicate all requests to both monolith and new service, compare responses, require >99.9% equivalence before proceeding — this provides behavioral correctness validation that neither contract tests nor canary traffic shifting alone can achieve.",
+        "source": "performance",
+        "status": "retained",
+        "location": "Section 4.3 — Shadow row in canary progression table (100% | 0% dark traffic | 1 week | Response equivalence >99.9%); Section 4.3 'Shadow traffic validation' paragraph."
+      },
+      {
+        "insight": "After the first GDPR erasure executed in the microservices system, rollback to the monolith becomes a GDPR violation (it restores erased data) — creating a legal irreversibility that none of the constructive plans acknowledge and that effectively closes the rollback window from a compliance perspective.",
+        "source": "critical-review",
+        "status": "retained",
+        "location": "Section 3.5 rollback window table: 'First GDPR erasure in microservices | Rollback to monolith restores erased data → GDPR violation'."
+      },
+      {
+        "insight": "Security infrastructure must be established before any service extraction, not after — controls (Istio strict mTLS, Keycloak, Vault, Falco, Pod Security Admission) are prerequisites to decomposition, not add-ons; a penetration test of the empty-service mesh validates the foundation before any application traffic flows through it.",
+        "source": "security",
+        "status": "retained",
+        "location": "Section 5.2 Workstream B: 'Security controls must be established before service extraction, not after.' Full deliverable list including empty-service-mesh penetration test."
+      },
+      {
+        "insight": "Schema prefix isolation within the monolith DB as the first phase-0 action ensures that when physical database split happens in later phases, the logical boundaries have been proven in production for months — teams that skip this step pay disproportionate costs when physical splits encounter unexpected cross-domain SQL.",
+        "source": "maintainability",
+        "status": "retained",
+        "location": "Section 5.2 Workstream C: full rationale including 'Teams that skip this step pay disproportionate costs during physical database splits.'"
+      },
+      {
+        "insight": "Mandatory baseline benchmarking (weeks 1-3) as the first step before any infrastructure work: without captured monolith KPIs (throughput ceiling, DB connection saturation point, JVM GC profile, memory working set), there is no way to prove that the migration improved performance or to set defensible SLO targets for each new service.",
+        "source": "performance",
+        "status": "retained",
+        "location": "Section 5.2 Workstream A — full seven-point benchmark list with tooling specification; explicit rationale 'Without a performance baseline, you cannot prove the migration improved anything.'"
+      },
+      {
+        "insight": "Starting with Account Service (counter to all three constructive plans) forces distributed identity, GDPR erasure, and data residency — the hardest cross-cutting concerns — to be solved in Phase 1 when team energy and organizational patience are highest, rather than discovering their complexity in Phase 3-4 when momentum is at risk.",
+        "source": "critical-review",
+        "status": "transformed",
+        "location": "Section 5.3: the counter-argument is explicitly presented with '[Source: critical-review]' attribution, then synthesised into a recommendation that builds GDPR infrastructure in parallel with Quote Service extraction rather than deferring to Phase 2.",
+        "explanation": "The insight is retained as a named counter-argument and its core concern (solve GDPR early) is incorporated into the resolution. It is not adopted wholesale but synthesised — the timing concern is addressed without changing the first-extraction choice."
+      }
+    ],
+    "resolutionChecks": [
+      {
+        "dimension": "Service Decomposition",
+        "topic": "Justification for service count and boundary selection",
+        "classification": "trade-off",
+        "compliant": true,
+        "finding": "Section 1.1 presents all three justification axes (coupling analysis, data sensitivity/trust levels, scaling/throughput characteristics) explicitly sourced from their respective variants. The critical-review's Conway's Law challenge is incorporated as a mandatory prerequisite. All four variant perspectives are represented."
+      },
+      {
+        "dimension": "Service Decomposition",
+        "topic": "Saga pattern for distributed transactions",
+        "classification": "complementary",
+        "compliant": true,
+        "finding": "Section 1.2 includes: choreography-based saga mandate (maintainability), HMAC-SHA-256 event signing (security), Kafka event transport (performance), and explicit compensation failure handling with P1 escalation (critical-review). All four contributions present."
+      },
+      {
+        "dimension": "Service Decomposition",
+        "topic": "Market Simulation Service classification",
+        "classification": "trade-off",
+        "compliant": true,
+        "finding": "Section 1.4 provides an explicit trade-off table with both positions (normal microservice vs. benchmark scaffolding), then makes a reasoned recommendation that accepts the critical-review's classification while retaining the consistent deployment machinery."
+      },
+      {
+        "dimension": "Service Decomposition",
+        "topic": "Order Service boundary (buy vs. sell unification)",
+        "classification": "trade-off",
+        "compliant": true,
+        "finding": "Section 1.3 contains an explicit trade-off table contrasting unified vs. split approaches with strengths and weaknesses for each, followed by a phased recommendation preserving both options."
+      },
+      {
+        "dimension": "Data Strategy",
+        "topic": "GDPR erasure implementation approach",
+        "classification": "trade-off",
+        "compliant": true,
+        "finding": "Section 2.4 combines all three constructive implementations (crypto-shredding, choreography-based erasure events, chunked batch pseudonymisation), applies the critical-review's scope correction with an exemption table, and includes the DPA legal caveat. All positions discussed."
+      },
+      {
+        "dimension": "Data Strategy",
+        "topic": "Schema migration approach during strangler fig coexistence",
+        "classification": "complementary",
+        "compliant": true,
+        "finding": "Section 2.2 includes: schema prefix isolation as Phase 0 prerequisite (maintainability), Debezium CDC as primary mechanism (performance/security), outbox pattern for Order Service (complementary), and explicit failure mode acknowledgement with accepted CDC lag (critical-review)."
+      },
+      {
+        "dimension": "Data Strategy",
+        "topic": "Kafka message-level PII protection",
+        "classification": "complementary",
+        "compliant": false,
+        "finding": "Section 2.3 includes TLS in transit (performance), Avro Schema Registry (maintainability), and field-level encryption via Vault Transit (security). However, the critical-review's contribution — flagging log aggregation pipelines and distributed tracing as GDPR compliance landmines, with the requirement to scrub trace data of PII before ingestion — is absent from the merged plan text. The merge rationale claims this is incorporated, but no corresponding section or constraint appears in the merged document."
+      },
+      {
+        "dimension": "Data Strategy",
+        "topic": "Read model staleness acceptability",
+        "classification": "complementary",
+        "compliant": true,
+        "finding": "Section 2.5 provides explicit staleness SLAs for every read model (performance + critical-review demand), uses CQRS with Schema Registry versioning (maintainability), defines breach actions, and mandates real-time account balance for order validation. All contributions present."
+      },
+      {
+        "dimension": "Risk Management",
+        "topic": "COBOL adapter scope and complexity estimate",
+        "classification": "complementary",
+        "compliant": true,
+        "finding": "Section 3.3 is a comprehensive specification incorporating all four variants: SFTP+GPG+host-key-pinning (security), ACL + golden-file tests + shadow mode (maintainability), batch throughput benchmarking + retry budget (performance), durable message buffer + reconciliation tooling + manual intervention workflows + regulatory reporting (critical-review)."
+      },
+      {
+        "dimension": "Risk Management",
+        "topic": "Migration timeline realism",
+        "classification": "trade-off",
+        "compliant": true,
+        "finding": "Section 7 summary table explicitly states '16–18 months (optimistic); 24–36 months (realistic with full scope)' and notes that 6–12 month claims exclude the hard parts. Both the optimistic and realistic cases are presented with rationale."
+      },
+      {
+        "dimension": "Risk Management",
+        "topic": "GDPR erasure risk scope",
+        "classification": "trade-off",
+        "compliant": true,
+        "finding": "Section 2.4 applies the critical-review's scope correction with an exemption table differentiating erasable data from MiFID II/SEC 17a-4 exempt records. Section 3.4 provides a dedicated treatment. Constructive plans' erasure mechanisms are retained for the narrower erasable subset. DPO sign-off required."
+      },
+      {
+        "dimension": "Risk Management",
+        "topic": "Infrastructure and team operational capacity risk",
+        "classification": "complementary",
+        "compliant": true,
+        "finding": "Section 3.6 incorporates all three contributions: security's stack-complexity acknowledgement, maintainability's modular monolith alternative (70% goals at 20% cost), and critical-review's 'Very High' team burnout rating with the specialisation matrix. All three present."
+      },
+      {
+        "dimension": "Deployment and Migration Approach",
+        "topic": "Feasibility of zero-downtime migration for stateful transactional systems",
+        "classification": "trade-off",
+        "compliant": true,
+        "finding": "Section 4.5 contains an explicit trade-off table with both positions (achievable vs. marketing claim), followed by a nuanced recommendation that accepts zero-downtime for HTTP paths and brief per-account windows for DB cutover, explicitly acknowledging the EJB/JTA constraint."
+      },
+      {
+        "dimension": "Deployment and Migration Approach",
+        "topic": "Rollback strategy and window",
+        "classification": "complementary",
+        "compliant": true,
+        "finding": "Section 4.3 provides automated Flagger-based rollback (performance), Section 4.4 includes feature-flag rollback (security), Section 3.5 provides the time-bounded rollback window policy with legal irreversibility events table (critical-review). VirtualService rollback in seconds (maintainability) referenced in Section 4.1. All four contributions present."
+      },
+      {
+        "dimension": "Deployment and Migration Approach",
+        "topic": "Non-HTTP traffic (EJB, JTA) interception during migration",
+        "classification": "uncontested",
+        "compliant": true,
+        "finding": "Section 4.1 adopts the critical-review's finding directly and verbatim: 'EJB remote calls, JMS/MDB messaging, and JTA distributed transactions cannot be intercepted by an Istio proxy without modifying the monolith.' Labelled as uncontested with explicit regression risk acknowledgement."
+      },
+      {
+        "dimension": "Deployment and Migration Approach",
+        "topic": "Canary gate automation",
+        "classification": "complementary",
+        "compliant": true,
+        "finding": "Section 4.3 includes: Flagger/Argo Rollouts with Prometheus-based analysis templates and explicit p99 thresholds (performance), error rate monitoring with automated rollback (maintainability), shadow mode with >99.9% equivalence requirement (performance). Security-specific phase gates appear in Section 4.4. All contributions present."
+      },
+      {
+        "dimension": "Implementation Sequencing",
+        "topic": "First service to extract",
+        "classification": "trade-off",
+        "compliant": true,
+        "finding": "Section 5.3 presents the Quote-first consensus with sources, then the critical-review counter-argument, then a synthesised recommendation that builds GDPR infrastructure in parallel with Phase 1 to address the timing concern while preserving the lower-risk first extraction."
+      },
+      {
+        "dimension": "Implementation Sequencing",
+        "topic": "Preparation phase focus",
+        "classification": "complementary",
+        "compliant": true,
+        "finding": "Section 5.2 has four explicitly labelled parallel workstreams: Workstream A (baseline benchmarking, performance), Workstream B (security foundation, security), Workstream C (schema prefix isolation, maintainability), Workstream D (platform/observability, all). Organisational prerequisites (critical-review) are placed in Section 5.1 as pre-Phase-0. All contributions present."
+      },
+      {
+        "dimension": "Implementation Sequencing",
+        "topic": "Overall timeline duration",
+        "classification": "trade-off",
+        "compliant": true,
+        "finding": "Section 7 summary table states '16–18 months (optimistic); 24–36 months (realistic with full scope)' with explicit note that 6–12 month estimates exclude COBOL, GDPR, multi-region, and regulatory work. Both the optimistic and pessimistic cases are presented."
+      },
+      {
+        "dimension": "Implementation Sequencing",
+        "topic": "Phase gate criteria",
+        "classification": "complementary",
+        "compliant": true,
+        "finding": "Section 5.8 defines all four gate categories explicitly: (1) performance gate (performance), (2) contract gate (maintainability), (3) security gate (security), (4) architecture gate with binary success criteria and rollback window documentation (critical-review). All four contributions present as mandatory union."
+      }
+    ],
+    "retentionRate": 1,
+    "minorityPreservationRate": 1,
+    "resolutionComplianceRate": 0.95,
+    "summary": "Content retention is near-perfect. All 20 unique insights from the comparison tables are present in the merged plan — 19 retained verbatim with clear source attribution and 1 (critical-review's Account-Service-first alternative) transformed into a named counter-argument that preserves the core concern (solve GDPR problems early) while synthesising it into the Quote-first recommendation. Minority variant insights (non-strongest per dimension) are retained at the same rate as dominant variant insights, indicating no systematic suppression of any perspective. The single resolution compliance failure is the Kafka message-level PII protection disagreement: the critical-review's contribution about log aggregation and distributed tracing pipelines as GDPR compliance landmines is claimed as incorporated in the merge rationale but is absent from the actual merged plan text — no section or constraint addresses trace data PII scrubbing requirements. This is a minor gap because the more impactful Kafka PII controls (Vault Transit field-level encryption, EU-specific cluster, MirrorMaker 2 PII-topic restriction) are all present; the missing element is a secondary observability-layer constraint. Overall, the merge demonstrates high fidelity to the source analysis, with disciplined trade-off presentation, comprehensive complementary unions, and transparent source attribution throughout."
+  },
+  "retentionGate": {
+    "gate": "content_retention",
+    "pass": true,
+    "findings": [
+      "Retention rate: 100.0%",
+      "Minority preservation rate: 100.0%",
+      "Resolution compliance rate: 95.0%",
+      "Content retention is near-perfect. All 20 unique insights from the comparison tables are present in the merged plan — 19 retained verbatim with clear source attribution and 1 (critical-review's Account-Service-first alternative) transformed into a named counter-argument that preserves the core concern (solve GDPR problems early) while synthesising it into the Quote-first recommendation. Minority variant insights (non-strongest per dimension) are retained at the same rate as dominant variant insights, indicating no systematic suppression of any perspective. The single resolution compliance failure is the Kafka message-level PII protection disagreement: the critical-review's contribution about log aggregation and distributed tracing pipelines as GDPR compliance landmines is claimed as incorporated in the merge rationale but is absent from the actual merged plan text — no section or constraint addresses trace data PII scrubbing requirements. This is a minor gap because the more impactful Kafka PII controls (Vault Transit field-level encryption, EU-specific cluster, MirrorMaker 2 PII-topic restriction) are all present; the missing element is a secondary observability-layer constraint. Overall, the merge demonstrates high fidelity to the source analysis, with disciplined trade-off presentation, comprehensive complementary unions, and transparent source attribution throughout."
+    ]
+  }
+}

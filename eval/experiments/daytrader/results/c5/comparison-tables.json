@@ -1,0 +1,681 @@
+{
+  "dimensions": [
+    {
+      "dimension": "Service Decomposition",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "Six services: Account (PII), Quote (market data), Order (high integrity), Portfolio (holdings), Settlement Adapter (COBOL bridge), Market Simulator",
+            "Each service assigned explicit security classification: PII/GDPR scope, network exposure level, auth requirements",
+            "API Gateway enforces auth at ingress; individual services also enforce (defense in depth)",
+            "Expanded attack surface documented per service boundary (monolith surface vs. microservices surface)",
+            "Trust level differentiates which services can call which (e.g., Settlement Adapter isolated from Order creation)"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "Six services matching security plan; additionally identifies Web/API Gateway as thin BFF routing layer",
+            "Traces actual coupling hotspots: TradeAction/TradeSLSB as orchestrator god-object spanning all domains",
+            "Identifies schema coupling as more expensive than code coupling (shared JPA entity model across monolith)",
+            "Recommends choreography-based saga over orchestrated saga to avoid re-creating god-object pattern",
+            "Names explicit anti-pattern: shared domain model library imported by all services creates distributed monolith"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "Same six services with API Gateway; extraction sequence justified by throughput ROI",
+            "Operation taxonomy: frequency, latency budget, consistency requirement per operation type",
+            "Temporal load profile: market-open spike is 8-12x baseline — dominant stress event driving architecture",
+            "Quote Service extraction first because it dominates 80-90% of read traffic",
+            "Order Service has highest complexity due to ACID requirements; extracted in Phase 3 most carefully"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "Challenges the premise: five services may be simultaneously too many and too few",
+            "Account and Portfolio are tightly coupled (portfolio belongs to account; deletion must cascade) — separating them forces cross-service joins or data duplication",
+            "Order processing for buy vs. sell has radically different SLAs, failure modes, and scaling — conflating them in one service is a design error",
+            "Market Simulation Service is benchmark scaffolding, not a production-equivalent service — its extraction conflates the tool with the system under test",
+            "No architectural principle in any plan explains why five/six is the right number; count should emerge from coupling analysis and team topology"
+          ]
+        }
+      ],
+      "agreements": [
+        "All four variants converge on six target services: Account, Quote, Order, Portfolio, Settlement Adapter, Market Simulation",
+        "All treat Settlement Adapter as a specialized bridge service with distinct characteristics from the application services",
+        "All position the API Gateway as an ingress/routing layer rather than a business logic container",
+        "All agree Quote Service is the safest candidate for early extraction due to read-heavy, low write-coupling characteristics",
+        "All agree on-process EJB calls in the monolith become network-exposed service calls, requiring explicit inter-service contracts"
+      ],
+      "disagreements": [
+        {
+          "topic": "Justification for service count and boundary selection",
+          "positions": [
+            { "variant": "security", "position": "Accepts six services; justifies boundaries by data sensitivity and trust level" },
+            { "variant": "maintainability", "position": "Accepts six services; justifies boundaries by coupling analysis (code and schema)" },
+            { "variant": "performance", "position": "Accepts six services; justifies boundaries by scaling and throughput characteristics" },
+            { "variant": "critical-review", "position": "Challenges six as arbitrary; demands boundaries emerge from coupling analysis and team topology, not from noun-counting in the domain model" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Saga pattern for distributed transactions",
+          "positions": [
+            { "variant": "maintainability", "position": "Explicitly mandates choreography-based saga over orchestration to avoid recreating the god-object pattern at infrastructure level" },
+            { "variant": "security", "position": "Addresses transaction integrity via HMAC signing and event sourcing but does not specify choreography vs. orchestration" },
+            { "variant": "performance", "position": "References Kafka-based event flow for order saga but does not specify choreography vs. orchestration" },
+            { "variant": "critical-review", "position": "Identifies distributed saga compensation failures as the highest-likelihood critical risk but does not recommend a pattern" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Market Simulation Service classification",
+          "positions": [
+            { "variant": "security", "position": "Treated as a normal microservice with service account auth and internal-only network exposure" },
+            { "variant": "maintainability", "position": "Treated as a regular service (lower priority, last to extract)" },
+            { "variant": "performance", "position": "Treated as non-critical-path, extracted last in Phase 5 alongside Settlement Adapter" },
+            { "variant": "critical-review", "position": "Flagged as benchmark scaffolding masquerading as a microservice; its extraction conflates the load generator with the application under test" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Order Service boundary (buy vs. sell unification)",
+          "positions": [
+            { "variant": "security", "position": "Single Order Service with high integrity controls applied uniformly" },
+            { "variant": "maintainability", "position": "Single Order Service with choreography-based saga" },
+            { "variant": "performance", "position": "Single Order Service; notes highest complexity and most careful canary" },
+            { "variant": "critical-review", "position": "Argues buy and sell have radically different SLAs, failure modes, and scaling — unifying them in one service conflates two distinct workflows" }
+          ],
+          "classification": "trade-off"
+        }
+      ],
+      "uniqueInsights": [
+        {
+          "variant": "security",
+          "insight": "Service-level security classification matrix: each service assigned PII scope, GDPR applicability, network exposure level, and required auth type, enabling consistent enforcement decisions across all decomposition phases"
+        },
+        {
+          "variant": "maintainability",
+          "insight": "Schema coupling (shared JPA entity model) is identified as more expensive to break than code coupling; enforcing schema prefix isolation within the monolith DB before any physical split is a critical Phase 0 prerequisite that prevents regression during the strangler fig period"
+        },
+        {
+          "variant": "performance",
+          "insight": "Temporal load profile analysis (market-open 8-12x spike, midday lull 0.6x, market-close 5-8x) directly drives the autoscaling strategy, canary sequencing, and the pre-scaling CronJob requirement — without this characterization, scaling decisions are uninformed"
+        },
+        {
+          "variant": "critical-review",
+          "insight": "Conway's Law alignment is a prerequisite, not an afterthought: service boundaries should emerge from team topology, not precede it — defining six services without defining six teams produces a distributed monolith where one team owns three services, defeating independence"
+        }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "The migration of Apache DayTrader 7 from monolith to microservices introduces a dramatically expanded attack surface. What was a single authentication boundary with in-process function calls becomes a distributed system with dozens of network-exposed service endpoints, shared message buses, cross-regional data flows, and a legacy COBOL bridge. Each decomposition boundary is a potential breach point.\n\nThis plan prioritizes security as a first-class design constraint — not a post-hoc control layer. The recommendations cover zero-trust service identity, end-to-end encryption, GDPR data residency enforcement, settlement system integrity controls, audit logging, and the specific risks introduced by the Strangler Fig coexistence period."
+        },
+        {
+          "variant": "maintainability",
+          "text": "The DayTrader 7 monolith's five Maven modules map to business capabilities, not to clean bounded contexts. Before any service extraction, the actual coupling graph must be traced:\n\n**Coupling hotspots in the current monolith:**\n- `TradeAction` / `TradeSLSB` (stateless session bean) acts as an **orchestrator god-object** — it calls account, portfolio, quote, order, and market-summary logic. This is the highest-coupling node and must be decomposed carefully, not extracted wholesale.\n- Entity beans (`AccountDataBean`, `HoldingDataBean`, `OrderDataBean`, `QuoteDataBean`) are shared JPA entities — all services in the monolith read and write through the same schema. This creates **schema coupling**, which is more expensive to break than code coupling.\n\n**Decision**: Use a choreography-based saga with domain events (`OrderPlaced`, `OrderFulfilled`, `HoldingUpdated`) rather than an orchestrated saga. Rationale: orchestrated sagas centralize logic back into an orchestrator service, recreating the god-object problem. Choreography keeps behavior local to each service, making each service independently analyzable."
+        },
+        {
+          "variant": "performance",
+          "text": "**Phase 1 — Quote Service (Weeks 1–6)**\n\nQuote retrieval dominates read traffic. Extracting it first gives the biggest horizontal scalability gain while the monolith remains the authority for writes. The strangler fig facade (Istio VirtualService) routes `GET /quote/*` to the new service while all other traffic continues to the monolith.\n\n*Performance targets for go-live of Phase 1*:\n- Quote read p99 < 20ms within region (cache hit path)\n- Quote read p99 < 80ms within region (cache miss, DB fetch path)\n- Intra-region streaming fanout latency < 100ms (multi-DC)\n- Horizontal scale: 0→20 replicas within 90 seconds (pre-scaled at market open)"
+        },
+        {
+          "variant": "critical-review",
+          "text": "**Challenge**: These boundaries look clean on a whiteboard but conceal severe coupling in the actual codebase. DayTrader's `daytrader-ee7-ejb` module uses container-managed transactions (CMT) that span what would become service boundaries. Consider a buy-order flow:\n\n1. Validate account has sufficient funds (Account domain)\n2. Lock/reserve funds (Account domain)\n3. Create order record (Order domain)\n4. Update portfolio position (Portfolio domain)\n5. Emit market tick (Quote domain)\n\nThis is a **single ACID transaction** in the monolith. In the microservices decomposition, it becomes a distributed saga with 5 participants. Every step is a potential compensation failure. The plan must answer: *what happens when step 4 fails after step 3 commits?* In the monolith, the database rolls back. In microservices, you need a compensating transaction that itself may fail.\n\n**The plan's weakest argument**: that service boundaries follow business domains. In a trading system, business domains are *deeply entangled* by atomicity requirements. Domain-driven design works well when bounded contexts are naturally isolated; they are not in trading systems."
+        }
+      ],
+      "strongest": {
+        "variant": "maintainability",
+        "justification": "It is the only plan that traces actual monolith coupling hotspots at the code level, identifies schema coupling as the costlier risk, and provides a principled architectural rationale (choreography over orchestration) for preventing the god-object problem from re-emerging in the distributed system."
+      }
+    },
+    {
+      "dimension": "Data Strategy",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "Database-per-service with AES-256 TDE encryption at rest for all PII stores",
+            "EU data residency enforced at three layers: routing (Istio VirtualService), database partitioning (EU-only PostgreSQL), and Kafka (EU-specific cluster, MirrorMaker 2 disabled for PII topics)",
+            "Field-level encryption for PII in Kafka messages using Vault Transit secrets engine to address broker-level breach",
+            "Crypto-shredding preferred over tombstone records for GDPR erasure: encrypt PII with per-user key, deletion = key destruction",
+            "Event sourcing for Order Service: immutable append-only event log makes tampering detectable"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "Phase 0 prerequisite: add schema prefix isolation within monolith DB (acct_, portfolio_, quote_, order_) before any service extraction, creating logical separation before physical split",
+            "Event backbone with Avro schemas and Schema Registry as critical maintainability investment — without schema versioning, a single producer change silently breaks all consumers",
+            "Event versioning policy: backward/forward compatible for minor changes; breaking changes require new topic version suffix with dual-publish period",
+            "Minimal projection replication: replicate only non-PII account metadata (account_id, region, status) to other services; full PII queries always route to Account Service in EU-West",
+            "Choreography erasure: each service subscribes to UserErasureRequested and handles its own erasure independently — no central erasure orchestrator"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "Redis L1/L2 cache for Quote Service: in-process Caffeine LFU cache for top 100 symbols (L1), Redis Cluster with 1-second TTL (L2), PostgreSQL as source of truth",
+            "PgBouncer connection pooling identified as non-negotiable: without it, PostgreSQL connection exhaustion is certain as pods autoscale (pods × pool-size = total connections)",
+            "CQRS read model for Portfolio Service: rebuilt from Kafka events with Redis materialized view; cache hit target p99 < 200ms",
+            "TimescaleDB for quote history: time-series optimized storage for historical price data",
+            "Absolute scalability ceilings quantified: PostgreSQL ACID ceiling 5,000-10,000 TPS; Redis single-node 100,000 ops/sec; Kafka partition count is permanent ceiling"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "Database-per-service has a hidden tax: queries that were single SQL JOINs become distributed queries (N+1 problem at service boundaries or stale CQRS read models)",
+            "Dual-write has no clean solution: synchronous dual-write loses atomicity; CDC introduces replication lag and WAL format dependency; outbox requires modifying the monolith",
+            "Schema migration during strangler fig is a shared-database trap: two data owners for the same table is the definition of data governance failure",
+            "GDPR + event sourcing is a fundamental tension: crypto-shredding is operationally complex at per-user key scale; EU DPA consensus on this approach is not universal",
+            "Trading records (order history, settlement records) are legally exempt from GDPR Article 17 under financial regulations (MiFID II, SEC Rule 17a-4); plans over-engineer erasure for legally exempt data"
+          ]
+        }
+      ],
+      "agreements": [
+        "All four variants agree on database-per-service as the target architecture",
+        "All recognize Kafka as the event backbone for inter-service asynchronous communication",
+        "All address GDPR erasure and EU data residency as required capabilities",
+        "All acknowledge that the shared JPA entity model in the monolith must not become a shared library in the microservices architecture",
+        "All recognize that PII must not be replicated into services that do not require it"
+      ],
+      "disagreements": [
+        {
+          "topic": "GDPR erasure implementation approach",
+          "positions": [
+            { "variant": "security", "position": "Crypto-shredding: encrypt PII with per-user Vault key; deletion = key destruction; preferred over tombstone records for immediacy and auditability" },
+            { "variant": "maintainability", "position": "Choreography-based erasure events: each service subscribes and handles its own pseudonymization independently" },
+            { "variant": "performance", "position": "Fan-out erasure via Kafka event; batch pseudonymization in chunks of 1,000 records to avoid long transactions" },
+            { "variant": "critical-review", "position": "Challenges crypto-shredding as operationally incomplete (key synchronization across 3 regions with backups); also flags that trading history is legally exempt from GDPR Article 17 under financial regulations, making the problem scope narrower than all three constructive plans assume" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Schema migration approach during strangler fig coexistence",
+          "positions": [
+            { "variant": "maintainability", "position": "Schema prefix isolation within monolith DB as Phase 0 prerequisite; logical separation before physical split" },
+            { "variant": "performance", "position": "Debezium CDC for live migration; cutover window on Sunday 02:00 ET for lowest-traffic moment" },
+            { "variant": "security", "position": "Dual-write with Saga/CDC pattern; Debezium preferred over application-level dual-write" },
+            { "variant": "critical-review", "position": "All three options (synchronous dual-write, CDC, outbox) are flawed; the plan must be explicit about which failure modes it accepts rather than treating this as a solved problem" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Kafka message-level PII protection",
+          "positions": [
+            { "variant": "security", "position": "Mandatory field-level encryption for PII fields in Kafka using Vault Transit; Kafka ACLs alone are insufficient" },
+            { "variant": "maintainability", "position": "Schema Registry with Avro enforces contract; does not specify message-level encryption" },
+            { "variant": "performance", "position": "Kafka with TLS; does not address field-level encryption" },
+            { "variant": "critical-review", "position": "Does not directly address Kafka PII protection; flags log aggregation and tracing pipelines as GDPR compliance landmines" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Read model staleness acceptability",
+          "positions": [
+            { "variant": "performance", "position": "Defines explicit staleness SLAs: Quote cache TTL 1 second; Portfolio cache hit p99 200ms; accepts eventual consistency with defined bounds" },
+            { "variant": "maintainability", "position": "Uses CQRS read models with Schema Registry versioning; does not specify staleness SLAs explicitly" },
+            { "variant": "security", "position": "Does not specify staleness SLAs for read models" },
+            { "variant": "critical-review", "position": "Challenges that for a trading platform stale data is not a UX inconvenience but a business risk; demands staleness SLAs for every read model be specified" }
+          ],
+          "classification": "complementary"
+        }
+      ],
+      "uniqueInsights": [
+        {
+          "variant": "security",
+          "insight": "Field-level encryption of PII fields in Kafka messages using Vault Transit secrets engine — a control that addresses the scenario where an attacker gains broker access and reads plaintext messages, which topic-level ACLs alone cannot prevent"
+        },
+        {
+          "variant": "maintainability",
+          "insight": "Schema prefix isolation within the monolith DB (acct_, portfolio_, quote_, order_) as a mandatory Phase 0 step before any service extraction: this creates logical separation without physical split, making the later physical database split dramatically cheaper and reducing regression risk during coexistence"
+        },
+        {
+          "variant": "performance",
+          "insight": "PgBouncer connection pool sizing arithmetic (pods × pool size per pod = total DB connections) reveals a concrete ceiling: 20 quote-service pods × 10 connections = 200 connections, and with 7 services autoscaling the total could reach 500-800 against PostgreSQL's default max_connections of 100 — making PgBouncer non-negotiable before Phase 1"
+        },
+        {
+          "variant": "critical-review",
+          "insight": "Trading records (order history, settlements) are subject to mandatory financial record retention under MiFID II and SEC Rule 17a-4 (5-7 years), which legally overrides GDPR Article 17 right to erasure for these records; all three constructive plans over-engineer erasure capability for legally exempt data while potentially under-engineering it for the narrower set of data that is actually erasable (account preferences, contact information, marketing data)"
+        }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "**Gap flagged**: Kafka message encryption is often overlooked. If an attacker gains access to a Kafka broker, plaintext messages containing order details or PII would be exposed. Topic-level ACLs plus field-level encryption for sensitive fields (user ID, account numbers) is required.\n\n**Gap flagged (Critical)**: Kubernetes Secrets are base64-encoded, not encrypted, by default. Without etcd encryption, any user who can read etcd (or any backup) has access to all secrets.\n\nRequired controls:\n1. Enable etcd encryption with AES-CBC-256 using a KMS provider\n2. Use External Secrets Operator (ESO) to sync from HashiCorp Vault → Kubernetes Secrets\n3. Vault dynamic secrets for database credentials (lease TTL 1 hour, auto-renewed)\n4. No hardcoded credentials in container images, Helm values files, or environment variables in pod specs"
+        },
+        {
+          "variant": "maintainability",
+          "text": "**Phase 0 (Pre-extraction)**: Add a **database migration boundary** within the monolith before any service is extracted:\n1. Introduce schema prefixes per domain (`acct_`, `portfolio_`, `quote_`, `order_`) in the shared database.\n2. Enforce that only one domain's code accesses its prefix (via code reviews, ArchUnit rules).\n3. This creates the logical separation needed to later physically split schemas without rewriting SQL.\n\nThis step is critical and often skipped — teams that skip it pay disproportionate costs during physical database splits.\n\n**Schema registry**: All events use Avro schemas registered in a Confluent-compatible Schema Registry. This is a **critical maintainability investment**: without schema versioning, a single producer change can silently break all consumers."
+        },
+        {
+          "variant": "performance",
+          "text": "**Risk**: At 20 quote-service pods × 10 connections = 200 connections to PostgreSQL. With 7 services potentially scaling, peak connection count could reach 500–800. PostgreSQL default `max_connections = 100` is a **hard ceiling**.\n\n**Mitigation**: PgBouncer connection pooler as a sidecar or DaemonSet, targeting transaction-mode pooling. Configure per-service pool: quote-service gets 50 connections total (pooled), order-service gets 30 (strict), others share the remainder.\n\n**Benchmark gate**: Test PostgreSQL + PgBouncer under 500 simultaneous connections with mixed read/write workload before Phase 1 go-live."
+        },
+        {
+          "variant": "critical-review",
+          "text": "**The GDPR right-to-erasure scope is likely limited to account preferences, marketing data, and contact information — not the core trading data.** The plan must define this scope precisely, or it will over-engineer erasure for data that is legally exempt and under-engineer it for data that is actually erasable.\n\nEvery migration plan advocates database-per-service. What most plans fail to acknowledge:\n\n**Queries that were single SQL joins become distributed queries**. DayTrader's trade history, portfolio valuation, and account summary all require data from multiple domains. In the monolith, these are cheap JOIN operations. In microservices, they become:\n- API composition (N+1 query problem at service boundaries)\n- CQRS read models that must be kept consistent\n- Eventual consistency windows that users will notice"
+        }
+      ],
+      "strongest": {
+        "variant": "maintainability",
+        "justification": "It is the only plan that specifies a concrete Phase 0 data prerequisite (schema prefix isolation) that prevents the most expensive failure mode in database migration, and it pairs this with a schema evolution policy and Schema Registry mandate that eliminates the silent consumer breakage problem that plagues Kafka-based microservices."
+      }
+    },
+    {
+      "dimension": "Risk Management",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "Structured threat model with five named threat actors: external adversary, compromised microservice, insider, supply chain, nation-state",
+            "Attack surface expansion table: quantifies risk delta for each monolith-to-microservices transition point",
+            "Risk register with likelihood/impact/mitigation for nine specific scenarios",
+            "Settlement file integrity as highest-risk boundary: SHA-256 manifest + GPG signature + reconciliation job",
+            "Self-assessed blind spots: application-layer business logic vulnerabilities not analyzed; operational security and human factors underweighted; security stack may exceed team operational capacity"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "Anti-pattern catalog as a risk prevention mechanism: six named patterns that create disproportionate future maintenance costs",
+            "Consumer-driven contract testing identified as highest-ROI maintainability investment and the most common failure mode in microservices",
+            "Risk register focused on architectural coupling failures and data consistency risks",
+            "COBOL format change discovered only in production flagged as medium-likelihood/high-impact",
+            "Schema Registry as SPOF if deployed in non-HA mode — schema caching in consumer clients as mitigation"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "Bottleneck identification with concrete ceilings: PostgreSQL 5,000-10,000 TPS (ACID writes), Redis 100,000 ops/sec per primary shard, Kafka partitions as permanent ceiling (cannot reduce after creation)",
+            "HPA reaction time gap quantified: 15-second scrape + 60-second stabilization = up to 75 seconds under-provisioning during market-open spike",
+            "Istio sidecar overhead quantified: 3ms p50, 10ms p99 per hop at 1,000 RPS — two hops on quote path adds up to 20ms worst-case p99",
+            "Risk table with eight specific bottlenecks rated by risk level with mitigations",
+            "JVM cold-start flagged: 15-30 seconds to full capacity means pre-scaling must account for warm-up time"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "Timeline pessimism: industry data shows 61% of migrations exceed planned timelines by 40-100%; realistic estimate is 18-36 months for this system complexity",
+            "Rollback impossibility: after first schema migration, first GDPR erasure in microservices, or first Kafka introduction, rollback window effectively closes within approximately 30 days",
+            "Regulatory audit risk: during dual-system period, which system is the authoritative record? Regulators may require notification of migration",
+            "Team burnout: rated Very High likelihood from simultaneous operation of monolith + Kubernetes + Istio + Kafka + multi-region infrastructure",
+            "Risk register of ten scenarios, noting that all ten are likely underweighted by constructive plans"
+          ]
+        }
+      ],
+      "agreements": [
+        "All four plans identify COBOL settlement integration as a high-risk component requiring dedicated mitigation",
+        "All acknowledge GDPR compliance as a complex, multi-layer risk rather than a single technical feature",
+        "All provide structured risk registers with likelihood and impact assessments",
+        "All flag the coexistence period (strangler fig transition) as the highest-risk phase of the migration",
+        "All acknowledge that consumer/service interface changes are a significant ongoing risk requiring governance"
+      ],
+      "disagreements": [
+        {
+          "topic": "COBOL adapter scope and complexity estimate",
+          "positions": [
+            { "variant": "security", "position": "Identified as highest-risk integrity boundary; addresses file signing, SFTP host key pinning, reconciliation job as mitigations" },
+            { "variant": "maintainability", "position": "Anti-corruption layer; golden file tests and shadow mode validation as primary mitigations" },
+            { "variant": "performance", "position": "Batch performance constrained; retry budget and COBOL throughput benchmarking as mitigations" },
+            { "variant": "critical-review", "position": "The adapter is effectively a mini-monolith underestimated by 3-5x; requires durable message buffering, reconciliation tooling, manual intervention workflows, and regulatory reporting on settlement failures — not just file format generation" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Migration timeline realism",
+          "positions": [
+            { "variant": "security", "position": "~34 weeks (8.5 months) across five phases" },
+            { "variant": "maintainability", "position": "12-18 months across four phases" },
+            { "variant": "performance", "position": "~40 weeks (10 months) across five phases" },
+            { "variant": "critical-review", "position": "18-36 months for a competent team; plans claiming 6-12 months exclude the hard parts or rely on heroic engineering that creates technical debt" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "GDPR erasure risk scope",
+          "positions": [
+            { "variant": "security", "position": "Full erasure choreography required across all services; crypto-shredding for Kafka; right to erasure applies to all user data" },
+            { "variant": "maintainability", "position": "Service-local erasure handlers; Settlement Adapter special case flagged for legal retention review" },
+            { "variant": "performance", "position": "Chunked batch pseudonymization; cascade fan-out within 30 seconds; all services participate" },
+            { "variant": "critical-review", "position": "Trading records and settlement records are subject to 5-7 year mandatory financial record retention (MiFID II, SEC Rule 17a-4) that legally overrides GDPR Article 17 — constructive plans over-engineer erasure for legally exempt data" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Infrastructure and team operational capacity risk",
+          "positions": [
+            { "variant": "security", "position": "Acknowledges in self-assessment that the proposed stack (Vault, SPIRE, Falco, OPA, Keycloak HA) may exceed team's operational capacity to manage" },
+            { "variant": "maintainability", "position": "Mentions in self-assessment that operational burden of Kafka + Schema Registry + Istio + Pact + multi-region is a step-change; suggests modular monolith may achieve 70% of goals at 20% cost" },
+            { "variant": "performance", "position": "Does not address team operational capacity as a primary risk" },
+            { "variant": "critical-review", "position": "Team burnout rated Very High likelihood; detailed breakdown of concurrent specializations required (Liberty, Kubernetes, Istio, Kafka, multi-region) — each a full-time specialization" }
+          ],
+          "classification": "complementary"
+        }
+      ],
+      "uniqueInsights": [
+        {
+          "variant": "security",
+          "insight": "Settlement reconciliation job as a daily P1 incident trigger: a dedicated daily comparison of Settlement Adapter records against COBOL acknowledgment records, with discrepancies automatically escalated as P1 incidents, creates a systematic detection mechanism for settlement failures that no other plan includes"
+        },
+        {
+          "variant": "maintainability",
+          "insight": "Consumer-driven contract testing (Pact broker in CI, contract tests as mandatory merge gate) identified as the highest-ROI investment and the most common failure mode in microservices — without it, producer changes silently break consumers and are discovered in production"
+        },
+        {
+          "variant": "performance",
+          "insight": "Kafka partition count as an irreversible architectural decision: partitions cannot be reduced after creation, so the initial count must be based on 5-year growth projection (market.quotes: 60 partitions, 20 per region; orders: 30 partitions) — getting this wrong forces topic recreation with full consumer migration"
+        },
+        {
+          "variant": "critical-review",
+          "insight": "Regulatory sign-off requirement: financial systems migrating their architecture may require notification of or approval from regulatory bodies; the dual-system period creates ambiguity about which system is the authoritative regulatory record, and this risk is entirely absent from all three constructive plans"
+        }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "| Risk | Likelihood | Impact | Mitigation |\n|---|---|---|---|\n| JWT secret leaked in container image | Medium | Critical | External secrets, image scanning |\n| EU data written to US cluster during coexistence | Medium | High | Residency routing tests in CI/CD |\n| COBOL file intercepted during transfer | Low | Critical | SFTP + GPG + host key pinning |\n| Compromised Quote Service escalates to Order Service | Medium | Critical | Istio AuthorizationPolicy, network segmentation |\n\n**Gap flagged**: SSH host key verification for the COBOL SFTP server must be pinned in the adapter configuration. If host key checking is disabled (a common shortcut), an attacker could perform a MITM and receive settlement files. The COBOL host's SSH fingerprint must be stored in a Kubernetes Secret and verified by the adapter on every connection."
+        },
+        {
+          "variant": "maintainability",
+          "text": "**Key testability requirement**: Domain logic (order validation, account balance calculation, holding P&L, file format generation) must be extractable into pure functions with no infrastructure dependencies. If a business rule cannot be tested without starting a database, it has been coupled to infrastructure — this is a design smell.\n\n**Consumer-driven contract testing** is the highest-ROI maintainability investment in a microservices system. Without it, interface changes silently break consumers and are only discovered in integration environments (expensive) or production (catastrophic).\n\n**Gap flagged**: The monolith likely has shared DB credentials in config files. All credentials must migrate to Kubernetes Secrets backed by an external secrets manager (HashiCorp Vault or AWS Secrets Manager). Rotation must be automated — static credentials are a persistent breach risk."
+        },
+        {
+          "variant": "performance",
+          "text": "**High-Risk Bottlenecks**\n\n| Bottleneck | Component | Risk Level | Mitigation |\n|-----------|-----------|-----------|------------|\n| PostgreSQL connection exhaustion | All services | **Critical** | PgBouncer, enforce pool limits |\n| Quote Redis hot-key | quote-service | **High** | In-process L1 cache (Caffeine) |\n| HPA reaction time at market open | quote, order | **High** | Predictive pre-scaling CronJob |\n\n**Absolute Scalability Ceilings**\n\n1. **PostgreSQL ACID ceiling**: ~5,000–10,000 TPS per instance for order writes. Sharding required beyond this.\n2. **Kafka topic partition ceiling**: Number of parallel consumer instances = number of partitions. Set partitions for `orders` topic to 30 at creation (cannot reduce later).\n3. **Redis single-node throughput**: ~100,000 ops/sec per primary shard. With 3-shard cluster: ~300,000 ops/sec aggregate."
+        },
+        {
+          "variant": "critical-review",
+          "text": "Based on industry data: 61% of microservices migrations exceed planned timelines by 40–100%. For a system with:\n- EJB container-managed transactions to decompose\n- COBOL integration adapter to build\n- 3-region Kubernetes/Istio infrastructure to establish\n- GDPR compliance to implement and certify\n- Zero-downtime migration to execute\n\nA realistic timeline is 18–36 months for a competent team. Plans that claim 6–12 months are either:\n- Scoped to exclude the hard parts (COBOL, GDPR, multi-region)\n- Relying on heroic engineering that creates technical debt\n- Using a staff size that is not sustainable\n\nThe COBOL settlement adapter is effectively a **mini-monolith** masquerading as a microservice. It needs:\n- Durable message buffering (its own persistent store, not just Kafka)\n- Reconciliation tooling\n- Manual intervention workflows for mismatches\n- Regulatory reporting on settlement failures"
+        }
+      ],
+      "strongest": {
+        "variant": "critical-review",
+        "justification": "It surfaces the most overlooked and consequential risks — regulatory approval during dual-system operation, the GDPR-financial-retention conflict that narrows the actual erasure scope, rollback impossibility as a time-bounded window, and team burnout as Very High likelihood — none of which appear adequately in the three constructive plans."
+      }
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "Session bridge service as temporary adapter: converts monolith session cookies to JWTs during coexistence period, with explicit expiry date and rate limiting",
+            "Feature flags must be stored in secured configuration service, changeable only by authorized operators, audited with operator identity and timestamp",
+            "Dual-write consistency via Saga pattern with compensating transactions or Debezium CDC; warns against application-level dual-write",
+            "Security infrastructure deployed before any service extraction (Istio, Keycloak, etcd encryption) — controls precede decomposition",
+            "Each migration phase has a defined security gate (penetration test before cutover)"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "Istio VirtualService weight-based routing enables gradual traffic shifts (5% → 25% → 50% → 100%) with rollback capability in seconds via kubectl apply",
+            "Consumer-driven contract tests as mandatory CI gate: PRs cannot merge without passing contract tests",
+            "Each phase ends with consumer contract tests green, deprecated monolith code gated by feature flag, observability dashboards live, and Architecture Decision Record committed",
+            "ArchUnit tests enforce module boundaries within monolith before any extraction to prevent coupling from creeping in",
+            "Canary deployment alongside monolith with metrics-monitored traffic increments and automated rollback"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "Performance-enforced canary gates: automated rollback if p99 exceeds baseline × 1.1; Flagger or Argo Rollouts with Prometheus-based analysis templates",
+            "Shadow traffic mode first: duplicate requests to both old and new, compare responses — validate response equivalence >99.9% before shifting any live traffic",
+            "Debezium CDC for database migration with cutover window targeting Sunday 02:00 ET (lowest traffic)",
+            "Predictive pre-scaling CronJob at T-10 minutes before market open to overcome HPA reaction time gap",
+            "Canary progression table: Shadow → Canary 1 (10%) → Canary 2 (50%) → Full (100%), with explicit gate criteria per stage"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "Challenges EJB/CMT traffic interception: HTTP is interceptable at API gateway but EJB remote calls, JMS, and JTA distributed transactions cannot be proxied without modifying the monolith",
+            "Rollback capability degrades rapidly: schema migration makes monolith unable to read new schema; GDPR erasure in microservices restores erased data on rollback (GDPR violation); rollback window closes ~30 days after production start",
+            "True zero-downtime migration is a marketing claim for stateful transactional systems; realistic goal is minimized downtime with brief per-account maintenance windows",
+            "Dual-write problem: all three options (synchronous dual-write, CDC, outbox) have failure modes that the plan must explicitly accept rather than treat as solved",
+            "Success criteria must be binary with a hard monolith decommission date; without it, strangler fig migrations produce permanent hybrid architectures more expensive than the original monolith"
+          ]
+        }
+      ],
+      "agreements": [
+        "All four plans use Istio VirtualService traffic routing as the primary strangler fig mechanism",
+        "All include canary deployment with gradual traffic shifting and rollback capability",
+        "All acknowledge the dual-write / data synchronization problem during coexistence",
+        "All agree that the monolith must eventually be decommissioned for the migration to deliver its stated benefits",
+        "All use Kubernetes as the target platform with Istio as the service mesh"
+      ],
+      "disagreements": [
+        {
+          "topic": "Feasibility of zero-downtime migration for stateful transactional systems",
+          "positions": [
+            { "variant": "security", "position": "Achievable with session bridge, dual-write CDC, and feature flags; Strangler Fig handles coexistence" },
+            { "variant": "maintainability", "position": "Achievable with VirtualService weight routing and per-account database migration with dual-write verification" },
+            { "variant": "performance", "position": "Achievable with shadow mode validation, Debezium CDC, and Sunday 02:00 ET cutover window" },
+            { "variant": "critical-review", "position": "Marketing claim for stateful transactional systems; realistic goal is minimized downtime with brief per-account windows; EJB/JTA traffic cannot be intercepted without modifying the monolith" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Rollback strategy and window",
+          "positions": [
+            { "variant": "security", "position": "Feature flags enable instant rollback; phased security gates with penetration tests at each cutover" },
+            { "variant": "maintainability", "position": "VirtualService rollback in seconds; monolith code deprecated but gated by feature flag until next phase" },
+            { "variant": "performance", "position": "Automated rollback on p99 threshold breach via Flagger; cutover proceeds only after shadow validation" },
+            { "variant": "critical-review", "position": "Rollback window is time-bounded (~30 days); after schema migration, GDPR erasure, or Kafka introduction, rollback becomes economically and legally impractical — plans must acknowledge this explicitly" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Non-HTTP traffic (EJB, JTA) interception during migration",
+          "positions": [
+            { "variant": "security", "position": "Addresses session cookie-to-JWT bridge but does not analyze EJB/JTA interception constraints" },
+            { "variant": "maintainability", "position": "Does not address EJB/JTA interception; assumes HTTP-based strangler fig suffices" },
+            { "variant": "performance", "position": "Does not address EJB/JTA interception" },
+            { "variant": "critical-review", "position": "EJB remote calls, JMS/MDB, and JTA distributed transactions cannot be intercepted by a proxy without modifying the caller — this is a fundamental constraint that makes pure strangler fig incomplete for DayTrader's EJB architecture" }
+          ],
+          "classification": "uncontested"
+        },
+        {
+          "topic": "Canary gate automation",
+          "positions": [
+            { "variant": "performance", "position": "Flagger or Argo Rollouts with Prometheus-based analysis templates; explicit p99 thresholds (new ≤ baseline × 1.1) with automated rollback" },
+            { "variant": "maintainability", "position": "Automated rollback if error rate exceeds threshold; contract tests as CI gate; less specific on tooling" },
+            { "variant": "security", "position": "Security penetration test gates at each phase; less specific on automated performance-based rollback" },
+            { "variant": "critical-review", "position": "Does not propose specific canary tooling; focuses on challenging the feasibility of the approach" }
+          ],
+          "classification": "complementary"
+        }
+      ],
+      "uniqueInsights": [
+        {
+          "variant": "security",
+          "insight": "Session bridge service: a temporary adapter that validates monolith session tokens against the monolith's session store and issues short-lived JWTs for the new services, with explicit expiry date and rate limiting — preventing the bridge from becoming permanent infrastructure"
+        },
+        {
+          "variant": "maintainability",
+          "insight": "ArchUnit tests enforced within the monolith before any service extraction to prevent module coupling from creeping in — this makes the actual coupling graph visible and enforced at the code level before the physical strangler fig begins, reducing extraction risk"
+        },
+        {
+          "variant": "performance",
+          "insight": "Shadow traffic mode as the mandatory first stage before any live traffic shift: duplicate all requests to both monolith and new service, compare responses, require >99.9% equivalence before proceeding — this provides behavioral correctness validation that neither contract tests nor canary traffic shifting alone can achieve"
+        },
+        {
+          "variant": "critical-review",
+          "insight": "After the first GDPR erasure executed in the microservices system, rollback to the monolith becomes a GDPR violation (it restores erased data) — creating a legal irreversibility that none of the constructive plans acknowledge and that effectively closes the rollback window from a compliance perspective"
+        }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "**Phase 3 — Session Bridge**:\n```\nDuring coexistence:\n  Monolith session → session bridge service → JWT issued → forwarded to new services\n```\nThe session bridge is a temporary adapter that validates monolith session tokens against the monolith's session store and issues short-lived JWTs for the new services. This bridge must:\n- Expire with the migration (not become permanent infrastructure)\n- Be rate-limited to prevent abuse\n- Log all session-to-JWT conversions for audit\n\n**Gap flagged**: Dual-write creates a consistency window where the two databases may diverge. During this window, a transaction that fails in the new service but succeeds in the monolith (or vice versa) leaves data inconsistent. Saga pattern with compensating transactions or Debezium CDC (Change Data Capture) for one-way sync is safer than application-level dual-write."
+        },
+        {
+          "variant": "maintainability",
+          "text": "**Traffic Shifting Mechanism**\n\nIstio VirtualService weight-based routing enables gradual traffic shifts (e.g., 5% → 25% → 50% → 100%) with rollback capability in seconds (kubectl apply a previous VirtualService config). This is the key zero-downtime mechanism.\n\n**Canary deployment pattern for each service**: Each new service is deployed alongside the monolith. Traffic is shifted in increments. Metrics (error rate, latency p99) are monitored at each increment. Automated rollback if error rate exceeds threshold.\n\n**Dependency Graph Enforcement**: The actual runtime dependency graph must match the intended architecture. This is verified by:\n- **Istio telemetry**: Kiali visualizes actual service-to-service calls. Any unexpected dependency appears as an anomaly.\n- **ArchUnit tests** (in each service's build): Verify that no service module directly imports another service's domain model.\n- **Network policies**: Unauthorized calls are rejected at the network level, not just detected."
+        },
+        {
+          "variant": "performance",
+          "text": "**Canary Traffic Progression**\n\n| Phase | Monolith % | New Service % | Duration | Gate Criteria |\n|-------|-----------|--------------|----------|---------------|\n| Shadow | 100% | 0% (dark) | 1 week | Response equivalence >99.9% |\n| Canary 1 | 90% | 10% | 3 days | p99 ≤ monolith p99 × 1.1 |\n| Canary 2 | 50% | 50% | 3 days | p99 ≤ monolith p99 × 1.05 |\n| Full | 0% | 100% | — | p99 ≤ monolith p99 |\n\n**Gate criteria are performance-enforced**: Automated rollback if p99 exceeds threshold. Flagger (or Argo Rollouts) configured with Prometheus-based analysis templates."
+        },
+        {
+          "variant": "critical-review",
+          "text": "A migration plan always includes rollback capability. In practice:\n- After the first schema migration (monolith DB → service DB), the monolith can no longer read the new schema. Rollback requires schema reversion, which loses any data written by the microservice.\n- After Kafka is introduced, the monolith cannot replay Kafka events. Rollback requires draining the queue to a monolith-compatible format.\n- After the first GDPR erasure in the microservices system, rollback to the monolith restores the erased data (GDPR violation).\n\n**Challenge**: The plan's rollback strategy must be time-bounded. After approximately 30 days of production operation, rollback is economically and legally impractical. The plan must acknowledge this and specify when the \"rollback window\" closes.\n\nThe plan must explain how it intercepts EJB and JTA traffic without modifying the monolith. If the monolith must be modified to support the migration, it is no longer stable, and every modification introduces regression risk."
+        }
+      ],
+      "strongest": {
+        "variant": "performance",
+        "justification": "It provides the most concrete, automatable, and measurable canary gate criteria (shadow mode with >99.9% equivalence requirement, explicit p99 thresholds, Flagger-based automated rollback) that transform the migration from a judgment-based to an evidence-based process."
+      }
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "Phase 0 (Weeks 1-4): Security foundation before any service extraction — Istio strict mTLS, Keycloak HA, etcd encryption, Vault, Falco, audit log pipeline",
+            "Phase 1 (Weeks 5-8): Quote Service — lowest risk, establishes deployment patterns",
+            "Phase 2 (Weeks 9-14): Account Service — highest PII risk, GDPR residency routing and crypto-shredding",
+            "Phase 3 (Weeks 15-22): Order + Portfolio — HMAC signing, idempotency keys, lateral movement test",
+            "Phase 4 (Weeks 23-28): Settlement Adapter — most isolated, separate namespace, restrictive NetworkPolicy",
+            "Phase 5 (Weeks 29-34): Monolith decommission — session bridge removed, final audit"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "Phase 0 (Months 1-2): Platform + schema prefix isolation in monolith DB + ArchUnit boundary enforcement",
+            "Phase 1 (Months 3-4): Quote Service — highest-read, lowest write-coupling, establishes deployment patterns",
+            "Phase 2 (Months 5-7): Account Service + GDPR compliance infrastructure",
+            "Phase 3 (Months 8-11): Order Service + Settlement Adapter (shadow mode first)",
+            "Phase 4 (Months 12-18): Portfolio Service + Market Sim + monolith decommission",
+            "Each phase ends with: contract tests green, deprecated code gated by feature flag, observability dashboards live, ADR committed"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "Weeks 1-3: Baseline benchmarking (monolith) — establish all KPIs before any decomposition",
+            "Weeks 4-6: Kubernetes cluster + Istio + observability stack",
+            "Weeks 7-12: Quote Service (Phase 1) with regional streaming validation",
+            "Weeks 13-18: Account Service + GDPR data boundary (Phase 2)",
+            "Weeks 19-26: Order Service — highest risk, most careful canary (Phase 3)",
+            "Weeks 27-32: Portfolio Service CQRS read model (Phase 4)",
+            "Weeks 33-36: Settlement Adapter + Market Sim (Phase 5)",
+            "Weeks 37-40: Monolith decommission, full performance validation",
+            "Each phase gate: load test meeting SLO targets, zero open P1 bugs, p99 within 10% of baseline"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "Challenges Quote-first consensus: proposes Account Service first to force GDPR problems to surface when team energy is highest",
+            "Demands monolith decommission date as organizational prerequisite — without a hard date, migration will never complete",
+            "Demands binary success criteria for each stated goal before sequencing begins",
+            "Demands team topology definition before service boundaries — services should emerge from teams, not precede them",
+            "Questions whether 6-12 month plans have scoped out the hard parts (COBOL, GDPR, multi-region); 18-36 months is realistic",
+            "Strangler fig produces permanent hybrid architectures without a decommission date"
+          ]
+        }
+      ],
+      "agreements": [
+        "All four plans agree on incremental extraction over big-bang migration",
+        "All agree on a preparation phase before any service extraction begins",
+        "All agree Quote Service should be extracted in the first wave due to low write-coupling",
+        "All agree Settlement Adapter is extracted late due to high complexity and COBOL dependency",
+        "All agree the monolith must eventually be decommissioned (not left as permanent fallback)"
+      ],
+      "disagreements": [
+        {
+          "topic": "First service to extract",
+          "positions": [
+            { "variant": "security", "position": "Quote Service first: lowest risk, no PII, read-only, establishes deployment and mTLS patterns" },
+            { "variant": "maintainability", "position": "Quote Service first: highest-read, lowest write-coupling — ideal first extraction" },
+            { "variant": "performance", "position": "Quote Service first: dominates 80-90% of read traffic, largest horizontal scalability gain" },
+            { "variant": "critical-review", "position": "Account Service first: counter-intuitive but forces the hardest problems (distributed identity, GDPR erasure, data residency) to be solved when team energy is highest, rather than discovering them last when patience is exhausted" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Preparation phase focus",
+          "positions": [
+            { "variant": "security", "position": "Phase 0 focuses on security infrastructure: Istio, Keycloak, etcd encryption, Vault, Falco — controls must precede decomposition" },
+            { "variant": "maintainability", "position": "Phase 0 focuses on schema isolation and ArchUnit rules within the monolith — data boundaries must be logical before becoming physical" },
+            { "variant": "performance", "position": "Weeks 1-3 dedicated to baseline benchmarking before any infrastructure work — you cannot prove improvement without a baseline" },
+            { "variant": "critical-review", "position": "Phase 0 must include team topology definition and binary success criteria — organizational prerequisites precede technical ones" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Overall timeline duration",
+          "positions": [
+            { "variant": "security", "position": "~34 weeks (approximately 8.5 months)" },
+            { "variant": "maintainability", "position": "12-18 months" },
+            { "variant": "performance", "position": "~40 weeks (approximately 10 months)" },
+            { "variant": "critical-review", "position": "18-36 months for a competent team given full scope including COBOL, GDPR, multi-region, and zero-downtime requirements" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Phase gate criteria",
+          "positions": [
+            { "variant": "security", "position": "Security-specific gates: penetration test, lateral movement test, data residency test at each cutover" },
+            { "variant": "maintainability", "position": "Consumer-driven contract tests green; deprecated monolith code gated by feature flag; observability dashboards with alerting live; ADR committed" },
+            { "variant": "performance", "position": "Load test meeting SLO targets; zero open P1 bugs; p99 within 10% of monolith baseline" },
+            { "variant": "critical-review", "position": "Binary success criteria defined per goal; hard monolith decommission date committed; team topology established" }
+          ],
+          "classification": "complementary"
+        }
+      ],
+      "uniqueInsights": [
+        {
+          "variant": "security",
+          "insight": "Security infrastructure must be established before any service extraction, not after — controls (Istio strict mTLS, Keycloak, Vault, Falco, Pod Security Admission) are prerequisites to decomposition, not add-ons; a penetration test of the empty-service mesh validates the foundation before any application traffic flows through it"
+        },
+        {
+          "variant": "maintainability",
+          "insight": "Schema prefix isolation within the monolith DB as the first phase-0 action ensures that when physical database split happens in later phases, the logical boundaries have been proven in production for months — teams that skip this step pay disproportionate costs when physical splits encounter unexpected cross-domain SQL"
+        },
+        {
+          "variant": "performance",
+          "insight": "Mandatory baseline benchmarking (weeks 1-3) as the first step before any infrastructure work: without captured monolith KPIs (throughput ceiling, DB connection saturation point, JVM GC profile, memory working set), there is no way to prove that the migration improved performance or to set defensible SLO targets for each new service"
+        },
+        {
+          "variant": "critical-review",
+          "insight": "Starting with Account Service (counter to all three constructive plans) forces distributed identity, GDPR erasure, and data residency — the hardest cross-cutting concerns — to be solved in Phase 1 when team energy and organizational patience are highest, rather than discovering their complexity in Phase 3-4 when momentum is at risk and schedule pressure is greatest"
+        }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "### Phase 0: Security Foundation (Weeks 1–4)\n- Deploy Istio with strict mTLS (cluster-wide default deny)\n- Deploy Keycloak in HA mode\n- Configure etcd encryption + External Secrets Operator + Vault\n- Establish audit log pipeline (Kafka audit topic → Elasticsearch)\n- Configure Falco runtime security\n- Apply Pod Security Admission (restricted profile) to all namespaces\n- **Deliverable**: Security foundation verified; penetration test of empty-service mesh\n\nSecurity controls must be established before service extraction, not after.\n\n### Phase 2: Extract Account Service (Weeks 9–14)\n- Highest PII risk — requires most care\n- GDPR residency routing implemented and tested\n- Crypto-shredding for erasure implemented\n- **Security gate**: Data residency test (EU user data verified to stay in EU), erasure test"
+        },
+        {
+          "variant": "maintainability",
+          "text": "**Phase 0 — Preparation (Months 1–2)**:\n- Add schema prefix isolation to the shared database (see §2.2).\n- Add ArchUnit tests to enforce module boundaries in the monolith.\n- Stand up Kubernetes cluster, Istio, Kafka, Schema Registry, and observability stack (Prometheus, Jaeger, OpenTelemetry Collector).\n- Deploy monolith to Kubernetes (containerize it). This is the first zero-downtime milestone — the monolith now runs in the target platform.\n- Add health endpoints, readiness probes, and distributed tracing to the monolith (OpenTelemetry Java agent, zero code changes).\n\nEach phase ends with:\n- Traffic fully shifted for extracted service(s)\n- Monolith's code for extracted domain deprecated and gated by feature flag\n- Consumer contract tests green for all service interfaces\n- Observability dashboards live with alerting configured\n- Retrospective and architecture decision record (ADR) committed"
+        },
+        {
+          "variant": "performance",
+          "text": "### 2.3 Missing Benchmarks (Current State)\n\nBefore decomposition begins, the following baselines **must** be captured from the monolith:\n\n1. **Throughput ceiling**: Max sustained RPS on Liberty with acceptable p99 latency, by operation type\n2. **Database connection pool saturation point**: At what RPS do DB wait times exceed 20ms?\n3. **JVM GC profile**: Pause frequency and duration under load (G1GC vs. ZGC baseline)\n4. **Memory working set**: Heap usage under sustained peak load — informs pod memory limits\n5. **CPU saturation curve**: Where does CPU% vs. throughput degrade non-linearly?\n6. **Session data volume**: Size of `HttpSession` objects under peak concurrent users\n7. **EJB thread pool exhaustion point**: When does the EJB container queue requests?\n\n**Tooling**: Apache JMeter with the DayTrader built-in trade scenario script, plus Prometheus/Grafana on Liberty metrics endpoint, for 30-minute sustained + spike tests."
+        },
+        {
+          "variant": "critical-review",
+          "text": "**Counter-intuitive alternative**: Start with Account Service, which has the clearest GDPR boundary, clearest data ownership, and where GDPR compliance work must be proven before the system handles real EU users. This forces the hard problems (distributed identity, GDPR erasure, data residency) to be solved when team energy is highest.\n\nWhat does \"completed migration\" mean? If the monolith still runs as a fallback:\n- Have you actually achieved fault isolation? (Shared database paths still exist)\n- Have you achieved independent scaling? (Load balancer still routes some traffic to monolith)\n- Have you achieved independent deployments? (Monolith deployment still requires coordination)\n\nThe plan must define binary success criteria for each stated goal, and a specific date/milestone when the monolith is *decommissioned*. Without a decommission date, strangler fig migrations produce permanent hybrid architectures that are more expensive than the original monolith."
+        }
+      ],
+      "strongest": {
+        "variant": "performance",
+        "justification": "It is the only plan that mandates baseline benchmarking as the first step before any infrastructure work, provides week-level granularity with explicit per-phase SLO targets, and ties every phase gate to measurable performance evidence — making the migration progression objectively verifiable rather than judgment-based."
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "pre-I5",
+  "mode": "quick",
+  "timestamp": "2026-03-18T03:21:04.153Z",
+  "commitSha": "ef07c21831fe4ee3434b3f53e80ca868a391ee75",
+  "model": "haiku",
+  "jaccardMean": 0.02091503267973856,
+  "jaccardDistance": 0.6967252522618377,
+  "jaccardPairs": [
+    {
+      "a": "architecture",
+      "b": "risk",
+      "similarity": 0
+    },
+    {
+      "a": "architecture",
+      "b": "testing",
+      "similarity": 0.029411764705882353
+    },
+    {
+      "a": "risk",
+      "b": "testing",
+      "similarity": 0.03333333333333333
+    }
+  ],
+  "dimensionCoverage": {
+    "Architecture": false,
+    "Risk Management": false,
+    "Testing Strategy": false
+  },
+  "shannonEntropy": {
+    "perNgram": {
+      "1": 9.315806944051014,
+      "2": 12.383029855010767,
+      "3": 12.994053267022561
+    },
+    "mean": 11.564296688694782
+  },
+  "configPaths": {
+    "generate": "test/fixtures/eval/config.yaml",
+    "merge": "test/fixtures/eval/merge-config.yaml"
+  }
+}

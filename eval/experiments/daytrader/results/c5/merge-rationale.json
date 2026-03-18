@@ -1,0 +1,285 @@
+{
+  "resolutions": [
+    {
+      "dimension": "Service Decomposition",
+      "topic": "Justification for service count and boundary selection",
+      "classification": "trade-off",
+      "resolution": "Accept six services but require that boundaries are justified on three complementary axes: coupling analysis (TradeAction god-object, schema coupling), data sensitivity and trust levels, and scaling/throughput characteristics. Conway's Law alignment is treated as a prerequisite — team topology must be defined before service boundaries are finalised.",
+      "rationale": "The maintainability plan's coupling-analysis justification and the security plan's trust-level classification are both necessary and complementary. The critical-review's Conway's Law argument is valid and is incorporated as an organisational prerequisite. The performance plan's throughput-based justification rounds out the picture. No single justification axis is sufficient; all three are required for defensible boundary selection.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Service Decomposition",
+      "topic": "Saga pattern for distributed transactions",
+      "classification": "complementary",
+      "resolution": "Choreography-based saga (from maintainability) is mandated. HMAC-signed saga events (from security) are added. Kafka-based event flow (from performance) is the transport. Compensation failure handling and explicit P1 escalation for saga failures (from critical-review) are incorporated.",
+      "rationale": "Maintainability provides the pattern choice with clear rationale (prevents god-object re-emergence). Security adds integrity controls. Performance specifies the transport. Critical-review adds the missing compensation failure answer. All four contributions address distinct sub-aspects; union produces a complete picture.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Service Decomposition",
+      "topic": "Market Simulation Service classification",
+      "classification": "trade-off",
+      "resolution": "Extracted last (Phase 5) and explicitly classified as benchmark infrastructure, not a production-equivalent service. Dedicated namespace with resource quotas; excluded from production SLO targets and alert routing.",
+      "rationale": "The critical-review's objection is materially correct — Market Simulation Service is a load generator, not a business service. The constructive plans' treatment as a normal microservice would cause confusion in production operations (alerting, SLOs, incident response). The resolution accepts the critical-review's classification while retaining the consistent Kubernetes deployment machinery from the constructive plans.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Service Decomposition",
+      "topic": "Order Service boundary (buy vs. sell unification)",
+      "classification": "trade-off",
+      "resolution": "Begin with a unified Order Service but separate internal buy/sell paths with distinct Kafka topics, independent SLO dashboards, and separate thread pools. Physical split is preserved as a future phase option without requiring contract rewrites.",
+      "rationale": "The critical-review's argument for separation is architecturally sound but premature for Phase 3. A unified service with internal path separation captures most of the operational benefit (independent monitoring, independent SLOs) while reducing the service count complexity. The physical split option is preserved but deferred until actual operational data proves it necessary.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Data Strategy",
+      "topic": "GDPR erasure implementation approach",
+      "classification": "trade-off",
+      "resolution": "Combine choreography-based erasure events (maintainability) with crypto-shredding for Kafka (security) and chunked batch pseudonymisation (performance), but scope the erasure only to legally-erasable data (critical-review). Trading records and settlement records are explicitly excluded as MiFID II / SEC 17a-4 exempt. Legal review with DPO required before production use of crypto-shredding.",
+      "rationale": "The critical-review's scope correction is the most impactful contribution — all three constructive plans over-engineer erasure for legally-exempt data. The combined approach from the three constructive plans is retained for the narrower set of actually-erasable data. The legal caveat on crypto-shredding is retained because EU DPA consensus on this approach is not universal.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Data Strategy",
+      "topic": "Schema migration approach during strangler fig coexistence",
+      "classification": "complementary",
+      "resolution": "Debezium CDC as primary mechanism (performance, security). Outbox pattern specifically for Order Service to guarantee event delivery (complementary). Schema prefix isolation in Phase 0 as the logical separation prerequisite (maintainability). Explicit failure mode acknowledgement — CDC replication lag of up to 500ms is accepted as the primary failure mode for non-order flows (critical-review).",
+      "rationale": "The three options address different layers: Phase 0 schema isolation (maintainability) prevents the problem; CDC (performance/security) handles the live migration; outbox (complementary insight) handles the high-integrity Order Service path. The critical-review's demand for explicit failure mode acceptance is incorporated to avoid treating this as a solved problem.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Data Strategy",
+      "topic": "Kafka message-level PII protection",
+      "classification": "complementary",
+      "resolution": "TLS in transit (performance), Kafka ACLs, Schema Registry with Avro (maintainability), plus mandatory field-level encryption for PII fields using Vault Transit (security). The critical-review's flag on log aggregation and tracing pipelines as GDPR compliance landmines is incorporated as a design constraint — trace data must be scrubbed of PII before ingestion.",
+      "rationale": "Each variant addresses a different protection layer. Field-level encryption (security) is the most novel and most important control — it addresses broker compromise scenarios that ACLs alone cannot prevent. All four contributions are additive.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Data Strategy",
+      "topic": "Read model staleness acceptability",
+      "classification": "complementary",
+      "resolution": "Explicit staleness SLAs defined for every read model (performance + critical-review). Account balance for order validation: no cache, always real-time. Quote L2 cache TTL: 1 second. Portfolio valuation: event-driven, 5-second maximum. CQRS read models use Schema Registry versioning (maintainability). Staleness breach triggers a stale-warning flag or alert depending on the model.",
+      "rationale": "Performance provides the SLA values; critical-review provides the business case for why SLAs are mandatory (stale data is a business risk in trading); maintainability provides the schema versioning mechanism. The critical-review's demand for explicit SLAs is fully adopted.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Risk Management",
+      "topic": "COBOL adapter scope and complexity estimate",
+      "classification": "complementary",
+      "resolution": "Full-scope specification incorporating all four variants: SFTP+GPG+host key pinning (security), anti-corruption layer with golden file tests and shadow validation (maintainability), batch throughput benchmarking and retry budget (performance), plus durable message buffer, reconciliation tooling, manual intervention workflows, and regulatory reporting on settlement failures (critical-review).",
+      "rationale": "The critical-review's 'mini-monolith' framing is correct and the three constructive plans underestimate scope by 3-5x. All contributions are additive and address distinct sub-components of the adapter. Union produces the complete specification.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Risk Management",
+      "topic": "Migration timeline realism",
+      "classification": "trade-off",
+      "resolution": "Present 16-18 months as the optimistic case (maintainability baseline, extended slightly) and 24-36 months as the realistic case given full scope including COBOL, GDPR, multi-region, regulatory notification, and zero-downtime requirements. Security (34 weeks) and performance (40 weeks) timelines are noted as scoped to exclude the hard parts.",
+      "rationale": "The critical-review's industry data (61% of migrations exceed planned timelines by 40-100%) is compelling. The 6-12 month estimates from security and performance plans are credible only if COBOL complexity, regulatory notification, GDPR legal review, and multi-region work are scoped out. The merged plan must not set expectations that will cause the organisation to underfund the migration. The maintainability plan's 12-18 months is the most honest of the constructive plans and forms the optimistic case.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Risk Management",
+      "topic": "GDPR erasure risk scope",
+      "classification": "trade-off",
+      "resolution": "Adopt the critical-review's scope correction: trading records and settlement records are exempt from GDPR Article 17 under MiFID II and SEC Rule 17a-4. Erasure engineering applies only to account preferences, contact data, marketing data, and session data. Constructive plans' erasure mechanisms are retained for the erasable subset.",
+      "rationale": "This is the most impactful single correction in the entire merge. Over-engineering erasure for legally-exempt data wastes significant engineering capacity. The critical-review's legal analysis is sound. DPO sign-off is required to confirm the scope classification before implementation.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Risk Management",
+      "topic": "Infrastructure and team operational capacity risk",
+      "classification": "complementary",
+      "resolution": "Security acknowledges stack complexity. Maintainability proposes the modular monolith as an alternative if capacity is insufficient (70% of goals at 20% cost). Critical-review rates team burnout as Very High likelihood and documents the full specialisation matrix. All three contributions are incorporated: acknowledge the risk, quantify it, and offer the modular monolith checkpoint as an organisational off-ramp.",
+      "rationale": "Each variant addresses a different aspect: security identifies the stack; maintainability provides the alternative; critical-review provides the severity rating and breakdown. Union produces the most actionable risk statement.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "topic": "Feasibility of zero-downtime migration for stateful transactional systems",
+      "classification": "trade-off",
+      "resolution": "Zero-downtime is achievable for HTTP-routed traffic. For EJB/JTA paths and database cutover, the realistic goal is minimised downtime with brief per-account maintenance windows (< 5 minutes). The plan does not guarantee zero-downtime in SLAs during the migration period.",
+      "rationale": "The critical-review's EJB/JTA interception constraint is uncontested and materially true. The constructive plans' zero-downtime claims apply only to HTTP-routed paths. A synthesis that applies zero-downtime where it is achievable and acknowledges bounded downtime where it is not is more honest and operationally actionable.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "topic": "Rollback strategy and window",
+      "classification": "complementary",
+      "resolution": "Automated VirtualService rollback in seconds (maintainability), automated p99-threshold rollback via Flagger (performance), feature flag instant rollback (security), plus explicit time-bounded rollback window policy with legal irreversibility acknowledgement (critical-review). All four contributions are incorporated.",
+      "rationale": "The first three provide the technical rollback mechanism. The critical-review provides the policy layer that prevents teams from falsely assuming rollback is always available. The rollback window policy is the most important addition — it requires explicit written acknowledgement when the window closes.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "topic": "Non-HTTP traffic (EJB, JTA) interception during migration",
+      "classification": "uncontested",
+      "resolution": "Adopt the critical-review's finding directly: EJB remote calls, JMS/MDB, and JTA distributed transactions cannot be intercepted by a proxy without modifying the monolith. The monolith must be modified to support HTTP-based service communication for extracted domains. Every such modification carries regression risk.",
+      "rationale": "This constraint is technically uncontested — no other variant addresses it, and it is architecturally fundamental to DayTrader's EJB implementation. The critical-review is the only plan that surfaces it.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "topic": "Canary gate automation",
+      "classification": "complementary",
+      "resolution": "Flagger or Argo Rollouts with Prometheus-based analysis templates and explicit p99 thresholds (performance). Automated rollback on error rate threshold (maintainability). Security penetration test gates at each phase (security). Shadow traffic mode with >99.9% equivalence as mandatory first stage (performance). All four contributions combined into a unified gate framework.",
+      "rationale": "Performance provides the tooling and threshold specifics. Maintainability adds the error rate dimension. Security adds the security-specific gate. Shadow mode (performance) adds the correctness validation layer that precedes all canary stages. These are complementary, not competing.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "topic": "First service to extract",
+      "classification": "trade-off",
+      "resolution": "Quote Service first (as per security, maintainability, performance), but all GDPR infrastructure (crypto-shredding keys, Vault per-user key management, EU data residency routing) must be built and tested as a parallel workstream in Phase 1 — not deferred to Phase 2. This preserves the lower-risk first extraction while addressing the critical-review's concern about GDPR complexity discovery timing.",
+      "rationale": "The critical-review's Account-first argument is architecturally valid but carries higher migration risk as a first extraction. The synthesis — Quote first with mandatory parallel GDPR infrastructure — captures the critical-review's intent (solve GDPR problems early) without taking on the operational risk of a high-PII first extraction.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "topic": "Preparation phase focus",
+      "classification": "complementary",
+      "resolution": "Phase 0 contains four parallel workstreams: (A) baseline benchmarking (performance), (B) security infrastructure (security), (C) schema prefix isolation and ArchUnit rules (maintainability), (D) platform and observability stack (all). Organisational prerequisites (critical-review: team topology, binary success criteria, decommission date, regulatory legal opinion) precede Phase 0.",
+      "rationale": "Each variant's Phase 0 focus addresses a distinct prerequisite. All four are necessary. The critical-review correctly identifies that organisational prerequisites must precede technical ones — this is incorporated as a pre-Phase-0 checklist.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "topic": "Overall timeline duration",
+      "classification": "trade-off",
+      "resolution": "16-18 months optimistic (with full team capacity and no regulatory delays); 24-36 months realistic (incorporating COBOL full scope, GDPR legal review, regulatory notification, multi-region, and zero-downtime complexity). Plans claiming 6-12 months are scoped to exclude the hard parts.",
+      "rationale": "See Risk Management timeline resolution. The same reasoning applies. The security (34 weeks) and performance (40 weeks) estimates are retained as reference points for the scope they cover, but the merged plan does not endorse them as realistic overall timelines.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "topic": "Phase gate criteria",
+      "classification": "complementary",
+      "resolution": "Every phase gate requires all four: (1) performance gate — load test meeting SLO targets; zero P1 bugs; p99 within threshold of monolith baseline (performance); (2) contract gate — consumer-driven contract tests green; Schema Registry compatibility passing (maintainability); (3) security gate — penetration/residency/lateral movement test as applicable; no open Critical/High findings (security); (4) architecture gate — binary success criteria confirmed; ADR committed; rollback window status documented (critical-review).",
+      "rationale": "Each variant provides a distinct gate category. A single gate type is insufficient — a service can pass performance gates while silently breaking consumer contracts, or pass all technical gates while leaving the rollback window policy undocumented. Union of all four produces a complete gate framework.",
+      "strategyApplied": "union"
+    }
+  ],
+  "tradeoffs": [
+    {
+      "description": "Accepting choreography-based saga (Service Decomposition) reduces coupling but increases the complexity of compensation failure handling (Risk Management). Each service must implement compensating transaction handlers, and compensation failures must surface as P1 incidents rather than being silently swallowed.",
+      "dimensionsAffected": ["Service Decomposition", "Risk Management"]
+    },
+    {
+      "description": "Accepting CDC replication lag as the primary data migration failure mode (Data Strategy) reduces operational complexity compared to synchronous dual-write, but introduces a bounded consistency window during coexistence. This window is documented as acceptable for non-order flows but not for Order Service, which uses the outbox pattern instead.",
+      "dimensionsAffected": ["Data Strategy", "Deployment and Migration Approach"]
+    },
+    {
+      "description": "Narrowing GDPR erasure scope to legally-erasable data only (Data Strategy, Risk Management) reduces engineering complexity significantly but requires DPO sign-off and legal opinion before implementation. If the legal opinion does not support the scope narrowing, the full erasure engineering effort must be reinstated, materially affecting timeline.",
+      "dimensionsAffected": ["Data Strategy", "Risk Management", "Implementation Sequencing"]
+    },
+    {
+      "description": "Mandating shadow traffic mode before any live canary shift (Deployment and Migration Approach) adds one week per phase but eliminates an entire class of behavioural correctness failures that would otherwise be discovered in production. The time cost is offset by reduced P1 incident risk.",
+      "dimensionsAffected": ["Deployment and Migration Approach", "Implementation Sequencing"]
+    },
+    {
+      "description": "Accepting 16-18 months (optimistic) to 24-36 months (realistic) timeline (Implementation Sequencing) means the organisation must sustain parallel operation of the monolith and growing microservices infrastructure for an extended period. This increases the team burnout risk (Risk Management) rated as Very High likelihood.",
+      "dimensionsAffected": ["Implementation Sequencing", "Risk Management"]
+    },
+    {
+      "description": "Requiring organisational prerequisites (team topology, decommission date, regulatory legal opinion) before Phase 0 (Implementation Sequencing) may delay the technical start by 1-3 months. However, starting without these prerequisites has a high probability of producing a permanent hybrid architecture — more expensive than the original monolith.",
+      "dimensionsAffected": ["Implementation Sequencing", "Risk Management"]
+    },
+    {
+      "description": "The full security stack (Vault, Keycloak HA, Falco, OPA, Istio strict mTLS, etcd encryption, Debezium, Schema Registry) required by the security plan increases operational complexity substantially (Risk Management: team burnout). The modular monolith checkpoint at Phase 3 provides an explicit organisational off-ramp if this complexity proves unsustainable.",
+      "dimensionsAffected": ["Service Decomposition", "Risk Management", "Implementation Sequencing"]
+    },
+    {
+      "description": "Kafka partition count is an irreversible architectural decision (Data Strategy). Under-provisioning forces topic recreation with full consumer group migration. Over-provisioning wastes broker resources. The 5-year growth projection model is the only defensible approach, and it must be completed in Phase 0 before any topic is created.",
+      "dimensionsAffected": ["Data Strategy", "Implementation Sequencing"]
+    }
+  ],
+  "retainedInsights": [
+    {
+      "insight": "Service-level security classification matrix: each service assigned PII scope, GDPR applicability, network exposure level, and required auth type, enabling consistent enforcement decisions across all decomposition phases.",
+      "source": "security"
+    },
+    {
+      "insight": "Schema coupling (shared JPA entity model) is identified as more expensive to break than code coupling; enforcing schema prefix isolation within the monolith DB before any physical split is a critical Phase 0 prerequisite that prevents regression during the strangler fig period.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Temporal load profile analysis (market-open 8-12x spike, midday lull 0.6x, market-close 5-8x) directly drives autoscaling strategy, canary sequencing, and the pre-scaling CronJob requirement.",
+      "source": "performance"
+    },
+    {
+      "insight": "Conway's Law alignment is a prerequisite, not an afterthought: service boundaries should emerge from team topology, not precede it. Defining six services without defining six teams produces a distributed monolith.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Field-level encryption of PII fields in Kafka messages using Vault Transit secrets engine — addresses the scenario where an attacker gains broker access and reads plaintext messages, which topic-level ACLs alone cannot prevent.",
+      "source": "security"
+    },
+    {
+      "insight": "Schema prefix isolation within the monolith DB (acct_, portfolio_, quote_, order_) as a mandatory Phase 0 step before any service extraction: creates logical separation without physical split, making the later physical database split dramatically cheaper.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "PgBouncer connection pool sizing arithmetic (pods × pool size per pod = total DB connections) reveals a concrete ceiling: 20 quote-service pods × 10 connections = 200 connections, and with 7 services autoscaling the total could reach 500-800 against PostgreSQL's default max_connections of 100 — making PgBouncer non-negotiable before Phase 1.",
+      "source": "performance"
+    },
+    {
+      "insight": "Trading records (order history, settlements) are subject to mandatory financial record retention under MiFID II and SEC Rule 17a-4 (5-7 years), which legally overrides GDPR Article 17 right to erasure for these records. All three constructive plans over-engineer erasure capability for legally exempt data.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Settlement reconciliation job as a daily P1 incident trigger: a dedicated daily comparison of Settlement Adapter records against COBOL acknowledgment records, with discrepancies automatically escalated as P1 incidents.",
+      "source": "security"
+    },
+    {
+      "insight": "Consumer-driven contract testing (Pact broker in CI, contract tests as mandatory merge gate) identified as the highest-ROI investment and the most common failure mode in microservices — without it, producer changes silently break consumers and are discovered in production.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Kafka partition count as an irreversible architectural decision: partitions cannot be reduced after creation, so the initial count must be based on 5-year growth projection.",
+      "source": "performance"
+    },
+    {
+      "insight": "Regulatory sign-off requirement: financial systems migrating their architecture may require notification of or approval from regulatory bodies; the dual-system period creates ambiguity about which system is the authoritative regulatory record.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Session bridge service: a temporary adapter that validates monolith session tokens against the monolith's session store and issues short-lived JWTs for the new services, with explicit expiry date and rate limiting — preventing the bridge from becoming permanent infrastructure.",
+      "source": "security"
+    },
+    {
+      "insight": "ArchUnit tests enforced within the monolith before any service extraction to prevent module coupling from creeping in — makes the actual coupling graph visible and enforced at the code level before the physical strangler fig begins.",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Shadow traffic mode as the mandatory first stage before any live traffic shift: duplicate all requests to both monolith and new service, compare responses, require >99.9% equivalence before proceeding — provides behavioural correctness validation that contract tests alone cannot achieve.",
+      "source": "performance"
+    },
+    {
+      "insight": "After the first GDPR erasure executed in the microservices system, rollback to the monolith becomes a GDPR violation (it restores erased data) — creating legal irreversibility that none of the constructive plans acknowledge and that effectively closes the rollback window from a compliance perspective.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Security infrastructure must be established before any service extraction, not after — controls (Istio strict mTLS, Keycloak, Vault, Falco, Pod Security Admission) are prerequisites to decomposition, not add-ons.",
+      "source": "security"
+    },
+    {
+      "insight": "Mandatory baseline benchmarking (weeks 1-3) as the first step before any infrastructure work: without captured monolith KPIs, there is no way to prove that the migration improved performance or to set defensible SLO targets for each new service.",
+      "source": "performance"
+    },
+    {
+      "insight": "Starting with Account Service (counter to all three constructive plans) forces distributed identity, GDPR erasure, and data residency to be solved in Phase 1 when team energy is highest. The merged plan incorporates this insight by building GDPR infrastructure in parallel with Phase 1 (Quote Service extraction) rather than deferring it to Phase 2.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "The COBOL Settlement Adapter is effectively a mini-monolith requiring durable message buffering, reconciliation tooling, manual intervention workflows, and regulatory reporting on settlement failures — not just file format generation.",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Modular monolith as an alternative: if team capacity cannot support the full microservices target, a modular monolith with strict ArchUnit-enforced module boundaries achieves approximately 70% of the maintainability goals at approximately 20% of the operational cost.",
+      "source": "maintainability"
+    }
+  ],
+  "excludedInsights": []
+}

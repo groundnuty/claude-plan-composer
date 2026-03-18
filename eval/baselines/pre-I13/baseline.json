@@ -1,0 +1,43 @@
+{
+  "name": "pre-I13",
+  "mode": "quick",
+  "timestamp": "2026-03-18T09:03:31.769Z",
+  "commitSha": "dd622ec0907ac2e0d11bc0d19e332217e52a0fe4",
+  "model": "haiku",
+  "jaccardMean": 0.022222222222222223,
+  "jaccardDistance": 0.6958124278213151,
+  "jaccardPairs": [
+    {
+      "a": "architecture",
+      "b": "risk",
+      "similarity": 0
+    },
+    {
+      "a": "architecture",
+      "b": "testing",
+      "similarity": 0
+    },
+    {
+      "a": "risk",
+      "b": "testing",
+      "similarity": 0.06666666666666667
+    }
+  ],
+  "dimensionCoverage": {
+    "Architecture": false,
+    "Risk Management": false,
+    "Testing Strategy": false
+  },
+  "shannonEntropy": {
+    "perNgram": {
+      "1": 9.33324017156708,
+      "2": 12.519093580786905,
+      "3": 13.121747768742354
+    },
+    "mean": 11.658027173698779
+  },
+  "configPaths": {
+    "generate": "test/fixtures/eval/config.yaml",
+    "merge": "test/fixtures/eval/merge-config.yaml"
+  }
+}
