@@ -1,0 +1,23 @@
+{
+  "planLabel": "C3-debate",
+  "response": {
+    "coherence": {
+      "score": 5,
+      "justification": "The plan has excellent logical organization with clear structure flowing from current state analysis → target architecture → technical concerns → concrete implementation phases. The dimension comparison summary effectively shows how different perspectives were reconciled. Sections build on each other logically (e.g., service decomposition informs data strategy, which informs migration approach)."
+    },
+    "consistency": {
+      "score": 5,
+      "justification": "No contradictions found. Key decisions like Portfolio Service as CQRS read model, choreography saga approach, and GDPR Gate 0 prerequisite are consistently applied across all relevant sections. Architecture Decision Records explicitly resolve potential conflicts. Trade-offs are acknowledged rather than creating inconsistencies."
+    },
+    "relevance": {
+      "score": 5,
+      "justification": "All content directly addresses the core migration task and stated constraints (real-time streaming, GDPR compliance, COBOL integration, zero-downtime migration, Kubernetes deployment). Even detailed sections like GDPR implementation and COBOL adapter design are justified by the business constraints. The minimum viable migration fallback addresses realistic project risks."
+    },
+    "specificity": {
+      "score": 5,
+      "justification": "Highly concrete with exact timelines (40 weeks with specific phase ranges), detailed resource specifications, specific SLO targets (e.g., 'Quote Service safe ceiling: 800 RPS/pod'), concrete API definitions, exact alert thresholds, specific technology choices, and measurable gate criteria ('30 consecutive days zero-discrepancy reconciliation'). Implementation checklists provide actionable tasks."
+    },
+    "total": 20
+  },
+  "rawText": "```json\n{\n  \"coherence\": {\"score\": 5, \"justification\": \"The plan has excellent logical organization with clear structure flowing from current state analysis → target architecture → technical concerns → concrete implementation phases. The dimension comparison summary effectively shows how different perspectives were reconciled. Sections build on each other logically (e.g., service decomposition informs data strategy, which informs migration approach).\"},\n  \"consistency\": {\"score\": 5, \"justification\": \"No contradictions found. Key decisions like Portfolio Service as CQRS read model, choreography saga approach, and GDPR Gate 0 prerequisite are consistently applied across all relevant sections. Architecture Decision Records explicitly resolve potential conflicts. Trade-offs are acknowledged rather than creating inconsistencies.\"},\n  \"relevance\": {\"score\": 5, \"justification\": \"All content directly addresses the core migration task and stated constraints (real-time streaming, GDPR compliance, COBOL integration, zero-downtime migration, Kubernetes deployment). Even detailed sections like GDPR implementation and COBOL adapter design are justified by the business constraints. The minimum viable migration fallback addresses realistic project risks.\"},\n  \"specificity\": {\"score\": 5, \"justification\": \"Highly concrete with exact timelines (40 weeks with specific phase ranges), detailed resource specifications, specific SLO targets (e.g., 'Quote Service safe ceiling: 800 RPS/pod'), concrete API definitions, exact alert thresholds, specific technology choices, and measurable gate criteria ('30 consecutive days zero-discrepancy reconciliation'). Implementation checklists provide actionable tasks.\"},\n  \"total\": 20\n}\n```"
+}

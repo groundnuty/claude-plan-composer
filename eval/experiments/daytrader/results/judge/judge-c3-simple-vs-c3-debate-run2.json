@@ -1,0 +1,24 @@
+{
+  "run": 2,
+  "planALabel": "C3-debate",
+  "planBLabel": "C3-simple",
+  "response": {
+    "planA": {
+      "completeness": 5,
+      "actionability": 5,
+      "consistency": 5,
+      "coverageBreadth": 5,
+      "technicalDepth": 5
+    },
+    "planB": {
+      "completeness": 5,
+      "actionability": 4,
+      "consistency": 4,
+      "coverageBreadth": 4,
+      "technicalDepth": 4
+    },
+    "overallPreference": "A",
+    "reasoning": "Plan A provides superior actionability with detailed phase-by-phase checklists, specific configurations (Istio VirtualServices, HPA settings), and precise technical guidance that implementation teams could follow immediately. While Plan B offers valuable insights like explicit trade-off documentation and realistic timeline assessment (24 months vs 40 weeks), Plan A's exceptional technical depth and operational details make it more implementation-ready for complex enterprise migrations with multiple constraints."
+  },
+  "rawText": "Looking at these two comprehensive migration plans, I need to evaluate them systematically across the five dimensions.```json\n{\n  \"planA\": {\n    \"completeness\": 5,\n    \"actionability\": 5,\n    \"consistency\": 5,\n    \"coverageBreadth\": 5,\n    \"technicalDepth\": 5\n  },\n  \"planB\": {\n    \"completeness\": 5,\n    \"actionability\": 4,\n    \"consistency\": 4,\n    \"coverageBreadth\": 4,\n    \"technicalDepth\": 4\n  },\n  \"overallPreference\": \"A\",\n  \"reasoning\": \"Plan A provides superior actionability with detailed phase-by-phase checklists, specific configurations (Istio VirtualServices, HPA settings), and precise technical guidance that implementation teams could follow immediately. While Plan B offers valuable insights like explicit trade-off documentation and realistic timeline assessment (24 months vs 40 weeks), Plan A's exceptional technical depth and operational details make it more implementation-ready for complex enterprise migrations with multiple constraints.\"\n}\n```"
+}
