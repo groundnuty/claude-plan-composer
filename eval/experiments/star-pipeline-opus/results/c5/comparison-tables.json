@@ -1,0 +1,652 @@
+{
+  "dimensions": [
+    {
+      "dimension": "Infrastructure Design",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "VPC with public subnet (NAT Gateway), private subnets for workers and NFS, plus VPC endpoints for S3/SQS/DynamoDB/CloudWatch",
+            "Workers have no public IPs; all internet access via NAT Gateway",
+            "No SSH access to workers; use SSM Session Manager for debugging",
+            "IMDSv2 enforced on all EC2 instances to prevent SSRF credential theft",
+            "Security groups: workers SG (no inbound), NFS SG (TCP 2049 from workers SG only), normalization SG (SSH from bastion only)",
+            "VPC Flow Logs enabled for forensic analysis",
+            "Dedicated IAM roles per component with least-privilege (workers write-only to S3, receive-only from SQS)"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "Decomposes monolithic worker script into four independently testable modules: download.sh, align.sh, quality_gate.sh, upload.sh",
+            "Recommends EFS over NFS for repeated pipeline runs to eliminate operational burden of managing NFS instance",
+            "Proposes double-queue architecture (standard <10GiB, large >=10GiB) as Terraform module parameter",
+            "Configuration vs code separation: STAR parameters, thresholds, instance types all externalized from AMI scripts",
+            "Identifies NFS as single point of failure with catastrophic impact on all workers",
+            "Manifest-driven execution: single JSON/CSV defines entire run"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "r7a.2xlarge selected based on benchmarked 31% speedup over r6a (5.48h vs 8.00h for 50 files)",
+            "8 physical cores without SMT for full STAR efficiency; efficiency drops at 16 threads on SMT instances",
+            "EBS GP3 550 GiB with provisioned 500 MiB/s throughput and 3000 IOPS",
+            "NFS server c6in.xlarge validated for 50 workers; recommends staggering launches for >50 workers",
+            "AutoScaling with SQS-based target tracking on backlog-per-instance metric",
+            "Worker polling loop with 3 consecutive empty polls before self-termination",
+            "Spot allocation: capacity-optimized strategy across r7a.2xlarge, r6a.2xlarge, r7i.2xlarge"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "Challenges NFS as SPOF and scaling bottleneck; provides alternatives comparison table (NFS, EBS snapshot, custom AMI, EFS, S3 download, FSx for Lustre)",
+            "Recommends custom AMI with pre-loaded index as simplest/cheapest for fixed genome release",
+            "EBS snapshot alternative: 29.5 GiB restores in ~10 seconds vs 8-14 minutes from NFS",
+            "Identifies NAT Gateway as potential $765 cost trap if 17 TB flows through it",
+            "Critiques SLURM scripts for inconsistent STAR parameters (single-cell flags for bulk RNA-seq)",
+            "Recommends AWS Batch as serious alternative that eliminates custom SQS polling and ASG management"
+          ]
+        }
+      ],
+      "agreements": [
+        "All plans converge on SQS + EC2 Spot ASG + NFS/index server + S3 + DynamoDB as core architecture",
+        "All plans specify r7a.2xlarge (8 vCPU, 64 GiB RAM) as primary worker instance type",
+        "All plans use 550 GiB GP3 EBS volumes for worker local storage",
+        "All plans recommend c6in.xlarge for NFS index server",
+        "All plans agree on 8 STAR threads matching physical core count",
+        "All plans use Terraform for infrastructure-as-code",
+        "All plans use DynamoDB for metadata tracking and idempotency"
+      ],
+      "disagreements": [
+        {
+          "topic": "Index distribution mechanism",
+          "positions": [
+            { "variant": "security", "position": "NFS primary with EFS-with-TLS as alternative; NFS exports restricted with root_squash and ro" },
+            { "variant": "maintainability", "position": "NFS acceptable but recommends EFS for repeated runs to eliminate operational burden" },
+            { "variant": "performance", "position": "NFS primary; stagger launches for >50 workers or use c6in.2xlarge; pre-bake AMI as alternative" },
+            { "variant": "critical-review", "position": "Custom AMI with pre-loaded index is simplest/cheapest; EBS snapshot for multi-genome scenarios; NFS is fragile" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Network architecture for SRA downloads",
+          "positions": [
+            { "variant": "security", "position": "Workers in private subnet with NAT Gateway; recommends public subnet with no inbound rules as cost optimization" },
+            { "variant": "performance", "position": "Does not deeply address VPC/NAT design" },
+            { "variant": "critical-review", "position": "Warns NAT Gateway could add $765; recommends direct S3 mirror access from s3://sra-pub-run-odp/" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Worker script architecture",
+          "positions": [
+            { "variant": "maintainability", "position": "Four independently testable modules with explicit interfaces (download.sh, align.sh, quality_gate.sh, upload.sh) plus thin orchestrator" },
+            { "variant": "performance", "position": "Single process_sample() function with inline stages for simplicity and performance" },
+            { "variant": "critical-review", "position": "Single idempotent processing loop with DynamoDB conditional writes; focuses on correctness over modularity" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Whether to use AWS Batch vs custom SQS+ASG",
+          "positions": [
+            { "variant": "security", "position": "Custom SQS+ASG (assumed; not discussed)" },
+            { "variant": "maintainability", "position": "Custom SQS+ASG (assumed; not discussed)" },
+            { "variant": "performance", "position": "Custom SQS+ASG for amortized index loading across samples" },
+            { "variant": "critical-review", "position": "AWS Batch should be seriously considered as it eliminates custom polling logic; also suggests nf-core/rnaseq as default starting point" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "SQS visibility timeout",
+          "positions": [
+            { "variant": "security", "position": "45 minutes" },
+            { "variant": "maintainability", "position": "60 minutes (configurable)" },
+            { "variant": "performance", "position": "4 hours (covers worst-case 30 GB file)" },
+            { "variant": "critical-review", "position": "Not explicitly specified" }
+          ],
+          "classification": "arbitrary"
+        }
+      ],
+      "uniqueInsights": [
+        { "variant": "security", "insight": "IMDSv2 enforcement with http_tokens=required and hop_limit=1 to prevent SSRF-based credential theft on workers" },
+        { "variant": "security", "insight": "Workers have write-only S3 access (cannot read results bucket) to prevent exfiltration if compromised" },
+        { "variant": "maintainability", "insight": "Plugin architecture for quality gates: define interface (input: log directory; output: pass/fail + reason) to make early stopping and mapping-rate checks swappable via config" },
+        { "variant": "maintainability", "insight": "Double-queue architecture implemented as Terraform module parameter (queue_variant = standard | large) rather than duplicating infrastructure code" },
+        { "variant": "performance", "insight": "Worker self-termination after 3 consecutive empty SQS polls, combined with ASG health status update, for clean scale-down" },
+        { "variant": "critical-review", "insight": "EBS fast snapshot restore ($0.075/AZ/hr/snapshot) needed to guarantee index restore performance, as lazy loading causes high first-access latency" },
+        { "variant": "critical-review", "insight": "nf-core/rnaseq should be the default starting point and the burden of proof should be on the custom solution to justify its advantages" }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "**Workers have no public IP addresses** — all internet access (for SRA download) goes through NAT Gateway.\n- **No SSH access to workers by default** — use SSM Session Manager for emergency debugging (no open port 22).\n- **NFS server is not internet-accessible** — only reachable from the workers security group on port 2049.\n- **VPC Flow Logs enabled** — all network traffic logged to CloudWatch Logs for forensic analysis.\n- **S3 access via VPC Gateway Endpoint** — results never traverse the public internet."
+        },
+        {
+          "variant": "maintainability",
+          "text": "**Key finding:** The per-sample processing script bundles download, conversion, alignment, early-stopping logic, result upload, and metadata recording into one monolithic unit. This is the largest maintainability risk because:\n\n1. Any change to early-stopping thresholds, STAR parameters, or upload logic requires modifying and redeploying the worker AMI or container image.\n2. The quality gate (mapping rate check via `Log.progress.out` parsing) is interleaved with alignment execution, making it impossible to test the filtering logic independently.\n3. Error handling for download failures vs. alignment failures vs. upload failures follows different recovery strategies but shares a single control flow."
+        },
+        {
+          "variant": "performance",
+          "text": "**Why r7a.2xlarge over alternatives:**\n- r7a has AMD EPYC 9R14 (latest gen), 8 physical cores without SMT → full efficiency at 8 threads\n- r6a.2xlarge (SMT, 4 physical cores) shows efficiency dropping to 72-84% at 16 threads for large files\n- r7a.2xlarge total STAR execution time for 50 files: 5.48h vs 8.00h (r6a) — 31% faster\n- On-demand price of $0.6086/h is offset by faster completion; total cost is lowest at $3.33"
+        },
+        {
+          "variant": "critical-review",
+          "text": "**Risk 1: NFS is a single point of failure and a scaling bottleneck.**\nThe NFS server (one c6in.xlarge instance) must serve the 29.5 GiB index to all workers simultaneously during initialization. At 50 workers, this takes ~8-14 minutes. At 100+ workers (which would cut wall-clock time in half), NFS bandwidth saturates. The paper authors acknowledge this: \"further work is required to minimize this cost on a larger scale.\" If the NFS instance dies, *all* workers stall until it's replaced.\n\n*Challenge*: Why not use Amazon EFS (Elastic File System) or FSx for Lustre? EFS scales throughput automatically with size and supports bursting. FSx for Lustre can lazy-load from S3. The counter-argument is cost: EFS throughput provisioning is expensive (~$6/MiB/s/month for provisioned throughput), and for a short-lived pipeline the operational simplicity of a single NFS instance may win. But the fragility remains. **Recommendation**: Use EFS with bursting throughput or, better, pre-bake the STAR index into a custom AMI or an EBS snapshot. Workers launch with the index already on their root EBS volume. An EBS snapshot can be restored in seconds and avoids NFS entirely. The index is only 29.5 GiB — well within AMI/EBS limits."
+        }
+      ],
+      "strongest": {
+        "variant": "critical-review",
+        "justification": "Provides the deepest architectural challenge by identifying NFS as SPOF, comparing six index distribution alternatives with quantified tradeoffs, surfacing the NAT Gateway cost trap, and recommending AWS Batch and nf-core as alternatives that most plans ignore."
+      }
+    },
+    {
+      "dimension": "Cost Analysis",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "Total estimate: $420 (optimized) to $1,200 (conservative with NAT Gateway)",
+            "NAT Gateway data processing charge ($765) identified as dominant cost",
+            "Mitigations: VPC Gateway Endpoint for SRA S3 bucket (potentially $0), or public subnet workers",
+            "Compute: ~$338 (50 workers × 22h × $0.30/hr Spot)",
+            "EBS: ~$73 (50 × 550 GiB × 1 day prorated)",
+            "Cross-AZ NFS: ~$15 (avoidable with same-AZ deployment)"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "Total estimate: ~$435-500",
+            "Aligned with paper's $477 reported cost",
+            "Cost per sample: ~$0.066",
+            "EBS dominates storage costs: $147 for 50 × 550 GiB prorated for 24h",
+            "Optimization opportunities: --outSAMtype None saves $30-50 on EBS; double-queue saves ~$40; right-sized EBS for small files",
+            "Identifies that total cost is relatively stable across worker counts since total CPU-hours is constant"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "Total estimate: $385 (Spot optimistic) to $680 (on-demand conservative)",
+            "Multiple scenarios: 20 workers ($395), 50 workers ($385), 100 workers ($380)",
+            "EBS provisioned throughput adds $33 (500 MiB/s at $0.040/MiB/s-month)",
+            "Early stopping saves ~$40-60 in compute",
+            "Notes total cost is stable across worker counts; more workers = shorter time but same cost",
+            "Cost optimization levers: Spot (60-70% savings), Ensembl 111 index (12x faster), early stopping (~20%), right-sized EBS (~30%)"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "Total estimate: $356 (reconstructed from first principles)",
+            "Recommends 1.5x budget multiplier ($534) for contingency",
+            "Cost per sample: $0.049-0.07 depending on scenario",
+            "Explains $120 gap between estimate ($356) and paper's reported cost ($477)",
+            "BAM file storage warning: ~$830-2,500/month if retained for 7,250 samples",
+            "AMI-baked index eliminates $15 data transfer, reduces failure modes"
+          ]
+        }
+      ],
+      "agreements": [
+        "All plans estimate total cost in the $340-500 range for the optimized scenario with Spot instances",
+        "All plans identify Spot instances as the highest-impact cost optimization (50-70% savings)",
+        "All plans agree compute is the dominant cost category (~70-76%)",
+        "All plans agree EBS storage is the second-largest cost component (~18-19%)",
+        "All plans reference the paper's $477 reported cost as a benchmark",
+        "All plans agree cross-AZ NFS transfer costs ~$15 and is avoidable with same-AZ deployment"
+      ],
+      "disagreements": [
+        {
+          "topic": "NAT Gateway cost impact",
+          "positions": [
+            { "variant": "security", "position": "$765 for 17 TB through NAT Gateway; recommends VPC endpoint or public subnet workers to eliminate" },
+            { "variant": "maintainability", "position": "Not addressed as a cost item" },
+            { "variant": "performance", "position": "Not addressed as a cost item" },
+            { "variant": "critical-review", "position": "Warns NAT Gateway could more than double pipeline cost; identifies as easy mistake to make" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "EBS provisioned throughput cost",
+          "positions": [
+            { "variant": "security", "position": "Not separately itemized" },
+            { "variant": "performance", "position": "Explicitly includes $33 for 500 MiB/s provisioned throughput on 50 volumes" },
+            { "variant": "critical-review", "position": "Not separately itemized" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Budget contingency",
+          "positions": [
+            { "variant": "security", "position": "No explicit contingency buffer" },
+            { "variant": "maintainability", "position": "Notes cost could vary ±30%" },
+            { "variant": "performance", "position": "No explicit contingency buffer" },
+            { "variant": "critical-review", "position": "Recommends budgeting 1.5x estimate ($534) for price variability and retries" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "EBS volume sizing optimization",
+          "positions": [
+            { "variant": "security", "position": "550 GiB for all workers" },
+            { "variant": "maintainability", "position": "Double-queue with 300 GiB for small files saves ~$40" },
+            { "variant": "performance", "position": "200 GiB for small files (<5 GB SRA) could yield ~30% EBS cost reduction" },
+            { "variant": "critical-review", "position": "Double-queue saves ~$50; 97% of files are <10 GB so paying for 540 GB unused disk" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Spot pricing assumption",
+          "positions": [
+            { "variant": "security", "position": "$0.30/hr (~50% discount)" },
+            { "variant": "performance", "position": "$0.20/hr (67% discount)" },
+            { "variant": "critical-review", "position": "$0.24/hr (~60% discount); warns prices could be off by 30-50%" }
+          ],
+          "classification": "arbitrary"
+        }
+      ],
+      "uniqueInsights": [
+        { "variant": "security", "insight": "NAT Gateway cost can be $0 if NCBI public S3 buckets support VPC Gateway Endpoint access (needs empirical verification)" },
+        { "variant": "maintainability", "insight": "Total cost is relatively stable across worker counts because compute cost is dominated by total CPU-hours which is constant regardless of parallelism" },
+        { "variant": "performance", "insight": "EBS provisioned throughput (500 MiB/s) adds $33 and may not be necessary — dropping to GP3 baseline 125 MiB/s could save cost but needs validation" },
+        { "variant": "critical-review", "insight": "BAM file retention for 7,250 samples would cost $830-2,500/month on S3, making the --outSAMtype None decision the single biggest cost/complexity reduction available" },
+        { "variant": "critical-review", "insight": "The $120 gap between reconstructed estimate ($356) and paper's reported cost ($477) is explained by higher spot prices at experiment time, failed/retried samples, and possible on-demand fallback" }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "### 9.4 NAT Gateway Cost Mitigation\n\nThe NAT Gateway data processing charge ($765) is the dominant cost. Mitigations:\n- **SRA data is on S3 in us-east-1**: Configure `prefetch` to use the S3 endpoint directly. If the SRA public bucket can be accessed via a VPC Gateway Endpoint (it's in a different AWS account, so this requires the bucket policy to allow VPC endpoint access — NCBI's public buckets do support this), the data transfer cost drops to **$0**.\n- Alternative: Use an EC2 instance with a public IP in a public subnet instead of NAT Gateway. Less secure but eliminates the per-GB NAT charge. Mitigate by using strict security groups and network ACLs.\n- **Recommended approach**: Place workers in a public subnet with public IPs but no inbound rules, combined with strict outbound security group rules. This eliminates NAT Gateway costs while maintaining reasonable security."
+        },
+        {
+          "variant": "maintainability",
+          "text": "### 11.3 Cost Optimization Opportunities\n\n1. **Use `--outSAMtype None`:** Eliminates BAM writing, reduces EBS I/O load, potentially allows smaller EBS volumes → saves ~$30-50 on EBS.\n2. **Double-queue architecture:** Smaller EBS (300 GiB) for 97% of files → saves ~$40.\n3. **EFS instead of NFS:** Eliminates NFS server cost and cross-AZ transfer, but EFS throughput pricing may offset this.\n4. **On-demand fallback:** Use on-demand only if spot capacity is unavailable, not as the default. The paper showed only 5 interruptions per 1,000 files."
+        },
+        {
+          "variant": "performance",
+          "text": "**Note**: Total cost is relatively stable across worker counts because compute cost is dominated by total CPU-hours, which is constant. More workers = shorter wall-clock time but same total cost.\n\n**Comparison with published results**: Kica et al. reported $96 for 1,000 files (2.35 TB) on EC2. Extrapolating to 7,250 files (17 TB): $96 × 7.2 = **$691** on-demand. Our Spot estimate of ~$385 represents a **44% cost reduction**."
+        },
+        {
+          "variant": "critical-review",
+          "text": "**Devil's advocate on cost**: These costs assume ideal spot pricing. Spot prices fluctuate. During periods of high demand, r7a.2xlarge spot prices can spike to near on-demand rates. The capacity-optimized allocation strategy helps but doesn't guarantee stable pricing. **Budget 1.5x the estimate ($534) to account for price variability and retries.**\n\nIf NFS is replaced with AMI-baked index, data transfer cost drops to ~$0, saving ~$15 and eliminating a failure mode. Net estimated cost: **~$340-500**."
+        }
+      ],
+      "strongest": {
+        "variant": "critical-review",
+        "justification": "Reconstructs costs from first principles, explains the gap with published results, identifies the BAM storage cost explosion, recommends a 1.5x contingency budget, and provides the most honest assessment of estimation uncertainty."
+      }
+    },
+    {
+      "dimension": "Data Management",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "Encryption at rest: SSE-S3 (AES-256) default on S3; EBS encrypted with AWS-managed KMS; DynamoDB encryption enabled",
+            "Encryption in transit: TLS 1.2+ for AWS APIs; HTTPS for SRA downloads; NFS unencrypted (accepted risk for public reference data)",
+            "S3 bucket versioning enabled to prevent accidental/malicious overwrites",
+            "S3 Object Lock (Governance mode) for final normalized matrices",
+            "Content-MD5 header on S3 uploads to detect corruption",
+            "Data lifecycle: S3 Intelligent-Tiering after 90 days; delete logs after 1 year",
+            "Supply chain integrity: verify SHA256 checksums for STAR/SRA Toolkit binaries and reference genome"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "Detailed per-worker disk lifecycle with 7 explicit stages and peak usage analysis",
+            "Mandatory trap handler in bash for cleanup-on-exit to prevent disk-full errors",
+            "BAM file decision as configuration parameter (KEEP_BAM=true|false), not hardcoded",
+            "S3 path convention as contract: s3://bucket/{tissue}/{sra_id}/ReadsPerGene.out.tab",
+            "Recommends NOT uploading BAMs; use --outSAMtype None or delete immediately",
+            "Recommends S3 Glacier Instant Retrieval for BAMs if needed (~$0.004/GB-month)"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "Detailed per-sample disk space budget with typical and max sizes for each file type",
+            "Critical constraint: fasterq-dump temp space equals FASTQ output, peak 520 GiB for 30 GB SRA",
+            "Recommends --outSAMtype None to eliminate BAM: saves 20+ GiB RAM, 2-20 GB disk, reduces time 15-25%",
+            "Intermediate cleanup inline in process_sample() function with explicit rm commands",
+            "S3 Intelligent-Tiering for optional BAM retention",
+            "Storage tiers: worker EBS (transient), NFS (pipeline duration), S3 Standard (permanent), S3 Intelligent-Tiering (optional)"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "Detailed data movement diagram from NCBI SRA through all stages to S3 final results",
+            "S3 bucket structure with explicit directory hierarchy for tissues, samples, normalized outputs, and logs",
+            "Mandatory cleanup protocol: delete .sra after fasterq-dump, delete .fastq after STAR, check df before each stage",
+            "Warns fasterq-dump killed mid-conversion leaves partial files requiring signal-safe cleanup wrapper",
+            "Recommends S3 mirror (s3://sra-pub-run-odp/) for faster, more reliable downloads avoiding NCBI rate limits",
+            "Identifies BAM retention as $830-2,500/month ongoing cost for all samples"
+          ]
+        }
+      ],
+      "agreements": [
+        "All plans agree SRA and FASTQ intermediate files must be deleted immediately after each stage to reclaim disk",
+        "All plans agree 550 GiB EBS is sized for worst-case FASTQ expansion (30 GB SRA × 17x)",
+        "All plans agree gene count files are small (~1-2 MB) and the dominant storage concern is intermediate files",
+        "All plans agree the BAM file decision is critical — either skip generation or delete immediately",
+        "All plans agree final results go to S3 Standard with minimal ongoing cost"
+      ],
+      "disagreements": [
+        {
+          "topic": "--outSAMtype None vs BAM SortedByCoordinate",
+          "positions": [
+            { "variant": "security", "position": "Uses --outSAMtype BAM SortedByCoordinate with --limitBAMsortRAM; does not recommend None" },
+            { "variant": "maintainability", "position": "Recommends --outSAMtype None but makes it a configurable parameter KEEP_BAM" },
+            { "variant": "performance", "position": "Strongly recommends --outSAMtype None as critical performance optimization saving 15-25% time and 20+ GiB RAM" },
+            { "variant": "critical-review", "position": "Recommends --outSAMtype None if BAMs not needed downstream; identifies this as single biggest cost/complexity reduction" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Data encryption for NFS traffic",
+          "positions": [
+            { "variant": "security", "position": "NFS unencrypted is accepted risk since data is public reference genome; recommends EFS with TLS if sensitive" },
+            { "variant": "maintainability", "position": "Not addressed" },
+            { "variant": "performance", "position": "Not addressed" },
+            { "variant": "critical-review", "position": "Not addressed" }
+          ],
+          "classification": "uncontested"
+        },
+        {
+          "topic": "SRA data download source",
+          "positions": [
+            { "variant": "security", "position": "prefetch via HTTPS through NAT Gateway to sra-pub-run-odp.s3.amazonaws.com" },
+            { "variant": "performance", "position": "prefetch from NCBI S3 (us-east-1); notes potential throttling under concurrent load" },
+            { "variant": "critical-review", "position": "Recommends aws s3 cp from s3://sra-pub-run-odp/ directly, falling back to prefetch; avoids NCBI rate limits and is faster" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Cleanup failure handling",
+          "positions": [
+            { "variant": "maintainability", "position": "Use bash trap handler for cleanup-on-exit" },
+            { "variant": "critical-review", "position": "Wrapper script that catches signals and cleans up partial files from killed fasterq-dump" }
+          ],
+          "classification": "complementary"
+        }
+      ],
+      "uniqueInsights": [
+        { "variant": "security", "insight": "S3 Object Lock (Governance mode) for final normalized matrices to prevent deletion" },
+        { "variant": "security", "insight": "Content-MD5 header on every S3 upload to detect corruption during transfer" },
+        { "variant": "security", "insight": "Reference genome integrity verification: download from Ensembl FTP over HTTPS, verify MD5/SHA256 against published checksums, record exact release and checksum in pipeline manifest" },
+        { "variant": "maintainability", "insight": "S3 path convention (s3://bucket/{tissue}/{sra_id}/ReadsPerGene.out.tab) should be established as a contract that downstream consumers depend on and should not change" },
+        { "variant": "critical-review", "insight": "NCBI SRA S3 mirror (s3://sra-pub-run-odp/) enables direct aws s3 cp instead of prefetch, which is faster and avoids rate limiting but not all files may be available" },
+        { "variant": "critical-review", "insight": "fasterq-dump killed mid-conversion leaves partial FASTQ files that require explicit signal-safe cleanup" }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "**Encryption at rest:**\n- S3 results bucket: SSE-S3 (AES-256) as default encryption. Use SSE-KMS if audit requirements demand key rotation tracking.\n- EBS volumes on workers: encrypted with AWS-managed KMS key (default EBS encryption enabled at account level).\n- DynamoDB: encryption at rest enabled by default (AWS-owned key; upgrade to customer-managed KMS if needed).\n\n**Encryption in transit:**\n- All AWS API calls use TLS 1.2+.\n- SRA Toolkit `prefetch` downloads via HTTPS.\n- NFS traffic between workers and index server traverses the private VPC — **unencrypted by default**. If the index is considered sensitive (it is derived from the public reference genome, so it is not), use EFS with in-transit encryption instead."
+        },
+        {
+          "variant": "maintainability",
+          "text": "**Critical maintainability point:** The cleanup steps (3, 5, 7) must execute even if the pipeline fails at any stage. Use a `trap` handler in bash or equivalent cleanup-on-exit mechanism. Failure to clean up will cause disk-full errors for subsequent samples on the same worker."
+        },
+        {
+          "variant": "performance",
+          "text": "Using `--outSAMtype None` eliminates BAM output entirely:\n- **Saves 20+ GiB RAM** for BAM sorting buffer → reduces OOM risk\n- **Saves 2-20 GB disk** per sample (no BAM file written)\n- **Reduces alignment time by ~15-25%** (no sorting overhead)\n- **Eliminates largest source of memory spikes** that cause failures on 64 GiB instances\n\nIf BAM files are needed for downstream analysis, they can be regenerated later from the FASTQ + index."
+        },
+        {
+          "variant": "critical-review",
+          "text": "**Devil's advocate on BAM files**: The current pipeline (SLURM scripts) produces sorted BAM files. If downstream users need BAMs for IGV visualization or variant calling, storing them in S3 is expensive: ~5-15 GB × 7,250 = ~36-109 TB → $830-$2,500/month. **If BAMs are not needed for the atlas, do NOT produce them.** Use `--outSAMtype None`. This is the single biggest cost/complexity reduction available."
+        }
+      ],
+      "strongest": {
+        "variant": "security",
+        "justification": "Provides the most comprehensive data protection strategy spanning encryption at rest/transit, supply chain integrity verification, S3 Object Lock, Content-MD5 upload validation, data lifecycle rules, and data residency controls — while other plans focus primarily on intermediate file cleanup."
+      }
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "Build AMI using Packer or EC2 Image Builder with reproducible pipeline",
+            "Pin exact versions: STAR 2.7.10b (verify SHA256 from GitHub), SRA Toolkit 3.0.x (verify from NCBI), R 4.x with DESeq2 from pinned Bioconductor release",
+            "Tag AMI with build commit hash; store build scripts in version control",
+            "Minimal AMI surface — no unnecessary packages",
+            "Scan AMI with Amazon Inspector for CVEs",
+            "ECR image scanning if using container-based deployment",
+            "Record Ensembl release (111), genome checksum, and STAR index checksum in pipeline manifest"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "Multi-stage Dockerfile: base (OS + tools) → biotools (STAR + SRA Toolkit) → pipeline (scripts + config)",
+            "Container layering enables reuse of base for non-STAR pipelines",
+            "Version pinning table: STAR exact version, SRA Toolkit exact version, R+DESeq2 with renv.lock, Ubuntu 22.04 pinned, Ensembl release in config",
+            "Identifies critical gap: existing DESeq2 script uses tximport/Salmon, needs rewrite for STAR GeneCounts",
+            "Recommends container image over AMI for faster test cycles (~1 min Docker build vs ~10 min AMI build)",
+            "Pipeline parameters stored in versioned config file, not hardcoded"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "Custom AMI containing STAR 2.7.10b, SRA Toolkit 3.0.x, AWS CLI v2, worker script, CloudWatch agent, nfs-common",
+            "AMI build via Packer or EC2 Image Builder; rebuild when tool versions change",
+            "Ensembl release 111 selection as critical optimization (12x faster alignment, 3x smaller index)",
+            "STAR command reference documents both genome index generation and per-sample alignment parameters",
+            "Identifies that original SLURM scripts use --soloType CB_UMI_Simple (single-cell) which must be removed for bulk RNA-seq"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "Identifies DESeq2 design formula bug: existing script uses design=~condition but atlas needs design=~1 (intercept-only)",
+            "Identifies SLURM script inconsistency: --soloCBwhitelist None --soloType CB_UMI_Simple are single-cell parameters for bulk RNA-seq pipeline",
+            "Requires full reproducibility record: STAR version, Ensembl release, GTF version, STAR parameters, SRA Toolkit version, DESeq2 version, R version, Docker image hash",
+            "Warns tissue classification reliability: SRA metadata for tissue type is notoriously unreliable",
+            "Mentions potential dbGaP consent limitations on some SRA datasets"
+          ]
+        }
+      ],
+      "agreements": [
+        "All plans agree on pinning exact versions of STAR (2.7.10b), SRA Toolkit (3.0.x), and reference genome (Ensembl 111)",
+        "All plans agree the SLURM scripts have incorrect single-cell parameters that must be corrected for bulk RNA-seq",
+        "All plans agree on using either AMI or container image with version-controlled build scripts",
+        "All plans agree pipeline parameters and tool versions must be recorded for scientific reproducibility"
+      ],
+      "disagreements": [
+        {
+          "topic": "AMI vs Container image for worker deployment",
+          "positions": [
+            { "variant": "security", "position": "AMI primary (Packer/Image Builder); ECR container as alternative" },
+            { "variant": "maintainability", "position": "Container image preferred for faster iteration (~1 min build vs ~10 min AMI); multi-stage Dockerfile" },
+            { "variant": "performance", "position": "Custom AMI with all tools and index pre-loaded" },
+            { "variant": "critical-review", "position": "Custom AMI with pre-loaded index is simplest; containers mentioned for Docker image hash reproducibility" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "DESeq2 script adaptation scope",
+          "positions": [
+            { "variant": "security", "position": "Not addressed" },
+            { "variant": "maintainability", "position": "Identifies tximport/Salmon vs STAR GeneCounts as reusability barrier requiring new R script using DESeqDataSetFromMatrix()" },
+            { "variant": "performance", "position": "Provides code snippet for adapted DESeq2 using DESeqDataSetFromMatrix() with design=~1" },
+            { "variant": "critical-review", "position": "Identifies design=~condition as subtle but critical bug; must use design=~1 and only call estimateSizeFactors()" }
+          ],
+          "classification": "complementary"
+        }
+      ],
+      "uniqueInsights": [
+        { "variant": "security", "insight": "Scan AMI with Amazon Inspector for CVEs before deployment; use ECR image scanning for container-based deployment" },
+        { "variant": "security", "insight": "STAR index is deterministic given same FASTA + parameters — store the index checksum for reproducibility verification" },
+        { "variant": "maintainability", "insight": "Multi-stage Dockerfile (base → biotools → pipeline) enables reuse of base image for non-STAR pipelines and faster rebuild when only scripts change" },
+        { "variant": "maintainability", "insight": "R dependency management via renv.lock for DESeq2 reproducibility" },
+        { "variant": "critical-review", "insight": "DESeq2 design formula must be ~1 (intercept-only) for atlas normalization, not ~condition; running full DE pipeline is unnecessary and incorrect" },
+        { "variant": "critical-review", "insight": "SRA metadata tissue type field is notoriously unreliable; recommends unsupervised clustering (PCA/UMAP) to detect tissue misclassification before normalization" }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "**AMI and software integrity:**\n- Build AMI using a reproducible pipeline (Packer or EC2 Image Builder).\n- Pin exact versions of all tools:\n  - STAR 2.7.10b (verify SHA256 checksum of binary from GitHub releases)\n  - SRA Toolkit 3.0.x (verify checksum from NCBI)\n  - R 4.x with DESeq2 from Bioconductor (pin Bioconductor release version)\n- Store AMI build scripts in version control; tag AMI with build commit hash.\n- **Do not install unnecessary packages** — minimal AMI surface.\n- Scan AMI with Amazon Inspector for CVEs before deployment.\n- Use ECR image scanning if using container-based deployment (ECS Fargate alternative)."
+        },
+        {
+          "variant": "maintainability",
+          "text": "**Why this matters:** Bioinformatics results must be reproducible. Floating versions could silently change alignment results. Every component version must be recorded with each pipeline run."
+        },
+        {
+          "variant": "performance",
+          "text": "**Critical optimization**: Use Ensembl **release 111** (not release 108):\n- Index size: 29.5 GiB vs 85 GiB (3x smaller)\n- Alignment speed: **12x faster** on average (weighted by FASTQ size)\n- Mapping rate difference: <1% mean deviation\n- Enables use of 64 GiB instances instead of 128+ GiB\n- Faster NFS distribution, faster memory loading (5-10 min vs 15-25 min)\n\nThis single optimization has the largest performance impact on the entire pipeline."
+        },
+        {
+          "variant": "critical-review",
+          "text": "### 10.4 The DESeq2 Design Formula Problem\n\nThe existing R script uses `design = ~ condition` which compares stimulus vs control. For the atlas, there is no experimental condition — all samples are baseline. The DESeq2 normalization step should use `design = ~ 1` (intercept-only model) and only call `estimateSizeFactors()`. Running the full DESeq2 differential expression pipeline is unnecessary and incorrect for an atlas.\n\n**This is a subtle but critical bug** in the conceptual design if the existing R script is ported blindly."
+        }
+      ],
+      "strongest": {
+        "variant": "critical-review",
+        "justification": "Identifies two critical correctness bugs (DESeq2 design formula and single-cell STAR parameters) that would produce scientifically incorrect results if undetected, plus raises tissue metadata reliability concerns that other plans ignore entirely."
+      }
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "keyPoints": [
+        {
+          "variant": "security",
+          "points": [
+            "Deployment sequence: Terraform init → networking → storage → NFS server → index build → queue population → ASG launch → monitor → normalize → teardown",
+            "4-phase testing: unit (Day 1, 5 good + 2 bad SRA IDs), integration (Day 2, 2 workers, 20 IDs), medium-scale (Day 3-4, 50-100 IDs per tissue for 3 tissues), full-scale (Day 5+)",
+            "Security testing phase: IAM Access Analyzer, S3 bucket policy review, VPC endpoint policy verification, IMDSv2 verification, NFS export verification",
+            "Operational runbook with incident response table: mass Spot interruptions, NCBI outage, compromised worker, queue poisoning, EBS full"
+          ]
+        },
+        {
+          "variant": "maintainability",
+          "points": [
+            "5-phase testing pyramid: unit, integration, system, regression, stress",
+            "Phase 0 (local/laptop, no AWS cost): test scripts with synthetic data, verify early-stopping with recorded Log.progress.out fixtures, validate DESeq2 with synthetic count matrices",
+            "Phase 1 (single instance, ~$2): 3 known-good SRA IDs end-to-end",
+            "Phase 2 (full infrastructure, ~$20): 20 samples across 20 tissues on 3 workers",
+            "Phase 3 (medium scale, ~$50): 100 samples on 10 workers with DESeq2 normalization",
+            "Phase 4 (full scale, ~$500): all 7,250 samples on 50 workers",
+            "Testability barriers identified: AMI-coupled deployment (10 min rebuild), no local execution path, DESeq2 requires all samples",
+            "Recommends container image over AMI for faster test iteration"
+          ]
+        },
+        {
+          "variant": "performance",
+          "points": [
+            "4-phase validation: single-sample (1-2h), small-scale integration (4-8h, 50 samples, 5 workers), medium-scale load test (12-24h, 500-1000 samples, 20-50 workers), full-scale",
+            "Explicit go/no-go gate at Phase 3: if cost per sample × 7,250 is within budget and failure rate < 5%, proceed",
+            "Missing benchmarks to collect during testing: NCBI concurrent download throughput, --outSAMtype None compatibility, fasterq-dump temp space for >10 GB files, STAR --genomeLoad stability across 50+ alignments, Spot interruption rate",
+            "Validation criteria: >95% processed without error, 50-80% passing quality, 57-87% mapping rate, <24h wall-clock, <$600 total"
+          ]
+        },
+        {
+          "variant": "critical-review",
+          "points": [
+            "4-phase testing: smoke test (1-2h, ~$2, 5 SRA IDs), integration (4-6h, ~$15, 50 IDs), scale test (12-24h, ~$50, 500 IDs), full run",
+            "Smoke test includes deliberately bad sample for early stopping verification",
+            "Scale test requires 2-3 files >15 GB to stress-test disk handling (other plans may miss long-tail distribution)",
+            "Recommends biological sanity check: liver should show high albumin/ALB expression",
+            "Implementation checklist: Phases 0-4 with explicit preparation tasks (rewrite DESeq2 script, prepare SRA ID manifest)",
+            "Analyzed and rejected alternatives: AWS Batch, nf-core/rnaseq, ECS Fargate with specific rationale for each"
+          ]
+        }
+      ],
+      "agreements": [
+        "All plans follow a phased approach: small single-instance test → medium multi-worker integration → full-scale execution",
+        "All plans include testing early stopping with known-bad SRA IDs",
+        "All plans agree DESeq2 normalization runs as a separate final phase after all per-sample processing completes",
+        "All plans agree on a preparation phase (one-time): build STAR index, create AMI/container, prepare SRA ID manifest",
+        "All plans include Spot interruption handling verification during testing"
+      ],
+      "disagreements": [
+        {
+          "topic": "Local/offline testing before AWS deployment",
+          "positions": [
+            { "variant": "security", "position": "No local testing phase; starts with unit testing on AWS (Day 1)" },
+            { "variant": "maintainability", "position": "Explicit Phase 0 on laptop with no AWS cost: synthetic data, recorded log fixtures, synthetic count matrices" },
+            { "variant": "performance", "position": "No local testing phase; starts with single-sample validation on AWS" },
+            { "variant": "critical-review", "position": "No local testing phase; starts with smoke test on AWS" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Scale test sample count before full run",
+          "positions": [
+            { "variant": "security", "position": "50-100 per tissue for 3 tissues (150-300 total)" },
+            { "variant": "maintainability", "position": "100 total (5 per tissue × 20 tissues)" },
+            { "variant": "performance", "position": "500-1,000 total (50 per tissue × 10-20 tissues)" },
+            { "variant": "critical-review", "position": "500 total (50 per tissue × 10 tissues)" }
+          ],
+          "classification": "arbitrary"
+        },
+        {
+          "topic": "Explicit go/no-go criteria before full-scale run",
+          "positions": [
+            { "variant": "security", "position": "Implicit (review results before proceeding)" },
+            { "variant": "maintainability", "position": "Validation criteria table but no explicit go/no-go gate" },
+            { "variant": "performance", "position": "Explicit go/no-go: cost per sample × 7,250 within budget AND failure rate < 5%" },
+            { "variant": "critical-review", "position": "Implicit (Phase 3 validates before Phase 4)" }
+          ],
+          "classification": "complementary"
+        },
+        {
+          "topic": "Whether to consider alternative orchestration frameworks",
+          "positions": [
+            { "variant": "security", "position": "Not addressed" },
+            { "variant": "maintainability", "position": "Mentions workflow managers (Step Functions, Nextflow, Snakemake) in self-assessment as potential improvement" },
+            { "variant": "performance", "position": "Not addressed" },
+            { "variant": "critical-review", "position": "Detailed analysis of AWS Batch, nf-core/rnaseq, and ECS Fargate as alternatives; recommends nf-core as default starting point" }
+          ],
+          "classification": "trade-off"
+        },
+        {
+          "topic": "Biological validation during testing",
+          "positions": [
+            { "variant": "security", "position": "Not addressed" },
+            { "variant": "maintainability", "position": "Not addressed" },
+            { "variant": "performance", "position": "Not addressed" },
+            { "variant": "critical-review", "position": "Recommends biological sanity check (e.g., liver should show high albumin expression) and cross-reference tissue PCA/UMAP" }
+          ],
+          "classification": "uncontested"
+        }
+      ],
+      "uniqueInsights": [
+        { "variant": "security", "insight": "Dedicated security testing phase: IAM Access Analyzer audit, S3 bucket policy review, VPC endpoint policy verification, IMDSv2 verification, NFS export verification" },
+        { "variant": "security", "insight": "Incident response table mapping specific incidents to detection mechanisms and response procedures" },
+        { "variant": "maintainability", "insight": "Phase 0 local/laptop testing with zero AWS cost using synthetic data, recorded Log.progress.out fixtures, and synthetic count matrices for DESeq2 regression testing" },
+        { "variant": "maintainability", "insight": "Testability barrier: no local execution path means all testing requires AWS infrastructure; recommends designing worker to optionally read SRA IDs from local file and write to local directory" },
+        { "variant": "performance", "insight": "Five missing benchmarks to collect during testing phase: NCBI concurrent download throughput, --outSAMtype None compatibility, fasterq-dump temp space >10 GB, STAR --genomeLoad stability, Spot interruption rate" },
+        { "variant": "performance", "insight": "Explicit go/no-go decision gate at Phase 3 before committing full budget" },
+        { "variant": "critical-review", "insight": "Scale test must explicitly include 2-3 files >15 GB to stress-test disk handling, as the size distribution has a long tail that small tests miss" },
+        { "variant": "critical-review", "insight": "Biological sanity check during validation: verify known tissue-specific gene expression patterns (e.g., high albumin in liver)" },
+        { "variant": "critical-review", "insight": "nf-core/rnaseq as alternative: if building from scratch, it should be the default starting point and custom solution must justify its advantages" }
+      ],
+      "excerpts": [
+        {
+          "variant": "security",
+          "text": "### 10.5 Security Testing\n\n- **IAM policy audit**: Run IAM Access Analyzer to identify overly permissive policies.\n- **S3 bucket policy review**: Verify no public access, check for wildcard principals.\n- **VPC endpoint policies**: Verify they restrict to the specific S3 bucket and DynamoDB table.\n- **IMDSv2 verification**: Attempt IMDSv1 access from a worker (should fail).\n- **NFS export verification**: Attempt mount from a non-worker IP (should fail)."
+        },
+        {
+          "variant": "maintainability",
+          "text": "**Phase 0 — Local/Laptop (no AWS cost)**\n- Test each script module with synthetic data\n- Verify early-stopping logic with recorded `Log.progress.out` files\n- Validate DESeq2 R script with synthetic count matrices\n- Run shellcheck / linting on all bash scripts"
+        },
+        {
+          "variant": "performance",
+          "text": "### 11.3 Phase 3: Medium-Scale Load Test (12-24 hours)\n\n**Goal**: Validate performance at 20-50 workers with 500-1,000 samples.\n\n1. Populate SQS with 1,000 SRA IDs (50 per tissue)\n2. Launch 20 workers, scale up to 50\n3. Validate:\n   - Sustained throughput matches expectations (~1 sample/worker/hour)\n   - No NFS bottleneck during scale-up\n   - Spot interruption handling works (can test by terminating instances manually)\n   - Disk space management is correct (no disk-full errors)\n   - NCBI download throttling behavior under concurrent load\n4. Measure: total cost, time-to-completion, failure rate, early stopping rate\n5. **Go/no-go decision**: If cost per sample × 7,250 is within budget and failure rate < 5%, proceed to full scale"
+        },
+        {
+          "variant": "critical-review",
+          "text": "**Devil's advocate on testing**: The testing phases assume that 5, 50, and 500 samples are representative of the full 7,250. This is likely false. The size distribution has a long tail (3% of files are >10 GB, and the maximum is 30 GB). Phase 2 should explicitly include at least 2-3 files >15 GB to stress-test disk handling. Also, testing doesn't validate the biological correctness of the output. Include at least one tissue where the expected gene expression profile is known (e.g., liver should show high albumin/ALB expression) as a sanity check."
+        }
+      ],
+      "strongest": {
+        "variant": "performance",
+        "justification": "Provides the most operationally rigorous testing plan with explicit go/no-go criteria, five specific missing benchmarks to measure, cost estimates per phase, and clear validation thresholds for throughput, failure rate, mapping rate, and total cost."
+      }
+    }
+  ]
+}

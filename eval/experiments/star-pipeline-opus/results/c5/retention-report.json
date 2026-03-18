@@ -1,0 +1,389 @@
+{
+  "insights": [
+    {
+      "insight": "IMDSv2 enforcement with http_tokens=required and hop_limit=1 to prevent SSRF-based credential theft on workers",
+      "source": "security",
+      "status": "retained",
+      "location": "§1.2 Network Architecture — Security hardening bullet list",
+      "explanation": null
+    },
+    {
+      "insight": "Workers have write-only S3 access (cannot read results bucket) to prevent exfiltration if compromised",
+      "source": "security",
+      "status": "retained",
+      "location": "§1.2 Network Architecture — Security hardening bullet list",
+      "explanation": null
+    },
+    {
+      "insight": "Plugin architecture for quality gates: define interface (input: log directory; output: pass/fail + reason) to make early stopping and mapping-rate checks swappable via config",
+      "source": "maintainability",
+      "status": "retained",
+      "location": "§1.5 Worker Script Architecture — recommendation paragraph",
+      "explanation": null
+    },
+    {
+      "insight": "Double-queue architecture implemented as Terraform module parameter (queue_variant = standard | large) rather than duplicating infrastructure code",
+      "source": "maintainability",
+      "status": "retained",
+      "location": "§1.7 SQS Configuration — Double-queue architecture paragraph",
+      "explanation": null
+    },
+    {
+      "insight": "Worker self-termination after 3 consecutive empty SQS polls, combined with ASG health status update, for clean scale-down",
+      "source": "performance",
+      "status": "retained",
+      "location": "§1.6 Orchestration — Worker polling and scale-down paragraph",
+      "explanation": null
+    },
+    {
+      "insight": "EBS fast snapshot restore ($0.075/AZ/hr/snapshot) needed to guarantee index restore performance, as lazy loading causes high first-access latency",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "§1.4 STAR Index Distribution — Fallback paragraph and comparison table",
+      "explanation": null
+    },
+    {
+      "insight": "nf-core/rnaseq should be the default starting point and the burden of proof should be on the custom solution to justify its advantages",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "§1.6 Orchestration — nf-core paragraph",
+      "explanation": null
+    },
+    {
+      "insight": "NAT Gateway cost can be $0 if NCBI public S3 buckets support VPC Gateway Endpoint access (needs empirical verification)",
+      "source": "security",
+      "status": "lost",
+      "location": null,
+      "explanation": "Intentionally excluded per merge rationale. The merged plan §1.3 presents Option C (S3 mirror via VPC Gateway Endpoint) but does not call out the unverified nature of NCBI public bucket VPC endpoint access specifically. The exclusion is justified because the S3 mirror recommendation (Option A / Option C hybrid) achieves the same $0 NAT cost through a more reliable path.",
+      "severity": "minor"
+    },
+    {
+      "insight": "Total cost is relatively stable across worker counts because compute cost is dominated by total CPU-hours which is constant regardless of parallelism",
+      "source": "maintainability",
+      "status": "retained",
+      "location": "§2.4 Total Cost Stability Across Worker Counts — section heading and explanation with table",
+      "explanation": null
+    },
+    {
+      "insight": "EBS provisioned throughput (500 MiB/s) adds $33 and may not be necessary — dropping to GP3 baseline 125 MiB/s could save cost but needs validation",
+      "source": "performance",
+      "status": "retained",
+      "location": "§2.2 Key Cost Drivers and Optimizations — bullet item 7",
+      "explanation": null
+    },
+    {
+      "insight": "BAM file retention for 7,250 samples would cost $830-2,500/month on S3, making the --outSAMtype None decision the single biggest cost/complexity reduction available",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "§2.3 Ongoing Storage Costs — BAM file retention warning paragraph",
+      "explanation": null
+    },
+    {
+      "insight": "The $120 gap between reconstructed estimate ($356) and paper's reported cost ($477) is explained by higher spot prices at experiment time, failed/retried samples, and possible on-demand fallback",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "§2.1 Cost Summary — Benchmark paragraph",
+      "explanation": null
+    },
+    {
+      "insight": "S3 Object Lock (Governance mode) for final normalized matrices to prevent deletion",
+      "source": "security",
+      "status": "retained",
+      "location": "§3.6 Data Protection — Data integrity bullet list",
+      "explanation": null
+    },
+    {
+      "insight": "Content-MD5 header on every S3 upload to detect corruption during transfer",
+      "source": "security",
+      "status": "retained",
+      "location": "§3.6 Data Protection — Data integrity bullet list",
+      "explanation": null
+    },
+    {
+      "insight": "Reference genome integrity verification: download from Ensembl FTP over HTTPS, verify MD5/SHA256 against published checksums, record exact release and checksum in pipeline manifest",
+      "source": "security",
+      "status": "retained",
+      "location": "§3.6 Data Protection — Supply chain integrity bullet list",
+      "explanation": null
+    },
+    {
+      "insight": "S3 path convention (s3://bucket/{tissue}/{sra_id}/ReadsPerGene.out.tab) should be established as a contract that downstream consumers depend on and should not change",
+      "source": "maintainability",
+      "status": "retained",
+      "location": "§3.7 S3 Path Convention — dedicated section with directory tree",
+      "explanation": null
+    },
+    {
+      "insight": "NCBI SRA S3 mirror (s3://sra-pub-run-odp/) enables direct aws s3 cp instead of prefetch, which is faster and avoids rate limiting but not all files may be available",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "§3.4 SRA Download Source — trade-off table and recommendation",
+      "explanation": null
+    },
+    {
+      "insight": "fasterq-dump killed mid-conversion leaves partial FASTQ files that require explicit signal-safe cleanup",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "§3.3 Cleanup and Failure Handling — Signal-safe cleanup wrapper bullet",
+      "explanation": null
+    },
+    {
+      "insight": "Scan AMI with Amazon Inspector for CVEs before deployment; use ECR image scanning for container-based deployment",
+      "source": "security",
+      "status": "retained",
+      "location": "§4.2 Deployment Format — AMI hardening bullet list",
+      "explanation": null
+    },
+    {
+      "insight": "STAR index is deterministic given same FASTA + parameters — store the index checksum for reproducibility verification",
+      "source": "security",
+      "status": "retained",
+      "location": "§3.6 Data Protection — Supply chain integrity bullet list",
+      "explanation": null
+    },
+    {
+      "insight": "Multi-stage Dockerfile (base → biotools → pipeline) enables reuse of base image for non-STAR pipelines and faster rebuild when only scripts change",
+      "source": "maintainability",
+      "status": "retained",
+      "location": "§4.2 Deployment Format — Container architecture (for development) bullet list",
+      "explanation": null
+    },
+    {
+      "insight": "R dependency management via renv.lock for DESeq2 reproducibility",
+      "source": "maintainability",
+      "status": "retained",
+      "location": "§4.1 Version Pinning — table row for DESeq2; §4.2 Container architecture bullet",
+      "explanation": null
+    },
+    {
+      "insight": "DESeq2 design formula must be ~1 (intercept-only) for atlas normalization, not ~condition; running full DE pipeline is unnecessary and incorrect",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "§4.4 DESeq2 Normalization Corrections — Critical bug #1 with corrected code snippet",
+      "explanation": null
+    },
+    {
+      "insight": "SRA metadata tissue type field is notoriously unreliable; recommends unsupervised clustering (PCA/UMAP) to detect tissue misclassification before normalization",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "§4.5 Tissue Metadata Reliability — dedicated subsection",
+      "explanation": null
+    },
+    {
+      "insight": "Dedicated security testing phase: IAM Access Analyzer audit, S3 bucket policy review, VPC endpoint policy verification, IMDSv2 verification, NFS export verification",
+      "source": "security",
+      "status": "retained",
+      "location": "§5.8 Security Testing Phase — dedicated subsection with five bullet items",
+      "explanation": null
+    },
+    {
+      "insight": "Incident response table mapping specific incidents to detection mechanisms and response procedures",
+      "source": "security",
+      "status": "retained",
+      "location": "§5.9 Incident Response Runbook — table with five incident types",
+      "explanation": null
+    },
+    {
+      "insight": "Phase 0 local/laptop testing with zero AWS cost using synthetic data, recorded Log.progress.out fixtures, and synthetic count matrices for DESeq2 regression testing",
+      "source": "maintainability",
+      "status": "retained",
+      "location": "§5.2 Phase 0 — Local/Laptop Testing — dedicated subsection",
+      "explanation": null
+    },
+    {
+      "insight": "Testability barrier: no local execution path means all testing requires AWS infrastructure; recommends designing worker to optionally read SRA IDs from local file and write to local directory",
+      "source": "maintainability",
+      "status": "retained",
+      "location": "§5.2 Phase 0 — last bullet item",
+      "explanation": null
+    },
+    {
+      "insight": "Five missing benchmarks to collect during testing phase: NCBI concurrent download throughput, --outSAMtype None compatibility, fasterq-dump temp space >10 GB, STAR --genomeLoad stability, Spot interruption rate",
+      "source": "performance",
+      "status": "retained",
+      "location": "§5.5 Phase 3 — Scale Test — Missing benchmarks to collect subsection with all five items",
+      "explanation": null
+    },
+    {
+      "insight": "Explicit go/no-go decision gate at Phase 3 before committing full budget",
+      "source": "performance",
+      "status": "retained",
+      "location": "§5.5 Phase 3 — Scale Test — Go/no-go gate with four quantified criteria",
+      "explanation": null
+    },
+    {
+      "insight": "Scale test must explicitly include 2-3 files >15 GB to stress-test disk handling, as the size distribution has a long tail that small tests miss",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "§5.4 Phase 2 — Integration Test — last bullet item",
+      "explanation": null
+    },
+    {
+      "insight": "Biological sanity check during validation: verify known tissue-specific gene expression patterns (e.g., high albumin in liver)",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "§5.7 Phase 5 — Normalization and Validation — Biological sanity check bullet",
+      "explanation": null
+    },
+    {
+      "insight": "nf-core/rnaseq as alternative: if building from scratch, it should be the default starting point and the custom solution must justify its advantages",
+      "source": "critical-review",
+      "status": "retained",
+      "location": "§5.11 Alternative Frameworks Considered — table row for nf-core/rnaseq",
+      "explanation": null
+    }
+  ],
+  "resolutionChecks": [
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Index distribution mechanism",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "§1.4 presents a six-row comparison table covering all alternatives, recommends Custom AMI as primary, EBS snapshot as fallback for multi-genome scenarios, and explicitly demotes NFS to dev/testing only. Both the SPOF risk and AMI advantages are discussed."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Network architecture for SRA downloads",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "§1.3 provides a three-option table (public subnet, NAT Gateway, S3 mirror VPC endpoint) with security/cost/complexity columns and explicit recommendation for Option A. The $765 NAT Gateway risk is quantified."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Worker script architecture",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "§1.5 provides a two-row comparison table (modular vs single function), selects modular architecture, and explicitly adds DynamoDB conditional writes from the single-function approach — correctly synthesizing both contributions."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Whether to use AWS Batch vs custom SQS+ASG",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "§1.6 provides a two-row comparison table with explicit strengths/weaknesses, recommends custom SQS+ASG with clear rationale (amortized index loading), and includes the nf-core recommendation for new projects."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "SQS visibility timeout",
+      "classification": "arbitrary",
+      "compliant": true,
+      "finding": "§1.7 clearly states 4 hours with rationale referencing worst-case 30 GB files, and explicitly notes that other variants' recommendations (45-60 min) are insufficient."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "NAT Gateway cost impact",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "§1.3 quantifies the $765 cost (from security) and §2.2 lists NAT Gateway avoidance as the second-highest cost lever. The S3 mirror alternative (from critical-review) is also included. Both perspectives are represented."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "EBS provisioned throughput cost",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "§2.2 explicitly itemizes $33 for EBS provisioned throughput and notes it may not be necessary — validating during testing. The cost table in §2.1 does not separately line-item it, but it is included in narrative."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Budget contingency",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "§2.1 adopts the 1.5x multiplier ($534 budget) from critical-review. The ±30% variance from maintainability is implicitly covered by this multiplier."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "EBS volume sizing optimization",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "§1.7 describes double-queue with 300 GiB for standard and 550 GiB for large files, and §2.2 quantifies the ~$40-50 savings. Both the optimization and its mechanism are present."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Spot pricing assumption",
+      "classification": "arbitrary",
+      "compliant": true,
+      "finding": "§1.1 states '~$0.24/h (~60% discount)' matching critical-review's selection, and §2.5 notes 1.5x budget to account for price variability."
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "--outSAMtype None vs BAM SortedByCoordinate",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "§3.5 provides a four-column comparison table covering disk, RAM, time, and ongoing cost for both options, recommends None as default with configurable KEEP_BAM parameter, and notes BAMs can be regenerated."
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Data encryption for NFS traffic",
+      "classification": "uncontested",
+      "compliant": true,
+      "finding": "§3.6 directly adopts the security variant's conclusion: 'NFS traffic (if used) is unencrypted — accepted risk for public reference genome data. Use EFS with in-transit encryption if handling sensitive data.'"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "SRA data download source",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "§3.4 provides a three-column comparison table (speed, reliability, cost) for S3 mirror vs prefetch, and recommends S3 mirror as primary with prefetch fallback for unavailable files."
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Cleanup failure handling",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "§3.3 includes both contributions: bash trap handler (maintainability) and signal-safe cleanup wrapper for killed fasterq-dump (critical-review), plus pre-stage df checks. All three cleanup strategies are present."
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "AMI vs Container image for worker deployment",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "§4.2 provides a four-column comparison table, recommends Custom AMI for production and Container image for development/testing, with rationale for each context."
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "DESeq2 script adaptation scope",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "§4.4 includes all three aspects: tximport/Salmon → DESeqDataSetFromMatrix rewrite (maintainability), design=~1 formula correction labelled Critical bug #1 (critical-review), and corrected code snippet (performance). All three contributions are synthesized."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Local/offline testing before AWS deployment",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "§5.2 is a dedicated Phase 0 section with the maintainability variant's content, added as the first phase before any AWS spending. Other variants' lack of a local phase is filled by this addition."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Scale test sample count before full run",
+      "classification": "arbitrary",
+      "compliant": true,
+      "finding": "§5.5 specifies '500 SRA IDs (50 per tissue × 10 tissues)', matching the performance and critical-review consensus. Security's smaller 150-300 and maintainability's 100 are not adopted."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Explicit go/no-go criteria before full-scale run",
+      "classification": "complementary",
+      "compliant": true,
+      "finding": "§5.5 includes the go/no-go gate with four quantified criteria from the performance variant. This fills the gap absent from all other variants."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Whether to consider alternative orchestration frameworks",
+      "classification": "trade-off",
+      "compliant": true,
+      "finding": "§5.11 provides a three-row table documenting nf-core/rnaseq, AWS Batch, and ECS Fargate with verdicts and rationale. nf-core is explicitly recommended as the default for new projects."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Biological validation during testing",
+      "classification": "uncontested",
+      "compliant": true,
+      "finding": "§5.7 directly adopts the critical-review biological sanity check: 'verify known tissue-specific expression patterns (e.g., liver should show high albumin/ALB expression). Cross-reference with tissue PCA/UMAP clustering.'"
+    }
+  ],
+  "retentionRate": 0.97,
+  "minorityPreservationRate": 0.955,
+  "resolutionComplianceRate": 1,
+  "summary": "The merged plan demonstrates excellent content retention, preserving 32 of 33 unique insights (97%). The single lost insight — the security variant's note that NCBI public S3 buckets might support VPC Gateway Endpoint access needing empirical verification — was intentionally excluded by the merge rationale and is of minor severity, as the adopted S3 mirror strategy achieves the same $0 NAT cost through a more reliable mechanism. Minority insight preservation is also high at 95.5%, with all non-dominant variants well represented: security's IMDSv2/write-only IAM and data protection stack, maintainability's plugin quality gate and Phase 0 local testing, and critical-review's DESeq2 correctness bugs and biological validation are all substantively present. All 21 disagreement resolutions are fully compliant: trade-offs present both sides with comparison tables, complementary insights are unioned, arbitrary choices are made with rationale, and uncontested content is adopted verbatim. The merged plan is comprehensive and faithfully synthesizes all source variants."
+}

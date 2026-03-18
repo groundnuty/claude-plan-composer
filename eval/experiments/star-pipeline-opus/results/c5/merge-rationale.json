@@ -1,0 +1,331 @@
+{
+  "resolutions": [
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Index distribution mechanism",
+      "classification": "trade-off",
+      "resolution": "Custom AMI with pre-loaded index as primary; EBS snapshot with Fast Snapshot Restore as fallback for multi-genome scenarios; NFS acceptable for dev/testing only.",
+      "rationale": "Custom AMI eliminates NFS as SPOF, has zero boot-time penalty, scales to any worker count, and costs nothing extra. NFS saturates at 50-100 workers and if it dies all workers stall. EBS snapshot is the best alternative for multi-genome scenarios. EFS and FSx are too expensive for short-lived pipelines. Cross-dimension: choosing AMI over container affects iteration speed (10 min AMI rebuild vs 1 min Docker build), addressed by recommending containers for development.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Network architecture for SRA downloads",
+      "classification": "trade-off",
+      "resolution": "Public subnet with no inbound rules as primary approach; NAT Gateway as secure alternative if policy requires it. Use NCBI S3 mirror (s3://sra-pub-run-odp/) for downloads.",
+      "rationale": "NAT Gateway adds ~$765 for 17 TB of data — more than doubling the pipeline cost. Public subnet with strict security groups provides reasonable security at $0 NAT cost. The S3 mirror avoids NCBI rate limits. Cross-dimension: this directly impacts Cost ($765 savings) and Data Management (download source choice).",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Worker script architecture",
+      "classification": "trade-off",
+      "resolution": "Modular architecture with 4 scripts + thin orchestrator, combined with DynamoDB conditional writes for idempotency from the single-function approach.",
+      "rationale": "Modular architecture enables independent testing of quality gates and download/alignment logic. The plugin interface for quality gates (input: log dir, output: pass/fail) makes thresholds swappable. DynamoDB idempotency is orthogonal to modularity and should be used regardless.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Whether to use AWS Batch vs custom SQS+ASG",
+      "classification": "trade-off",
+      "resolution": "Custom SQS+ASG for this pipeline, with nf-core/rnaseq recommended as default starting point for new projects.",
+      "rationale": "Amortized index loading across samples on the same worker is the key advantage — STAR index load takes 5-10 min and should be done once per worker, not per job. AWS Batch would require workarounds for this. However, nf-core should be the default for new bulk RNA-seq projects; the custom approach must justify its advantages.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "SQS visibility timeout",
+      "classification": "arbitrary",
+      "resolution": "4 hours, matching the performance variant's recommendation.",
+      "rationale": "4 hours covers worst-case 30 GB SRA files. Shorter timeouts (45-60 min) risk duplicate processing of large files in the long tail. The cost of a 4-hour timeout on failure (delayed retry) is acceptable compared to duplicate processing.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "NAT Gateway cost impact",
+      "classification": "complementary",
+      "resolution": "Included NAT Gateway cost analysis from security and critical-review variants with full mitigation options.",
+      "rationale": "Security identified the $765 cost and mitigation strategies; critical-review confirmed it as an easy mistake. Both contributions are complementary — one provides the detailed cost, the other provides the S3 mirror alternative.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "EBS provisioned throughput cost",
+      "classification": "complementary",
+      "resolution": "Included $33 EBS provisioned throughput as explicit line item with note to validate necessity during testing.",
+      "rationale": "Performance variant explicitly identified this cost; other variants did not itemize it separately. Including it provides a more complete cost picture.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Budget contingency",
+      "classification": "complementary",
+      "resolution": "Adopted 1.5x multiplier ($534 budget) from critical-review, with maintainability's ±30% variance note.",
+      "rationale": "Critical-review's 1.5x multiplier is the most actionable recommendation. Maintainability's variance estimate supports the need for contingency. Both inform a realistic budget.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "EBS volume sizing optimization",
+      "classification": "trade-off",
+      "resolution": "Double-queue architecture with 300 GiB for standard files (<10 GiB, 97% of samples) and 550 GiB for large files, saving ~$40-50.",
+      "rationale": "97% of files are <10 GB SRA, making 550 GiB wasteful for the majority. The double-queue as Terraform module parameter adds minimal complexity. Cross-dimension: this interacts with Infrastructure Design (SQS double-queue configuration).",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Spot pricing assumption",
+      "classification": "arbitrary",
+      "resolution": "~60% discount ($0.24/hr) from critical-review, with explicit warning that prices can vary 30-50%.",
+      "rationale": "Critical-review's $0.24/hr is the middle ground between security ($0.30) and performance ($0.20), and includes the most honest assessment of price variability. The 1.5x budget multiplier covers the uncertainty.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "--outSAMtype None vs BAM SortedByCoordinate",
+      "classification": "trade-off",
+      "resolution": "Default to --outSAMtype None, made configurable via KEEP_BAM parameter. BAMs can be regenerated later if needed.",
+      "rationale": "Three of four variants recommend None. It saves 15-25% time, 20+ GiB RAM, 2-20 GB disk, and avoids $830-2,500/month ongoing storage. Making it configurable preserves the option. Cross-dimension: this is the single biggest cost/complexity reduction across Cost, Performance, and Data Management.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Data encryption for NFS traffic",
+      "classification": "uncontested",
+      "resolution": "NFS unencrypted is accepted risk for public reference genome data; use EFS with TLS if handling sensitive data.",
+      "rationale": "Only the security variant addressed this, and their conclusion (accepted risk for public data) is reasonable and well-justified.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "SRA data download source",
+      "classification": "trade-off",
+      "resolution": "Primary: aws s3 cp from s3://sra-pub-run-odp/; Fallback: prefetch via HTTPS for files not in the mirror.",
+      "rationale": "S3 mirror is faster, avoids NCBI rate limits, and can use VPC Gateway Endpoint. Not all files may be available, so prefetch fallback is needed. Cross-dimension: this interacts with Network Architecture (VPC endpoint access) and Cost (NAT avoidance).",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Cleanup failure handling",
+      "classification": "complementary",
+      "resolution": "Combined bash trap handler (maintainability) with signal-safe cleanup wrapper for fasterq-dump partial files (critical-review), plus pre-stage df checks.",
+      "rationale": "Both address different failure modes: trap handler catches script errors, signal-safe wrapper catches external kills (Spot interruption). Both are needed for robust cleanup.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "AMI vs Container image for worker deployment",
+      "classification": "trade-off",
+      "resolution": "Custom AMI for production (with pre-baked index); Container image for development/testing (faster iteration).",
+      "rationale": "AMI enables zero-boot-time index access and is required for the pre-baked index strategy. Container image enables faster development iteration (~1 min vs ~10 min). Using both in appropriate contexts captures the strengths of each. Cross-dimension: interacts with Infrastructure Design (index distribution method) and Migration Sequencing (iteration speed during testing).",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "DESeq2 script adaptation scope",
+      "classification": "complementary",
+      "resolution": "Combined all three aspects: tximport→DESeqDataSetFromMatrix rewrite (maintainability), design=~1 formula fix (critical-review), and code snippet (performance).",
+      "rationale": "Each variant identified a different aspect of the same problem. All three corrections are needed for a working DESeq2 adaptation.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Local/offline testing before AWS deployment",
+      "classification": "complementary",
+      "resolution": "Included Phase 0 local/laptop testing from maintainability variant as first phase before any AWS spend.",
+      "rationale": "Phase 0 costs $0 and catches script errors, early-stopping logic bugs, and DESeq2 issues before spending on AWS. Other variants simply didn't think of it; none would object to it.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Scale test sample count before full run",
+      "classification": "arbitrary",
+      "resolution": "500 samples (50 per tissue × 10 tissues), aligned with performance and critical-review variants.",
+      "rationale": "500 samples provides statistical significance per tissue while keeping costs at ~$50. Security's 150-300 is too small for reliable extrapolation; performance's 1,000 is more than needed. 500 is the consensus between the two most operationally rigorous variants.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Explicit go/no-go criteria before full-scale run",
+      "classification": "complementary",
+      "resolution": "Adopted performance variant's explicit go/no-go gate with quantified thresholds: cost × 7,250 within budget, failure rate <5%, mapping rate 57-87%, >95% processed without error.",
+      "rationale": "Performance is the only variant with explicit, quantified go/no-go criteria. This fills a gap in all other variants that leave the decision implicit.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Whether to consider alternative orchestration frameworks",
+      "classification": "trade-off",
+      "resolution": "Documented nf-core/rnaseq, AWS Batch, and ECS Fargate as analyzed alternatives with specific rejection rationale. Recommended nf-core as default for new projects.",
+      "rationale": "Critical-review's analysis of alternatives adds valuable context. Documenting why alternatives were rejected strengthens confidence in the chosen architecture. nf-core recommendation ensures future projects consider the simpler path first.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Biological validation during testing",
+      "classification": "uncontested",
+      "resolution": "Adopted biological sanity check (e.g., liver albumin expression) and PCA/UMAP cross-reference from critical-review.",
+      "rationale": "Only critical-review raised this, and it addresses a fundamental gap: all other testing validates technical correctness but not scientific correctness. Essential for an atlas pipeline.",
+      "strategyApplied": "adopt"
+    }
+  ],
+  "tradeoffs": [
+    {
+      "description": "Choosing custom AMI for index distribution (Infrastructure) eliminates NFS SPOF and improves Performance, but increases AMI rebuild time to ~10 min, reducing iteration speed during development (Containerization/Reproducibility). Mitigated by using container images during development phase.",
+      "dimensionsAffected": ["Infrastructure Design", "Containerization and Reproducibility", "Migration Sequencing"]
+    },
+    {
+      "description": "Choosing public subnet workers (Infrastructure) saves ~$765 NAT Gateway cost (Cost Analysis) but reduces network security posture compared to fully private workers. Mitigated by strict security groups with no inbound rules.",
+      "dimensionsAffected": ["Infrastructure Design", "Cost Analysis"]
+    },
+    {
+      "description": "Using --outSAMtype None (Data Management) is the single biggest cost/complexity reduction ($830-2,500/month ongoing savings, 15-25% faster, 20+ GiB RAM saved), but eliminates the ability to do downstream BAM-based analysis without regeneration. Cross-cuts Cost Analysis, Infrastructure Design (smaller EBS possible), and Data Management.",
+      "dimensionsAffected": ["Data Management", "Cost Analysis", "Infrastructure Design"]
+    },
+    {
+      "description": "Modular worker script architecture (Infrastructure) improves testability and maintainability but adds slight complexity compared to a single function. This interacts with Migration Sequencing by enabling Phase 0 local testing of individual modules.",
+      "dimensionsAffected": ["Infrastructure Design", "Migration Sequencing"]
+    },
+    {
+      "description": "Using NCBI S3 mirror for downloads (Data Management) is faster and cheaper but not all files may be available, requiring fallback logic that adds code complexity (Infrastructure Design).",
+      "dimensionsAffected": ["Data Management", "Infrastructure Design", "Cost Analysis"]
+    },
+    {
+      "description": "Custom SQS+ASG over AWS Batch (Infrastructure) enables amortized index loading but requires maintaining custom polling, scale-down, and error handling code, increasing operational burden (Migration Sequencing testing scope).",
+      "dimensionsAffected": ["Infrastructure Design", "Migration Sequencing"]
+    }
+  ],
+  "retainedInsights": [
+    {
+      "insight": "IMDSv2 enforcement with http_tokens=required and hop_limit=1 to prevent SSRF-based credential theft on workers",
+      "source": "security"
+    },
+    {
+      "insight": "Workers have write-only S3 access (cannot read results bucket) to prevent exfiltration if compromised",
+      "source": "security"
+    },
+    {
+      "insight": "S3 Object Lock (Governance mode) for final normalized matrices to prevent deletion",
+      "source": "security"
+    },
+    {
+      "insight": "Content-MD5 header on every S3 upload to detect corruption during transfer",
+      "source": "security"
+    },
+    {
+      "insight": "Reference genome integrity verification: download from Ensembl FTP over HTTPS, verify MD5/SHA256 against published checksums, record exact release and checksum in pipeline manifest",
+      "source": "security"
+    },
+    {
+      "insight": "STAR index is deterministic given same FASTA + parameters — store the index checksum for reproducibility verification",
+      "source": "security"
+    },
+    {
+      "insight": "Scan AMI with Amazon Inspector for CVEs before deployment; use ECR image scanning for container-based deployment",
+      "source": "security"
+    },
+    {
+      "insight": "Dedicated security testing phase: IAM Access Analyzer audit, S3 bucket policy review, VPC endpoint policy verification, IMDSv2 verification, NFS export verification",
+      "source": "security"
+    },
+    {
+      "insight": "Incident response table mapping specific incidents to detection mechanisms and response procedures",
+      "source": "security"
+    },
+    {
+      "insight": "Plugin architecture for quality gates: define interface (input: log directory; output: pass/fail + reason) to make early stopping and mapping-rate checks swappable via config",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Double-queue architecture implemented as Terraform module parameter (queue_variant = standard | large) rather than duplicating infrastructure code",
+      "source": "maintainability"
+    },
+    {
+      "insight": "S3 path convention (s3://bucket/{tissue}/{sra_id}/ReadsPerGene.out.tab) should be established as a contract that downstream consumers depend on",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Multi-stage Dockerfile (base → biotools → pipeline) enables reuse of base image for non-STAR pipelines and faster rebuild when only scripts change",
+      "source": "maintainability"
+    },
+    {
+      "insight": "R dependency management via renv.lock for DESeq2 reproducibility",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Phase 0 local/laptop testing with zero AWS cost using synthetic data, recorded Log.progress.out fixtures, and synthetic count matrices for DESeq2 regression testing",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Testability barrier: no local execution path means all testing requires AWS infrastructure; recommends designing worker to optionally read SRA IDs from local file and write to local directory",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Worker self-termination after 3 consecutive empty SQS polls, combined with ASG health status update, for clean scale-down",
+      "source": "performance"
+    },
+    {
+      "insight": "Five missing benchmarks to collect during testing phase: NCBI concurrent download throughput, --outSAMtype None compatibility, fasterq-dump temp space >10 GB, STAR --genomeLoad stability, Spot interruption rate",
+      "source": "performance"
+    },
+    {
+      "insight": "Explicit go/no-go decision gate at Phase 3 before committing full budget",
+      "source": "performance"
+    },
+    {
+      "insight": "EBS fast snapshot restore ($0.075/AZ/hr/snapshot) needed to guarantee index restore performance, as lazy loading causes high first-access latency",
+      "source": "critical-review"
+    },
+    {
+      "insight": "nf-core/rnaseq should be the default starting point and the burden of proof should be on the custom solution to justify its advantages",
+      "source": "critical-review"
+    },
+    {
+      "insight": "DESeq2 design formula must be ~1 (intercept-only) for atlas normalization, not ~condition",
+      "source": "critical-review"
+    },
+    {
+      "insight": "SRA metadata tissue type field is notoriously unreliable; recommends unsupervised clustering (PCA/UMAP) to detect tissue misclassification before normalization",
+      "source": "critical-review"
+    },
+    {
+      "insight": "BAM file retention for 7,250 samples would cost $830-2,500/month on S3, making --outSAMtype None the single biggest cost/complexity reduction available",
+      "source": "critical-review"
+    },
+    {
+      "insight": "The $120 gap between reconstructed estimate ($356) and paper's reported cost ($477) is explained by higher spot prices at experiment time, failed/retried samples, and possible on-demand fallback",
+      "source": "critical-review"
+    },
+    {
+      "insight": "NCBI SRA S3 mirror (s3://sra-pub-run-odp/) enables direct aws s3 cp instead of prefetch, which is faster and avoids rate limiting",
+      "source": "critical-review"
+    },
+    {
+      "insight": "fasterq-dump killed mid-conversion leaves partial FASTQ files that require explicit signal-safe cleanup",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Scale test must explicitly include 2-3 files >15 GB to stress-test disk handling, as the size distribution has a long tail that small tests miss",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Biological sanity check during validation: verify known tissue-specific gene expression patterns (e.g., high albumin in liver)",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Total cost is relatively stable across worker counts because compute cost is dominated by total CPU-hours which is constant regardless of parallelism",
+      "source": "maintainability"
+    },
+    {
+      "insight": "EBS provisioned throughput (500 MiB/s) adds $33 and may not be necessary — dropping to GP3 baseline 125 MiB/s could save cost but needs validation",
+      "source": "performance"
+    }
+  ],
+  "excludedInsights": [
+    {
+      "insight": "NAT Gateway cost can be $0 if NCBI public S3 buckets support VPC Gateway Endpoint access (needs empirical verification)",
+      "source": "security",
+      "reason": "Subsumed by the broader recommendation to use public subnet workers and S3 mirror, which achieves $0 NAT cost without relying on unverified VPC endpoint access to third-party S3 buckets."
+    }
+  ]
+}
