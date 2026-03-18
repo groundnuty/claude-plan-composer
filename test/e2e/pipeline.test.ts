@@ -26,16 +26,10 @@ const outputDir = path.join(
   `e2e-pipeline-${Date.now()}-${Math.random().toString(36).slice(2)}`,
 );
 
-const genConfig: GenerateConfig = GenerateConfigSchema.parse({
-  model: "haiku",
-  maxTurns: 10,
-  timeoutMs: 120_000,
-  minOutputBytes: 500,
-  variants: [
-    { name: "concise", guidance: "Be concise and minimal." },
-    { name: "detailed", guidance: "Be detailed and thorough." },
-  ],
-});
+const promptFile = path.join(outputDir, "prompt.md");
+
+// genConfig is created lazily after prompt file is written (see beforeAll)
+let genConfig: GenerateConfig;
 
 const mergeConfig: MergeConfig = MergeConfigSchema.parse({
   model: "haiku",
@@ -78,11 +72,26 @@ suite("E2E: generate -> merge pipeline", () => {
     const t0 = Date.now();
     const elapsed = () => `${((Date.now() - t0) / 1000).toFixed(1)}s`;
 
+    // Write prompt to temp file (generate reads config.prompt as a file path)
+    await fs.mkdir(outputDir, { recursive: true });
+    await fs.writeFile(promptFile, PROMPT);
+
+    genConfig = GenerateConfigSchema.parse({
+      model: "haiku",
+      maxTurns: 10,
+      timeoutMs: 120_000,
+      minOutputBytes: 500,
+      prompt: promptFile,
+      variants: [
+        { name: "concise", guidance: "Be concise and minimal." },
+        { name: "detailed", guidance: "Be detailed and thorough." },
+      ],
+    });
+
     console.log(
       `[${elapsed()}] Starting generate phase (2 variants, model=${genConfig.model})...`,
     );
     planSet = await generate(genConfig, {
-      prompt: PROMPT,
       outputDir,
     });
 
