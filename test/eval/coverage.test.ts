@@ -1,5 +1,8 @@
 import * as fs from "node:fs/promises";
 import { describe, it, expect, afterAll, beforeAll } from "vitest";
+
+// Both merge tests (1-stage and 2-stage) run concurrently — they share
+// planSet from beforeAll but perform independent merge operations.
 import { generate } from "../../src/generate/index.js";
 import { merge } from "../../src/merge/index.js";
 import { measureDiversity } from "../../src/evaluate/diversity.js";
@@ -68,7 +71,7 @@ suite("metamorphic: dimension coverage", () => {
     );
   }, 600_000);
 
-  it(
+  it.concurrent(
     "merged plan covers all configured dimensions",
     async () => {
       const mode = getEvalMode();
@@ -162,7 +165,7 @@ suite("metamorphic: dimension coverage", () => {
     600_000,
   );
 
-  it(
+  it.concurrent(
     "merged plan covers all dimensions (two-stage merge)",
     async () => {
       const mode = getEvalMode();
