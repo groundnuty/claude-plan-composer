@@ -1,0 +1,27 @@
+# C5 merge: Two-stage with typed resolution (I11 + I15)
+model: sonnet
+max_turns: 30
+timeout_ms: 600000
+strategy: simple
+merge_stages: 2
+typed_resolution: true
+comparison_method: holistic
+
+project_description: "DayTrader 7 monolith-to-microservices migration"
+role: "an expert software architect specializing in monolith decomposition and cloud-native migration"
+
+dimensions:
+  - name: Service Decomposition
+    weight: 3
+  - name: Data Strategy
+    weight: 2
+  - Risk Management
+  - Deployment and Migration Approach
+  - Implementation Sequencing
+
+constitution:
+  - "Every service boundary must be justified by domain analysis, not arbitrary"
+  - "Data consistency strategy must be explicit for every cross-service data flow"
+  - "Migration phases must have rollback points"
+  - "GDPR compliance must be addressed for every service handling EU user data"
+  - "The COBOL integration adapter must be specified with error handling"

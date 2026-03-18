@@ -1,0 +1,43 @@
+{
+  "name": "pre-I4",
+  "mode": "quick",
+  "timestamp": "2026-03-18T08:31:11.092Z",
+  "commitSha": "99301202873436f67a3c64914f38a7952159f342",
+  "model": "haiku",
+  "jaccardMean": 0.020833333333333332,
+  "jaccardDistance": 0.6979513945760918,
+  "jaccardPairs": [
+    {
+      "a": "architecture",
+      "b": "risk",
+      "similarity": 0
+    },
+    {
+      "a": "architecture",
+      "b": "testing",
+      "similarity": 0
+    },
+    {
+      "a": "risk",
+      "b": "testing",
+      "similarity": 0.0625
+    }
+  ],
+  "dimensionCoverage": {
+    "Architecture": false,
+    "Risk Management": false,
+    "Testing Strategy": false
+  },
+  "shannonEntropy": {
+    "perNgram": {
+      "1": 9.42722706442665,
+      "2": 12.361512347174902,
+      "3": 12.86917292475193
+    },
+    "mean": 11.552637445451161
+  },
+  "configPaths": {
+    "generate": "test/fixtures/eval/config.yaml",
+    "merge": "test/fixtures/eval/merge-config.yaml"
+  }
+}

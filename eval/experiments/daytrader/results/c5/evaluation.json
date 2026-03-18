@@ -1,0 +1,219 @@
+{
+  "scores": [
+    {
+      "dimension": "Service Decomposition",
+      "pass": true,
+      "critique": "Proposes 6 well-defined services with explicit security classification (PII, financial, internal, public) and threat-level context; analyzes attack surface expansion per service boundary. | Traces coupling hotspots in monolith codebase; proposes choreography-based saga over orchestration to avoid god-object reenactment; identifies shared entity model as anti-pattern. | Proposes same 6 services with workload characterization (operation taxonomy, temporal load profile, peak trading surges); justifies extraction sequence by scalability ROI (Quote first for horizontal scale). | Challenges assumed boundaries rigorously; identifies order domain as two conflicting workflows (buy vs. sell with different SLAs); questions whether five services is correct and notes absence of principled service-count justification."
+    },
+    {
+      "dimension": "Data Strategy",
+      "pass": true,
+      "critique": "Comprehensive encryption-at-rest, data classification, GDPR residency enforcement with layered controls, and event-driven erasure choreography with crypto-shredding mitigation. | Database-per-service with schema migration boundary in Phase 0; event backbone design with schema registry versioning; GDPR minimal-projection replication and service-local erasure handlers. | Database-per-service with performance-specific rationale (connection pooling, PgBouncer mitigation, Redis L1/L2 cache for quotes); identifies scalability ceilings per database and cache component. | Identifies fundamental tensions: queries across boundaries (N+1 problem), dual-write as unsolved problem, GDPR erasure conflicting with event sourcing immutability, schema migration trap during coexistence."
+    },
+    {
+      "dimension": "Risk Management",
+      "pass": true,
+      "critique": "Detailed threat model, primary threat actors, critical asset identification, and control framework (authentication, encryption, integrity, accountability) with risk register and self-assessed blind spots. | Identifies maintainability-specific risks (shared library coupling, orchestrated saga re-centralization, GDPR shared library) and anti-patterns; includes risk register with mitigation strategies. | Performance-focused bottleneck analysis (PostgreSQL connection exhaustion, quote Redis hot-key, HPA reaction lag); identifies absolute scalability ceilings (5–10K TPS, partition limits, Redis throughput). | Extensive analysis of regulatory conflicts (trading records exempt from GDPR erasure under MiFID II/SEC rules), COBOL adapter state loss risk, and operational complexity burden; realistic timeline correction (18–36 months, not 6–12)."
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "pass": true,
+      "critique": "Addresses strangler fig coexistence security controls (session bridge, dual-write consistency, feature flag security) and incident response during transition; less detailed than dedicated migration plans. | Detailed strangler fig phases with traffic-shifting mechanism; consumer-driven contract testing as CI gate; canary progression with automated rollback criteria. | Performance-enforced canary gates (p99 ≤ baseline × 1.1); discusses database migration performance (Debezium CDC lag, index rebuild, cutover window); predictive pre-scaling for market-open spike. | Challenges strangler fig feasibility for EJB/JTA traffic interception and data consistency during dual-system operation; demonstrates rollback becomes impossible after ~30 days; questions zero-downtime claims."
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "pass": true,
+      "critique": "Security-ordered phases (Phase 0 foundation before Phase 1–5 service extraction) with explicit security gates; defines controls that must exist before each phase cutover. | Four-phase migration over 12–18 months; justified by coupling analysis (high-coupling services first); each phase includes contract testing gate and architecture decision record. | Week-by-week timeline with performance targets per phase; sequence justified by throughput analysis (quote, order, account, portfolio, settlement); includes latency SLO validation at each gate. | Resequences phases (Account Service first instead of Quote to force hard GDPR problems early); demands monolith decommission date and binary success criteria; identifies missing organizational prerequisite (team topology)."
+    }
+  ],
+  "summary": "All four plans converge strongly on high-level architecture (6 services, Kafka, Kubernetes/Istio, database-per-service, multi-region streaming, COBOL adapter) but diverge sharply in emphasis and philosophy. Security plan prioritizes threat modeling and encryption; maintainability emphasizes API contracts and choreography; performance focuses on bottleneck analysis and caching; critical review challenges the entire premise. Cross-cutting gaps—team organization, operational runbooks, cost analysis, regulatory approval, and success criteria definition—are inadequately addressed by all plans. Collectively, the plans lack integration across organizational, financial, and regulatory dimensions; they are technically coherent but organizationally and operationally incomplete. The critical review's challenge to the business case and timeline pessimism are credible but underweighted in the three constructive plans.",
+  "planScores": [
+    {
+      "variantName": "security",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Proposes 6 well-defined services with explicit security classification (PII, financial, internal, public) and threat-level context; analyzes attack surface expansion per service boundary."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Comprehensive encryption-at-rest, data classification, GDPR residency enforcement with layered controls, and event-driven erasure choreography with crypto-shredding mitigation."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Detailed threat model, primary threat actors, critical asset identification, and control framework (authentication, encryption, integrity, accountability) with risk register and self-assessed blind spots."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Addresses strangler fig coexistence security controls (session bridge, dual-write consistency, feature flag security) and incident response during transition; less detailed than dedicated migration plans."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "Security-ordered phases (Phase 0 foundation before Phase 1–5 service extraction) with explicit security gates; defines controls that must exist before each phase cutover."
+        }
+      ]
+    },
+    {
+      "variantName": "maintainability",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Traces coupling hotspots in monolith codebase; proposes choreography-based saga over orchestration to avoid god-object reenactment; identifies shared entity model as anti-pattern."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Database-per-service with schema migration boundary in Phase 0; event backbone design with schema registry versioning; GDPR minimal-projection replication and service-local erasure handlers."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Identifies maintainability-specific risks (shared library coupling, orchestrated saga re-centralization, GDPR shared library) and anti-patterns; includes risk register with mitigation strategies."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Detailed strangler fig phases with traffic-shifting mechanism; consumer-driven contract testing as CI gate; canary progression with automated rollback criteria."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "Four-phase migration over 12–18 months; justified by coupling analysis (high-coupling services first); each phase includes contract testing gate and architecture decision record."
+        }
+      ]
+    },
+    {
+      "variantName": "performance",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Proposes same 6 services with workload characterization (operation taxonomy, temporal load profile, peak trading surges); justifies extraction sequence by scalability ROI (Quote first for horizontal scale)."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Database-per-service with performance-specific rationale (connection pooling, PgBouncer mitigation, Redis L1/L2 cache for quotes); identifies scalability ceilings per database and cache component."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Performance-focused bottleneck analysis (PostgreSQL connection exhaustion, quote Redis hot-key, HPA reaction lag); identifies absolute scalability ceilings (5–10K TPS, partition limits, Redis throughput)."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Performance-enforced canary gates (p99 ≤ baseline × 1.1); discusses database migration performance (Debezium CDC lag, index rebuild, cutover window); predictive pre-scaling for market-open spike."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "Week-by-week timeline with performance targets per phase; sequence justified by throughput analysis (quote, order, account, portfolio, settlement); includes latency SLO validation at each gate."
+        }
+      ]
+    },
+    {
+      "variantName": "critical-review",
+      "dimensions": [
+        {
+          "dimension": "Service Decomposition",
+          "pass": true,
+          "critique": "Challenges assumed boundaries rigorously; identifies order domain as two conflicting workflows (buy vs. sell with different SLAs); questions whether five services is correct and notes absence of principled service-count justification."
+        },
+        {
+          "dimension": "Data Strategy",
+          "pass": true,
+          "critique": "Identifies fundamental tensions: queries across boundaries (N+1 problem), dual-write as unsolved problem, GDPR erasure conflicting with event sourcing immutability, schema migration trap during coexistence."
+        },
+        {
+          "dimension": "Risk Management",
+          "pass": true,
+          "critique": "Extensive analysis of regulatory conflicts (trading records exempt from GDPR erasure under MiFID II/SEC rules), COBOL adapter state loss risk, and operational complexity burden; realistic timeline correction (18–36 months, not 6–12)."
+        },
+        {
+          "dimension": "Deployment and Migration Approach",
+          "pass": true,
+          "critique": "Challenges strangler fig feasibility for EJB/JTA traffic interception and data consistency during dual-system operation; demonstrates rollback becomes impossible after ~30 days; questions zero-downtime claims."
+        },
+        {
+          "dimension": "Implementation Sequencing",
+          "pass": true,
+          "critique": "Resequences phases (Account Service first instead of Quote to force hard GDPR problems early); demands monolith decommission date and binary success criteria; identifies missing organizational prerequisite (team topology)."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Service Decomposition / Implementation Sequencing",
+      "description": "No plan addresses team organization and Conway's Law alignment; all assume service structure without specifying team ownership model, hiring plan, or organizational readiness for platform operations complexity."
+    },
+    {
+      "dimension": "Deployment and Migration Approach",
+      "description": "No plan provides detailed day-2 operational runbooks; COBOL settlement reconciliation procedures, GDPR erasure verification testing, and incident procedures during strangler fig coexistence are mentioned architecturally but not operationalized."
+    },
+    {
+      "dimension": "Risk Management",
+      "description": "No plan provides cost analysis, ROI modeling, or infrastructure cost increase quantification; for an 18–36 month migration, total cost of ownership and financial justification are absent across all plans."
+    },
+    {
+      "dimension": "Risk Management / Implementation Sequencing",
+      "description": "Regulatory approval process for dual-system trading operation is mentioned only in critical review; no plan specifies when regulators must be notified, what approvals are required, or how to handle regulatory objections to coexistence period."
+    },
+    {
+      "dimension": "Risk Management / Data Strategy",
+      "description": "No plan provides due-diligence checklist for COBOL system investigation; critical unknowns (throughput ceiling, cryptographic capability, SFTP support, file format completeness, batch scheduling flexibility) are flagged but not systematically assessed."
+    },
+    {
+      "dimension": "Implementation Sequencing",
+      "description": "No plan defines monolith decommission date or binary success criteria; 'strangler fig migration' risks becoming permanent hybrid architecture without explicit cutoff milestone and completion criteria."
+    },
+    {
+      "dimension": "Risk Management",
+      "description": "No plan establishes monolith baseline performance metrics before migration; without pre-migration throughput, latency, and resource utilization measurements, regression validation at each phase gate is impossible."
+    }
+  ],
+  "convergence": 0.78,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "security",
+        "b": "maintainability",
+        "similarity": 0.06666666666666667
+      },
+      {
+        "a": "security",
+        "b": "performance",
+        "similarity": 0.029411764705882353
+      },
+      {
+        "a": "security",
+        "b": "critical-review",
+        "similarity": 0.03333333333333333
+      },
+      {
+        "a": "maintainability",
+        "b": "performance",
+        "similarity": 0.06451612903225806
+      },
+      {
+        "a": "maintainability",
+        "b": "critical-review",
+        "similarity": 0.03571428571428571
+      },
+      {
+        "a": "performance",
+        "b": "critical-review",
+        "similarity": 0.03225806451612903
+      }
+    ],
+    "mean": 0.04365004066142586,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}
