@@ -1,0 +1,24 @@
+{
+  "task": "STAR-Opus",
+  "planLabel": "C4",
+  "response": {
+    "coherence": {
+      "score": 4,
+      "justification": "The plan follows a logical progression from infrastructure design → cost analysis → data management → deployment → execution → operations. Each section builds naturally on previous ones. However, some technical details are scattered across sections (e.g., security mixed into infrastructure, optimization details repeated), and the dense technical content occasionally disrupts flow."
+    },
+    "consistency": {
+      "score": 4,
+      "justification": "The plan maintains internal consistency across cost estimates (with clearly labeled scenarios), instance types, storage requirements, and worker counts. Timeline estimates align between sections. Minor inconsistencies exist in timeline references (26 hours vs 24-30 hours) and some cost figures vary slightly, but these are within reasonable tolerance ranges."
+    },
+    "relevance": {
+      "score": 5,
+      "justification": "Every section directly addresses critical aspects of the HPC-to-cloud migration: technical architecture, cost constraints, data integrity requirements, scientific reproducibility, phased execution strategy, and operational concerns. Even detailed technical elements (like strandedness detection and tissue-specific validation) are essential for genomics pipeline success."
+    },
+    "specificity": {
+      "score": 5,
+      "justification": "Exceptionally specific and implementable. Provides exact instance types (r7a.2xlarge), storage configurations (550 GiB EBS, 500 MiB/s), cost breakdowns to the dollar, specific tool versions (STAR 2.7.10b), detailed timelines, and concrete configuration parameters. Someone could execute this plan with minimal additional research."
+    },
+    "total": 18
+  },
+  "rawText": "Looking at this comprehensive HPC-to-cloud migration plan for a human gene expression atlas, I'll evaluate it across the four dimensions:\n\n```json\n{\n  \"coherence\": {\n    \"score\": 4, \n    \"justification\": \"The plan follows a logical progression from infrastructure design → cost analysis → data management → deployment → execution → operations. Each section builds naturally on previous ones. However, some technical details are scattered across sections (e.g., security mixed into infrastructure, optimization details repeated), and the dense technical content occasionally disrupts flow.\"\n  },\n  \"consistency\": {\n    \"score\": 4,\n    \"justification\": \"The plan maintains internal consistency across cost estimates (with clearly labeled scenarios), instance types, storage requirements, and worker counts. Timeline estimates align between sections. Minor inconsistencies exist in timeline references (26 hours vs 24-30 hours) and some cost figures vary slightly, but these are within reasonable tolerance ranges.\"\n  },\n  \"relevance\": {\n    \"score\": 5,\n    \"justification\": \"Every section directly addresses critical aspects of the HPC-to-cloud migration: technical architecture, cost constraints, data integrity requirements, scientific reproducibility, phased execution strategy, and operational concerns. Even detailed technical elements (like strandedness detection and tissue-specific validation) are essential for genomics pipeline success.\"\n  },\n  \"specificity\": {\n    \"score\": 5,\n    \"justification\": \"Exceptionally specific and implementable. Provides exact instance types (r7a.2xlarge), storage configurations (550 GiB EBS, 500 MiB/s), cost breakdowns to the dollar, specific tool versions (STAR 2.7.10b), detailed timelines, and concrete configuration parameters. Someone could execute this plan with minimal additional research.\"\n  },\n  \"total\": 18\n}\n```"
+}
