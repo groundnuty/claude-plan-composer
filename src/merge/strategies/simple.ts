@@ -14,6 +14,13 @@ import { SessionProgress } from "../../pipeline/progress.js";
 import type { OnStatusMessage } from "../../monitor/types.js";
 import type { MergeStrategy } from "../strategy.js";
 import { buildMergePrompt, buildAnalysisPrompt, buildJudgmentPrompt } from "../prompt-builder.js";
+import {
+  computeDisagreementDistribution,
+  computeStrategyCompliance,
+  totalDisagreements,
+  formatDistributionLog,
+  formatComplianceLog,
+} from "../distribution-logging.js";
 
 export class SimpleStrategy implements MergeStrategy {
   readonly name = "simple" as const;
@@ -264,6 +271,18 @@ export class SimpleStrategy implements MergeStrategy {
       rationale = MergeRationaleSchema.parse(parsed);
     } catch {
       // Rationale is best-effort — don't fail the merge if missing or invalid
+    }
+
+    // -----------------------------------------------------------------------
+    // I15: Log disagreement distribution and strategy compliance
+    // -----------------------------------------------------------------------
+    const distribution = computeDisagreementDistribution(comparisonTables);
+    if (totalDisagreements(distribution) > 0) {
+      console.error(formatDistributionLog(distribution));
+      if (rationale !== undefined) {
+        const compliance = computeStrategyCompliance(rationale);
+        console.error(formatComplianceLog(compliance.matching, compliance.total));
+      }
     }
 
     // -----------------------------------------------------------------------

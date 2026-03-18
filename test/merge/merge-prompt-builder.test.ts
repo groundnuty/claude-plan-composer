@@ -621,6 +621,96 @@ describe("buildJudgmentPrompt", () => {
     expect(result).toContain("resolutions");
     expect(result).toContain("tradeoffs");
   });
+
+  // -------------------------------------------------------------------------
+  // I15: typedResolution — per-type resolution templates
+  // -------------------------------------------------------------------------
+
+  describe("typedResolution: true (default)", () => {
+    const typedConfig = makeDefaultMergeConfig({ typedResolution: true });
+
+    it("includes all 4 per-type resolution template keywords", () => {
+      const result = buildJudgmentPrompt(
+        comparisonTables,
+        typedConfig,
+        mergePlanPath,
+        rationaleOutputPath,
+      );
+      // Each template should reference its strategy keyword
+      expect(result).toMatch(/union/i);
+      expect(result).toMatch(/synthesis/i);
+      expect(result).toMatch(/selection/i);
+      expect(result).toMatch(/adopt/i);
+    });
+
+    it("includes 'do NOT discard' instruction for complementary", () => {
+      const result = buildJudgmentPrompt(
+        comparisonTables,
+        typedConfig,
+        mergePlanPath,
+        rationaleOutputPath,
+      );
+      expect(result).toMatch(/do not discard/i);
+    });
+
+    it("includes 'PRESERVE BOTH' instruction for trade-off", () => {
+      const result = buildJudgmentPrompt(
+        comparisonTables,
+        typedConfig,
+        mergePlanPath,
+        rationaleOutputPath,
+      );
+      expect(result).toMatch(/preserve both/i);
+    });
+
+    it("includes strategyApplied in embedded JSON schema example", () => {
+      const result = buildJudgmentPrompt(
+        comparisonTables,
+        typedConfig,
+        mergePlanPath,
+        rationaleOutputPath,
+      );
+      expect(result).toContain("strategyApplied");
+    });
+
+    it("instructs tagging each resolution with strategyApplied", () => {
+      const result = buildJudgmentPrompt(
+        comparisonTables,
+        typedConfig,
+        mergePlanPath,
+        rationaleOutputPath,
+      );
+      expect(result).toMatch(/tag.*strategyApplied/i);
+    });
+  });
+
+  describe("typedResolution: false", () => {
+    const uniformConfig = makeDefaultMergeConfig({ typedResolution: false });
+
+    it("contains uniform instruction", () => {
+      const result = buildJudgmentPrompt(
+        comparisonTables,
+        uniformConfig,
+        mergePlanPath,
+        rationaleOutputPath,
+      );
+      expect(result).toContain("Resolve each disagreement appropriately");
+    });
+
+    it("does NOT contain per-type template keywords", () => {
+      const result = buildJudgmentPrompt(
+        comparisonTables,
+        uniformConfig,
+        mergePlanPath,
+        rationaleOutputPath,
+      );
+      // The per-type template section should NOT appear
+      expect(result).not.toContain("Union —");
+      expect(result).not.toContain("Argumentative synthesis —");
+      expect(result).not.toContain("Selection —");
+      expect(result).not.toContain("Adopt —");
+    });
+  });
 });
 
 // ---------------------------------------------------------------------------

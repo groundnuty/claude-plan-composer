@@ -344,6 +344,27 @@ describe("ResolutionEntrySchema", () => {
     const { rationale: _r, ...noRationale } = valid;
     expect(() => ResolutionEntrySchema.parse(noRationale)).toThrow();
   });
+
+  it("accepts all 4 strategyApplied values", () => {
+    for (const strategy of ["union", "synthesis", "selection", "adopt"]) {
+      const result = ResolutionEntrySchema.parse({
+        ...valid,
+        strategyApplied: strategy,
+      });
+      expect(result.strategyApplied).toBe(strategy);
+    }
+  });
+
+  it("rejects invalid strategyApplied value", () => {
+    expect(() =>
+      ResolutionEntrySchema.parse({ ...valid, strategyApplied: "merge" }),
+    ).toThrow();
+  });
+
+  it("accepts undefined strategyApplied (optional for backward compat)", () => {
+    const result = ResolutionEntrySchema.parse(valid);
+    expect(result.strategyApplied).toBeUndefined();
+  });
 });
 
 // ---------------------------------------------------------------------------
