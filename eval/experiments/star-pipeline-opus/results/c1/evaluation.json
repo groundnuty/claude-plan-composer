@@ -1,0 +1,222 @@
+{
+  "scores": [
+    {
+      "dimension": "Infrastructure Design",
+      "pass": true,
+      "critique": "Comprehensive specification of AWS services (SQS, EC2 Spot, NFS, S3, DynamoDB), worker pool sizing (50 × r7a.2xlarge), EBS configuration (550 GB gp3), and STAR index distribution strategy via NFS with detailed memory budgets and resource allocation. | Detailed architecture with SQS, EC2 Spot (r7a.2xlarge), NFS index server (c6in.xlarge), 550 GB EBS, and strong operational focus including runbook, health checks, mixed instance policy fallback, and capacity rebalancing strategy. | Highly detailed resource profiling per stage (CPU, memory, disk, network usage), instance selection rationale with benchmarks, STAR index distribution options (NFS vs. EFS), early stopping mechanism explanation, and comprehensive error handling. | Comprehensive architecture with detailed diagrams, resource management rationale (r7a.2xlarge optimal for STAR), NFS distribution strategy, worker lifecycle documentation, and strong error handling framework covering download, alignment, and spot interruption scenarios."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "pass": true,
+      "critique": "Detailed per-category breakdown ($298 compute spot, $73 EBS, ~$400 total) with per-sample costs (~$0.055) and alignment to published benchmarks ($477 for 7,216 files); includes cost optimization levers (spot discounts, early stopping, Ensembl release 111). | Substantive cost breakdown ($221 compute, $31 storage, $15 transfer = ~$267 total) with per-sample cost (~$0.037), wall-clock time estimates (2–3 days at 25 workers), and clear optimization levers; slightly lower than variant-1 but well-justified. | Detailed cost breakdown with per-component calculations (~$390 total: $297 compute, $56 storage, $15 transfer), per-sample cost (~$0.054), and comparison with published experimental costs; includes cost optimization levers. | Detailed breakdown ($303 compute, $100 storage, $15 transfer, $7 other = ~$425 total) with per-sample cost (~$0.059), cost optimization levers including dual queue architecture, and comparison with published benchmarks."
+    },
+    {
+      "dimension": "Data Management",
+      "pass": true,
+      "critique": "Clear data flow lifecycle with per-stage file storage, FASTQ expansion factors (7.5×–17×), peak disk analysis (550 GB accommodates outliers), S3 bucket structure (20 tissue directories), and aggressive cleanup strategy. | Well-structured data flow with per-stage disk lifecycle, S3 organization by tissue type, intermediate file sizing, and clear cleanup strategy; includes peak disk analysis and FASTQ expansion documentation. | Excellent per-sample data flow lifecycle with detailed file sizes and lifetimes, clear S3 bucket structure with tissue organization, FASTQ expansion factors documented, and cleanup policy well-specified. | Clear per-sample data flow with lifecycle stages, S3 bucket structure organized by tissue, intermediate file sizes and retention policy documented, and BAM file storage decision (omit by default) explained."
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "pass": false,
+      "critique": "Mentions 'custom AMI' and Terraform for reproducibility but provides no Dockerfile, Packer configuration, or detailed build instructions. Worker script is referenced but not specified, making AMI recreation impossible from the plan alone. | References 'custom AMI with SRA Toolkit, STAR 2.7.10b, NFS client pre-installed' and Terraform for infrastructure-as-code, but provides no Packer configuration, Dockerfile, or detailed build procedures for the AMI. | Lists components (SRA Toolkit 3.x, STAR 2.7.10b, R/DESeq2) but provides no Dockerfile, Packer configuration, or AMI build instructions. Terraform modules mentioned but not detailed, making the infrastructure non-reproducible from the plan. | Custom AMI section lists components (SRA Toolkit, STAR, R, NFS client, AWS CLI, worker script) but provides no Dockerfile, Packer configuration, or step-by-step build instructions; Terraform deployment section lacks detail."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "pass": true,
+      "critique": "Clear timeline (5–6 days end-to-end) with 5 testing phases (single-sample, 10-sample, 100-sample, 50-sample resilience, full-scale) and defined deliverables; however, limited discussion of HPC→Cloud migration strategy (data migration, state handoff). | Clear 4-phase testing approach and operational runbook (terraform apply → index build → queue population → monitor → cleanup). Includes reprocessing and extension strategies but lacks specific HPC→Cloud data migration guidance. | Clear 4-phase testing (single-sample smoke test, small-scale integration, medium-scale validation, full production run) with validation criteria; good normalization triggering logic but limited discussion of HPC migration strategy. | Well-structured 4-phase testing approach with validation criteria (95% success rate, 57–87% mapping rate, <3% interruption overhead) and reproducibility section addressing idempotency and re-runs; limited HPC→Cloud migration strategy."
+    }
+  ],
+  "summary": "All four plans converge on nearly identical cloud architectures: 50 × r7a.2xlarge EC2 Spot workers, SQS-driven job distribution, NFS-based STAR index serving, ~$300–425 total cost (~$0.05–0.06 per sample), and 4–5 phase testing strategies. They share substantive strengths in infrastructure design, cost analysis, and data management, with all plans passing those dimensions. The critical shared weakness is containerization and reproducibility: all mention custom AMIs but provide no Dockerfile, Packer, or buildable specifications, making the plans non-reproducible as written. Additional cross-cutting gaps include missing NCBI throttling strategies, dependency version pinning, post-run validation, HPC migration guidance, and security/compliance considerations. Despite these gaps, the plans are well-researched, grounded in published benchmarks (Kica et al.), and likely implementable by practitioners with AWS and bioinformatics expertise.",
+  "planScores": [
+    {
+      "variantName": "variant-1",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Comprehensive specification of AWS services (SQS, EC2 Spot, NFS, S3, DynamoDB), worker pool sizing (50 × r7a.2xlarge), EBS configuration (550 GB gp3), and STAR index distribution strategy via NFS with detailed memory budgets and resource allocation."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Detailed per-category breakdown ($298 compute spot, $73 EBS, ~$400 total) with per-sample costs (~$0.055) and alignment to published benchmarks ($477 for 7,216 files); includes cost optimization levers (spot discounts, early stopping, Ensembl release 111)."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Clear data flow lifecycle with per-stage file storage, FASTQ expansion factors (7.5×–17×), peak disk analysis (550 GB accommodates outliers), S3 bucket structure (20 tissue directories), and aggressive cleanup strategy."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Mentions 'custom AMI' and Terraform for reproducibility but provides no Dockerfile, Packer configuration, or detailed build instructions. Worker script is referenced but not specified, making AMI recreation impossible from the plan alone."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Clear timeline (5–6 days end-to-end) with 5 testing phases (single-sample, 10-sample, 100-sample, 50-sample resilience, full-scale) and defined deliverables; however, limited discussion of HPC→Cloud migration strategy (data migration, state handoff)."
+        }
+      ]
+    },
+    {
+      "variantName": "variant-2",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Detailed architecture with SQS, EC2 Spot (r7a.2xlarge), NFS index server (c6in.xlarge), 550 GB EBS, and strong operational focus including runbook, health checks, mixed instance policy fallback, and capacity rebalancing strategy."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Substantive cost breakdown ($221 compute, $31 storage, $15 transfer = ~$267 total) with per-sample cost (~$0.037), wall-clock time estimates (2–3 days at 25 workers), and clear optimization levers; slightly lower than variant-1 but well-justified."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Well-structured data flow with per-stage disk lifecycle, S3 organization by tissue type, intermediate file sizing, and clear cleanup strategy; includes peak disk analysis and FASTQ expansion documentation."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "References 'custom AMI with SRA Toolkit, STAR 2.7.10b, NFS client pre-installed' and Terraform for infrastructure-as-code, but provides no Packer configuration, Dockerfile, or detailed build procedures for the AMI."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Clear 4-phase testing approach and operational runbook (terraform apply → index build → queue population → monitor → cleanup). Includes reprocessing and extension strategies but lacks specific HPC→Cloud data migration guidance."
+        }
+      ]
+    },
+    {
+      "variantName": "variant-3",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Highly detailed resource profiling per stage (CPU, memory, disk, network usage), instance selection rationale with benchmarks, STAR index distribution options (NFS vs. EFS), early stopping mechanism explanation, and comprehensive error handling."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Detailed cost breakdown with per-component calculations (~$390 total: $297 compute, $56 storage, $15 transfer), per-sample cost (~$0.054), and comparison with published experimental costs; includes cost optimization levers."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Excellent per-sample data flow lifecycle with detailed file sizes and lifetimes, clear S3 bucket structure with tissue organization, FASTQ expansion factors documented, and cleanup policy well-specified."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Lists components (SRA Toolkit 3.x, STAR 2.7.10b, R/DESeq2) but provides no Dockerfile, Packer configuration, or AMI build instructions. Terraform modules mentioned but not detailed, making the infrastructure non-reproducible from the plan."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Clear 4-phase testing (single-sample smoke test, small-scale integration, medium-scale validation, full production run) with validation criteria; good normalization triggering logic but limited discussion of HPC migration strategy."
+        }
+      ]
+    },
+    {
+      "variantName": "variant-4",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Comprehensive architecture with detailed diagrams, resource management rationale (r7a.2xlarge optimal for STAR), NFS distribution strategy, worker lifecycle documentation, and strong error handling framework covering download, alignment, and spot interruption scenarios."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Detailed breakdown ($303 compute, $100 storage, $15 transfer, $7 other = ~$425 total) with per-sample cost (~$0.059), cost optimization levers including dual queue architecture, and comparison with published benchmarks."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Clear per-sample data flow with lifecycle stages, S3 bucket structure organized by tissue, intermediate file sizes and retention policy documented, and BAM file storage decision (omit by default) explained."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Custom AMI section lists components (SRA Toolkit, STAR, R, NFS client, AWS CLI, worker script) but provides no Dockerfile, Packer configuration, or step-by-step build instructions; Terraform deployment section lacks detail."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Well-structured 4-phase testing approach with validation criteria (95% success rate, 57–87% mapping rate, <3% interruption overhead) and reproducibility section addressing idempotency and re-runs; limited HPC→Cloud migration strategy."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Containerization and Reproducibility",
+      "description": "All four plans lack actionable container build specifications (Dockerfile, Packer scripts, version-pinned dependency lists). While Terraform infrastructure-as-code is detailed, the custom AMI cannot be rebuilt from the plans alone, breaking reproducibility."
+    },
+    {
+      "dimension": "Dependency Management and Version Pinning",
+      "description": "All plans mention tool versions (STAR 2.7.10b, SRA Toolkit 3.x, R 4.x) but do not specify exact patch versions, git commits, or a mechanism to manage dependency updates or rollbacks over time."
+    },
+    {
+      "dimension": "NCBI Rate Limiting and Throttling Handling",
+      "description": "No plan addresses NCBI SRA download rate limits or backoff strategies. At 50 concurrent workers downloading from NCBI, throttling is likely; plans lack guidance on detecting and responding to 429 errors."
+    },
+    {
+      "dimension": "Cross-Tissue Atlas Integration",
+      "description": "All plans describe per-tissue DESeq2 normalization but do not address whether/how to integrate 20 separate tissue matrices into a unified atlas or how to handle cross-tissue batch effects."
+    },
+    {
+      "dimension": "Data Validation and Reconciliation Post-Run",
+      "description": "Plans lack mechanisms to validate that all 7,250 SRA IDs were processed exactly once, that no gene count files are corrupted, or how to detect and remediate missing samples before publishing results."
+    },
+    {
+      "dimension": "HPC-to-Cloud Migration Strategy",
+      "description": "All plans assume a greenfield cloud deployment but do not address migrating existing SLURM pipelines, HPC scripts, reference data, or results to AWS, or managing intermediate state during transition."
+    },
+    {
+      "dimension": "Security, Encryption, and Compliance",
+      "description": "No plan discusses data encryption at rest (S3 KMS), in transit (TLS), IAM fine-grained access control, audit logging, or compliance considerations (HIPAA, GDPR, data residency)."
+    },
+    {
+      "dimension": "Failure Recovery and Resumption",
+      "description": "While DynamoDB idempotency is mentioned, plans lack detailed recovery procedures for partial failures (e.g., 3,000 samples complete, infrastructure fails; how to resume without reprocessing the first 3,000?)."
+    }
+  ],
+  "convergence": 0.88,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "variant-1",
+        "b": "variant-2",
+        "similarity": 0.125
+      },
+      {
+        "a": "variant-1",
+        "b": "variant-3",
+        "similarity": 0.07142857142857142
+      },
+      {
+        "a": "variant-1",
+        "b": "variant-4",
+        "similarity": 0.21739130434782608
+      },
+      {
+        "a": "variant-2",
+        "b": "variant-3",
+        "similarity": 0.07692307692307693
+      },
+      {
+        "a": "variant-2",
+        "b": "variant-4",
+        "similarity": 0.17391304347826086
+      },
+      {
+        "a": "variant-3",
+        "b": "variant-4",
+        "similarity": 0.07142857142857142
+      }
+    ],
+    "mean": 0.12268076126771778
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "scores": [
+    {
+      "dimension": "Infrastructure Design",
+      "pass": true,
+      "critique": "Provides comprehensive VPC architecture with explicit security groups, IMDS v2 enforcement, NFS security controls, and IAM least-privilege roles for each component. Network isolation and encryption strategies are clearly specified. | Emphasizes modularity with explicit component decomposition (download → align → quality gate → upload as independent scripts). Identifies NFS as single point of failure and proposes EBS snapshot alternative. Coupling risks are clearly articulated. | Specifies instance types and sizes with performance rationale (r7a.2xlarge chosen over alternatives with benchmarked 31% speedup). STAR parameters optimized (8 threads, GeneCounts mode, early stopping). Spot allocation strategy and worker lifecycle polling are clearly described. | Deeply analyzes proposed architecture, identifies NFS as bottleneck/SPOF, and critiques STAR command inconsistency (single-cell vs bulk parameters). Provides alternatives table (EBS snapshot, custom AMI, EFS, S3 direct) with tradeoff analysis. Disk space management identified as critical missing piece."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "pass": true,
+      "critique": "Detailed cost breakdown by category (compute, storage, transfer, other) with scenarios and optimization opportunities identified. Total estimate of $400–500 aligns with paper baseline, with discussion of cost mitigations (NAT gateway, S3 Express). | Detailed compute, storage, and transfer costs with identification of optimization levers (Spot, Ensembl 111 index, early stopping savings, double-queue architecture). Total estimate ~$338–400+ with per-sample breakdown. | Detailed cost breakdown for multiple scenarios (20, 50, 100 workers) with spot pricing assumptions (~$0.20–0.24/hr). Total estimates $340–$500 depending on worker count. Identifies NAT gateway as dominant cost component and recommends direct S3 access to eliminate it. | Reconstructs cost from first principles, aligning with paper's $477 baseline. Explains cost sensitivities, recommends 1.5x budget multiplier for contingency. Identifies BAM file storage cost explosion (~$830–2,500/month if retained) as overlooked risk."
+    },
+    {
+      "dimension": "Data Management",
+      "pass": true,
+      "critique": "Describes complete data flow with intermediate cleanup, lifecycle rules, encryption at rest/transit, and supply chain integrity checks for reference genome. BAM file decision is addressed; S3 bucket versioning and Object Lock for final results are mentioned. | Addresses per-worker disk lifecycle with mandatory cleanup protocols, trap handlers for signal safety, and staged file deletion. Storage tier strategy and lifecycle rules are clearly specified. | Addresses per-sample disk space budget and peak usage constraints. Recommends --outSAMtype None to eliminate BAM generation, reducing peak disk pressure by ~15–25 GiB per sample. Intermediate cleanup and lifecycle are specified. | Challenges BAM file retention decision, details disk space lifecycle including peak constraints for large files (~510 GB FASTQ from 30 GB SRA). Identifies fasterq-dump as silent pipeline killer due to temp space. Recommends S3 mirror usage for NCBI data to avoid rate limiting."
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "pass": true,
+      "critique": "Addresses AMI build with Packer/EC2 Image Builder, exact version pinning (STAR 2.7.10b, SRA Toolkit 3.0.x), checksum verification, and commit hash tagging. Ensemble release version is recorded for reproducibility. | Proposes container layering (base → bioinformatics → pipeline), manifest-driven execution, and configuration/code separation. Identifies DESeq2 script incompatibility (Salmon/tximport vs STAR GeneCounts) as reusability barrier. | Specifies custom AMI contents and recommends Packer for builds. Discusses STAR version pinning and genome release selection (Ensembl 111). Less emphasis on version reproducibility and governance compared to other plans. | Identifies critical DESeq2 design formula bug (design=~condition vs ~1 for atlas). Addresses tissue classification reliability issues and missing governance (dbGaP restrictions, data provenance tracking). Recommends comprehensive version/parameter registry."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "pass": true,
+      "critique": "Provides clear deployment sequence (Terraform init → infrastructure → index build → queue population → ASG launch) with testing phases (unit, integration, medium-scale, full-scale) and incident response procedures. | Comprehensive testing pyramid (unit, integration, system, regression, stress) with test data strategy and identified testability barriers. Recommends local execution path for development and recommends container-based deployment for faster iteration. | Phased validation approach (Phase 1–4, 1-2 hours to full scale) with explicit success criteria and go/no-go gates. Includes missing benchmarks to measure (NCBI throughput, early stopping validation) and cost projection validation at Phase 3. | Provides detailed implementation checklist (Phases 0–4) with explicit validation gaps identified (biological correctness, gene expression patterns). Analyzes rejected alternatives (AWS Batch, nf-core/rnaseq, Fargate) with detailed rejection rationale, recommending nf-core as default starting point."
+    }
+  ],
+  "summary": "All four plans converge on the same core architecture (SQS queue → EC2 Spot workers with NFS index → S3 results → DynamoDB metadata → DESeq2 normalization) validated by the published papers. They differ primarily in analytical emphasis: security focuses on governance and access control; maintainability emphasizes modularity and testability; performance optimizes for throughput and cost; critical-review challenges assumptions and surface risks. The security plan is the most comprehensive on governance but light on operational concerns. The maintainability plan best addresses testing and local development (though still incomplete). The performance plan provides the most detailed benchmarking and cost scenarios. The critical-review plan identifies the most significant gaps (DESeq2 formula bug, tissue classification, batch effects, NAT gateway cost) and recommends reconsidering whether a custom solution should be built at all (nf-core/rnaseq is suggested as a stronger default). Cross-cutting gaps include container registry management, observability beyond metrics, CI/CD integration, and guidance for local development. All plans underestimate the complexity of DESeq2 normalization for cross-study meta-analysis and the operational burden of maintaining a custom bioinformatics pipeline at scale.",
+  "planScores": [
+    {
+      "variantName": "security",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Provides comprehensive VPC architecture with explicit security groups, IMDS v2 enforcement, NFS security controls, and IAM least-privilege roles for each component. Network isolation and encryption strategies are clearly specified."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Detailed cost breakdown by category (compute, storage, transfer, other) with scenarios and optimization opportunities identified. Total estimate of $400–500 aligns with paper baseline, with discussion of cost mitigations (NAT gateway, S3 Express)."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Describes complete data flow with intermediate cleanup, lifecycle rules, encryption at rest/transit, and supply chain integrity checks for reference genome. BAM file decision is addressed; S3 bucket versioning and Object Lock for final results are mentioned."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "Addresses AMI build with Packer/EC2 Image Builder, exact version pinning (STAR 2.7.10b, SRA Toolkit 3.0.x), checksum verification, and commit hash tagging. Ensemble release version is recorded for reproducibility."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Provides clear deployment sequence (Terraform init → infrastructure → index build → queue population → ASG launch) with testing phases (unit, integration, medium-scale, full-scale) and incident response procedures."
+        }
+      ]
+    },
+    {
+      "variantName": "maintainability",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Emphasizes modularity with explicit component decomposition (download → align → quality gate → upload as independent scripts). Identifies NFS as single point of failure and proposes EBS snapshot alternative. Coupling risks are clearly articulated."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Detailed compute, storage, and transfer costs with identification of optimization levers (Spot, Ensembl 111 index, early stopping savings, double-queue architecture). Total estimate ~$338–400+ with per-sample breakdown."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Addresses per-worker disk lifecycle with mandatory cleanup protocols, trap handlers for signal safety, and staged file deletion. Storage tier strategy and lifecycle rules are clearly specified."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "Proposes container layering (base → bioinformatics → pipeline), manifest-driven execution, and configuration/code separation. Identifies DESeq2 script incompatibility (Salmon/tximport vs STAR GeneCounts) as reusability barrier."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Comprehensive testing pyramid (unit, integration, system, regression, stress) with test data strategy and identified testability barriers. Recommends local execution path for development and recommends container-based deployment for faster iteration."
+        }
+      ]
+    },
+    {
+      "variantName": "performance",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Specifies instance types and sizes with performance rationale (r7a.2xlarge chosen over alternatives with benchmarked 31% speedup). STAR parameters optimized (8 threads, GeneCounts mode, early stopping). Spot allocation strategy and worker lifecycle polling are clearly described."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Detailed cost breakdown for multiple scenarios (20, 50, 100 workers) with spot pricing assumptions (~$0.20–0.24/hr). Total estimates $340–$500 depending on worker count. Identifies NAT gateway as dominant cost component and recommends direct S3 access to eliminate it."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Addresses per-sample disk space budget and peak usage constraints. Recommends --outSAMtype None to eliminate BAM generation, reducing peak disk pressure by ~15–25 GiB per sample. Intermediate cleanup and lifecycle are specified."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "Specifies custom AMI contents and recommends Packer for builds. Discusses STAR version pinning and genome release selection (Ensembl 111). Less emphasis on version reproducibility and governance compared to other plans."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Phased validation approach (Phase 1–4, 1-2 hours to full scale) with explicit success criteria and go/no-go gates. Includes missing benchmarks to measure (NCBI throughput, early stopping validation) and cost projection validation at Phase 3."
+        }
+      ]
+    },
+    {
+      "variantName": "critical-review",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Deeply analyzes proposed architecture, identifies NFS as bottleneck/SPOF, and critiques STAR command inconsistency (single-cell vs bulk parameters). Provides alternatives table (EBS snapshot, custom AMI, EFS, S3 direct) with tradeoff analysis. Disk space management identified as critical missing piece."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Reconstructs cost from first principles, aligning with paper's $477 baseline. Explains cost sensitivities, recommends 1.5x budget multiplier for contingency. Identifies BAM file storage cost explosion (~$830–2,500/month if retained) as overlooked risk."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Challenges BAM file retention decision, details disk space lifecycle including peak constraints for large files (~510 GB FASTQ from 30 GB SRA). Identifies fasterq-dump as silent pipeline killer due to temp space. Recommends S3 mirror usage for NCBI data to avoid rate limiting."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "Identifies critical DESeq2 design formula bug (design=~condition vs ~1 for atlas). Addresses tissue classification reliability issues and missing governance (dbGaP restrictions, data provenance tracking). Recommends comprehensive version/parameter registry."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Provides detailed implementation checklist (Phases 0–4) with explicit validation gaps identified (biological correctness, gene expression patterns). Analyzes rejected alternatives (AWS Batch, nf-core/rnaseq, Fargate) with detailed rejection rationale, recommending nf-core as default starting point."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Containerization and Reproducibility",
+      "description": "No plan addresses container/AMI registry management, versioning strategy, image scanning cadence, or lifecycle policies. ECR configuration, access control, and image retention are not discussed."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "description": "All plans are silent on operational observability infrastructure beyond CloudWatch metrics: distributed tracing (X-Ray), centralized log aggregation, operational dashboards, and incident response procedures are not comprehensively detailed."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "description": "IAM security and secrets management are either minimal (most plans) or security-only (security plan). No plan discusses rotation of credentials, access key lifecycle, or integration with AWS Secrets Manager for sensitive parameters."
+    },
+    {
+      "dimension": "Data Management",
+      "description": "All plans inadequately address tissue type classification validation and cross-study batch effects. SRA metadata quality issues and the need for unsupervised clustering validation before normalization are not discussed across plans."
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "description": "No plan integrates version control, CI/CD, and infrastructure-as-code deployment pipeline. How Terraform, worker scripts, and configs are reviewed, tested, and promoted through environments (dev/staging/prod) is not specified."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "description": "No plan provides guidance for local development and testing without AWS resources. Developers cannot iterate on pipeline changes cheaply or quickly; all validation requires cloud deployment."
+    }
+  ],
+  "convergence": 0.78,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "security",
+        "b": "maintainability",
+        "similarity": 0.06896551724137931
+      },
+      {
+        "a": "security",
+        "b": "performance",
+        "similarity": 0.07142857142857142
+      },
+      {
+        "a": "security",
+        "b": "critical-review",
+        "similarity": 0.07692307692307693
+      },
+      {
+        "a": "maintainability",
+        "b": "performance",
+        "similarity": 0.06451612903225806
+      },
+      {
+        "a": "maintainability",
+        "b": "critical-review",
+        "similarity": 0.03333333333333333
+      },
+      {
+        "a": "performance",
+        "b": "critical-review",
+        "similarity": 0.034482758620689655
+      }
+    ],
+    "mean": 0.05827489776321812,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}

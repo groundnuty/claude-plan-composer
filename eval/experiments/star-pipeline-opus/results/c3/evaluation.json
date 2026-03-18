@@ -1,0 +1,211 @@
+{
+  "scores": [
+    {
+      "dimension": "Infrastructure Design",
+      "pass": true,
+      "critique": "Provides comprehensive VPC architecture with private subnets, security groups, IAM roles following least privilege, IMDSv2 enforcement, and detailed hardening recommendations. All major AWS services are specified with security controls. | Covers all major AWS components (EC2, SQS, S3, DynamoDB, NFS, ASG) with clear separation of concerns. Section 11.2 identifies architectural risks and proposes modularity improvements (breaking worker into composable stages). | Section 3 provides detailed pipeline stage specifications with timing breakdowns (download 2-15 min, fasterq 2-30 min, STAR 3-120 min). Section 5 justifies r7a.2xlarge instance selection with benchmark tables and resource analysis. Section 9 identifies bottlenecks (large file tail effect, NFS scaling ceiling at 80+ workers, spot availability). | Sections 1-6 provide comprehensive architecture overview with critical analysis of design trade-offs. Section 6 compares four index distribution strategies (NFS vs EFS vs baked AMI vs S3 download) with pros/cons. Section 12 discusses three alternative architectures (AWS Batch, Nextflow, Step Functions/Fargate) with detailed evaluation."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "pass": true,
+      "critique": "Section 8 delivers detailed cost breakdown by service (EC2 $980 spot, storage $23, networking $15, other $7) and total estimate of ~$1,054. Includes sensitivity analysis and per-sample cost derivation. | Section 8 provides cost estimation broken by component (compute $296-616 spot, EBS $80, infrastructure $28-30, total $296-696). Includes on-demand vs spot comparison and early stopping optimization impact. | Section 8 provides detailed cost estimation with breakdowns: EC2 compute ($307-399 spot), storage ($98 EBS), data transfer ($17.70 cross-AZ), other services (~$5), totaling ~$480. Section 8.6 includes cost sensitivity analysis for spot price variance, early stopping impact, and worker scaling scenarios. | Section 8 delivers detailed cost estimation ($330-475 range) with component breakdown and critical review of assumptions. Section 8.5 analyzes hidden costs (developer time, failed runs). Cost sensitivity section examines Spot price volatility and early stopping impact on total cost."
+    },
+    {
+      "dimension": "Data Management",
+      "pass": true,
+      "critique": "Section 6 specifies data flow, storage lifecycle (what is deleted when), S3 bucket structure with per-tissue organization, and cleanup policies. Addresses intermediate file retention and permanent result archival. | Section 6 details data flow with cleanup at each stage, peak disk usage per worker (~550 GB), S3 bucket structure organized by tissue, and storage lifecycle with proper cleanup of intermediates. | Section 6 details per-sample data flow with specific timings and cleanup strategy. Section 6.2 specifies storage budget breakdown (550 GB peak per worker) and lifecycle management. S3 structure clearly defined with result archival strategy. | Section 5 specifies per-sample data flow with explicit lifecycle decisions (discard BAMs to save $5k/month, archive results permanently). Addresses cleanup strategy and data locality advantages of us-east-1 region."
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "pass": false,
+      "critique": "References Amazon ECR for private container registry, specifies pinned tool versions (STAR 2.7.10b, SRA Toolkit 3.x), discusses supply chain integrity (PGP signatures, version pinning in AMI), and uses container image digests for immutability. Section 11.6 provides concrete recommendations. | Plan mentions custom AMI with pre-installed tools and version pinning but lacks substantive discussion of Docker containerization strategy, image building process, or comprehensive reproducibility framework beyond basic versioning. No detailed Dockerfile or container management approach provided. | Plan specifies custom AMI with pinned tool versions (STAR 2.7.10b, SRA Toolkit 3.0.x) and validates scientific output against known references (Section 11.1), but lacks detailed Docker containerization strategy, Dockerfile specification, or comprehensive reproducibility framework documentation. | Section 6 discusses AMI baking approach and Section 10 provides worker script outline, but plan lacks comprehensive Docker containerization strategy, Dockerfile specification, or detailed reproducibility mechanisms beyond version pinning and reference archival."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "pass": true,
+      "critique": "Section 9 outlines four phased testing stages (single-sample → small batch → medium-scale → full production) with clear validation criteria and exit conditions. Pre-flight checklist and post-run validation provided. | Section 9 provides four-phase testing approach (single-instance → integration → medium-scale → full production) with clear success criteria at each stage. Operational runbook in Section 12 details launch sequence and monitoring. | Section 9 provides detailed four-phase testing (smoke test 1h/$0.50 → small batch 4h/$10 → pilot 8h/$30 → full 2-3d/$400) with specific measurements to capture (per-phase throughput, EBS I/O metrics, memory high-water mark, interruption frequency). | Section 9 outlines four testing phases with detailed validation criteria. Section 15 provides 5-week timeline with milestones. Section 16 includes risk register (likelihood/impact/mitigation) and Section 17 lists seven open questions requiring human decision before execution."
+    }
+  ],
+  "summary": "All four plans converge on a nearly identical core architecture: EC2 Spot instances (r7a.2xlarge), SQS job queue, DynamoDB metadata tracking, NFS/EFS for STAR index distribution, S3 results storage, and Terraform IaC. Cost estimates cluster tightly ($280–$480) and recommend identical instance types with similar early-stopping optimizations. Each plan emphasizes different aspects (security hardening, code modularity, performance benchmarking, critical risk analysis) but the underlying infrastructure is substantively the same. All plans address Infrastructure Design, Cost Analysis, Data Management, and Migration Sequencing adequately. However, all four plans significantly under-specify Containerization and Reproducibility: while versioning and AMI baking are mentioned, none provide a complete Docker containerization strategy or comprehensive reproducibility framework with environment snapshots and bit-identical validation. A critical cross-cutting gap is the absence of CI/CD for the pipeline code itself, disaster recovery procedures, and generalization strategy for non-atlas RNA-seq projects.",
+  "planScores": [
+    {
+      "variantName": "security",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Provides comprehensive VPC architecture with private subnets, security groups, IAM roles following least privilege, IMDSv2 enforcement, and detailed hardening recommendations. All major AWS services are specified with security controls."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Section 8 delivers detailed cost breakdown by service (EC2 $980 spot, storage $23, networking $15, other $7) and total estimate of ~$1,054. Includes sensitivity analysis and per-sample cost derivation."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Section 6 specifies data flow, storage lifecycle (what is deleted when), S3 bucket structure with per-tissue organization, and cleanup policies. Addresses intermediate file retention and permanent result archival."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "References Amazon ECR for private container registry, specifies pinned tool versions (STAR 2.7.10b, SRA Toolkit 3.x), discusses supply chain integrity (PGP signatures, version pinning in AMI), and uses container image digests for immutability. Section 11.6 provides concrete recommendations."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Section 9 outlines four phased testing stages (single-sample → small batch → medium-scale → full production) with clear validation criteria and exit conditions. Pre-flight checklist and post-run validation provided."
+        }
+      ]
+    },
+    {
+      "variantName": "maintainability",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Covers all major AWS components (EC2, SQS, S3, DynamoDB, NFS, ASG) with clear separation of concerns. Section 11.2 identifies architectural risks and proposes modularity improvements (breaking worker into composable stages)."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Section 8 provides cost estimation broken by component (compute $296-616 spot, EBS $80, infrastructure $28-30, total $296-696). Includes on-demand vs spot comparison and early stopping optimization impact."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Section 6 details data flow with cleanup at each stage, peak disk usage per worker (~550 GB), S3 bucket structure organized by tissue, and storage lifecycle with proper cleanup of intermediates."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Plan mentions custom AMI with pre-installed tools and version pinning but lacks substantive discussion of Docker containerization strategy, image building process, or comprehensive reproducibility framework beyond basic versioning. No detailed Dockerfile or container management approach provided."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Section 9 provides four-phase testing approach (single-instance → integration → medium-scale → full production) with clear success criteria at each stage. Operational runbook in Section 12 details launch sequence and monitoring."
+        }
+      ]
+    },
+    {
+      "variantName": "performance",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Section 3 provides detailed pipeline stage specifications with timing breakdowns (download 2-15 min, fasterq 2-30 min, STAR 3-120 min). Section 5 justifies r7a.2xlarge instance selection with benchmark tables and resource analysis. Section 9 identifies bottlenecks (large file tail effect, NFS scaling ceiling at 80+ workers, spot availability)."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Section 8 provides detailed cost estimation with breakdowns: EC2 compute ($307-399 spot), storage ($98 EBS), data transfer ($17.70 cross-AZ), other services (~$5), totaling ~$480. Section 8.6 includes cost sensitivity analysis for spot price variance, early stopping impact, and worker scaling scenarios."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Section 6 details per-sample data flow with specific timings and cleanup strategy. Section 6.2 specifies storage budget breakdown (550 GB peak per worker) and lifecycle management. S3 structure clearly defined with result archival strategy."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Plan specifies custom AMI with pinned tool versions (STAR 2.7.10b, SRA Toolkit 3.0.x) and validates scientific output against known references (Section 11.1), but lacks detailed Docker containerization strategy, Dockerfile specification, or comprehensive reproducibility framework documentation."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Section 9 provides detailed four-phase testing (smoke test 1h/$0.50 → small batch 4h/$10 → pilot 8h/$30 → full 2-3d/$400) with specific measurements to capture (per-phase throughput, EBS I/O metrics, memory high-water mark, interruption frequency)."
+        }
+      ]
+    },
+    {
+      "variantName": "critical-review",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Sections 1-6 provide comprehensive architecture overview with critical analysis of design trade-offs. Section 6 compares four index distribution strategies (NFS vs EFS vs baked AMI vs S3 download) with pros/cons. Section 12 discusses three alternative architectures (AWS Batch, Nextflow, Step Functions/Fargate) with detailed evaluation."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Section 8 delivers detailed cost estimation ($330-475 range) with component breakdown and critical review of assumptions. Section 8.5 analyzes hidden costs (developer time, failed runs). Cost sensitivity section examines Spot price volatility and early stopping impact on total cost."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Section 5 specifies per-sample data flow with explicit lifecycle decisions (discard BAMs to save $5k/month, archive results permanently). Addresses cleanup strategy and data locality advantages of us-east-1 region."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Section 6 discusses AMI baking approach and Section 10 provides worker script outline, but plan lacks comprehensive Docker containerization strategy, Dockerfile specification, or detailed reproducibility mechanisms beyond version pinning and reference archival."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Section 9 outlines four testing phases with detailed validation criteria. Section 15 provides 5-week timeline with milestones. Section 16 includes risk register (likelihood/impact/mitigation) and Section 17 lists seven open questions requiring human decision before execution."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Containerization and Reproducibility",
+      "description": "All plans mention custom AMI or Docker/ECR but none provide actionable Docker containerization strategy: no Dockerfile specification, image build process, registry management workflow, or complete environment snapshot approach. Reproducibility is limited to version pinning; missing are complete software environment specification (lock files, environment exports), reference genome/index versioning with archival, and validation that re-runs produce bit-identical results."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "description": "All plans lack comprehensive disaster recovery strategy: no backup procedure for DynamoDB execution metadata, no strategy for recovering from catastrophic infrastructure failure, and no state reconstruction protocol if queues/tables are corrupted or lost."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "description": "All plans provide phased testing but lack CI/CD pipeline for the pipeline code itself: no automated testing of orchestration scripts, no staged rollout strategy for code updates, and no rollback procedures if a worker script change causes failures in production."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "description": "All plans optimize for this specific 7,250-sample 20-tissue atlas. None substantively address generalization: making the pipeline reusable for other RNA-seq projects with different sample counts, tissue types, or computational constraints. Limited parameterization discussion or clear documentation of what must change for a different dataset."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "description": "All plans discuss CloudWatch monitoring but lack comprehensive observability strategy: no structured logging framework, no distributed tracing (X-Ray), no custom metrics beyond basic instance/queue metrics, and no performance profiling strategy for identifying bottlenecks in production runs."
+    }
+  ],
+  "convergence": 0.8,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "security",
+        "b": "maintainability",
+        "similarity": 0
+      },
+      {
+        "a": "security",
+        "b": "performance",
+        "similarity": 0.037037037037037035
+      },
+      {
+        "a": "security",
+        "b": "critical-review",
+        "similarity": 0.24
+      },
+      {
+        "a": "maintainability",
+        "b": "performance",
+        "similarity": 0
+      },
+      {
+        "a": "maintainability",
+        "b": "critical-review",
+        "similarity": 0
+      },
+      {
+        "a": "performance",
+        "b": "critical-review",
+        "similarity": 0
+      }
+    ],
+    "mean": 0.04617283950617284,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}

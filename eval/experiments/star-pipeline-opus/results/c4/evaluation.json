@@ -1,0 +1,211 @@
+{
+  "scores": [
+    {
+      "dimension": "Infrastructure Design",
+      "pass": true,
+      "critique": "Comprehensive AWS architecture with specific service configurations, instance types (r7a.2xlarge, 550 GiB GP3), and security hardening details including IMDSv2, least-privilege IAM roles per component, network isolation with VPC endpoints, and threat model analysis. | Well-structured architecture with explicit module boundaries (metadata/queuing, worker process, index server, normalization, infrastructure) and loose coupling via SQS/S3/DynamoDB interfaces; identifies cheap-to-change vs. expensive-to-change decisions. | Exceptionally detailed infrastructure specification with resource utilization benchmarks (58% avg CPU, 45–55% RAM, disk I/O patterns), bottleneck analysis (CPU underutilization, memory cliff at 1%, NFS contention at 100+ workers), and empirical instance-sizing justification. | Solid architecture with explicit risk analysis of design choices (NFS SPOP, index distribution alternatives, EC2 vs. ECS Fargate vs. AWS Batch tradeoffs), identifies architectural gaps like DESeq2 bolted-on integration, and critiques weak spots in other plans."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "pass": true,
+      "critique": "Detailed cost breakdown by component (compute $271–472, storage $86, transfer $15, other $11) with Spot vs. on-demand comparison; estimates both $383 for Spot and $783 on-demand fallback cost. | Comprehensive cost breakdown with Spot vs. on-demand comparison (~$254 Spot vs. $587 on-demand), granular storage costs, per-worker EBS calculations, and per-sample unit costs ($0.055 Spot). | Comprehensive cost estimation with per-component breakdown ($297 Spot workers + $5 NFS + $82 EBS + $6 services = ~$390 total); per-sample unit cost ($0.055); scaling analysis; and spot volatility risk discussion. | Provides cost breakdown ($303 compute + $77 storage + $15 transfer = ~$395) with explicit acknowledgment of spot volatility, reprocessing contingency budget (1.5×), hidden engineering time costs, and sensitivity to instance availability."
+    },
+    {
+      "dimension": "Data Management",
+      "pass": true,
+      "critique": "Detailed per-sample data flow diagram, explicit storage lifecycle with cleanup triggers, peak disk usage accounting for 17× FASTQ expansion, S3 bucket organization by tissue type, and comprehensive cleanup procedures. | Per-sample data flow diagram with explicit intermediate cleanup, disk utilization timeline showing peak usage during fasterq-dump, storage aggregation table, and clear justification for not retaining BAM files beyond count extraction. | Detailed per-sample data flow with timing breakdown (14% download, 14% convert, 71% STAR), identifies missing benchmarks (NCBI throttling, fasterq-dump temp disk), and discusses storage lifecycle costs and peak disk utilization at each stage. | Detailed data flow with identification of critical unaddressed issue (library prep strandedness mismatch), BAM generation necessity question, batch effect handling in DESeq2, and missing biological validation checks."
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "pass": false,
+      "critique": "Mentions custom AMI with pre-installed tools but does not address Docker/OCI containerization, version pinning in registries, container image reproducibility across runs, or CI/CD integration for artifact management. | Suggests Dockerfile for R scripts and notes schema evolution risk but does not provide containerized solution for full pipeline, version-control integration strategy, or container image artifact management. | Mentions custom AMI with specific STAR 2.7.10b and SRA Toolkit 3.x versions but does not provide Docker/container strategy, version pinning in registries, or reproducibility validation across different cloud deployments. | Explicitly identifies containerization (Docker) and workflow managers (Nextflow/Snakemake) as missing but does not provide concrete implementation guidance, container image strategy, or reproducibility framework."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "pass": false,
+      "critique": "Includes one-time setup and four testing phases but lacks explicit strategy for migrating from existing SLURM system, preserving sample metadata, parallel operation during transition, or validation parity with HPC results. | Includes four testing phases with clear goals but does not address migration from existing SLURM system, data import procedures, validation that cloud results match HPC baseline, or phased rollout strategy by tissue. | Includes detailed four-phase testing plan with specific validation criteria (mean time ~11 min, error rate <5%, cost within 2×) but does not address migration from SLURM, legacy data import, or coexistence with existing infrastructure. | Includes five-week execution timeline with clear phase progression and explicit recommendation to run Phase 1 validation (5 samples per tissue) before committing to full infrastructure; first plan to frame testing as de-risking gates."
+    }
+  ],
+  "summary": "All four plans are variations on the same empirically validated architecture from Kica et al. (ICCS 2025), with identical AWS service selections (EC2 Spot r7a.2xlarge + SQS + NFS + DynamoDB + S3), resource configurations, and cost estimates (~$380–480). They excel at infrastructure design and cost analysis but uniformly fail on containerization, reproducibility, and SLURM-to-cloud migration strategy. The security plan emphasizes hardening; maintainability emphasizes module design; performance emphasizes bottleneck analysis; critical-review emphasizes risks and is strongest on migration sequencing. All four miss critical gaps: container-based reproducibility, strandedness handling, biological validation, and legacy data import from HPC. Critical-review plan is most operationally aware but still lacks concrete containerization and migration solutions.",
+  "planScores": [
+    {
+      "variantName": "security",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Comprehensive AWS architecture with specific service configurations, instance types (r7a.2xlarge, 550 GiB GP3), and security hardening details including IMDSv2, least-privilege IAM roles per component, network isolation with VPC endpoints, and threat model analysis."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Detailed cost breakdown by component (compute $271–472, storage $86, transfer $15, other $11) with Spot vs. on-demand comparison; estimates both $383 for Spot and $783 on-demand fallback cost."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Detailed per-sample data flow diagram, explicit storage lifecycle with cleanup triggers, peak disk usage accounting for 17× FASTQ expansion, S3 bucket organization by tissue type, and comprehensive cleanup procedures."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Mentions custom AMI with pre-installed tools but does not address Docker/OCI containerization, version pinning in registries, container image reproducibility across runs, or CI/CD integration for artifact management."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": false,
+          "critique": "Includes one-time setup and four testing phases but lacks explicit strategy for migrating from existing SLURM system, preserving sample metadata, parallel operation during transition, or validation parity with HPC results."
+        }
+      ]
+    },
+    {
+      "variantName": "maintainability",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Well-structured architecture with explicit module boundaries (metadata/queuing, worker process, index server, normalization, infrastructure) and loose coupling via SQS/S3/DynamoDB interfaces; identifies cheap-to-change vs. expensive-to-change decisions."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Comprehensive cost breakdown with Spot vs. on-demand comparison (~$254 Spot vs. $587 on-demand), granular storage costs, per-worker EBS calculations, and per-sample unit costs ($0.055 Spot)."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Per-sample data flow diagram with explicit intermediate cleanup, disk utilization timeline showing peak usage during fasterq-dump, storage aggregation table, and clear justification for not retaining BAM files beyond count extraction."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Suggests Dockerfile for R scripts and notes schema evolution risk but does not provide containerized solution for full pipeline, version-control integration strategy, or container image artifact management."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": false,
+          "critique": "Includes four testing phases with clear goals but does not address migration from existing SLURM system, data import procedures, validation that cloud results match HPC baseline, or phased rollout strategy by tissue."
+        }
+      ]
+    },
+    {
+      "variantName": "performance",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Exceptionally detailed infrastructure specification with resource utilization benchmarks (58% avg CPU, 45–55% RAM, disk I/O patterns), bottleneck analysis (CPU underutilization, memory cliff at 1%, NFS contention at 100+ workers), and empirical instance-sizing justification."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Comprehensive cost estimation with per-component breakdown ($297 Spot workers + $5 NFS + $82 EBS + $6 services = ~$390 total); per-sample unit cost ($0.055); scaling analysis; and spot volatility risk discussion."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Detailed per-sample data flow with timing breakdown (14% download, 14% convert, 71% STAR), identifies missing benchmarks (NCBI throttling, fasterq-dump temp disk), and discusses storage lifecycle costs and peak disk utilization at each stage."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Mentions custom AMI with specific STAR 2.7.10b and SRA Toolkit 3.x versions but does not provide Docker/container strategy, version pinning in registries, or reproducibility validation across different cloud deployments."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": false,
+          "critique": "Includes detailed four-phase testing plan with specific validation criteria (mean time ~11 min, error rate <5%, cost within 2×) but does not address migration from SLURM, legacy data import, or coexistence with existing infrastructure."
+        }
+      ]
+    },
+    {
+      "variantName": "critical-review",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Solid architecture with explicit risk analysis of design choices (NFS SPOP, index distribution alternatives, EC2 vs. ECS Fargate vs. AWS Batch tradeoffs), identifies architectural gaps like DESeq2 bolted-on integration, and critiques weak spots in other plans."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Provides cost breakdown ($303 compute + $77 storage + $15 transfer = ~$395) with explicit acknowledgment of spot volatility, reprocessing contingency budget (1.5×), hidden engineering time costs, and sensitivity to instance availability."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Detailed data flow with identification of critical unaddressed issue (library prep strandedness mismatch), BAM generation necessity question, batch effect handling in DESeq2, and missing biological validation checks."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Explicitly identifies containerization (Docker) and workflow managers (Nextflow/Snakemake) as missing but does not provide concrete implementation guidance, container image strategy, or reproducibility framework."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Includes five-week execution timeline with clear phase progression and explicit recommendation to run Phase 1 validation (5 samples per tissue) before committing to full infrastructure; first plan to frame testing as de-risking gates."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Containerization and Reproducibility",
+      "description": "All four plans rely on custom AMI without Docker/OCI containerization, version-pinned registries, or container image artifact management. None address reproducibility across deployments or CI/CD pipelines for bioinformatics tool versions. Critical gap for multi-team collaboration and cloud-native reproducibility standards."
+    },
+    {
+      "dimension": "Data Management",
+      "description": "Only critical-review plan identifies the strandedness problem: SRA samples from different protocols have mixed library prep orientations, and no plan systematically detects or handles this. Mixing strandedness-dependent samples silently produces incorrect gene counts—a fundamental data quality issue affecting atlas validity."
+    },
+    {
+      "dimension": "Reproducibility",
+      "description": "All plans lack post-execution biological validation: checking tissue-specific marker genes (albumin in liver, troponin in heart), verifying expression patterns match known biology, or detecting tissue misclassification. Pipeline could produce technically perfect outputs that are biologically invalid."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "description": "All plans assume greenfield cloud deployment. None address migration from existing SLURM system: preserving sample metadata, validating cloud results match HPC baseline, supporting parallel operation during transition, or phased rollout by tissue type to minimize risk."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "description": "All plans identify NFS as a single point of failure for genome index distribution but diverge on mitigation (EFS vs. S3 vs. AMI-baking) without decisive recommendation. Security plan does not evaluate the risk; critical-review identifies it but does not commit to a solution."
+    }
+  ],
+  "convergence": 0.85,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "security",
+        "b": "maintainability",
+        "similarity": 0
+      },
+      {
+        "a": "security",
+        "b": "performance",
+        "similarity": 0
+      },
+      {
+        "a": "security",
+        "b": "critical-review",
+        "similarity": 0
+      },
+      {
+        "a": "maintainability",
+        "b": "performance",
+        "similarity": 0
+      },
+      {
+        "a": "maintainability",
+        "b": "critical-review",
+        "similarity": 0
+      },
+      {
+        "a": "performance",
+        "b": "critical-review",
+        "similarity": 0.125
+      }
+    ],
+    "mean": 0.020833333333333332,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}
