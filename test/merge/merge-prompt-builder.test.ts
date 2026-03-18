@@ -357,6 +357,19 @@ describe("buildAnalysisPrompt", () => {
     expect(result).toContain("uncontested");
   });
 
+  it("includes verbatim excerpts extraction instruction", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toContain("Verbatim excerpts");
+    expect(result).toContain("exact quotes, not paraphrases");
+  });
+
+  it("includes excerpts field in JSON schema example", () => {
+    const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
+    expect(result).toContain('"excerpts"');
+    expect(result).toContain('"text"');
+    expect(result).toContain("verbatim paragraph from the plan");
+  });
+
   it("does NOT contain synthesis or constitutional review phases", () => {
     const result = buildAnalysisPrompt(plans, config, comparisonTablesPath);
     expect(result).not.toContain("SYNTHESIS");
@@ -561,6 +574,40 @@ describe("buildJudgmentPrompt", () => {
       rationaleOutputPath,
     );
     expect(result).toContain("# Final Plan");
+  });
+
+  it("includes verbatim excerpts in formatted tables when populated", () => {
+    const tablesWithExcerpts: ComparisonTables = {
+      dimensions: [
+        {
+          ...comparisonTables.dimensions[0],
+          excerpts: [
+            { variant: "alpha", text: "Microservices enable independent deployment and scaling of each bounded context." },
+            { variant: "beta", text: "A monolithic architecture reduces network latency between components." },
+          ],
+        },
+        comparisonTables.dimensions[1],
+      ],
+    };
+    const result = buildJudgmentPrompt(
+      tablesWithExcerpts,
+      config,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
+    expect(result).toContain("Verbatim excerpts from source plans:");
+    expect(result).toContain("**alpha:** \"Microservices enable independent deployment");
+    expect(result).toContain("**beta:** \"A monolithic architecture reduces network latency");
+  });
+
+  it("omits excerpts section when excerpts array is empty", () => {
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
+    expect(result).not.toContain("Verbatim excerpts from source plans:");
   });
 
   it("instructs MergeRationale JSON output", () => {
