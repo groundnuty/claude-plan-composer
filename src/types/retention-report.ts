@@ -26,9 +26,9 @@ export const InsightCheckSchema = z.object({
   insight: z.string(),
   source: z.string(),
   status: InsightStatusSchema,
-  location: z.string().optional(),
-  explanation: z.string().optional(),
-  severity: z.enum(["critical", "minor"]).optional(),
+  location: z.string().nullish(),
+  explanation: z.string().nullish(),
+  severity: z.enum(["critical", "minor"]).nullish(),
 });
 
 export type InsightCheck = z.infer<typeof InsightCheckSchema>;
