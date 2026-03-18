@@ -1,0 +1,211 @@
+{
+  "scores": [
+    {
+      "dimension": "Infrastructure Design",
+      "pass": true,
+      "critique": "Detailed resource configuration (r7a.2xlarge, SQS, DynamoDB, NFS, AutoScaling), single-AZ optimization, Terraform module structure provided. Actionable and complete. | AWS Batch + Step Functions orchestration with three job definitions, fan-out/fan-in per-tissue coordination, resource sizing by stage clear. | SQS + EC2 + NFS architecture detailed, worker lifecycle and NFS mount with retry logic provided, region/AZ locality emphasized correctly. | Comprehensive risk analysis: validates SQS+EC2 choice over Batch, identifies critical NFS same-AZ requirement (cross-AZ = $2,138 cost), correct SQS visibility timeout (12h not 90min), EBS 700GB not 550GB. Mitigations specific."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "pass": true,
+      "critique": "Comprehensive breakdown ($464–$505 total, $0.065–$0.070/sample) with cost reduction levers (spot, index version, early stopping), validated against published benchmarks. | Cost estimate $2,036–$4,500 is 4–8× higher than comparable plans without explaining the cost driver differential (m6a vs. r7a choice, Batch overhead not justified). | Cost breakdown provided ($246–$560 range), validates NFS load time and on-demand fallback option. Cost drivers identified but less thorough than Variant 1. | Most thorough: identifies hidden costs (cross-AZ NFS $2,138, BAM storage $2,500/month), spot price variability, validates $406–$560 estimate. Uncovers systematic cost risks in other plans."
+    },
+    {
+      "dimension": "Data Management",
+      "pass": true,
+      "critique": "Full S3 lifecycle (3-day ephemeral FASTQ), DynamoDB GSI on tissue-status, detailed EBS and cleanup lifecycle, per-sample data flow. | S3 structure, lifecycle policies, DynamoDB schema, and per-sample data flow specified adequately. | S3 structure, lifecycle policies, DynamoDB schema complete. Data flow and intermediate storage lifecycle adequate. | Detailed DynamoDB schema, separate normalization state table, per-sample 4-phase lifecycle, provenance metadata JSON example, EBS worst-case accounting."
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "pass": false,
+      "critique": "Custom AMI mentioned but no Dockerfile, Packer config, or precise version pinning (STAR 2.7.10b specified, but R/DESeq2 as 'R 4.x'). Build process not reproducible. | Docker images mentioned (ECR), base images listed ('ubuntu:22.04') but no Dockerfile provided; software versions inconsistent (STAR 2.7.11a vs 2.7.10b in other plans). | Custom AMI with software list but no build process (Terraform user-data shell script is not reproducible artifact). Software versions partially specified without patch-level pins. | Identifies critical correctness issues: SLURM scripts use STARsolo (wrong mode), omit GTF (silent error), DESeq2 script incompatible with STAR output. These are actionable design corrections, not just critique."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "pass": true,
+      "critique": "Four-phase progression (smoke, medium, canary, full) with explicit validation criteria, timelines, per-phase costs, and go/no-go gates. | Four test phases with validation checklists and go/no-go criteria; adequate progression, though less detailed than Variant 4. | Four test phases with clear progression and validation criteria; implementation checklist provided. | Five-phase strategy (Phase 0: Docker validation, Phase 2: GTEx cross-validation, Phase 3: Spot recovery test). Most rigorous; includes scientific validation gate missing from other plans."
+    }
+  ],
+  "summary": "All four plans converge on the core architecture (SQS + EC2 Spot + DynamoDB + S3, ~50 parallel workers, early stopping optimization) and broadly similar timelines (~22–26 hour wall-clock time). However, they diverge significantly on orchestration choice (Batch vs. raw SQS), cost ($246–$4,500 range, a 18× spread), and testing rigor. Variant 2 is a cost outlier without clear justification. Variant 4 is not a standalone plan but a critical analysis that exposes design errors in the others (STARsolo mode, missing GTF, insufficient SQS timeout, cross-AZ cost bomb). A critical gap spans all plans: none provide reproducible build artifacts (Dockerfile/Packer config), meaning the pipeline cannot be redeployed without manual reconstruction. Additionally, all plans lack scientific validation gates (cross-correlation with GTEx) and batch effect correction strategies appropriate for cross-lab atlas data. Variant 1 offers the best balance of detail and practicality; Variant 4 the most rigorous testing and risk identification.",
+  "planScores": [
+    {
+      "variantName": "variant-1",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Detailed resource configuration (r7a.2xlarge, SQS, DynamoDB, NFS, AutoScaling), single-AZ optimization, Terraform module structure provided. Actionable and complete."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Comprehensive breakdown ($464–$505 total, $0.065–$0.070/sample) with cost reduction levers (spot, index version, early stopping), validated against published benchmarks."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Full S3 lifecycle (3-day ephemeral FASTQ), DynamoDB GSI on tissue-status, detailed EBS and cleanup lifecycle, per-sample data flow."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Custom AMI mentioned but no Dockerfile, Packer config, or precise version pinning (STAR 2.7.10b specified, but R/DESeq2 as 'R 4.x'). Build process not reproducible."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Four-phase progression (smoke, medium, canary, full) with explicit validation criteria, timelines, per-phase costs, and go/no-go gates."
+        }
+      ]
+    },
+    {
+      "variantName": "variant-2",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "AWS Batch + Step Functions orchestration with three job definitions, fan-out/fan-in per-tissue coordination, resource sizing by stage clear."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": false,
+          "critique": "Cost estimate $2,036–$4,500 is 4–8× higher than comparable plans without explaining the cost driver differential (m6a vs. r7a choice, Batch overhead not justified)."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "S3 structure, lifecycle policies, DynamoDB schema, and per-sample data flow specified adequately."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Docker images mentioned (ECR), base images listed ('ubuntu:22.04') but no Dockerfile provided; software versions inconsistent (STAR 2.7.11a vs 2.7.10b in other plans)."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Four test phases with validation checklists and go/no-go criteria; adequate progression, though less detailed than Variant 4."
+        }
+      ]
+    },
+    {
+      "variantName": "variant-3",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "SQS + EC2 + NFS architecture detailed, worker lifecycle and NFS mount with retry logic provided, region/AZ locality emphasized correctly."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Cost breakdown provided ($246–$560 range), validates NFS load time and on-demand fallback option. Cost drivers identified but less thorough than Variant 1."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "S3 structure, lifecycle policies, DynamoDB schema complete. Data flow and intermediate storage lifecycle adequate."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": false,
+          "critique": "Custom AMI with software list but no build process (Terraform user-data shell script is not reproducible artifact). Software versions partially specified without patch-level pins."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Four test phases with clear progression and validation criteria; implementation checklist provided."
+        }
+      ]
+    },
+    {
+      "variantName": "variant-4",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Comprehensive risk analysis: validates SQS+EC2 choice over Batch, identifies critical NFS same-AZ requirement (cross-AZ = $2,138 cost), correct SQS visibility timeout (12h not 90min), EBS 700GB not 550GB. Mitigations specific."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Most thorough: identifies hidden costs (cross-AZ NFS $2,138, BAM storage $2,500/month), spot price variability, validates $406–$560 estimate. Uncovers systematic cost risks in other plans."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Detailed DynamoDB schema, separate normalization state table, per-sample 4-phase lifecycle, provenance metadata JSON example, EBS worst-case accounting."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "Identifies critical correctness issues: SLURM scripts use STARsolo (wrong mode), omit GTF (silent error), DESeq2 script incompatible with STAR output. These are actionable design corrections, not just critique."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Five-phase strategy (Phase 0: Docker validation, Phase 2: GTEx cross-validation, Phase 3: Spot recovery test). Most rigorous; includes scientific validation gate missing from other plans."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Containerization and Reproducibility",
+      "description": "No plan provides an actual Dockerfile or Packer configuration. All mention custom AMI or Docker images but omit the build automation, version pinning, or registry setup required for reproducibility. This is a critical blocker: the pipeline cannot be reproduced by a user without reconstructing the image from scratch."
+    },
+    {
+      "dimension": "Data Management & Scientific Validity",
+      "description": "All plans use DESeq2 size factor normalization, which corrects only for sequencing depth, not for batch effects from different labs, protocols, or platforms. Only Variant 4 acknowledges this limitation. Cross-lab atlas data requires ComBat-seq or equivalent batch correction and should document the scope limitation prominently."
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "description": "Only Variant 4 identifies that the reference SLURM scripts use STARsolo (single-cell mode) and omit `--sjdbGTFfile`, producing scientifically incorrect gene counts. Variants 1–3 claim to follow the SLURM reference without catching this critical error. The AWS implementations must diverge from the SLURM scripts on this point."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "description": "Only Variant 4 includes scientific validation (cross-correlation with GTEx liver samples). Variants 1–3 define technical validation (data files exist, CloudWatch metrics fire) but not biological validation (atlas counts match expected marker gene expression patterns)."
+    },
+    {
+      "dimension": "Quality Filtering",
+      "description": "All plans apply a global 30% mapping rate threshold uniformly across tissues. Variant 4 notes this is not tissue-aware (immune tissues like lymphocytes and neutrophiles have V(D)J recombination and lower expected mapping rates). No plan implements per-tissue thresholds or documents which tissues are at risk of incorrect filtering."
+    }
+  ],
+  "convergence": 0.68,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "variant-1",
+        "b": "variant-2",
+        "similarity": 0
+      },
+      {
+        "a": "variant-1",
+        "b": "variant-3",
+        "similarity": 0
+      },
+      {
+        "a": "variant-1",
+        "b": "variant-4",
+        "similarity": 0.39285714285714285
+      },
+      {
+        "a": "variant-2",
+        "b": "variant-3",
+        "similarity": 0.03125
+      },
+      {
+        "a": "variant-2",
+        "b": "variant-4",
+        "similarity": 0
+      },
+      {
+        "a": "variant-3",
+        "b": "variant-4",
+        "similarity": 0
+      }
+    ],
+    "mean": 0.07068452380952381,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}
