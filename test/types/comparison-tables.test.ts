@@ -3,6 +3,7 @@ import {
   VariantPointsSchema,
   DisagreementEntrySchema,
   UniqueInsightSchema,
+  ExcerptSchema,
   DimensionTableSchema,
   ComparisonTablesSchema,
   ResolutionEntrySchema,
@@ -126,6 +127,33 @@ describe("UniqueInsightSchema", () => {
 });
 
 // ---------------------------------------------------------------------------
+// ExcerptSchema
+// ---------------------------------------------------------------------------
+
+describe("ExcerptSchema", () => {
+  it("accepts a valid excerpt", () => {
+    const result = ExcerptSchema.parse({
+      variant: "security",
+      text: "We recommend TLS 1.3 across all internal services to prevent lateral movement.",
+    });
+    expect(result.variant).toBe("security");
+    expect(result.text).toContain("TLS 1.3");
+  });
+
+  it("rejects missing variant", () => {
+    expect(() =>
+      ExcerptSchema.parse({ text: "some text" }),
+    ).toThrow();
+  });
+
+  it("rejects missing text", () => {
+    expect(() =>
+      ExcerptSchema.parse({ variant: "v1" }),
+    ).toThrow();
+  });
+});
+
+// ---------------------------------------------------------------------------
 // DimensionTableSchema
 // ---------------------------------------------------------------------------
 
@@ -185,6 +213,24 @@ describe("DimensionTableSchema", () => {
     expect(result.agreements).toHaveLength(0);
     expect(result.disagreements).toHaveLength(0);
     expect(result.uniqueInsights).toHaveLength(0);
+  });
+
+  it("defaults excerpts to empty array when omitted (backward compat)", () => {
+    const result = DimensionTableSchema.parse(validDimensionTable);
+    expect(result.excerpts).toEqual([]);
+  });
+
+  it("accepts explicitly provided excerpts", () => {
+    const result = DimensionTableSchema.parse({
+      ...validDimensionTable,
+      excerpts: [
+        { variant: "security", text: "We recommend microservices for blast-radius isolation." },
+        { variant: "performance", text: "Monolith reduces network hops for lower latency." },
+      ],
+    });
+    expect(result.excerpts).toHaveLength(2);
+    expect(result.excerpts[0].variant).toBe("security");
+    expect(result.excerpts[1].text).toContain("Monolith");
   });
 
   it("rejects missing strongest field", () => {

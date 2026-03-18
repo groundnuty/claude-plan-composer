@@ -70,6 +70,14 @@ export const UniqueInsightSchema = z.object({
 
 export type UniqueInsight = z.infer<typeof UniqueInsightSchema>;
 
+/** Verbatim excerpt from a source plan, selected by the analysis stage. */
+export const ExcerptSchema = z.object({
+  variant: z.string(),
+  text: z.string(),
+});
+
+export type Excerpt = z.infer<typeof ExcerptSchema>;
+
 /**
  * Per-dimension comparison table — the core analysis unit.
  *
@@ -83,6 +91,7 @@ export const DimensionTableSchema = z.object({
   agreements: z.array(z.string()),
   disagreements: z.array(DisagreementEntrySchema),
   uniqueInsights: z.array(UniqueInsightSchema),
+  excerpts: z.array(ExcerptSchema).default([]),
   strongest: z.object({
     variant: z.string(),
     justification: z.string(),

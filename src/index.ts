@@ -55,11 +55,13 @@ export { resolveVariantGuidance } from "./generate/prompt-builder.js";
 
 // Two-stage merge types (iCodeReviewer-inspired)
 export {
+  ExcerptSchema,
   ComparisonTablesSchema,
   DimensionTableSchema,
   MergeRationaleSchema,
 } from "./types/comparison-tables.js";
 export type {
+  Excerpt,
   ComparisonTables,
   DimensionTable,
   MergeRationale,
