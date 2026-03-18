@@ -1,0 +1,24 @@
+{
+  "task": "DeepFRI",
+  "planLabel": "C3-holistic",
+  "response": {
+    "coherence": {
+      "score": 4,
+      "justification": "The plan follows a logical flow from questioning assumptions (Critical Premises Audit) through architecture, core components, user interface, scientific validation, integration, quality assurance, production concerns, risk management, and execution timeline. Sections build naturally on each other with good cross-references. However, the plan is quite lengthy and dense, making it somewhat overwhelming to navigate despite its logical organization."
+    },
+    "consistency": {
+      "score": 5,
+      "justification": "The plan maintains strong internal consistency throughout. Key decisions like extending mDeepFRI (vs building from scratch), the confidence tiering system (A-E), multi-method interpretability approach, generator-based pipeline architecture, and performance targets are consistently applied across all sections. Technical specifications like batch sizes, thresholds, and hardware requirements align well across different sections with no major contradictions detected."
+    },
+    "relevance": {
+      "score": 4,
+      "justification": "The plan focuses appropriately on core software engineering concerns for this domain: scalability (200K+ proteins), performance optimization, architecture design, testing strategy, security for clinical data, and ecosystem integration. While it includes extensive biological domain details, these are necessary for making informed engineering decisions in bioinformatics. The critical premises audit is particularly valuable for questioning fundamental assumptions. Some biological detail exceeds typical SE plans but appears justified given the scientific context."
+    },
+    "specificity": {
+      "score": 5,
+      "justification": "The plan provides exceptionally concrete and implementable recommendations. It includes specific technologies (ONNX, SQLite, MMseqs2), exact performance targets ('200K proteins in ≤ 6 hours on laptop'), precise batch sizes by hardware, detailed command-line interfaces, concrete file formats and data structures, specific thresholds ('>70% query length', '≥ 30% identity'), week-by-week implementation timeline, and quantified acceptance criteria. Code snippets, configuration examples, and deployment templates are provided throughout."
+    },
+    "total": 18
+  },
+  "rawText": "Looking at this comprehensive software engineering plan for protein function prediction, I'll evaluate it across the four dimensions:```json\n{\n  \"coherence\": {\n    \"score\": 4, \n    \"justification\": \"The plan follows a logical flow from questioning assumptions (Critical Premises Audit) through architecture, core components, user interface, scientific validation, integration, quality assurance, production concerns, risk management, and execution timeline. Sections build naturally on each other with good cross-references. However, the plan is quite lengthy and dense, making it somewhat overwhelming to navigate despite its logical organization.\"\n  },\n  \"consistency\": {\n    \"score\": 5,\n    \"justification\": \"The plan maintains strong internal consistency throughout. Key decisions like extending mDeepFRI (vs building from scratch), the confidence tiering system (A-E), multi-method interpretability approach, generator-based pipeline architecture, and performance targets are consistently applied across all sections. Technical specifications like batch sizes, thresholds, and hardware requirements align well across different sections with no major contradictions detected.\"\n  },\n  \"relevance\": {\n    \"score\": 4,\n    \"justification\": \"The plan focuses appropriately on core software engineering concerns for this domain: scalability (200K+ proteins), performance optimization, architecture design, testing strategy, security for clinical data, and ecosystem integration. While it includes extensive biological domain details, these are necessary for making informed engineering decisions in bioinformatics. The critical premises audit is particularly valuable for questioning fundamental assumptions. Some biological detail exceeds typical SE plans but appears justified given the scientific context.\"\n  },\n  \"specificity\": {\n    \"score\": 5,\n    \"justification\": \"The plan provides exceptionally concrete and implementable recommendations. It includes specific technologies (ONNX, SQLite, MMseqs2), exact performance targets ('200K proteins in ≤ 6 hours on laptop'), precise batch sizes by hardware, detailed command-line interfaces, concrete file formats and data structures, specific thresholds ('>70% query length', '≥ 30% identity'), week-by-week implementation timeline, and quantified acceptance criteria. Code snippets, configuration examples, and deployment templates are provided throughout.\"\n  },\n  \"total\": 18\n}\n```"
+}

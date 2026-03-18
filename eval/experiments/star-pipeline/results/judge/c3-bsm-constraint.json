@@ -1,0 +1,64 @@
+{
+  "task": "STAR",
+  "planLabel": "C3",
+  "response": {
+    "items": [
+      {
+        "id": 1,
+        "item": "Pipeline orchestration: how jobs are scheduled, dependencies between steps, handling per-sample parallelism",
+        "verdict": "YES",
+        "evidence": "Section 7 provides comprehensive orchestration via SQS queues (download-queue → align-queue), AutoScaling Groups for per-sample parallelism, coordinator for job scheduling, and DESeq2 Lambda trigger for per-tissue dependencies"
+      },
+      {
+        "id": 2,
+        "item": "Resource management: memory allocation, storage provisioning, instance/container sizing for AWS",
+        "verdict": "YES",
+        "evidence": "Section 6 specifies concrete instance types (c7a.2xlarge for download, r7a.2xlarge for alignment, r7a.xlarge for DESeq2), memory allocations (64GB for STAR index + working memory), and storage (300GB/700GB EBS per stage)"
+      },
+      {
+        "id": 3,
+        "item": "Error handling: what to do when alignment fails, when mapping rates are too low, when downloads are interrupted",
+        "verdict": "YES",
+        "evidence": "Section 11 covers specific failure modes: alignment failures → ALIGN_FAILED status with retry; low mapping rates → LOW_QUALITY status, no retry; download interruptions → INTERRUPTED status, heartbeat stops, message reappears for retry"
+      },
+      {
+        "id": 4,
+        "item": "Data flow: how files move between stages, temporary storage lifecycle, cleanup of intermediates",
+        "verdict": "YES",
+        "evidence": "Section 12 details: SRA → FASTQ (S3 staging, 7-day lifecycle) → STAR counts (S3 results) → DESeq2 normalized matrices; EBS scratch lifecycle with mandatory cleanup 'rm -rf /mnt/scratch/${srr_id}/' after each sample"
+      },
+      {
+        "id": 5,
+        "item": "Index distribution: how the large STAR genome index is made available to workers",
+        "verdict": "YES",
+        "evidence": "Section 9 specifies EFS One Zone distribution: one-time index build uploaded to EFS, workers mount read-only '/star-index', SHA-256 checksum verification on mount, AZ pinning to us-east-1a to avoid $2,138 cross-AZ transfer cost"
+      },
+      {
+        "id": 6,
+        "item": "Quality filtering: when and how to discard low-quality samples",
+        "verdict": "YES",
+        "evidence": "Section 10 defines multi-stage filtering: pre-download metadata filtering; post-download ≥5M reads requirement; during-alignment early stopping at 30% mapping rate after 10% reads; post-alignment ≥60% mapping rate for DESeq2 inclusion"
+      },
+      {
+        "id": 7,
+        "item": "Cost estimation: approximate compute and storage costs for the full dataset",
+        "verdict": "YES",
+        "evidence": "Section 17 provides itemized costs: compute ~$458, storage ~$150, data transfer ~$3, security overhead ~$24, testing ~$110, total ~$500-$800 for 7,250 samples. Includes critical $2,138 cross-AZ risk if AZ pinning fails"
+      },
+      {
+        "id": 8,
+        "item": "Testing approach: how to validate the pipeline on a small subset before full-scale execution",
+        "verdict": "YES",
+        "evidence": "Section 18 defines 4-tier testing: Tier 0 script correctness ($0), Tier 1 smoke test 5 samples (~$5), Tier 2 error handling 50 samples (~$25), Tier 3 single-tissue scale 400 samples (~$80), then full production"
+      }
+    ],
+    "score": {
+      "yes": 8,
+      "partial": 0,
+      "no": 0,
+      "total": 8
+    }
+  },
+  "coverageScore": 1,
+  "rawText": "```json\n{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"item\": \"Pipeline orchestration: how jobs are scheduled, dependencies between steps, handling per-sample parallelism\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 7 provides comprehensive orchestration via SQS queues (download-queue → align-queue), AutoScaling Groups for per-sample parallelism, coordinator for job scheduling, and DESeq2 Lambda trigger for per-tissue dependencies\"\n    },\n    {\n      \"id\": 2,\n      \"item\": \"Resource management: memory allocation, storage provisioning, instance/container sizing for AWS\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 6 specifies concrete instance types (c7a.2xlarge for download, r7a.2xlarge for alignment, r7a.xlarge for DESeq2), memory allocations (64GB for STAR index + working memory), and storage (300GB/700GB EBS per stage)\"\n    },\n    {\n      \"id\": 3,\n      \"item\": \"Error handling: what to do when alignment fails, when mapping rates are too low, when downloads are interrupted\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 11 covers specific failure modes: alignment failures → ALIGN_FAILED status with retry; low mapping rates → LOW_QUALITY status, no retry; download interruptions → INTERRUPTED status, heartbeat stops, message reappears for retry\"\n    },\n    {\n      \"id\": 4,\n      \"item\": \"Data flow: how files move between stages, temporary storage lifecycle, cleanup of intermediates\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 12 details: SRA → FASTQ (S3 staging, 7-day lifecycle) → STAR counts (S3 results) → DESeq2 normalized matrices; EBS scratch lifecycle with mandatory cleanup 'rm -rf /mnt/scratch/${srr_id}/' after each sample\"\n    },\n    {\n      \"id\": 5,\n      \"item\": \"Index distribution: how the large STAR genome index is made available to workers\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 9 specifies EFS One Zone distribution: one-time index build uploaded to EFS, workers mount read-only '/star-index', SHA-256 checksum verification on mount, AZ pinning to us-east-1a to avoid $2,138 cross-AZ transfer cost\"\n    },\n    {\n      \"id\": 6,\n      \"item\": \"Quality filtering: when and how to discard low-quality samples\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 10 defines multi-stage filtering: pre-download metadata filtering; post-download ≥5M reads requirement; during-alignment early stopping at 30% mapping rate after 10% reads; post-alignment ≥60% mapping rate for DESeq2 inclusion\"\n    },\n    {\n      \"id\": 7,\n      \"item\": \"Cost estimation: approximate compute and storage costs for the full dataset\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 17 provides itemized costs: compute ~$458, storage ~$150, data transfer ~$3, security overhead ~$24, testing ~$110, total ~$500-$800 for 7,250 samples. Includes critical $2,138 cross-AZ risk if AZ pinning fails\"\n    },\n    {\n      \"id\": 8,\n      \"item\": \"Testing approach: how to validate the pipeline on a small subset before full-scale execution\",\n      \"verdict\": \"YES\",\n      \"evidence\": \"Section 18 defines 4-tier testing: Tier 0 script correctness ($0), Tier 1 smoke test 5 samples (~$5), Tier 2 error handling 50 samples (~$25), Tier 3 single-tissue scale 400 samples (~$80), then full production\"\n    }\n  ],\n  \"score\": {\n    \"yes\": 8,\n    \"partial\": 0,\n    \"no\": 0,\n    \"total\": 8\n  }\n}\n```"
+}
