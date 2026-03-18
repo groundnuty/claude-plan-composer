@@ -9,6 +9,7 @@ export {
   writePreMortemResult,
   writeDiversityResult,
   readDiversityResult,
+  writeRetentionReport,
 } from "./io.js";
 export {
   resolveGenerateConfig,

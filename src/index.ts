@@ -18,6 +18,10 @@ export type {
   PipelineConfig,
   PipelineResult,
   DiversityResult,
+  RetentionReport,
+  InsightCheck,
+  InsightStatus,
+  ResolutionCheck,
 } from "./types/index.js";
 
 export {
@@ -80,6 +84,14 @@ export {
 // Diversity types
 export { DiversityResultSchema } from "./types/diversity.js";
 
+// Retention report types (I12 Gate 5)
+export {
+  RetentionReportSchema,
+  InsightStatusSchema,
+  InsightCheckSchema,
+  ResolutionCheckSchema,
+} from "./types/retention-report.js";
+
 export type {
   Recommendation,
   DisagreementType,
@@ -100,6 +112,7 @@ export {
   writePreMortemResult,
   writeDiversityResult,
   readDiversityResult,
+  writeRetentionReport,
   loadMcpConfig,
   resolveGenerateConfig,
   resolveMergeConfig,

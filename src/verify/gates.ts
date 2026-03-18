@@ -1,4 +1,6 @@
 import type { VerifyGateResult, VerifyResult } from "../types/evaluation.js";
+import { RetentionReportSchema } from "../types/retention-report.js";
+import type { RetentionReport } from "../types/retention-report.js";
 
 // ---------------------------------------------------------------------------
 // Valid gate names
@@ -195,4 +197,32 @@ export function parseVerifyResponse(text: string): VerifyResult {
   const pass = gates.every((g) => g.pass);
 
   return { gates, pass, report: raw.report };
+}
+
+// ---------------------------------------------------------------------------
+// parseRetentionResponse (Gate 5 — I12)
+// ---------------------------------------------------------------------------
+
+/**
+ * Parse LLM response text into a RetentionReport for Gate 5.
+ *
+ * Reuses `extractJsonText()` for JSON extraction from markdown fences,
+ * then validates with `RetentionReportSchema.parse()`.
+ *
+ * @throws if JSON is invalid or does not match the RetentionReport schema.
+ */
+export function parseRetentionResponse(text: string): RetentionReport {
+  const jsonText = extractJsonText(text);
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch (err) {
+    throw new Error(
+      `parseRetentionResponse: invalid JSON — ${String(err)}`,
+      { cause: err },
+    );
+  }
+
+  return RetentionReportSchema.parse(parsed);
 }
