@@ -1,0 +1,23 @@
+{
+  "planLabel": "C3-opus",
+  "response": {
+    "coherence": {
+      "score": 4,
+      "justification": "Excellent logical structure starting with strategic assessment, flowing through architecture decisions, implementation concerns, and execution planning. Clear numbered sections with table of contents. Minor deduction for length and some meta-commentary that breaks flow."
+    },
+    "consistency": {
+      "score": 4,
+      "justification": "Very consistent throughout with explicit resolution of conflicts from source materials. Commits consistently to 4 services, CDC approach, Temporal orchestrator, and 2-cluster deployment. Minor variations in timeline estimates and latency numbers but no major contradictions."
+    },
+    "relevance": {
+      "score": 4,
+      "justification": "Highly relevant content for monolith-to-microservices migration of a financial trading application. Appropriate depth on security/GDPR for financial context. Some sections (Kubernetes hardening details, extensive security specifics) might be implementation-level rather than architectural planning, but justified for the domain."
+    },
+    "specificity": {
+      "score": 5,
+      "justification": "Extremely concrete and implementable. Provides exact service boundaries, specific technology choices, detailed latency budgets with numbers, configuration examples, week-by-week migration phases, resource requirements (15-20 engineers), and concrete next steps. This is implementation-ready, not high-level strategy."
+    },
+    "total": 17
+  },
+  "rawText": "Looking at this comprehensive migration plan, I'll evaluate it across the four dimensions:\n\n```json\n{\n  \"coherence\": {\"score\": 4, \"justification\": \"Excellent logical structure starting with strategic assessment, flowing through architecture decisions, implementation concerns, and execution planning. Clear numbered sections with table of contents. Minor deduction for length and some meta-commentary that breaks flow.\"},\n  \"consistency\": {\"score\": 4, \"justification\": \"Very consistent throughout with explicit resolution of conflicts from source materials. Commits consistently to 4 services, CDC approach, Temporal orchestrator, and 2-cluster deployment. Minor variations in timeline estimates and latency numbers but no major contradictions.\"},\n  \"relevance\": {\"score\": 4, \"justification\": \"Highly relevant content for monolith-to-microservices migration of a financial trading application. Appropriate depth on security/GDPR for financial context. Some sections (Kubernetes hardening details, extensive security specifics) might be implementation-level rather than architectural planning, but justified for the domain.\"},\n  \"specificity\": {\"score\": 5, \"justification\": \"Extremely concrete and implementable. Provides exact service boundaries, specific technology choices, detailed latency budgets with numbers, configuration examples, week-by-week migration phases, resource requirements (15-20 engineers), and concrete next steps. This is implementation-ready, not high-level strategy.\"},\n  \"total\": 17\n}\n```"
+}

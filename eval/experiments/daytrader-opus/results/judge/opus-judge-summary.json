@@ -1,0 +1,68 @@
+{
+  "comparisons": [
+    {
+      "tag": "c0-vs-c3",
+      "leftLabel": "C0-opus",
+      "rightLabel": "C3-opus",
+      "leftAvg": {
+        "completeness": 4.5,
+        "actionability": 4,
+        "consistency": 4,
+        "coverageBreadth": 4,
+        "technicalDepth": 4
+      },
+      "rightAvg": {
+        "completeness": 5,
+        "actionability": 4.5,
+        "consistency": 5,
+        "coverageBreadth": 5,
+        "technicalDepth": 5
+      },
+      "leftTotal": 20.5,
+      "rightTotal": 24.5,
+      "pref1": "C3-opus",
+      "pref2": "C3-opus",
+      "positionBias": false
+    }
+  ],
+  "gscoring": {
+    "c0": {
+      "coherence": {
+        "score": 5,
+        "justification": "Excellent logical flow and organization. The plan follows a natural progression from current state analysis → target architecture → constraint-specific solutions → implementation strategy → execution details. Each section builds logically on previous ones with clear numbering and subsection structure."
+      },
+      "consistency": {
+        "score": 5,
+        "justification": "No significant contradictions found. The 6 microservices, technology choices (PostgreSQL, Kafka, Istio), 36-week timeline, <100ms latency requirements, and strangler fig approach are consistently maintained throughout all sections. Technical decisions align across architecture, implementation, and validation criteria."
+      },
+      "relevance": {
+        "score": 5,
+        "justification": "Highly relevant and focused. Every section directly addresses the core migration requirements: real-time streaming (<100ms), GDPR compliance, COBOL integration, zero-downtime migration, and Kubernetes deployment. No irrelevant content - all details serve the migration objectives and constraints."
+      },
+      "specificity": {
+        "score": 4,
+        "justification": "Very specific and implementable with concrete details: exact service boundaries mapped to source components, detailed latency budget breakdown (80ms total), specific technology versions, week-by-week timeline, exact resource allocations, COBOL file format specifications, and concrete phase gate criteria. Minor deduction for areas like CDC configuration details that could be more specific."
+      },
+      "total": 19
+    },
+    "c3": {
+      "coherence": {
+        "score": 4,
+        "justification": "Excellent logical structure starting with strategic assessment, flowing through architecture decisions, implementation concerns, and execution planning. Clear numbered sections with table of contents. Minor deduction for length and some meta-commentary that breaks flow."
+      },
+      "consistency": {
+        "score": 4,
+        "justification": "Very consistent throughout with explicit resolution of conflicts from source materials. Commits consistently to 4 services, CDC approach, Temporal orchestrator, and 2-cluster deployment. Minor variations in timeline estimates and latency numbers but no major contradictions."
+      },
+      "relevance": {
+        "score": 4,
+        "justification": "Highly relevant content for monolith-to-microservices migration of a financial trading application. Appropriate depth on security/GDPR for financial context. Some sections (Kubernetes hardening details, extensive security specifics) might be implementation-level rather than architectural planning, but justified for the domain."
+      },
+      "specificity": {
+        "score": 5,
+        "justification": "Extremely concrete and implementable. Provides exact service boundaries, specific technology choices, detailed latency budgets with numbers, configuration examples, week-by-week migration phases, resource requirements (15-20 engineers), and concrete next steps. This is implementation-ready, not high-level strategy."
+      },
+      "total": 17
+    }
+  }
+}
