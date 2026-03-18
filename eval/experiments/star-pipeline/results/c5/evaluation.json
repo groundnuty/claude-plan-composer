@@ -1,0 +1,215 @@
+{
+  "scores": [
+    {
+      "dimension": "Infrastructure Design",
+      "pass": true,
+      "critique": "Section 11 provides comprehensive threat model, network isolation, IAM least-privilege design, and KMS encryption architecture. VPC design with private subnets and security group rules is detailed and actionable. | Sections 2-5 provide explicit module boundaries between stages with S3-based interfaces, Step Functions for orchestration, and clear stage isolation. Batch compute environment configuration is detailed with separate queues per stage. | Section 4 provides detailed instance sizing analysis with benchmark table (r7a.2xlarge as optimal), EBS provisioning guidance (700 GiB with safety margin), and bottleneck analysis (Section 7) identifying STAR index load amortization and NFS scaling ceiling. | Sections 3-6 systematically challenge proposed designs, identifying NFS SPOF risk, cross-AZ transfer costs ($2,138), and monolithic worker inefficiency. Proposes alternatives (EFS, S3-backed AMI) and validates against paper benchmarks."
+    },
+    {
+      "dimension": "Cost Analysis",
+      "pass": true,
+      "critique": "Section 9 breaks down compute, storage, network, and auxiliary services with reasonable estimates ($1,400-2,000), though less granular than performance plan. Accounts for supporting services and provides sanity checks. | Section 14 provides detailed cost tables breaking down compute, storage, and auxiliary services with realistic per-sample costs ($0.064/sample). Includes one-time index build cost and monthly ongoing storage costs. | Section 8 provides comprehensive cost breakdown with per-component hourly rates, identifies hidden costs (cross-AZ NFS transfer), and proposes same-AZ optimization reducing total to $326. Full-run budget realistically set at $450-600 with contingency. | Section 9.1 exposes hidden cross-AZ NFS index transfer cost ($0.295 × 7,250 = $2,138), revises compute estimate from $280 to $400, and clarifies that papers' $96/1000-file cost excludes download/fasterq stages. Realistic budget $450-1100 depending on instance selection."
+    },
+    {
+      "dimension": "Data Management",
+      "pass": true,
+      "critique": "Excellent coverage of encryption at rest/transit (Section 6), S3 bucket policies, lifecycle rules, versioning, and Object Lock. Addresses data integrity and provenance tracking with checksum verification and per-sample logs. | Section 6 specifies explicit S3 layout with per-sample prefix templates, versioned reference data paths, and lifecycle rules. DynamoDB schema (Section 6) includes GSI on tissue+status for efficient tissue-level queries required by normalization stage. | Section 6 details per-sample data flow with explicit cleanup sequencing ('run_star && upload && cleanup'), FASTQ lifecycle with 7-day auto-deletion, and fasterq-dump temp directory sizing. BAM handling (not uploading) is explicitly addressed as cost optimization. | Section 6 identifies FASTQ cleanup timing race conditions, fasterq-dump temporary directory peak usage (337 GB for large files), and BAM file storage costs ($1,667-10,005 for 7,250 samples). Questions disk space sufficiency in 550 GiB EBS with zero margin."
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "pass": true,
+      "critique": "Section 4 addresses supply chain security, ECR image scanning, SBOM generation, signed images, and R package pinning via renv lockfile. Version pinning strategy for STAR, SRA Toolkit, and genome annotations is explicit. | Section 4 mandates container image tagging by git SHA (not 'latest'), version-pinning in Dockerfiles, and per-image build parameters captured as labels. Configuration externalized to SSM Parameter Store prevents hard-coding. | Section 12 describes single container for stages 1-2 (amortizing index load overhead) and separate DESeq2 container. Container size targets (< 2 GB) and base image selection (bioconductor for R) are specified. | Section 2 identifies critical inconsistency: SLURM script uses `--soloType CB_UMI_Simple` (single-cell) not `--quantMode GeneCounts` (bulk), and DESeq2 script expects Salmon output not STAR counts. Section 12 recommends rewriting normalization script and validating GTF inclusion in index build."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "pass": true,
+      "critique": "Section 10 describes smoke test (3-5 samples), tissue pilot (50 samples), and scale test (500 samples) with clear success metrics. Security validation gate (Section 10.3) is unique strength including IAM audit and container scanning. | Section 16 provides 6-week checklist with pre-run deployment gates including quota verification, schema validation, and CloudWatch alarm setup. Deployment checklist (10 items) is production-ready. | Section 13 details 6-week implementation timeline with 4 phases: unit tests (1 day), pilot (5 samples, 2-3 days), tissue-scale (100 samples, 2-3 days), and full-scale (5-7 days). Validation gates in Section 10.2 measure per-sample output, mapping rate, gene count, spot recovery. | Section 10 recommends 4-phase testing with explicit validation gates: unit validation (Docker locally), AWS test (50 samples), tissue-scale (400 samples with GTEx validation), full-scale. Section 11.6 highlights missing Terraform state management for reproducibility."
+    }
+  ],
+  "summary": "All four plans converge on a common core architecture (EC2-based workers, S3 storage, DynamoDB state tracking, per-tissue DESeq2 normalization targeting 100-200 samples per tissue) with significant implementation variations. Security plan prioritizes cryptography and audit trails; Maintainability plan emphasizes modularity and configuration management; Performance plan optimizes instance sizing and cost per sample (~$0.064); Critical-review plan deconstructs assumptions and exposes hidden costs/risks. All plans address the five dimensions substantively, but collectively they miss critical operational concerns (runbooks, batch effect handling, data delivery models) and contain embedded assumptions from SLURM reference scripts that are inconsistent with the prompt specification (soloType vs GeneCounts, Salmon vs STAR counts). Performance plan is most actionable for execution (detailed timelines, cost breakdown, testing phases); Critical-review is most valuable for risk mitigation (identifies $2,138 hidden cost, STAR index GTF requirement, Terraform state management). No plan is complete without insights from all four perspectives.",
+  "planScores": [
+    {
+      "variantName": "security",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Section 11 provides comprehensive threat model, network isolation, IAM least-privilege design, and KMS encryption architecture. VPC design with private subnets and security group rules is detailed and actionable."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Section 9 breaks down compute, storage, network, and auxiliary services with reasonable estimates ($1,400-2,000), though less granular than performance plan. Accounts for supporting services and provides sanity checks."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Excellent coverage of encryption at rest/transit (Section 6), S3 bucket policies, lifecycle rules, versioning, and Object Lock. Addresses data integrity and provenance tracking with checksum verification and per-sample logs."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "Section 4 addresses supply chain security, ECR image scanning, SBOM generation, signed images, and R package pinning via renv lockfile. Version pinning strategy for STAR, SRA Toolkit, and genome annotations is explicit."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Section 10 describes smoke test (3-5 samples), tissue pilot (50 samples), and scale test (500 samples) with clear success metrics. Security validation gate (Section 10.3) is unique strength including IAM audit and container scanning."
+        }
+      ]
+    },
+    {
+      "variantName": "maintainability",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Sections 2-5 provide explicit module boundaries between stages with S3-based interfaces, Step Functions for orchestration, and clear stage isolation. Batch compute environment configuration is detailed with separate queues per stage."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Section 14 provides detailed cost tables breaking down compute, storage, and auxiliary services with realistic per-sample costs ($0.064/sample). Includes one-time index build cost and monthly ongoing storage costs."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Section 6 specifies explicit S3 layout with per-sample prefix templates, versioned reference data paths, and lifecycle rules. DynamoDB schema (Section 6) includes GSI on tissue+status for efficient tissue-level queries required by normalization stage."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "Section 4 mandates container image tagging by git SHA (not 'latest'), version-pinning in Dockerfiles, and per-image build parameters captured as labels. Configuration externalized to SSM Parameter Store prevents hard-coding."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Section 16 provides 6-week checklist with pre-run deployment gates including quota verification, schema validation, and CloudWatch alarm setup. Deployment checklist (10 items) is production-ready."
+        }
+      ]
+    },
+    {
+      "variantName": "performance",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Section 4 provides detailed instance sizing analysis with benchmark table (r7a.2xlarge as optimal), EBS provisioning guidance (700 GiB with safety margin), and bottleneck analysis (Section 7) identifying STAR index load amortization and NFS scaling ceiling."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Section 8 provides comprehensive cost breakdown with per-component hourly rates, identifies hidden costs (cross-AZ NFS transfer), and proposes same-AZ optimization reducing total to $326. Full-run budget realistically set at $450-600 with contingency."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Section 6 details per-sample data flow with explicit cleanup sequencing ('run_star && upload && cleanup'), FASTQ lifecycle with 7-day auto-deletion, and fasterq-dump temp directory sizing. BAM handling (not uploading) is explicitly addressed as cost optimization."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "Section 12 describes single container for stages 1-2 (amortizing index load overhead) and separate DESeq2 container. Container size targets (< 2 GB) and base image selection (bioconductor for R) are specified."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Section 13 details 6-week implementation timeline with 4 phases: unit tests (1 day), pilot (5 samples, 2-3 days), tissue-scale (100 samples, 2-3 days), and full-scale (5-7 days). Validation gates in Section 10.2 measure per-sample output, mapping rate, gene count, spot recovery."
+        }
+      ]
+    },
+    {
+      "variantName": "critical-review",
+      "dimensions": [
+        {
+          "dimension": "Infrastructure Design",
+          "pass": true,
+          "critique": "Sections 3-6 systematically challenge proposed designs, identifying NFS SPOF risk, cross-AZ transfer costs ($2,138), and monolithic worker inefficiency. Proposes alternatives (EFS, S3-backed AMI) and validates against paper benchmarks."
+        },
+        {
+          "dimension": "Cost Analysis",
+          "pass": true,
+          "critique": "Section 9.1 exposes hidden cross-AZ NFS index transfer cost ($0.295 × 7,250 = $2,138), revises compute estimate from $280 to $400, and clarifies that papers' $96/1000-file cost excludes download/fasterq stages. Realistic budget $450-1100 depending on instance selection."
+        },
+        {
+          "dimension": "Data Management",
+          "pass": true,
+          "critique": "Section 6 identifies FASTQ cleanup timing race conditions, fasterq-dump temporary directory peak usage (337 GB for large files), and BAM file storage costs ($1,667-10,005 for 7,250 samples). Questions disk space sufficiency in 550 GiB EBS with zero margin."
+        },
+        {
+          "dimension": "Containerization and Reproducibility",
+          "pass": true,
+          "critique": "Section 2 identifies critical inconsistency: SLURM script uses `--soloType CB_UMI_Simple` (single-cell) not `--quantMode GeneCounts` (bulk), and DESeq2 script expects Salmon output not STAR counts. Section 12 recommends rewriting normalization script and validating GTF inclusion in index build."
+        },
+        {
+          "dimension": "Migration Sequencing",
+          "pass": true,
+          "critique": "Section 10 recommends 4-phase testing with explicit validation gates: unit validation (Docker locally), AWS test (50 samples), tissue-scale (400 samples with GTEx validation), full-scale. Section 11.6 highlights missing Terraform state management for reproducibility."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "dimension": "Infrastructure Design & Data Management",
+      "description": "All plans under-specify critical SRA Toolkit configuration (S3-direct access via /repository/remote/main/AWS/root, vdb-config settings, cache directory setup). Critical-review identifies this dependency but no plan provides complete configuration template or validation procedure."
+    },
+    {
+      "dimension": "Data Management & Cost Analysis",
+      "description": "No plan comprehensively addresses batch effects from multi-lab, multi-platform SRA data or specifies cost/approach for batch correction (ComBat-seq, RUVSeq). Critical-review identifies this as 'The Biggest Scientific Risk' but all plans treat per-tissue DESeq2 as sufficient."
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "description": "All plans lack tissue quota fallback logic: what happens when a tissue cannot reach 100 good-quality samples? Only critical-review acknowledges this gap; no plan specifies whether to (a) re-sample, (b) lower threshold, (c) exclude tissue, or (d) accept under-powered normalization."
+    },
+    {
+      "dimension": "All Dimensions",
+      "description": "No plan provides operational runbooks for failure recovery: escalation procedures, on-call responsibilities, disaster recovery (e.g., corrupted DynamoDB state, S3 bucket misconfiguration, NFS server failure). Plans assume one-time run; ongoing operations/re-runs are not addressed."
+    },
+    {
+      "dimension": "Data Management",
+      "description": "All plans stop at 'upload normalized TSV to S3' without specifying data delivery model: no API specification, portal design, HDF5 archive format, metadata schema for downstream tools, or access control policy for multi-organizational use of the atlas."
+    },
+    {
+      "dimension": "Infrastructure Design & Migration Sequencing",
+      "description": "Critical-review identifies GTEx/HPA validation as essential (Section 11.4) but no plan baseline specifies validation strategy for biological correctness of normalized outputs. Performance and Maintainability plans validate format/shape but not tissue-specific gene expression patterns."
+    }
+  ],
+  "convergence": 0.71,
+  "jaccard": {
+    "pairs": [
+      {
+        "a": "security",
+        "b": "maintainability",
+        "similarity": 0
+      },
+      {
+        "a": "security",
+        "b": "performance",
+        "similarity": 0.034482758620689655
+      },
+      {
+        "a": "security",
+        "b": "critical-review",
+        "similarity": 0.12
+      },
+      {
+        "a": "maintainability",
+        "b": "performance",
+        "similarity": 0.030303030303030304
+      },
+      {
+        "a": "maintainability",
+        "b": "critical-review",
+        "similarity": 0.03225806451612903
+      },
+      {
+        "a": "performance",
+        "b": "critical-review",
+        "similarity": 0.034482758620689655
+      }
+    ],
+    "mean": 0.04192110201008978,
+    "warning": "Plans are very divergent (mean Jaccard < 0.1) — plans may lack common ground for merging"
+  }
+}
