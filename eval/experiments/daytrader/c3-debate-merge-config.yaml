@@ -1,0 +1,20 @@
+# C3-debate merge: subagent-debate strategy, single-stage
+model: sonnet
+max_turns: 30
+timeout_ms: 600000
+strategy: subagent-debate
+merge_stages: 1
+typed_resolution: false
+comparison_method: holistic
+
+project_description: "DayTrader 7 monolith-to-microservices migration"
+role: "an expert software architect specializing in monolith decomposition and cloud-native migration"
+
+dimensions:
+  - name: Service Decomposition
+    weight: 3
+  - name: Data Strategy
+    weight: 2
+  - Risk Management
+  - Deployment and Migration Approach
+  - Implementation Sequencing

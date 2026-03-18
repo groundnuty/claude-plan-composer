@@ -1,0 +1,24 @@
+{
+  "run": 1,
+  "planALabel": "C0",
+  "planBLabel": "C3-debate",
+  "response": {
+    "planA": {
+      "completeness": 4,
+      "actionability": 4,
+      "consistency": 3,
+      "coverageBreadth": 4,
+      "technicalDepth": 4
+    },
+    "planB": {
+      "completeness": 5,
+      "actionability": 5,
+      "consistency": 5,
+      "coverageBreadth": 5,
+      "technicalDepth": 5
+    },
+    "overallPreference": "B",
+    "reasoning": "Plan B is significantly superior across all dimensions. It provides more comprehensive coverage with explicit Architecture Decision Records, acknowledges trade-offs throughout, includes a Minimum Viable Migration fallback, has deeper technical analysis (like PostgreSQL connection pool bottlenecks), and explicitly validates its own consistency. Plan A is solid but Plan B demonstrates the depth and rigor expected for a complex enterprise migration."
+  },
+  "rawText": "```json\n{\n  \"planA\": {\n    \"completeness\": 4,\n    \"actionability\": 4,\n    \"consistency\": 3,\n    \"coverageBreadth\": 4,\n    \"technicalDepth\": 4\n  },\n  \"planB\": {\n    \"completeness\": 5,\n    \"actionability\": 5,\n    \"consistency\": 5,\n    \"coverageBreadth\": 5,\n    \"technicalDepth\": 5\n  },\n  \"overallPreference\": \"B\",\n  \"reasoning\": \"Plan B is significantly superior across all dimensions. It provides more comprehensive coverage with explicit Architecture Decision Records, acknowledges trade-offs throughout, includes a Minimum Viable Migration fallback, has deeper technical analysis (like PostgreSQL connection pool bottlenecks), and explicitly validates its own consistency. Plan A is solid but Plan B demonstrates the depth and rigor expected for a complex enterprise migration.\"\n}\n```"
+}
