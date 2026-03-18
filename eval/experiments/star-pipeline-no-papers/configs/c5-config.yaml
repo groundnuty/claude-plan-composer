@@ -1,0 +1,12 @@
+model: sonnet
+work_dir: /tmp/star-pipeline-no-papers
+max_turns: 80
+timeout_ms: 600000
+prompt: eval/experiments/star-pipeline-no-papers/prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+self_reflection: true
+variants:
+  - name: security
+  - name: maintainability
+  - name: performance
+  - name: critical-review
