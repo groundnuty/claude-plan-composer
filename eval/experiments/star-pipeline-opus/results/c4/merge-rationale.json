@@ -1,0 +1,364 @@
+{
+  "resolutions": [
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "NFS vs alternative index distribution",
+      "classification": "trade-off",
+      "resolution": "NFS as primary for 50-worker deployment with explicit trade-off table presenting S3 download, EFS, and AMI-baked alternatives. Recommend S3 download or EFS for scaling beyond 100 workers.",
+      "rationale": "NFS is empirically validated at 50 workers (performance) but is a SPOF (critical-review). Rather than picking one, the merged plan presents the trade-off with a clear recommendation for the current scale and a migration path for scale-out. The critical-review's $0.15 S3 download alternative is preserved as the recommended scale-out option.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "SQS visibility timeout",
+      "classification": "arbitrary",
+      "resolution": "4 hours with heartbeat extensions.",
+      "rationale": "4 hours (maintainability, critical-review) is safer than 60 min (security) or 2 hours (performance) for large samples that can take 2+ hours. Heartbeat extensions prevent premature message re-delivery. The 60-minute variant risks duplicate processing of expensive large-file jobs.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "BAM file generation",
+      "classification": "trade-off",
+      "resolution": "Present both options with trade-off analysis. Recommend validating --outSAMtype None in Phase 1 testing before committing to it for full-scale execution.",
+      "rationale": "The critical-review's --outSAMtype None proposal eliminates 1% OOM failures and reduces cost, but needs empirical validation that gene counts are unaffected. The synthesis preserves both options and makes validation a Phase 1 gate, avoiding premature commitment either way.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Orchestration approach (SQS vs managed services)",
+      "classification": "complementary",
+      "resolution": "SQS + custom worker loop as primary, with AWS Batch, Nextflow, and Snakemake documented as alternatives with specific use cases for each.",
+      "rationale": "Performance provides the strongest empirical justification for SQS (with concrete Fargate and Batch comparisons). Critical-review adds genuine value by noting Batch handles DESeq2 dependencies and Nextflow/Snakemake provide reproducibility. All perspectives are preserved.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Single-AZ vs multi-AZ deployment",
+      "classification": "arbitrary",
+      "resolution": "Single AZ to avoid cross-AZ NFS transfer costs, with multi-instance-type Spot fleet to mitigate capacity risk.",
+      "rationale": "All variants lean toward single AZ. The $15 cross-AZ cost and NFS latency penalty make single AZ the clear choice. Multi-instance-type fleet (from critical-review) mitigates the Spot capacity concern.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Infrastructure Design",
+      "topic": "Worker IAM permission granularity",
+      "classification": "complementary",
+      "resolution": "Adopted security's detailed per-operation IAM restrictions (write-only S3, separate roles per component) as the definitive IAM specification, combined with the simpler descriptions from other variants for context.",
+      "rationale": "Security provides the most granular and actionable IAM specification. The write-only S3 restriction is a genuinely valuable insight that prevents lateral movement from a compromised worker. Other variants' simpler IAM descriptions are subsumed by this more detailed specification.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Assumed Spot price per hour",
+      "classification": "arbitrary",
+      "resolution": "$0.24/h (~60% discount).",
+      "rationale": "The $0.18/h (maintainability) is too aggressive at 70% discount and produces an unrealistically low total. $0.27/h (performance) is slightly conservative. $0.24/h (security, critical-review) is a balanced mid-point consistent with current market data for r7a.2xlarge in us-east-1.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Whether to include on-demand fallback in base estimate",
+      "classification": "complementary",
+      "resolution": "Include 5% on-demand fallback ($33) in the realistic estimate, and present optimistic/realistic/conservative scenarios.",
+      "rationale": "Critical-review's three-scenario approach (optimistic/realistic/conservative) with on-demand fallback baked into the realistic estimate is the most honest cost presentation. Other variants' separate Spot/on-demand columns are preserved as implicit in the optimistic vs realistic scenarios.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Reprocessing contingency budget",
+      "classification": "uncontested",
+      "resolution": "Budget 1.5× the realistic estimate ($600) for reprocessing contingency.",
+      "rationale": "Only critical-review raises this. It is practically essential for a first-time cloud migration where reprocessing is likely.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "Engineering time as a cost",
+      "classification": "uncontested",
+      "resolution": "Included as a separate 'Hidden Costs' section noting 2-4 weeks engineering time.",
+      "rationale": "Only critical-review identifies this. Engineering time is a real cost that stakeholders should be aware of, even though it's not an AWS line item.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "NFS server run duration budgeted",
+      "classification": "arbitrary",
+      "resolution": "~26 hours at $0.18/h = ~$5.",
+      "rationale": "Performance's 26-hour estimate matches the expected wall-clock time for full-scale execution. Maintainability's 7-day estimate ($30) is overly conservative — the NFS server should be terminated after processing completes. Security's 24-hour estimate is close but slightly less precise.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Cost Analysis",
+      "topic": "EBS cost optimization opportunities",
+      "classification": "complementary",
+      "resolution": "Included both optimization ideas: reduced EBS for small-file queue (critical-review) and general EBS reduction if --outSAMtype None validated (security).",
+      "rationale": "Both optimizations are independent and additive. Including both gives the reader a full picture of cost reduction opportunities.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "When to delete the SRA file",
+      "classification": "trade-off",
+      "resolution": "Recommend keeping SRA until STAR completes, with trade-off table showing both options.",
+      "rationale": "The 30 GB additional disk usage is well within the 550 GiB budget (only 5.5% of capacity). The retry benefit outweighs the marginal disk cost. Trade-off is explicitly presented for the reader.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Whether to generate BAM files at all",
+      "classification": "trade-off",
+      "resolution": "Handled in Infrastructure Design Section 1.5 with full trade-off analysis. Recommend validating --outSAMtype None in Phase 1.",
+      "rationale": "Cross-referenced to Infrastructure Design to avoid duplication. The trade-off affects infrastructure (OOM risk), cost (disk I/O savings), and data management (no BAM to clean up).",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Strandedness handling in gene counts",
+      "classification": "uncontested",
+      "resolution": "Dedicated section (3.4) with auto-detection approach and per-sample recording in DynamoDB.",
+      "rationale": "Only critical-review identifies this critical data quality issue. It is arguably the most important data management insight across all plans — using the wrong strandedness column produces silently incorrect results.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "Data integrity verification approach",
+      "classification": "complementary",
+      "resolution": "Multi-layer integrity verification combining SHA-256 checksums (security), S3 Object Lock (security), STAR exit codes (all), outlier detection during normalization (security, critical-review), and tissue-specific marker validation (critical-review).",
+      "rationale": "Each layer catches different failure modes. SHA-256 catches corruption, Object Lock prevents tampering, exit codes catch tool failures, outlier detection catches systematic issues, and marker validation catches biological nonsense.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Data Management",
+      "topic": "S3 lifecycle policy",
+      "classification": "arbitrary",
+      "resolution": "Gene counts retained indefinitely; logs to Glacier after 90 days, delete after 1 year.",
+      "rationale": "Security's policy is more specific and appropriate: gene counts are the scientific output and should be retained indefinitely, while logs have diminishing value and should lifecycle to cheaper storage. Performance's Intelligent-Tiering after 30 days is reasonable but less targeted.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Whether to use Docker containers",
+      "classification": "complementary",
+      "resolution": "Dockerfile defines worker environment (version-controlled), AMI built from it. Separate Docker image for R/DESeq2 with pinned Bioconductor versions. AMI hardening from security.",
+      "rationale": "Maintainability provides the actionable Dockerfile approach. Security provides AMI hardening specifics. Critical-review identifies the gap but offers no implementation. Performance provides Packer/Image Builder build tooling. All are combined into a coherent containerization strategy.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Provenance tracking approach",
+      "classification": "complementary",
+      "resolution": "Three-layer provenance: per-sample metadata in DynamoDB (security), Dockerfile as version-controlled environment definition (maintainability), and manifest files linking inputs to normalized outputs (critical-review gap mitigation).",
+      "rationale": "Each variant addresses a different aspect of provenance. DynamoDB captures per-sample execution details, Dockerfile captures environment definition, and manifest files capture the input→output lineage that critical-review identified as missing.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Containerization and Reproducibility",
+      "topic": "Regression testing for reproducibility",
+      "classification": "uncontested",
+      "resolution": "Maintain Phase 1 reference samples as regression tests; rerun before every full-scale execution.",
+      "rationale": "Only critical-review proposes this. It is a simple, high-value practice that catches unintended regressions from version updates or parameter changes.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Phase 2 sample count and composition",
+      "classification": "arbitrary",
+      "resolution": "20 samples: 15 good, 3 low-quality, 2 non-existent IDs.",
+      "rationale": "Maintainability's composition is the most explicit and well-reasoned: 15 good samples validate the happy path, 3 low-quality test early stopping, and 2 non-existent test error handling. 50 samples (security, performance) is unnecessarily large for an integration test.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Whether to validate against HPC results",
+      "classification": "complementary",
+      "resolution": "Phase 1 should process the same samples already run on HPC and compare gene counts for near-identical agreement.",
+      "rationale": "Critical-review is the only variant to propose HPC validation. Performance compares against published paper benchmarks instead. Both are valuable: HPC comparison validates scientific correctness, paper benchmarks validate operational performance. Both are included.",
+      "strategyApplied": "union"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Medium-scale test sizing",
+      "classification": "arbitrary",
+      "resolution": "725 samples (~10% scale) with 10 Spot instances.",
+      "rationale": "Critical-review's 10% scale is a reasonable stress test size. Using 10 workers (rather than 20) is more conservative but still tests concurrent access patterns. 1000 samples (security, performance) is similar in practice but 725 is a cleaner 10% of the 7,250 total.",
+      "strategyApplied": "selection"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Whether Phase 3 is more critical than Phases 1-2",
+      "classification": "uncontested",
+      "resolution": "Explicitly stated in Phase 3 description: Phases 1-2 cannot catch scaling issues; Phase 3 is the real validation.",
+      "rationale": "Only critical-review makes this important framing point. It sets appropriate expectations and prevents false confidence after successful Phase 1-2.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Biological validation of results",
+      "classification": "uncontested",
+      "resolution": "Included as Phase 4 success criterion: compare tissue expression profiles against known tissue-specific gene markers.",
+      "rationale": "Only critical-review proposes this. Technical correctness (all samples processed, counts uploaded) is necessary but not sufficient — the atlas must be biologically meaningful.",
+      "strategyApplied": "adopt"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "Overall migration timeline",
+      "classification": "trade-off",
+      "resolution": "5-week timeline with note that 2-3 weeks is possible if testing reveals no issues.",
+      "rationale": "Critical-review's 5-week timeline with buffer is more realistic for a first cloud migration. Maintainability's 2-3 weeks is achievable but optimistic. The merged plan presents the conservative timeline as primary with the aggressive timeline as a best-case note.",
+      "strategyApplied": "synthesis"
+    },
+    {
+      "dimension": "Migration Sequencing",
+      "topic": "De-risking sequence before infrastructure investment",
+      "classification": "uncontested",
+      "resolution": "Phase 1 explicitly framed as de-risking validation before infrastructure build-out, testing strandedness, --outSAMtype None, and biological sanity.",
+      "rationale": "Only critical-review frames Phase 1 as a gate before committing to infrastructure. This is the most operationally valuable sequencing insight.",
+      "strategyApplied": "adopt"
+    }
+  ],
+  "tradeoffs": [
+    {
+      "description": "Accepting --outSAMtype None (Infrastructure) reduces cost by ~$40 (Cost Analysis) and eliminates BAM cleanup complexity (Data Management) but removes the option for post-hoc BAM-based QC visualization.",
+      "dimensionsAffected": ["Infrastructure Design", "Cost Analysis", "Data Management"]
+    },
+    {
+      "description": "Keeping SRA files until STAR completes (Data Management) uses ~30 GB additional disk per worker but enables retry without re-download, reducing reprocessing costs (Cost Analysis) and improving migration reliability (Migration Sequencing).",
+      "dimensionsAffected": ["Data Management", "Cost Analysis", "Migration Sequencing"]
+    },
+    {
+      "description": "Single-AZ deployment (Infrastructure Design) eliminates ~$15 cross-AZ transfer cost (Cost Analysis) but accepts reduced Spot capacity, potentially increasing interruption rate and requiring multi-instance-type fleet configuration.",
+      "dimensionsAffected": ["Infrastructure Design", "Cost Analysis"]
+    },
+    {
+      "description": "Using Dockerfile-based environment management (Containerization) improves reproducibility but adds build tooling complexity to the Infrastructure Design and extends the setup phase in Migration Sequencing by ~0.5 days.",
+      "dimensionsAffected": ["Containerization and Reproducibility", "Infrastructure Design", "Migration Sequencing"]
+    },
+    {
+      "description": "5-week migration timeline (Migration Sequencing) is more costly in engineering time (Cost Analysis) but reduces risk of reprocessing the full dataset, which would cost ~$400 per iteration.",
+      "dimensionsAffected": ["Migration Sequencing", "Cost Analysis"]
+    },
+    {
+      "description": "Strandedness auto-detection (Data Management) adds per-sample processing complexity and a validation gate in Phase 1 (Migration Sequencing) but prevents silent data corruption that would invalidate the entire atlas.",
+      "dimensionsAffected": ["Data Management", "Migration Sequencing"]
+    }
+  ],
+  "retainedInsights": [
+    {
+      "insight": "Workers should have write-only S3 access (no GetObject) to prevent a compromised worker from exfiltrating other samples' results",
+      "source": "security"
+    },
+    {
+      "insight": "SRA ID input validation with regex (^SRR\\d{6,10}$) and parameterized subprocess calls to prevent command injection via crafted SRA IDs",
+      "source": "security"
+    },
+    {
+      "insight": "SHA-256 checksums of each uploaded count file stored in DynamoDB and verified during normalization for end-to-end data integrity",
+      "source": "security"
+    },
+    {
+      "insight": "S3 Object Lock in compliance mode to prevent modification of results after upload",
+      "source": "security"
+    },
+    {
+      "insight": "Tag all S3 objects with pipeline version and processing timestamp for audit-level traceability",
+      "source": "security"
+    },
+    {
+      "insight": "Worker script should separate AWS SDK calls from pipeline logic into distinct layers to enable portability off AWS",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Early-stopping monitor is tightly coupled to STAR's Log.progress.out format — must be updated if STAR version changes log format",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Use Dockerfile to define worker environment, build AMI from it, and version-control the Dockerfile — addresses AMI drift risk",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Package R DESeq2 normalization script in its own Docker image with pinned Bioconductor package versions",
+      "source": "maintainability"
+    },
+    {
+      "insight": "Pipelining prefetch of next sample during current alignment could increase throughput ~20% by overlapping I/O and compute",
+      "source": "performance"
+    },
+    {
+      "insight": "Process large files first (sort SQS by size descending) to avoid long-tail idle workers at end of run",
+      "source": "performance"
+    },
+    {
+      "insight": "Aggregate data volume table quantifying the massive ephemeral data footprint: 136 TB peak FASTQ and 72 TB peak BAM that flow through the pipeline but only 7 GB persists",
+      "source": "performance"
+    },
+    {
+      "insight": "GP3 throughput addon cost explicitly calculated: $0.04/MiB/s-month for 125 MiB/s extra above free tier, adding $0.17/worker/day",
+      "source": "performance"
+    },
+    {
+      "insight": "S3 download of index to each worker's EBS at boot (~60 seconds at 500 MiB/s) is simpler and more robust than NFS, costing only $0.15 total",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Strandedness mismatch is the most dangerous unaddressed data quality issue — ReadsPerGene.out.tab column selection depends on library prep protocol and varies across SRA samples",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Keeping SRA file until STAR completes enables retry without re-downloading, at the cost of ~30 GB additional disk usage per sample",
+      "source": "critical-review"
+    },
+    {
+      "insight": "No biological validation step exists — tissue-specific marker gene checks are essential to verify atlas quality",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Engineering time of 2-4 weeks is a hidden cost not captured in AWS spend",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Budget 1.5x the initial estimate to account for reprocessing iteration",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Maintain Phase 1 reference samples as regression tests — rerun before every full-scale execution and compare gene counts",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Before full infrastructure build-out, validate strandedness auto-detection, gene count biological sanity, and --outSAMtype None feasibility with 5 samples per tissue",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Phase 4 quantified success criteria: >=99% samples processed, >=100 passing/tissue for 18/20 tissues, cost within 20%, time within 30%",
+      "source": "performance"
+    },
+    {
+      "insight": "Phase 3 explicitly collects missing benchmarks: NCBI download throttling, actual disk peak usage, DynamoDB write latency",
+      "source": "performance"
+    },
+    {
+      "insight": "Five-week timeline with explicit buffer week for reprocessing — only plan to budget calendar time for iteration",
+      "source": "critical-review"
+    },
+    {
+      "insight": "Tissue-scale test validates DESeq2 normalization end-to-end on a single tissue before committing to full 20-tissue execution",
+      "source": "maintainability"
+    },
+    {
+      "insight": "--outSAMtype None optimization could reduce total cost to ~$350 by eliminating BAM sorting overhead",
+      "source": "critical-review"
+    }
+  ],
+  "excludedInsights": [
+    {
+      "insight": "AWS Batch would natively handle the DESeq2 dependency problem — tissue normalization job could depend on all alignment jobs completing",
+      "source": "critical-review",
+      "reason": "Retained as an alternative mention in the orchestration section rather than as a standalone insight, since the merged plan commits to SQS-based orchestration. The insight is preserved in context but not as a primary recommendation."
+    },
+    {
+      "insight": "Nextflow/Snakemake would provide reproducibility and provenance tracking that custom SQS solution lacks",
+      "source": "critical-review",
+      "reason": "Retained as a future consideration in both the Infrastructure and Containerization sections. Not excluded — it appears in context — but not adopted as a primary recommendation since it would require a fundamentally different architecture."
+    }
+  ]
+}
