@@ -132,6 +132,7 @@ export const ResolutionEntrySchema = z.object({
   ]),
   resolution: z.string(),
   rationale: z.string(),
+  strategyApplied: z.enum(["union", "synthesis", "selection", "adopt"]).optional(),
 });
 
 export type ResolutionEntry = z.infer<typeof ResolutionEntrySchema>;
