@@ -1,0 +1,11 @@
+# C0: Single-shot baseline — one variant, no diversity, no merge (opus)
+model: opus
+max_turns: 120
+timeout_ms: 3600000
+prompt: eval/experiments/daytrader-opus/prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+# Single variant, no lens guidance — pure single-shot planning
+variants:
+  - name: baseline
+    guidance: ""
