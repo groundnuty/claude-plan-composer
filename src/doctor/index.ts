@@ -1,0 +1,467 @@
+/**
+ * Config validation ("doctor") — reports what a claude session will look like
+ * with a given config. Purely descriptive — shows facts, not judgments.
+ *
+ * Static checks: filesystem validation, no API calls, instant.
+ * Live checks (--live): spawns a minimal claude session to capture
+ * the init message and report actual tools/plugins/MCP/skills.
+ */
+
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { spawnSync } from "node:child_process";
+import type { GenerateConfig } from "../types/config.js";
+import type { MergeConfig } from "../types/config.js";
+
+// ── Types ──────────────────────────────────────────────────────────────────
+
+export type LineColor = "green" | "red" | "blue" | "yellow" | "none";
+
+export interface DoctorLine {
+  readonly label: string;
+  readonly value: string;
+  readonly indent?: number;
+  readonly color?: LineColor;
+}
+
+export interface DoctorReport {
+  readonly sections: readonly DoctorSection[];
+}
+
+export interface DoctorSection {
+  readonly title: string;
+  readonly lines: readonly DoctorLine[];
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+function line(label: string, value: string, indent = 0, color: LineColor = "none"): DoctorLine {
+  return { label, value, indent, color };
+}
+
+function fileStatus(filePath: string): string {
+  try {
+    if (fs.statSync(filePath).isFile()) return "exists";
+  } catch { /* empty */ }
+  return "NOT FOUND";
+}
+
+function dirStatus(dirPath: string): string {
+  try {
+    if (fs.statSync(dirPath).isDirectory()) return "exists";
+  } catch { /* empty */ }
+  return "NOT FOUND";
+}
+
+// ── Nested Session Detection ───────────────────────────────────────────────
+
+/** Check if we're running inside a Claude Code session */
+export function isInsideClaudeCode(): boolean {
+  return process.env.CLAUDECODE !== undefined || process.env.SESSION_ID !== undefined;
+}
+
+// ── Generate Config Report ─────────────────────────────────────────────────
+
+export function reportGenerateConfig(config: GenerateConfig): DoctorSection {
+  const lines: DoctorLine[] = [];
+
+  lines.push(line("model", config.model));
+  lines.push(line("max_turns", String(config.maxTurns)));
+  lines.push(line("timeout", `${config.timeoutMs / 1000}s`));
+
+  if (config.workDir) {
+    const status = dirStatus(config.workDir);
+    const hasClaude = status === "exists" && dirStatus(path.join(config.workDir, ".claude")) === "exists";
+    lines.push(line("work_dir", `${config.workDir} (${status}${hasClaude ? ", has .claude/" : ""})`));
+  }
+
+  for (const dir of config.additionalDirs) {
+    lines.push(line("additional_dir", `${dir} (${dirStatus(dir)})`));
+  }
+
+  if (config.prompt) {
+    lines.push(line("prompt", `${config.prompt} (${fileStatus(config.prompt)})`));
+  }
+
+  if (config.systemPrompt) {
+    if (config.systemPrompt.endsWith(".md") || config.systemPrompt.endsWith(".txt")) {
+      lines.push(line("system_prompt", `${config.systemPrompt} (${fileStatus(config.systemPrompt)})`));
+    } else {
+      lines.push(line("system_prompt", `inline (${config.systemPrompt.length} chars)`));
+    }
+  }
+
+  lines.push(line("variants", String(config.variants.length)));
+  for (const v of config.variants) {
+    const promptStatus = v.promptFile ? ` — promptFile: ${fileStatus(v.promptFile)}` : "";
+    lines.push(line("", `${v.name}${promptStatus}`, 1));
+  }
+
+  lines.push(line("tools", config.tools.join(", ")));
+
+  const mcpTools = config.tools.filter((t) => t.startsWith("mcp__"));
+  if (mcpTools.length > 0) {
+    lines.push(line("mcp_tools", `${mcpTools.length} (use --live to verify availability)`));
+  }
+
+  if (Object.keys(config.mcpServers).length > 0) {
+    lines.push(line("mcp_servers", `${Object.keys(config.mcpServers).length} configured inline`));
+  }
+
+  lines.push(line("setting_sources", config.settingSources.length > 0 ? config.settingSources.join(", ") : "(default — all)"));
+  lines.push(line("strict_mcp", String(config.strictMcp)));
+  lines.push(line("auto_lenses", String(config.autoLenses)));
+  lines.push(line("self_reflection", String(config.selfReflection)));
+
+  return { title: "Generate config", lines };
+}
+
+// ── Merge Config Report ────────────────────────────────────────────────────
+
+export function reportMergeConfig(config: MergeConfig): DoctorSection {
+  const lines: DoctorLine[] = [];
+
+  lines.push(line("model", config.model));
+  lines.push(line("strategy", config.strategy));
+  lines.push(line("max_turns", String(config.maxTurns)));
+  lines.push(line("timeout", `${config.timeoutMs / 1000}s`));
+  lines.push(line("merge_stages", String(config.mergeStages)));
+  lines.push(line("typed_resolution", String(config.typedResolution)));
+  lines.push(line("holistic", String(config.holistic)));
+  lines.push(line("comparison_method", config.comparisonMethod));
+
+  if (config.workDir) {
+    const status = dirStatus(config.workDir);
+    const hasClaude = status === "exists" && dirStatus(path.join(config.workDir, ".claude")) === "exists";
+    lines.push(line("work_dir", `${config.workDir} (${status}${hasClaude ? ", has .claude/" : ""})`));
+  }
+
+  if (config.mcpConfig) {
+    const resolved = path.isAbsolute(config.mcpConfig)
+      ? config.mcpConfig
+      : path.resolve(process.cwd(), config.mcpConfig);
+    lines.push(line("mcp_config", `${resolved} (${fileStatus(resolved)})`));
+  }
+
+  lines.push(line("dimensions", String(config.dimensions.length)));
+  for (const d of config.dimensions) {
+    const name = typeof d === "string" ? d : `${d.name} (weight: ${d.weight})`;
+    lines.push(line("", name, 1));
+  }
+
+  lines.push(line("constitution", `${config.constitution.length} rules`));
+  lines.push(line("project_description", config.projectDescription || "(none)"));
+  lines.push(line("role", config.role));
+
+  return { title: "Merge config", lines };
+}
+
+// ── Plans Directory Report ─────────────────────────────────────────────────
+
+export function reportPlansDir(plansDir: string): DoctorSection {
+  const lines: DoctorLine[] = [];
+
+  const status = dirStatus(plansDir);
+  lines.push(line("path", `${plansDir} (${status})`));
+
+  if (status !== "exists") {
+    return { title: "Plans directory", lines };
+  }
+
+  const planFiles = fs.readdirSync(plansDir)
+    .filter((f) => f.startsWith("plan-") && f.endsWith(".md"))
+    .sort();
+
+  lines.push(line("plan files", String(planFiles.length)));
+
+  let validCount = 0;
+  for (const file of planFiles) {
+    const filePath = path.join(plansDir, file);
+    const size = fs.statSync(filePath).size;
+    const sizeStr = size < 1000 ? `${size} bytes (< 1000, will be skipped)` : `${(size / 1024).toFixed(0)} KB`;
+    lines.push(line("", `${file}: ${sizeStr}`, 1));
+    if (size >= 1000) validCount++;
+  }
+
+  lines.push(line("valid for merge", `${validCount} (need >= 2)`));
+
+  return { title: "Plans directory", lines };
+}
+
+// ── Interactive Check ──────────────────────────────────────────────────────
+
+export function reportInteractive(): DoctorSection {
+  const lines: DoctorLine[] = [];
+
+  const result = spawnSync("claude", ["--version"], {
+    stdio: "pipe",
+    timeout: 5000,
+  });
+
+  if (result.error) {
+    lines.push(line("claude CLI", "NOT FOUND on PATH"));
+  } else {
+    lines.push(line("claude CLI", result.stdout?.toString().trim() || "found"));
+  }
+
+  return { title: "Interactive", lines };
+}
+
+// ── Live Session Check ─────────────────────────────────────────────────────
+
+export interface LiveSessionInfo {
+  readonly tools: readonly string[];
+  readonly mcpServers: readonly { name: string; status: string }[];
+  readonly plugins: readonly string[];
+  readonly skills: readonly string[];
+  readonly model: string;
+  readonly version: string;
+}
+
+/** Capture session capabilities via a minimal headless session init message */
+export function captureLiveSession(
+  cwd?: string,
+  settingSources?: string,
+): LiveSessionInfo | null {
+  // Spawn a 1-turn haiku session to capture the init message.
+  // Cost: ~$0.05 (haiku cache creation).
+  const args = [
+    "-p", "Reply OK",
+    "--output-format", "stream-json",
+    "--max-turns", "1",
+    "--model", "haiku",
+    "--permission-mode", "bypassPermissions",
+  ];
+  if (settingSources) {
+    args.push("--setting-sources", settingSources);
+  }
+
+  // Remove CLAUDECODE from env to avoid nested session detection
+  const env = { ...process.env };
+  delete env.CLAUDECODE;
+  delete env.SESSION_ID;
+
+  const result = spawnSync("claude", args, {
+    stdio: "pipe",
+    timeout: 30000,
+    cwd,
+    env,
+  });
+
+  if (result.error || !result.stdout) return null;
+
+  const output = result.stdout.toString();
+  for (const rawLine of output.split("\n")) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) continue;
+    try {
+      const msg = JSON.parse(trimmed);
+      if (msg.type === "system" && msg.subtype === "init") {
+        return {
+          tools: msg.tools ?? [],
+          mcpServers: (msg.mcp_servers ?? []).map((s: { name?: string; status?: string }) => ({
+            name: s.name ?? "unknown",
+            status: s.status ?? "unknown",
+          })),
+          plugins: (msg.plugins ?? []).map((p: { name?: string }) => p.name ?? "unknown"),
+          skills: msg.skills ?? [],
+          model: msg.model ?? "unknown",
+          version: msg.claude_code_version ?? "unknown",
+        };
+      }
+    } catch {
+      // Not JSON, skip
+    }
+  }
+
+  return null;
+}
+
+/** Report live session capabilities */
+export function reportLiveSession(
+  session: LiveSessionInfo,
+  expectedTools?: readonly string[],
+): DoctorSection {
+  const lines: DoctorLine[] = [];
+
+  lines.push(line("claude_code", `${session.version}`));
+  lines.push(line("model", session.model));
+  lines.push(line("tools", String(session.tools.length)));
+
+  // MCP servers
+  lines.push(line("mcp_servers", String(session.mcpServers.length)));
+  for (const s of session.mcpServers) {
+    lines.push(line("", `${s.name}: ${s.status}`, 1));
+  }
+
+  // Plugins
+  lines.push(line("plugins", `${session.plugins.length} (${session.plugins.join(", ")})`));
+
+  // Skills
+  lines.push(line("skills", String(session.skills.length)));
+
+  // Expected tool check
+  if (expectedTools && expectedTools.length > 0) {
+    lines.push(line("expected_tools", ""));
+    const actualToolSet = new Set(session.tools);
+    for (const tool of expectedTools) {
+      const available = actualToolSet.has(tool);
+      lines.push(line("", `${tool}: ${available ? "available" : "NOT AVAILABLE"}`, 1, available ? "green" : "blue"));
+    }
+  }
+
+  return { title: "Live session", lines };
+}
+
+// ── Config vs Live Diff ────────────────────────────────────────────────────
+
+export interface ConfigIntent {
+  readonly tools: readonly string[];
+  readonly mcpServers: number;
+  readonly settingSources: readonly string[];
+}
+
+/** Extract config intent from a generate config */
+export function extractConfigIntent(config: GenerateConfig): ConfigIntent {
+  return {
+    tools: config.tools,
+    mcpServers: Object.keys(config.mcpServers).length,
+    settingSources: config.settingSources,
+  };
+}
+
+/** Compare config intent vs live session reality */
+export function reportDiff(
+  intent: ConfigIntent,
+  session: LiveSessionInfo,
+): DoctorSection {
+  const lines: DoctorLine[] = [];
+
+  // Claude Code built-in tools — always present, not configurable
+  const BUILTIN_TOOLS = new Set([
+    "Task", "TaskOutput", "TaskStop",
+    "Bash", "Glob", "Grep", "Read", "Edit", "Write",
+    "NotebookEdit", "WebFetch", "WebSearch", "TodoWrite",
+    "AskUserQuestion", "Skill", "ToolSearch", "LSP",
+    "EnterPlanMode", "ExitPlanMode",
+    "EnterWorktree", "ExitWorktree",
+    "SendMessage", "TeamCreate", "TeamDelete",
+    "CronCreate", "CronDelete", "CronList",
+    "Agent",
+  ]);
+
+  // Tools diff
+  const intentToolSet = new Set(intent.tools);
+  const liveToolSet = new Set(session.tools);
+  const unexpected = session.tools.filter((t) => !intentToolSet.has(t));
+  const builtinExtra = unexpected.filter((t) => BUILTIN_TOOLS.has(t));
+  const trulyUnexpected = unexpected.filter((t) => !BUILTIN_TOOLS.has(t));
+  const missing = intent.tools.filter((t) => !liveToolSet.has(t));
+
+  lines.push(line("tools", `config=${intent.tools.length}, live=${session.tools.length}`));
+
+  // Green: tools in config that are available
+  const matched = intent.tools.filter((t) => liveToolSet.has(t));
+  if (matched.length > 0) {
+    lines.push(line("", `${matched.length} configured tools available`, 1, "green"));
+  }
+
+  // Built-in tools (not red — they're always present)
+  if (builtinExtra.length > 0) {
+    lines.push(line("", `+${builtinExtra.length} built-in (always present)`, 1));
+  }
+
+  // Red: truly unexpected tools (MCP tools from unwanted servers, etc.)
+  if (trulyUnexpected.length > 0) {
+    lines.push(line("", `+${trulyUnexpected.length} unexpected: ${trulyUnexpected.join(", ")}`, 1, "red"));
+  }
+
+  // Blue: tools in config but missing from session
+  if (missing.length > 0) {
+    lines.push(line("", `${missing.length} in config but missing: ${missing.join(", ")}`, 1, "blue"));
+  }
+
+  if (unexpected.length === 0 && missing.length === 0) {
+    lines.push(line("", "exact match", 1, "green"));
+  }
+
+  // Plugins — loaded from setting_sources, not directly from config
+  if (session.plugins.length > 0) {
+    lines.push(line("plugins", `${session.plugins.length}: ${session.plugins.join(", ")}`));
+  } else {
+    lines.push(line("plugins", "none"));
+  }
+
+  // Skills
+  if (session.skills.length > 0) {
+    lines.push(line("skills", `config=0, live=${session.skills.length}`, 0, "red"));
+  } else {
+    lines.push(line("skills", "none (matches config)", 0, "green"));
+  }
+
+  // MCP servers
+  lines.push(line("mcp_servers", `config=${intent.mcpServers}, live=${session.mcpServers.length}`));
+  for (const s of session.mcpServers) {
+    const isCloudMcp = s.name.startsWith("claude.ai");
+    // Check if any config tool references this server
+    const serverKey = s.name.replace(/^claude\.ai /, "claude_ai_").replace(/\s+/g, "_");
+    const hasTool = intent.tools.some((t) => t.includes(serverKey));
+
+    if (s.status !== "connected") {
+      lines.push(line("", `${s.name}: ${s.status}`, 1, "yellow"));
+    } else if (hasTool) {
+      lines.push(line("", `${s.name}: ${s.status} (used by config)`, 1, "green"));
+    } else if (isCloudMcp) {
+      lines.push(line("", `${s.name}: ${s.status} (built-in cloud MCP)`, 1));
+    } else {
+      lines.push(line("", `${s.name}: ${s.status} (not in config)`, 1, "red"));
+    }
+  }
+
+  // Setting sources advisory
+  if (intent.settingSources.length === 0) {
+    lines.push(line("setting_sources", "default (all) — global plugins/skills/MCP will load", 0, "yellow"));
+    if (session.plugins.length > 0 || session.skills.length > 0) {
+      lines.push(line("", "tip: set setting_sources: [project] in config to prevent global leakage", 1, "blue"));
+    }
+  } else {
+    lines.push(line("setting_sources", intent.settingSources.join(", "), 0, "green"));
+  }
+
+  return { title: "Config vs Live — differences", lines };
+}
+
+// ── Formatter ──────────────────────────────────────────────────────────────
+
+// ANSI color codes
+const COLORS: Record<LineColor, string> = {
+  green: "\x1b[32m",
+  red: "\x1b[31m",
+  blue: "\x1b[34m",
+  yellow: "\x1b[33m",
+  none: "",
+};
+const RESET = "\x1b[0m";
+const BOLD = "\x1b[1m";
+
+function colorize(text: string, color: LineColor): string {
+  if (color === "none") return text;
+  return `${COLORS[color]}${text}${RESET}`;
+}
+
+export function formatReport(report: DoctorReport): string {
+  const output: string[] = [];
+
+  for (const section of report.sections) {
+    output.push(`${BOLD}${section.title}:${RESET}`);
+    for (const l of section.lines) {
+      const pad = "  ".repeat(1 + (l.indent ?? 0));
+      const color = l.color ?? "none";
+      const text = l.label ? `${l.label}: ${l.value}` : l.value;
+      output.push(`${pad}${colorize(text, color)}`);
+    }
+    output.push("");
+  }
+
+  return output.join("\n");
+}

@@ -233,6 +233,18 @@ program
 
       // Interactive mode: write prompt and launch claude CLI
       if (opts.interactive) {
+        const { isInsideClaudeCode } = await import(
+          "../doctor/index.js"
+        );
+        if (isInsideClaudeCode()) {
+          console.error(
+            "Error: --interactive cannot run inside a Claude Code session. " +
+              "Run this command from a regular terminal.",
+          );
+          process.exitCode = 1;
+          return;
+        }
+
         if (opts.strategy && opts.strategy !== "agent-teams") {
           console.error(
             "Warning: --interactive implies agent-teams strategy, ignoring --strategy",
@@ -756,6 +768,146 @@ program
 // ---------------------------------------------------------------------------
 
 program.addCommand(monitorCommand);
+
+// ---------------------------------------------------------------------------
+// doctor
+// ---------------------------------------------------------------------------
+
+program
+  .command("doctor")
+  .description("Validate config files before running")
+  .option("--config <file>", "Generate config file path")
+  .option("--merge-config <file>", "Merge config file path")
+  .option("--plans-dir <dir>", "Plans directory to validate")
+  .option("--interactive", "Include interactive-mode checks")
+  .option("--live", "Spawn minimal claude session to check actual capabilities")
+  .option("--diff", "Compare config intent vs live session (requires --config + --live)")
+  .action(async (opts) => {
+    const {
+      reportGenerateConfig,
+      reportMergeConfig,
+      reportPlansDir,
+      reportInteractive,
+      captureLiveSession,
+      reportLiveSession,
+      reportDiff,
+      extractConfigIntent,
+      isInsideClaudeCode,
+      formatReport,
+    } = await import("../doctor/index.js");
+
+    if ((opts.live || opts.interactive) && isInsideClaudeCode()) {
+      console.error(
+        "Error: --live and --interactive cannot run inside a Claude Code session. " +
+          "Run this command from a regular terminal.",
+      );
+      process.exitCode = 1;
+      return;
+    }
+
+    const sections: import("../doctor/index.js").DoctorSection[] = [];
+    const expectedMcpTools: string[] = [];
+    let genConfig: Awaited<ReturnType<typeof resolveGenerateConfig>> | null = null;
+
+    if (opts.config) {
+      try {
+        genConfig = await resolveGenerateConfig({
+          cliConfigPath: opts.config,
+        });
+        sections.push(reportGenerateConfig(genConfig));
+        expectedMcpTools.push(
+          ...genConfig.tools.filter((t: string) => t.startsWith("mcp__")),
+        );
+      } catch (err) {
+        sections.push({
+          title: "Generate config",
+          lines: [{
+            label: "ERROR",
+            value: `failed to parse: ${err instanceof Error ? err.message : String(err)}`,
+          }],
+        });
+      }
+    }
+
+    if (opts.mergeConfig) {
+      try {
+        const mergeConfig = await resolveMergeConfig({
+          cliConfigPath: opts.mergeConfig,
+        });
+        sections.push(reportMergeConfig(mergeConfig));
+      } catch (err) {
+        sections.push({
+          title: "Merge config",
+          lines: [{
+            label: "ERROR",
+            value: `failed to parse: ${err instanceof Error ? err.message : String(err)}`,
+          }],
+        });
+      }
+    }
+
+    if (opts.plansDir) {
+      sections.push(reportPlansDir(opts.plansDir));
+    }
+
+    if (opts.interactive) {
+      sections.push(reportInteractive());
+    }
+
+    if (opts.live) {
+      const liveCwd = genConfig?.workDir || undefined;
+      const liveSources = genConfig && genConfig.settingSources.length > 0
+        ? genConfig.settingSources.join(",")
+        : undefined;
+      console.error(
+        `Spawning haiku session for live check...` +
+        (liveCwd ? ` (cwd: ${liveCwd})` : "") +
+        (liveSources ? ` (setting-sources: ${liveSources})` : ""),
+      );
+      const session = captureLiveSession(liveCwd, liveSources);
+      if (session) {
+        sections.push(
+          reportLiveSession(
+            session,
+            expectedMcpTools.length > 0 ? expectedMcpTools : undefined,
+          ),
+        );
+
+        // Diff: compare config intent vs live reality
+        if (opts.diff && genConfig) {
+          const intent = extractConfigIntent(genConfig);
+          sections.push(reportDiff(intent, session));
+        }
+      } else {
+        sections.push({
+          title: "Live session",
+          lines: [{ label: "ERROR", value: "failed to capture — is claude on PATH?" }],
+        });
+      }
+    }
+
+    if (opts.diff && !opts.live) {
+      console.error("--diff requires --live (need live session data to compare against config)");
+      process.exitCode = 1;
+      return;
+    }
+
+    if (opts.diff && !genConfig) {
+      console.error("--diff requires --config (need config intent to compare)");
+      process.exitCode = 1;
+      return;
+    }
+
+    if (sections.length === 0) {
+      console.error(
+        "Nothing to report. Pass --config, --merge-config, --plans-dir, --interactive, or --live.",
+      );
+      process.exitCode = 1;
+      return;
+    }
+
+    console.log(formatReport({ sections }));
+  });
 
 // ---------------------------------------------------------------------------
 // Parse and run
