@@ -1,0 +1,150 @@
+{
+  "label": "star-c0",
+  "response": {
+    "questions": [
+      {
+        "category": "missing_detail",
+        "question": "What is the exact process for building the custom AMI? What base AMI should be used, and what are the complete installation scripts for SRA Toolkit, STAR, R with DESeq2, NFS client, CloudWatch agent, and AWS CLI?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How is the early stopping monitor implemented? Is it a separate background process, a shell script that monitors the STAR log file, or integrated into the main worker script? What's the exact mechanism for reading Log.progress.out and killing STAR?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the complete process for collecting the ~7,250 SRA IDs? What specific SRA metadata queries are used to filter by species, platform, library type, and size? What APIs or tools are used for this filtering?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the exact structure and content of SQS messages? What metadata fields are included (tissue type, estimated file size, etc.) and how are they formatted?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How is the DESeq2 normalization step triggered automatically when all samples for a tissue type are complete? What service monitors DynamoDB and launches the normalization jobs?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the complete IAM permissions needed for worker instances, NFS server, and normalization instances? What specific S3, SQS, DynamoDB, and CloudWatch permissions are required?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the exact NFS server configuration? What are the /etc/exports settings, security configurations, and performance tuning parameters for serving 50 concurrent clients?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the complete Terraform code for all infrastructure components? The plan shows the file structure but not the actual .tf file contents."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the exact EC2 user-data scripts for worker instances? How do they mount NFS, install the worker application, configure CloudWatch agent, and start the processing loop?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How is the 2-minute spot instance termination notice handled in the worker code? What's the implementation for gracefully stopping work and cleaning up when receiving the termination signal?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "When the plan mentions 'early stopping monitor checks Log.progress.out after 10% of reads processed', how exactly is the 10% threshold determined? Is this by file size, read count, or time elapsed?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the exact S3 bucket structure and naming convention? What are the folder hierarchies, file naming patterns, and any lifecycle policies?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How are security groups configured? What ports need to be open between workers and NFS server, and what are the source/destination CIDR ranges?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the VPC and subnet configuration? How are availability zones selected, and what are the routing table configurations?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How are worker logs collected and stored? Do they go to CloudWatch Logs, S3, or local files? What's the log retention policy?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the complete AutoScaling Group configuration? What are the scaling policies, health check settings, and termination policies?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "How does the worker determine when to self-terminate? Is it after receiving no SQS messages for a certain duration, or is there another mechanism?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the exact implementation of the worker processing loop? Is it a Python script, Bash script, or other language? What libraries are used for AWS API calls?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How is STAR shared memory managed across multiple processes on the same instance? What are the --genomeLoad parameters and cleanup procedures?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What health checks are implemented for the NFS server and worker instances? How are failed instances detected and replaced?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How are DynamoDB write conflicts handled when multiple workers try to update the same sample status simultaneously?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the retry logic for failed SQS message processing? How are transient AWS API failures (S3 upload, DynamoDB writes) handled?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How is the CloudWatch agent configured on worker instances? What custom metrics are collected and what are the alarm thresholds?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the complete process for STAR genome index generation? What's the full script including error handling, verification, and upload to NFS server?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "The plan mentions 'dual-queue optimization' for small vs large files, but doesn't specify how file sizes are determined upfront. How would the SRA file sizes be known before download to route to appropriate queues?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How are results validated after S3 upload? What checksums or verification steps ensure data integrity?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the exact format of the DynamoDB table? What are the partition key, sort key, global secondary indexes, and provisioned throughput settings?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How is the normalization instance triggered and managed? Is it a scheduled Lambda function, manually triggered, or part of an automated workflow?"
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "What are the specific success criteria for each testing phase? What metrics define 'success' for the single-sample validation, small-scale integration test, etc.?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How are temporary files and directories managed on worker instances? What are the cleanup procedures if a worker crashes mid-processing?"
+      },
+      {
+        "category": "unclear_sequence",
+        "question": "What is the startup sequence for the infrastructure? In what order should the NFS server, workers, and other components be launched to handle dependencies correctly?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How are AWS credentials managed on worker instances? Are they using IAM roles, instance profiles, or other credential mechanisms?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "When the plan mentions 'conservative' EBS sizing at 550 GiB, should this be implemented as fixed sizing for all instances or dynamic based on file size estimates?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What monitoring and alerting is needed during the 24-hour full-scale run? What operational dashboards and alarm notifications should be configured?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How are the 20 tissue types mapped to SRA samples? What's the metadata field or classification system used to assign tissue types to SRA IDs?"
+      }
+    ],
+    "totalQuestions": 35,
+    "couldStartWithout": false,
+    "overallReadiness": "needs_clarification"
+  }
+}

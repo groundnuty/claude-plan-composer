@@ -1,0 +1,210 @@
+{
+  "label": "daytrader-c0",
+  "response": {
+    "questions": [
+      {
+        "category": "missing_detail",
+        "question": "What are the exact OpenAPI specifications for each microservice? The plan mentions endpoints like 'GET /quotes/{symbol}' but lacks complete API contracts, request/response schemas, and error codes."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What authentication and authorization mechanism will be used across services? JWT, OAuth2, mTLS? How will service-to-service auth work?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the complete Avro schemas for all Kafka events (account.created, order.completed, etc.)? The plan mentions events but not their payload structures."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the complete fixed-width file format specification for COBOL integration? The 200-byte record format is incomplete - what about remaining positions 81-200?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will the shared NFS volume for COBOL file exchange be provisioned, secured, and accessed from Kubernetes pods?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the exact cloud provider(s), Kubernetes versions, Istio versions, and cluster specifications (node counts, instance types, regions)?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What container registry will be used and how will container images be built, scanned, and deployed?"
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "What are the specific, measurable acceptance criteria for each of the 5 migration phases? How will 'success' be determined for each phase?"
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "What are the exact test procedures and test data sets for validating each service during canary rollouts?"
+      },
+      {
+        "category": "unclear_sequence",
+        "question": "How will database schema changes be coordinated during the dual-write periods? What happens if schemas diverge?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "What constitutes an 'EU member state' for GDPR routing decisions? How are Brexit implications handled? What about users who move between regions?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will referential integrity be maintained across service boundaries? For example, what happens when an order references a deleted account?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the exact market data feed format and source? Is this NYSE/NASDAQ real-time feeds, simulated data, or something else?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How many concurrent WebSocket connections need to be supported per region? What are the scaling requirements?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the exact resource requirements (CPU, memory, storage) for each microservice and infrastructure component?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will secrets (database passwords, API keys, certificates) be managed, rotated, and accessed by services?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "What specific monitoring thresholds will trigger progression from 5%→25%→50%→75%→100% traffic splits? What defines 'success' at each step?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the exact rollback procedures for each phase? How long does rollback take and what triggers it?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will cross-region networking be configured? VPN, private connectivity, or public internet with TLS?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What CI/CD pipeline tools will be used? How will deployments be orchestrated across three regions?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will database migrations be managed per service? What tools (Flyway, Liquibase) and what coordination mechanisms?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What testing strategy will be used? Unit test coverage requirements, integration test scenarios, end-to-end test automation?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will data consistency be verified during coexistence periods? What reconciliation processes and tools?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "What happens during network partitions between services? How will partial failures be handled?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will WebSocket connections be authenticated and authorized? Session management across service boundaries?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the exact pseudonymization rules for each PII field during GDPR erasure?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will capacity planning be done for each service? Auto-scaling parameters and limits?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What backup and disaster recovery procedures will be implemented for each service's database?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will different environments (dev, staging, prod) be managed and promoted through?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What operational runbooks need to be created for each service and failure scenario?"
+      },
+      {
+        "category": "unclear_sequence",
+        "question": "What is the exact sequence for data migration during service extraction? When does CDC start/stop relative to traffic shifting?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will log aggregation and correlation work across regions and services? Log shipping mechanisms?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the data retention policies for logs, traces, metrics, and business data per service?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "Who are the stakeholders that need to approve progression through each migration phase?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will sensitive data be scrubbed from logs, traces, and metrics?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What security scanning will be implemented in the CI/CD pipeline? Container scanning, dependency checking, SAST/DAST?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will certificates be managed for mTLS, TLS termination, and service-to-service communication?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What performance testing procedures will validate each service meets latency and throughput requirements?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "What happens if cross-region quote latency exceeds 100ms? Is there a fallback mechanism or degraded service?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will the Debezium CDC connector be configured, deployed, and monitored?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What happens if the COBOL system is unavailable during EOD settlement window?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will team training be conducted for Kafka, Istio, OpenTelemetry, and other new technologies?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "What constitutes acceptable data divergence during dual-write periods? 0.01% mentioned but how is this measured?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will DNS and load balancing work across regions and services?"
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "What specific compliance audits need to pass before declaring GDPR implementation complete?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What change management process will be followed when modifying running services?"
+      },
+      {
+        "category": "unclear_sequence",
+        "question": "How will schema evolution be coordinated across producers and consumers during the migration?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What communication plan exists for notifying users/customers of service changes?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "How will 'zero downtime' be measured and verified during migration phases?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What disaster recovery testing will be conducted for each service and the overall system?"
+      }
+    ],
+    "totalQuestions": 50,
+    "couldStartWithout": false,
+    "overallReadiness": "needs_clarification"
+  }
+}

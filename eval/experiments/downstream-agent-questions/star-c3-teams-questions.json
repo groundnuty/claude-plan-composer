@@ -1,0 +1,134 @@
+{
+  "label": "star-c3-teams",
+  "response": {
+    "questions": [
+      {
+        "category": "missing_detail",
+        "question": "What are the exact Ensembl URLs for downloading Homo_sapiens.GRCh38.dna.toplevel.fa and Homo_sapiens.GRCh38.111.gtf? Are there specific checksums to verify?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "Where is the actual Terraform code for all the infrastructure components (vpc.tf, sqs.tf, dynamodb.tf, etc.)?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "Where is the Packer configuration file for building the custom AMI with all the pinned tool versions?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the exact version numbers for STAR (2.7.10b?), SRA Toolkit (3.0.x - which patch version?), and R/DESeq2?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "Where is the actual Python code for orchestrator.py and the stages/ modules (download.py, align.py, upload.py)?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the exact NCBI SRA metadata query (Entrez or BigQuery) to select the ~400 SRA IDs per tissue type?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "Where is the complete Lambda function code for the DESeq2 normalization trigger?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the specific NFS server configuration commands (exports file, systemctl commands, security settings)?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "Where is the CloudWatch dashboard JSON configuration and alarm definitions?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What AWS account setup is required? Are there specific service quotas needed (EC2 Spot limits, VPC limits)?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What IAM permissions does the deployment user/role need to run the Terraform scripts?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "Where is the Terraform backend configuration for S3 + DynamoDB state management?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the exact test scripts for Phase 1-3 validation, including the 'known-good' and 'known-bad' SRA accessions to use?"
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "What exactly constitutes 'within 5% of published value' for mapping rate validation? Which published values should be used as reference?"
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "For biological validation, what are the specific housekeeping genes and tissue-specific markers to check, and what expression ranges are considered 'correct'?"
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "What specific metrics define 'good-quality samples' vs 'correctly EARLY_STOPPED' in the 95% success rate target?"
+      },
+      {
+        "category": "unclear_sequence",
+        "question": "What is the exact deployment sequence? Should Terraform be applied before or after building the AMI? How do you coordinate the index upload to both S3 and NFS?"
+      },
+      {
+        "category": "unclear_sequence",
+        "question": "During worker startup, what's the exact sequence of NFS mount, checksum verification, and STAR index loading? What happens if any step fails?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "The plan mentions 'over-sample: ~400 accessions per tissue for ~50% attrition' but also says 'up to 400 SRA IDs per tissue (~8,000 total candidates)' for 20 tissues. Is it exactly 400 per tissue or variable?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "For the early stopping monitor, how exactly does it 'parse_progress(progress_file)'? What's the format of Log.progress.out and how to extract mapping_rate and pct_processed?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "Section 18 lists 6 open questions requiring human decision (Ensembl version, BAM retention, etc.). Which decisions are blockers vs nice-to-have optimizations?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the complete quality_thresholds.yaml file structure beyond the example snippet? Are there additional fields needed?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How does the 'staleness check' work exactly? Is it a separate Lambda function, part of the normalization trigger, or built into workers?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "For DynamoDB deduplication, what happens if a sample is marked RUNNING but the worker instance was terminated? How long before it's considered stale?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the exact AWS CLI commands or API calls for populating the SQS queue from the SRA ID manifest?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "Where is the complete R script for DESeq2 normalization, including S3 integration and error handling?"
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "For cost validation, what constitutes 'within 20% of estimate'? Is this based on AWS Cost Explorer, billing alerts, or manual calculation?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the specific CloudWatch custom metrics mentioned (samples_processed_per_minute, per-tissue completion progress)? How are these computed and published?"
+      },
+      {
+        "category": "other",
+        "question": "The plan references 'Kica et al. 2025' and other studies for validation data. Are these actual published papers or placeholder references? Where can the benchmark data be obtained?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the format of the 'SRA ID manifest CSV' mentioned in the deployment sequence? What columns and structure?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "For the Aligner abstraction interface, what exactly should load_index(), align(), and get_gene_counts() return? What are the method signatures?"
+      }
+    ],
+    "totalQuestions": 31,
+    "couldStartWithout": false,
+    "overallReadiness": "needs_clarification"
+  }
+}
