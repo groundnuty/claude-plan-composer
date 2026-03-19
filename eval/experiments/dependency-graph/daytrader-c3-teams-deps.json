@@ -1,0 +1,709 @@
+{
+  "label": "daytrader-c3-teams",
+  "planPath": "/Users/orzech/Dropbox/home/repos/hyperflow/1000genome/claude-plan-composer-ts/.claude/worktrees/agent-a92bb069/eval/experiments/daytrader/results/c3-teams/merged-plan.md",
+  "tasks": [
+    {
+      "id": "P0-T1",
+      "name": "Provision Kubernetes clusters (US, EU, APAC)",
+      "section": "15.2 Phase 0",
+      "depends_on": []
+    },
+    {
+      "id": "P0-T2",
+      "name": "Install and configure Istio service mesh",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T1"
+      ]
+    },
+    {
+      "id": "P0-T3",
+      "name": "Implement deny-by-default Istio AuthorizationPolicy",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T2"
+      ]
+    },
+    {
+      "id": "P0-T4",
+      "name": "Install and configure Kafka cluster with Strimzi",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T1"
+      ]
+    },
+    {
+      "id": "P0-T5",
+      "name": "Configure Kafka MirrorMaker 2 for cross-region replication",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T4"
+      ]
+    },
+    {
+      "id": "P0-T6",
+      "name": "Deploy Schema Registry for Kafka",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T4"
+      ]
+    },
+    {
+      "id": "P0-T7",
+      "name": "Deploy and configure API Gateway",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T1"
+      ]
+    },
+    {
+      "id": "P0-T8",
+      "name": "Configure API Gateway for passthrough routing to monolith",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T7"
+      ]
+    },
+    {
+      "id": "P0-T9",
+      "name": "Deploy observability stack (OTel, Jaeger, Prometheus, Grafana, Loki)",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T1"
+      ]
+    },
+    {
+      "id": "P0-T10",
+      "name": "Create shared test-support library with Testcontainers",
+      "section": "15.2 Phase 0",
+      "depends_on": []
+    },
+    {
+      "id": "P0-T11",
+      "name": "Deploy Pact contract test broker",
+      "section": "15.2 Phase 0",
+      "depends_on": []
+    },
+    {
+      "id": "P0-T12",
+      "name": "Set up CI/CD pipeline with image scanning and signing",
+      "section": "15.2 Phase 0",
+      "depends_on": []
+    },
+    {
+      "id": "P0-T13",
+      "name": "Set up and configure feature flag system",
+      "section": "15.2 Phase 0",
+      "depends_on": []
+    },
+    {
+      "id": "P0-T14",
+      "name": "Deploy HashiCorp Vault for secrets management",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T1"
+      ]
+    },
+    {
+      "id": "P0-T15",
+      "name": "Configure External Secrets Operator to sync with Vault",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T14"
+      ]
+    },
+    {
+      "id": "P0-T16",
+      "name": "Migrate monolith DB credentials from env vars to Vault",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T15"
+      ]
+    },
+    {
+      "id": "P0-T17",
+      "name": "Deploy PgBouncer for existing monolith database",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T1"
+      ]
+    },
+    {
+      "id": "P0-T18",
+      "name": "Establish and run baseline performance benchmarks against monolith",
+      "section": "15.2 Phase 0",
+      "depends_on": []
+    },
+    {
+      "id": "P0-T19",
+      "name": "Perform red team review of baseline cluster configuration",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T3",
+        "P0-T14"
+      ]
+    },
+    {
+      "id": "P0-T20",
+      "name": "Perform GDPR Day 0 audit of monolith database",
+      "section": "15.2 Phase 0",
+      "depends_on": []
+    },
+    {
+      "id": "P0-T21",
+      "name": "Execute EU data residency migration for monolith data (if audit requires)",
+      "section": "9.1 Data Residency Architecture",
+      "depends_on": [
+        "P0-T20"
+      ]
+    },
+    {
+      "id": "P0-T22",
+      "name": "Achieve Gate 0: EU PII residency confirmed and compliant",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0-T21"
+      ]
+    },
+    {
+      "id": "P0b-T1",
+      "name": "Perform COBOL copybook reverse-engineering",
+      "section": "15.2 Phase 0",
+      "depends_on": []
+    },
+    {
+      "id": "P0b-T2",
+      "name": "Achieve Gate 0b: COBOL file format schema agreed and committed",
+      "section": "15.2 Phase 0",
+      "depends_on": [
+        "P0b-T1"
+      ]
+    },
+    {
+      "id": "P1-T1",
+      "name": "Implement and deploy Market Simulation Service",
+      "section": "15.3 Phase 1",
+      "depends_on": [
+        "P0-T22",
+        "P0-T4"
+      ]
+    },
+    {
+      "id": "P1-T2",
+      "name": "Perform 100% traffic cutover for Market Simulation Service",
+      "section": "15.3 Phase 1",
+      "depends_on": [
+        "P1-T1"
+      ]
+    },
+    {
+      "id": "P1-T3",
+      "name": "Author OpenAPI spec and Pact tests for Quote Service",
+      "section": "15.3 Phase 1",
+      "depends_on": [
+        "P0-T11"
+      ]
+    },
+    {
+      "id": "P1-T4",
+      "name": "Implement monolith compatibility shim for Quote Service",
+      "section": "15.3 Phase 1",
+      "depends_on": [
+        "P1-T3"
+      ]
+    },
+    {
+      "id": "P1-T5",
+      "name": "Provision TimescaleDB and Redis for Quote Service",
+      "section": "15.3 Phase 1",
+      "depends_on": [
+        "P0-T1"
+      ]
+    },
+    {
+      "id": "P1-T6",
+      "name": "Implement Quote Service application logic (incl. UUID PKs)",
+      "section": "15.3 Phase 1",
+      "depends_on": [
+        "P1-T3",
+        "P1-T5",
+        "P0-T10"
+      ]
+    },
+    {
+      "id": "P1-T7",
+      "name": "Deploy Debezium CDC for monolith Quote table",
+      "section": "15.3 Phase 1",
+      "depends_on": [
+        "P0-T4"
+      ]
+    },
+    {
+      "id": "P1-T8",
+      "name": "Deploy Quote Service in shadow mode",
+      "section": "15.3 Phase 1",
+      "depends_on": [
+        "P1-T6",
+        "P1-T7"
+      ]
+    },
+    {
+      "id": "P1-T9",
+      "name": "Validate streaming latency and data consistency in shadow mode",
+      "section": "15.3 Phase 1",
+      "depends_on": [
+        "P1-T8"
+      ]
+    },
+    {
+      "id": "P1-T10",
+      "name": "Execute canary rollout for Quote Service (5% to 100%)",
+      "section": "15.3 Phase 1",
+      "depends_on": [
+        "P1-T9"
+      ]
+    },
+    {
+      "id": "P1-T11",
+      "name": "Perform security audit: WebSocket DoS testing and Redis ACLs",
+      "section": "15.3 Phase 1",
+      "depends_on": [
+        "P1-T8"
+      ]
+    },
+    {
+      "id": "P1-T12",
+      "name": "Achieve Gate 1: Latency SLA validated and business sign-off on lag policy",
+      "section": "15.3 Phase 1",
+      "depends_on": [
+        "P1-T10",
+        "P1-T11"
+      ]
+    },
+    {
+      "id": "P1-T13",
+      "name": "Perform Phase C data cutover (deprecate monolith Quote table)",
+      "section": "15.3 Phase 1",
+      "depends_on": [
+        "P1-T12"
+      ]
+    },
+    {
+      "id": "P2-T1",
+      "name": "Author OpenAPI spec and Pact tests for Account Service",
+      "section": "15.4 Phase 2",
+      "depends_on": [
+        "P0-T11"
+      ]
+    },
+    {
+      "id": "P2-T2",
+      "name": "Provision dedicated PostgreSQL instances for Account Service (EU & non-EU)",
+      "section": "15.4 Phase 2",
+      "depends_on": [
+        "P0-T22"
+      ]
+    },
+    {
+      "id": "P2-T3",
+      "name": "Implement Account Service with regional DB configs and row-level security",
+      "section": "15.4 Phase 2",
+      "depends_on": [
+        "P2-T1",
+        "P2-T2"
+      ]
+    },
+    {
+      "id": "P2-T4",
+      "name": "Implement Data Erasure Orchestrator with crypto-shredding (Vault)",
+      "section": "15.4 Phase 2",
+      "depends_on": [
+        "P2-T3",
+        "P0-T14"
+      ]
+    },
+    {
+      "id": "P2-T5",
+      "name": "Implement and deploy Notification Service",
+      "section": "15.4 Phase 2",
+      "depends_on": [
+        "P0-T4"
+      ]
+    },
+    {
+      "id": "P2-T6",
+      "name": "Externalize monolith session management to a shared Redis store",
+      "section": "15.4 Phase 2",
+      "depends_on": [
+        "P0-T1"
+      ]
+    },
+    {
+      "id": "P2-T7",
+      "name": "Deploy Account Service",
+      "section": "15.4 Phase 2",
+      "depends_on": [
+        "P2-T4",
+        "P2-T6"
+      ]
+    },
+    {
+      "id": "P2-T8",
+      "name": "Execute feature flag rollout for Account Service (1% to 100%)",
+      "section": "15.4 Phase 2",
+      "depends_on": [
+        "P2-T7"
+      ]
+    },
+    {
+      "id": "P2-T9",
+      "name": "Perform security audit: GDPR data-flow and cross-region leak test",
+      "section": "15.4 Phase 2",
+      "depends_on": [
+        "P2-T7"
+      ]
+    },
+    {
+      "id": "P2-T10",
+      "name": "Achieve Gate 2: GDPR tests pass, login SLO met, DPO sign-off",
+      "section": "15.4 Phase 2",
+      "depends_on": [
+        "P2-T8",
+        "P2-T9"
+      ]
+    },
+    {
+      "id": "P3-T1",
+      "name": "Author OpenAPI spec for Portfolio Service",
+      "section": "15.5 Phase 3",
+      "depends_on": []
+    },
+    {
+      "id": "P3-T2",
+      "name": "Provision PostgreSQL for Portfolio Service",
+      "section": "15.5 Phase 3",
+      "depends_on": [
+        "P0-T1"
+      ]
+    },
+    {
+      "id": "P3-T3",
+      "name": "Implement Portfolio Service as CQRS read model",
+      "section": "15.5 Phase 3",
+      "depends_on": [
+        "P3-T1",
+        "P3-T2",
+        "P1-T12",
+        "P2-T10"
+      ]
+    },
+    {
+      "id": "P3-T4",
+      "name": "Deploy Portfolio Service",
+      "section": "15.5 Phase 3",
+      "depends_on": [
+        "P3-T3"
+      ]
+    },
+    {
+      "id": "P3-T5",
+      "name": "Implement and run consistency checker for portfolio data dual-write",
+      "section": "15.5 Phase 3",
+      "depends_on": [
+        "P3-T4"
+      ]
+    },
+    {
+      "id": "P3-T6",
+      "name": "Execute canary rollout for Portfolio Service to 100%",
+      "section": "15.5 Phase 3",
+      "depends_on": [
+        "P3-T5"
+      ]
+    },
+    {
+      "id": "P3-T7",
+      "name": "Achieve Gate 3: 14-day data consistency, staleness SLO met",
+      "section": "15.5 Phase 3",
+      "depends_on": [
+        "P3-T6"
+      ]
+    },
+    {
+      "id": "P3-T8",
+      "name": "Perform Phase C data cutover (deprecate monolith Holding table)",
+      "section": "15.5 Phase 3",
+      "depends_on": [
+        "P3-T7"
+      ]
+    },
+    {
+      "id": "P4-T1",
+      "name": "Implement shadow traffic comparator infrastructure",
+      "section": "7.3 Feature Flags and Shadow Mode",
+      "depends_on": [
+        "P0-T1"
+      ]
+    },
+    {
+      "id": "P4-T2",
+      "name": "Author OpenAPI spec and saga state machine ADR for Order Service",
+      "section": "15.6 Phase 4",
+      "depends_on": [
+        "P0b-T2"
+      ]
+    },
+    {
+      "id": "P4-T3",
+      "name": "Implement Avro event schemas for orders and register them",
+      "section": "15.6 Phase 4",
+      "depends_on": [
+        "P0-T6",
+        "P4-T2"
+      ]
+    },
+    {
+      "id": "P4-T4",
+      "name": "Implement Order Service with saga orchestrator and Transactional Outbox",
+      "section": "15.6 Phase 4",
+      "depends_on": [
+        "P4-T3",
+        "P0-T17",
+        "P2-T10"
+      ]
+    },
+    {
+      "id": "P4-T5",
+      "name": "Deploy Order Service in shadow mode for 4 weeks",
+      "section": "15.6 Phase 4",
+      "depends_on": [
+        "P4-T4",
+        "P4-T1"
+      ]
+    },
+    {
+      "id": "P4-T6",
+      "name": "Implement and run daily financial reconciliation job",
+      "section": "15.6 Phase 4",
+      "depends_on": [
+        "P4-T5"
+      ]
+    },
+    {
+      "id": "P4-T7",
+      "name": "Execute canary rollout for Order Service (1% to 100%)",
+      "section": "15.6 Phase 4",
+      "depends_on": [
+        "P4-T6"
+      ]
+    },
+    {
+      "id": "P4-T8",
+      "name": "Perform security audit: OWASP API Top 10 assessment on Order Service",
+      "section": "15.6 Phase 4",
+      "depends_on": [
+        "P4-T5"
+      ]
+    },
+    {
+      "id": "P4-T9",
+      "name": "Achieve Gate 4: 30-day reconciliation, load test, regulatory sign-off",
+      "section": "15.6 Phase 4",
+      "depends_on": [
+        "P4-T7",
+        "P4-T8"
+      ]
+    },
+    {
+      "id": "P4-T10",
+      "name": "Perform Phase C data cutover (deprecate monolith Order table)",
+      "section": "15.6 Phase 4",
+      "depends_on": [
+        "P4-T9"
+      ]
+    },
+    {
+      "id": "P5-T1",
+      "name": "Implement Settlement Adapter Service",
+      "section": "15.7 Phase 5",
+      "depends_on": [
+        "P0b-T2"
+      ]
+    },
+    {
+      "id": "P5-T2",
+      "name": "Deploy Settlement Adapter",
+      "section": "15.7 Phase 5",
+      "depends_on": [
+        "P5-T1",
+        "P4-T9"
+      ]
+    },
+    {
+      "id": "P5-T3",
+      "name": "Run Settlement Adapter in parallel with monolith and compare outputs",
+      "section": "15.7 Phase 5",
+      "depends_on": [
+        "P5-T2"
+      ]
+    },
+    {
+      "id": "P5-T4",
+      "name": "Enable `SETTLEMENT_LOCK` in monolith to stop its EOD process",
+      "section": "15.7 Phase 5",
+      "depends_on": [
+        "P5-T3"
+      ]
+    },
+    {
+      "id": "P5-T5",
+      "name": "Confirm 100% of traffic is routed to microservices",
+      "section": "15.7 Phase 5",
+      "depends_on": [
+        "P1-T12",
+        "P2-T10",
+        "P3-T7",
+        "P4-T9"
+      ]
+    },
+    {
+      "id": "P5-T6",
+      "name": "Scale monolith deployment to replicas: 0",
+      "section": "15.7 Phase 5",
+      "depends_on": [
+        "P5-T5"
+      ]
+    },
+    {
+      "id": "P5-T7",
+      "name": "Run final performance regression suite at 3x peak load",
+      "section": "15.7 Phase 5",
+      "depends_on": [
+        "P5-T5",
+        "P0-T18"
+      ]
+    },
+    {
+      "id": "P5-T8",
+      "name": "Perform post-migration penetration test",
+      "section": "15.7 Phase 5",
+      "depends_on": [
+        "P5-T5"
+      ]
+    },
+    {
+      "id": "P5-T9",
+      "name": "Remove monolith deployment from Kubernetes",
+      "section": "15.7 Phase 5",
+      "depends_on": [
+        "P5-T6"
+      ]
+    },
+    {
+      "id": "P5-T10",
+      "name": "Decommission shared monolith database",
+      "section": "15.7 Phase 5",
+      "depends_on": [
+        "P1-T13",
+        "P3-T8",
+        "P4-T10",
+        "P5-T9"
+      ]
+    },
+    {
+      "id": "P5-T11",
+      "name": "Achieve Gate 5: All SLOs met, monolith decommissioned, pen test passed",
+      "section": "15.7 Phase 5",
+      "depends_on": [
+        "P5-T4",
+        "P5-T7",
+        "P5-T8",
+        "P5-T10"
+      ]
+    },
+    {
+      "id": "P5-T12",
+      "name": "Archive monolith codebase",
+      "section": "15.7 Phase 5",
+      "depends_on": [
+        "P5-T11"
+      ]
+    },
+    {
+      "id": "GEN-T1",
+      "name": "Implement Hexagonal Architecture and UUIDs in all new services",
+      "section": "4.1 Guiding Principles",
+      "depends_on": []
+    },
+    {
+      "id": "GEN-T2",
+      "name": "Create and maintain shared libraries (observability, security, resilience)",
+      "section": "12.6 Shared Libraries",
+      "depends_on": []
+    },
+    {
+      "id": "SEC-T1",
+      "name": "Configure mTLS STRICT for all service namespaces",
+      "section": "6.4 Istio Configuration",
+      "depends_on": [
+        "P0-T2"
+      ]
+    },
+    {
+      "id": "SEC-T2",
+      "name": "Implement PII log scrubbing in shared observability library",
+      "section": "11.3 Confidentiality",
+      "depends_on": [
+        "GEN-T2"
+      ]
+    },
+    {
+      "id": "SEC-T3",
+      "name": "Configure Kafka ACLs with SASL/SCRAM or mTLS",
+      "section": "11.4 Integrity",
+      "depends_on": [
+        "P0-T4"
+      ]
+    },
+    {
+      "id": "SEC-T4",
+      "name": "Implement rate limiting policies at API Gateway",
+      "section": "11.8 Rate Limiting",
+      "depends_on": [
+        "P0-T7"
+      ]
+    },
+    {
+      "id": "OBS-T1",
+      "name": "Define and implement SLO-based alerting rules in Prometheus",
+      "section": "12.2 Metrics",
+      "depends_on": [
+        "P0-T9"
+      ]
+    },
+    {
+      "id": "PERF-T1",
+      "name": "Implement weekly Chaos Engineering experiments in staging",
+      "section": "13.5 Chaos Engineering Plan",
+      "depends_on": [
+        "P2-T10"
+      ]
+    }
+  ],
+  "verifiedMetrics": {
+    "totalTasks": 85,
+    "tasksWithExplicitDependencies": 74,
+    "orphanedTasks": 3,
+    "maxDependencyDepth": 19,
+    "dependencyCoverage": 0.8705882352941177,
+    "orphanRate": 0.03529411764705882,
+    "isValidDAG": true
+  },
+  "geminiSelfReportedMetrics": {
+    "totalTasks": 80,
+    "tasksWithExplicitDependencies": 73,
+    "orphanedTasks": 0,
+    "maxDependencyDepth": 12,
+    "isValidDAG": true
+  }
+}

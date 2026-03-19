@@ -1,0 +1,254 @@
+{
+  "label": "star-c3-simple",
+  "planPath": "/Users/orzech/Dropbox/home/repos/hyperflow/1000genome/claude-plan-composer-ts/.claude/worktrees/agent-a92bb069/eval/experiments/star-pipeline-opus/results/c3/merged-plan.md",
+  "tasks": [
+    {
+      "id": "T1",
+      "name": "Define Terraform for Base Network (VPC, Subnets, SG, Endpoints)",
+      "section": "12.1",
+      "depends_on": []
+    },
+    {
+      "id": "T2",
+      "name": "Define Terraform for Core Services (S3, SQS, DynamoDB, ECR)",
+      "section": "12.1",
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T3",
+      "name": "Define Terraform for IAM Roles and Policies",
+      "section": "12.1",
+      "depends_on": []
+    },
+    {
+      "id": "T4",
+      "name": "Create Quality Thresholds Configuration File",
+      "section": "8.1",
+      "depends_on": []
+    },
+    {
+      "id": "T5",
+      "name": "Develop Worker Scripts (Orchestrator, Stages, Error Handling)",
+      "section": "2.3",
+      "depends_on": [
+        "T4"
+      ]
+    },
+    {
+      "id": "T6",
+      "name": "Develop DESeq2 Normalization Script",
+      "section": "2.5",
+      "depends_on": []
+    },
+    {
+      "id": "T7",
+      "name": "Develop SQS Queue Population Script",
+      "section": "2.1",
+      "depends_on": []
+    },
+    {
+      "id": "T8",
+      "name": "Create Dockerfile with Pinned Software Versions",
+      "section": "10.2",
+      "depends_on": [
+        "T5"
+      ]
+    },
+    {
+      "id": "T9",
+      "name": "Create Packer Script for AMI Build",
+      "section": "10.4",
+      "depends_on": [
+        "T8"
+      ]
+    },
+    {
+      "id": "T10",
+      "name": "Build STAR Genome Index",
+      "section": "4.1",
+      "depends_on": []
+    },
+    {
+      "id": "T11",
+      "name": "Define Terraform for Compute (NFS Server, ASG, Launch Template)",
+      "section": "12.1",
+      "depends_on": [
+        "T1",
+        "T3"
+      ]
+    },
+    {
+      "id": "T12",
+      "name": "Deploy Core Infrastructure via Terraform",
+      "section": "12.3",
+      "depends_on": [
+        "T2",
+        "T3"
+      ]
+    },
+    {
+      "id": "T13",
+      "name": "Build and Push Docker Image to ECR",
+      "section": "10.3",
+      "depends_on": [
+        "T8",
+        "T12"
+      ]
+    },
+    {
+      "id": "T14",
+      "name": "Build Production AMI using Packer",
+      "section": "10.4",
+      "depends_on": [
+        "T9"
+      ]
+    },
+    {
+      "id": "T15",
+      "name": "Configure and Deploy Compute Infrastructure (NFS, ASG) via Terraform",
+      "section": "12.3",
+      "depends_on": [
+        "T11",
+        "T14"
+      ]
+    },
+    {
+      "id": "T16",
+      "name": "Compute and Store STAR Index Checksum",
+      "section": "4.4",
+      "depends_on": [
+        "T10"
+      ]
+    },
+    {
+      "id": "T17",
+      "name": "Upload STAR Index to NFS Server",
+      "section": "4.1",
+      "depends_on": [
+        "T10",
+        "T15"
+      ]
+    },
+    {
+      "id": "T18",
+      "name": "Archive STAR Index to S3 Backup Location",
+      "section": "4.1",
+      "depends_on": [
+        "T10",
+        "T12"
+      ]
+    },
+    {
+      "id": "T19",
+      "name": "Define and Deploy Monitoring (CloudWatch Dashboard and Alarms)",
+      "section": "14.1",
+      "depends_on": [
+        "T12",
+        "T15"
+      ]
+    },
+    {
+      "id": "T20",
+      "name": "Execute Phase 1: Single-Sample Validation Test",
+      "section": "11.1",
+      "depends_on": [
+        "T15",
+        "T17",
+        "T18"
+      ]
+    },
+    {
+      "id": "T21",
+      "name": "Execute Phase 2: Small-Batch Integration Test (50 samples)",
+      "section": "11.2",
+      "depends_on": [
+        "T20",
+        "T7"
+      ]
+    },
+    {
+      "id": "T22",
+      "name": "Execute Phase 3: Medium-Scale Stress Test (700 samples)",
+      "section": "11.3",
+      "depends_on": [
+        "T21"
+      ]
+    },
+    {
+      "id": "T23",
+      "name": "Complete Pre-Flight Checklist for Full Run",
+      "section": "14.3",
+      "depends_on": [
+        "T19",
+        "T22"
+      ]
+    },
+    {
+      "id": "T24",
+      "name": "Populate SQS Queue for Full Production Run",
+      "section": "11.4",
+      "depends_on": [
+        "T23"
+      ]
+    },
+    {
+      "id": "T25",
+      "name": "Launch Auto Scaling Group and Monitor Production Run",
+      "section": "11.4",
+      "depends_on": [
+        "T24"
+      ]
+    },
+    {
+      "id": "T26",
+      "name": "Execute DESeq2 Normalization as Tissues Complete",
+      "section": "11.4",
+      "depends_on": [
+        "T25",
+        "T6"
+      ]
+    },
+    {
+      "id": "T27",
+      "name": "Perform Post-Run Validation and QC",
+      "section": "11.4",
+      "depends_on": [
+        "T26"
+      ]
+    },
+    {
+      "id": "T28",
+      "name": "Archive Final Pipeline Manifest to S3",
+      "section": "11.4",
+      "depends_on": [
+        "T27"
+      ]
+    },
+    {
+      "id": "T29",
+      "name": "Destroy Ephemeral Infrastructure via Terraform",
+      "section": "11.4",
+      "depends_on": [
+        "T28"
+      ]
+    }
+  ],
+  "verifiedMetrics": {
+    "totalTasks": 29,
+    "tasksWithExplicitDependencies": 23,
+    "orphanedTasks": 0,
+    "maxDependencyDepth": 16,
+    "dependencyCoverage": 0.7931034482758621,
+    "orphanRate": 0,
+    "isValidDAG": true
+  },
+  "geminiSelfReportedMetrics": {
+    "totalTasks": 29,
+    "tasksWithExplicitDependencies": 25,
+    "orphanedTasks": 0,
+    "maxDependencyDepth": 10,
+    "isValidDAG": true
+  }
+}

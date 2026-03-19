@@ -1,0 +1,230 @@
+{
+  "label": "star-c0",
+  "planPath": "/Users/orzech/Dropbox/home/repos/hyperflow/1000genome/claude-plan-composer-ts/.claude/worktrees/agent-a92bb069/eval/experiments/star-pipeline-opus/results/c0/plan-baseline.md",
+  "tasks": [
+    {
+      "id": "T01",
+      "name": "Define Infrastructure as Code (Terraform)",
+      "section": "11. Infrastructure as Code",
+      "depends_on": []
+    },
+    {
+      "id": "T02",
+      "name": "Develop Worker Script",
+      "section": "3. Pipeline Orchestration",
+      "depends_on": []
+    },
+    {
+      "id": "T03",
+      "name": "Develop Normalization Script",
+      "section": "2. Pipeline Stages in Detail",
+      "depends_on": []
+    },
+    {
+      "id": "T04",
+      "name": "Query SRA and Filter Sample Metadata",
+      "section": "8. Quality Filtering",
+      "depends_on": []
+    },
+    {
+      "id": "T05",
+      "name": "Acquire Reference Genome and Annotation Files",
+      "section": "5. STAR Genome Index Distribution",
+      "depends_on": []
+    },
+    {
+      "id": "T06",
+      "name": "Build STAR Genome Index",
+      "section": "5. STAR Genome Index Distribution",
+      "depends_on": [
+        "T05"
+      ]
+    },
+    {
+      "id": "T07",
+      "name": "Build Custom Worker AMI",
+      "section": "4. Resource Management",
+      "depends_on": [
+        "T02"
+      ]
+    },
+    {
+      "id": "T08",
+      "name": "Provision Core Networking (VPC, Subnets)",
+      "section": "11. Infrastructure as Code",
+      "depends_on": [
+        "T01"
+      ]
+    },
+    {
+      "id": "T09",
+      "name": "Provision IAM Roles and Policies",
+      "section": "11. Infrastructure as Code",
+      "depends_on": [
+        "T01"
+      ]
+    },
+    {
+      "id": "T10",
+      "name": "Provision Security Groups",
+      "section": "11. Infrastructure as Code",
+      "depends_on": [
+        "T08"
+      ]
+    },
+    {
+      "id": "T11",
+      "name": "Provision S3 Results Bucket",
+      "section": "11. Infrastructure as Code",
+      "depends_on": [
+        "T01"
+      ]
+    },
+    {
+      "id": "T12",
+      "name": "Provision DynamoDB Status Table",
+      "section": "11. Infrastructure as Code",
+      "depends_on": [
+        "T01"
+      ]
+    },
+    {
+      "id": "T13",
+      "name": "Provision SQS Job Queue and DLQ",
+      "section": "11. Infrastructure as Code",
+      "depends_on": [
+        "T01"
+      ]
+    },
+    {
+      "id": "T14",
+      "name": "Provision and Configure NFS Server Instance",
+      "section": "11. Infrastructure as Code",
+      "depends_on": [
+        "T08",
+        "T09",
+        "T10"
+      ]
+    },
+    {
+      "id": "T15",
+      "name": "Deploy STAR Index to NFS Server",
+      "section": "5. STAR Genome Index Distribution",
+      "depends_on": [
+        "T06",
+        "T14"
+      ]
+    },
+    {
+      "id": "T16",
+      "name": "Create Worker Launch Template",
+      "section": "11. Infrastructure as Code",
+      "depends_on": [
+        "T07",
+        "T09",
+        "T10"
+      ]
+    },
+    {
+      "id": "T17",
+      "name": "Create Worker AutoScaling Group",
+      "section": "11. Infrastructure as Code",
+      "depends_on": [
+        "T14",
+        "T16"
+      ]
+    },
+    {
+      "id": "T18",
+      "name": "Provision CloudWatch Dashboards and Alarms",
+      "section": "12. Monitoring and Observability",
+      "depends_on": [
+        "T12",
+        "T13",
+        "T17"
+      ]
+    },
+    {
+      "id": "T19",
+      "name": "Test: Single-Sample Validation",
+      "section": "10. Testing Approach",
+      "depends_on": [
+        "T11",
+        "T12",
+        "T15",
+        "T07"
+      ]
+    },
+    {
+      "id": "T20",
+      "name": "Test: Small-Scale Integration",
+      "section": "10. Testing Approach",
+      "depends_on": [
+        "T19",
+        "T13",
+        "T17"
+      ]
+    },
+    {
+      "id": "T21",
+      "name": "Test: Medium-Scale Stress",
+      "section": "10. Testing Approach",
+      "depends_on": [
+        "T20"
+      ]
+    },
+    {
+      "id": "T22",
+      "name": "Test: End-to-End Normalization",
+      "section": "10. Testing Approach",
+      "depends_on": [
+        "T03",
+        "T21"
+      ]
+    },
+    {
+      "id": "T23",
+      "name": "Populate SQS Queue for Full Run",
+      "section": "3. Pipeline Orchestration",
+      "depends_on": [
+        "T04",
+        "T13"
+      ]
+    },
+    {
+      "id": "T24",
+      "name": "Execute Full Per-Sample Alignment Pipeline",
+      "section": "3. Pipeline Orchestration",
+      "depends_on": [
+        "T22",
+        "T23",
+        "T15",
+        "T17"
+      ]
+    },
+    {
+      "id": "T25",
+      "name": "Execute Per-Tissue Normalization",
+      "section": "2. Pipeline Stages in Detail",
+      "depends_on": [
+        "T24"
+      ]
+    }
+  ],
+  "verifiedMetrics": {
+    "totalTasks": 25,
+    "tasksWithExplicitDependencies": 20,
+    "orphanedTasks": 0,
+    "maxDependencyDepth": 10,
+    "dependencyCoverage": 0.8,
+    "orphanRate": 0,
+    "isValidDAG": true
+  },
+  "geminiSelfReportedMetrics": {
+    "totalTasks": 25,
+    "tasksWithExplicitDependencies": 20,
+    "orphanedTasks": 0,
+    "maxDependencyDepth": 9,
+    "isValidDAG": true
+  }
+}

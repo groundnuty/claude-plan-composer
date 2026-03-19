@@ -1,0 +1,555 @@
+{
+  "label": "daytrader-c0",
+  "planPath": "/Users/orzech/Dropbox/home/repos/hyperflow/1000genome/claude-plan-composer-ts/.claude/worktrees/agent-a92bb069/eval/experiments/daytrader/results/c0/plan-baseline.md",
+  "tasks": [
+    {
+      "id": "P0-T01",
+      "name": "Provision K8s clusters and Istio (3 regions)",
+      "section": "Phase 0: Foundation",
+      "depends_on": []
+    },
+    {
+      "id": "P0-T02",
+      "name": "Deploy Kafka clusters (3 regions)",
+      "section": "Phase 0: Foundation",
+      "depends_on": [
+        "P0-T01"
+      ]
+    },
+    {
+      "id": "P0-T03",
+      "name": "Set up Confluent Schema Registry",
+      "section": "Phase 0: Foundation",
+      "depends_on": [
+        "P0-T02"
+      ]
+    },
+    {
+      "id": "P0-T04",
+      "name": "Deploy Observability Stack (Prometheus, Grafana, Jaeger, Loki)",
+      "section": "Phase 0: Foundation",
+      "depends_on": [
+        "P0-T01"
+      ]
+    },
+    {
+      "id": "P0-T05",
+      "name": "Provision PostgreSQL DB instances for services",
+      "section": "Phase 0: Foundation",
+      "depends_on": [
+        "P0-T01"
+      ]
+    },
+    {
+      "id": "P0-T06",
+      "name": "Provision Redis instances (3 regions)",
+      "section": "Phase 0: Foundation",
+      "depends_on": [
+        "P0-T01"
+      ]
+    },
+    {
+      "id": "P0-T07",
+      "name": "Establish CI/CD pipelines framework",
+      "section": "Phase 0: Foundation",
+      "depends_on": []
+    },
+    {
+      "id": "P0-T08",
+      "name": "Set up shared NFS/SFTP volume for COBOL adapter",
+      "section": "Phase 0: Foundation",
+      "depends_on": [
+        "P0-T01"
+      ]
+    },
+    {
+      "id": "P0-T09",
+      "name": "Define all domain event Avro schemas in Schema Registry",
+      "section": "Phase 0: Foundation",
+      "depends_on": [
+        "P0-T03"
+      ]
+    },
+    {
+      "id": "P0-T10",
+      "name": "Deploy monolith to 'daytrader-legacy' namespace",
+      "section": "Phase 0: Foundation",
+      "depends_on": [
+        "P0-T01",
+        "P0-T07"
+      ]
+    },
+    {
+      "id": "P0-T11",
+      "name": "Configure Istio Ingress for 100% traffic to monolith",
+      "section": "Phase 0: Foundation",
+      "depends_on": [
+        "P0-T10"
+      ]
+    },
+    {
+      "id": "P0-T12",
+      "name": "Deploy Debezium CDC against monolith DB",
+      "section": "Phase 0: Foundation",
+      "depends_on": [
+        "P0-T02",
+        "P0-T10"
+      ]
+    },
+    {
+      "id": "P0-T13",
+      "name": "Validate CDC events are flowing to Kafka",
+      "section": "Phase 0: Foundation",
+      "depends_on": [
+        "P0-T12"
+      ]
+    },
+    {
+      "id": "P0-T14",
+      "name": "Establish GDPR data inventory documentation",
+      "section": "Phase 0: Foundation",
+      "depends_on": []
+    },
+    {
+      "id": "P0-T15",
+      "name": "Perform load/performance baseline test against monolith on K8s",
+      "section": "Phase 0: Foundation",
+      "depends_on": [
+        "P0-T11",
+        "P0-T04"
+      ]
+    },
+    {
+      "id": "P1-T01",
+      "name": "Implement Quote Service (REST, WS, Redis cache, Kafka consumer, OTel, health, metrics)",
+      "section": "Phase 1: Quote Service Extraction",
+      "depends_on": [
+        "P0-T06",
+        "P0-T09",
+        "P0-T07"
+      ]
+    },
+    {
+      "id": "P1-T02",
+      "name": "Configure and validate MirrorMaker 2 for 'quote.updated' topic",
+      "section": "Phase 1: Quote Service Extraction",
+      "depends_on": [
+        "P0-T02"
+      ]
+    },
+    {
+      "id": "P1-T03",
+      "name": "Deploy Quote Service to all regions",
+      "section": "Phase 1: Quote Service Extraction",
+      "depends_on": [
+        "P1-T01"
+      ]
+    },
+    {
+      "id": "P1-T04",
+      "name": "Configure Istio VirtualService for Quote Service traffic shifting",
+      "section": "Phase 1: Quote Service Extraction",
+      "depends_on": [
+        "P1-T03",
+        "P0-T11"
+      ]
+    },
+    {
+      "id": "P1-T05",
+      "name": "Shadow test Quote Service responses against monolith",
+      "section": "Phase 1: Quote Service Extraction",
+      "depends_on": [
+        "P1-T04",
+        "P0-T13"
+      ]
+    },
+    {
+      "id": "P1-T06",
+      "name": "Canary release Quote Service (5% traffic)",
+      "section": "Phase 1: Quote Service Extraction",
+      "depends_on": [
+        "P1-T05"
+      ]
+    },
+    {
+      "id": "P1-T07",
+      "name": "Gradual rollout of Quote Service to 100%",
+      "section": "Phase 1: Quote Service Extraction",
+      "depends_on": [
+        "P1-T06"
+      ]
+    },
+    {
+      "id": "P1-T08",
+      "name": "Validate cross-region quote propagation latency is <100ms",
+      "section": "Phase 1: Quote Service Extraction",
+      "depends_on": [
+        "P1-T07",
+        "P1-T02",
+        "P0-T04"
+      ]
+    },
+    {
+      "id": "P2-T01",
+      "name": "Implement Account Service (APIs, GDPR erasure, Kafka events)",
+      "section": "Phase 2: Account Service Extraction",
+      "depends_on": [
+        "P0-T05",
+        "P0-T09",
+        "P0-T07"
+      ]
+    },
+    {
+      "id": "P2-T02",
+      "name": "Implement Erasure Orchestrator service",
+      "section": "Phase 2: Account Service Extraction",
+      "depends_on": [
+        "P0-T09",
+        "P0-T07"
+      ]
+    },
+    {
+      "id": "P2-T03",
+      "name": "Deploy Account Service with isolated EU-West DB instance",
+      "section": "Phase 2: Account Service Extraction",
+      "depends_on": [
+        "P2-T01"
+      ]
+    },
+    {
+      "id": "P2-T04",
+      "name": "Deploy Erasure Orchestrator",
+      "section": "Phase 2: Account Service Extraction",
+      "depends_on": [
+        "P2-T02"
+      ]
+    },
+    {
+      "id": "P2-T05",
+      "name": "Implement and deploy Istio routing for EU data residency",
+      "section": "Phase 2: Account Service Extraction",
+      "depends_on": [
+        "P2-T03"
+      ]
+    },
+    {
+      "id": "P2-T06",
+      "name": "Configure Istio VirtualService for Account Service traffic shifting",
+      "section": "Phase 2: Account Service Extraction",
+      "depends_on": [
+        "P2-T03",
+        "P0-T11"
+      ]
+    },
+    {
+      "id": "P2-T07",
+      "name": "Canary release and gradual rollout of Account Service to 100%",
+      "section": "Phase 2: Account Service Extraction",
+      "depends_on": [
+        "P2-T05",
+        "P2-T06",
+        "P0-T13"
+      ]
+    },
+    {
+      "id": "P2-T08",
+      "name": "Audit and verify GDPR PII isolation",
+      "section": "Phase 2: Account Service Extraction",
+      "depends_on": [
+        "P2-T07"
+      ]
+    },
+    {
+      "id": "P2-T09",
+      "name": "Test initial Account Service erasure functionality",
+      "section": "Phase 2: Account Service Extraction",
+      "depends_on": [
+        "P2-T04",
+        "P2-T08"
+      ]
+    },
+    {
+      "id": "P3a-T01",
+      "name": "Implement Portfolio Service (APIs, Kafka consumers)",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P0-T05",
+        "P0-T09",
+        "P0-T07",
+        "P2-T07"
+      ]
+    },
+    {
+      "id": "P3a-T02",
+      "name": "Deploy Portfolio Service",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P3a-T01"
+      ]
+    },
+    {
+      "id": "P3a-T03",
+      "name": "Configure Istio VirtualService for Portfolio Service traffic",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P3a-T02",
+        "P0-T11"
+      ]
+    },
+    {
+      "id": "P3a-T04",
+      "name": "Canary release and gradual rollout of Portfolio Service to 100%",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P3a-T03"
+      ]
+    },
+    {
+      "id": "P3a-T05",
+      "name": "Validate data consistency of Portfolio Service post-cutover",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P3a-T04",
+        "P0-T13"
+      ]
+    },
+    {
+      "id": "P3b-T01",
+      "name": "Implement Order Processing Service (APIs, Saga orchestrator, Kafka events)",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P0-T05",
+        "P0-T09",
+        "P0-T07",
+        "P1-T07",
+        "P2-T07",
+        "P3a-T04"
+      ]
+    },
+    {
+      "id": "P3b-T02",
+      "name": "Implement dual-write shim in Order Service to monolith DB",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P3b-T01"
+      ]
+    },
+    {
+      "id": "P3b-T03",
+      "name": "Implement Settlement Adapter Service (Kafka consumer, file I/O, idempotency)",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P0-T05",
+        "P0-T08",
+        "P0-T09",
+        "P0-T07"
+      ]
+    },
+    {
+      "id": "P3b-T04",
+      "name": "Deploy Order Processing Service",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P3b-T02"
+      ]
+    },
+    {
+      "id": "P3b-T05",
+      "name": "Deploy Settlement Adapter Service",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P3b-T03"
+      ]
+    },
+    {
+      "id": "P3b-T06",
+      "name": "Configure Istio VirtualService for Order Service traffic",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P3b-T04",
+        "P0-T11"
+      ]
+    },
+    {
+      "id": "P3b-T07",
+      "name": "Run parallel EOD settlement batches for validation",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P3b-T05"
+      ]
+    },
+    {
+      "id": "P3b-T08",
+      "name": "Canary release and gradual rollout of Order Service to 100%",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P3b-T06",
+        "P3b-T07"
+      ]
+    },
+    {
+      "id": "P3b-T09",
+      "name": "Stop monolith EOD settlement file generation",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P3b-T08"
+      ]
+    },
+    {
+      "id": "P3b-T10",
+      "name": "Validate saga compensating flows via chaos testing",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P3b-T08"
+      ]
+    },
+    {
+      "id": "P3b-T11",
+      "name": "Test full end-to-end GDPR erasure flow across all services",
+      "section": "Phase 3: Portfolio & Order Extraction",
+      "depends_on": [
+        "P2-T09",
+        "P3a-T04",
+        "P3b-T08",
+        "P2-T04"
+      ]
+    },
+    {
+      "id": "P4-T01",
+      "name": "Implement Market Simulation Service using microservice APIs",
+      "section": "Phase 4: Benchmarking Migration",
+      "depends_on": [
+        "P0-T07",
+        "P1-T07",
+        "P2-T07",
+        "P3a-T04",
+        "P3b-T08"
+      ]
+    },
+    {
+      "id": "P4-T02",
+      "name": "Deploy Market Simulation Service",
+      "section": "Phase 4: Benchmarking Migration",
+      "depends_on": [
+        "P4-T01"
+      ]
+    },
+    {
+      "id": "P4-T03",
+      "name": "Run full benchmark suite against microservices stack",
+      "section": "Phase 4: Benchmarking Migration",
+      "depends_on": [
+        "P4-T02"
+      ]
+    },
+    {
+      "id": "P4-T04",
+      "name": "Validate performance against monolith baseline",
+      "section": "Phase 4: Benchmarking Migration",
+      "depends_on": [
+        "P4-T03",
+        "P0-T15"
+      ]
+    },
+    {
+      "id": "P5-T01",
+      "name": "Audit all traffic routes to confirm 0% to monolith",
+      "section": "Phase 5: Monolith Decommission",
+      "depends_on": [
+        "P1-T07",
+        "P2-T07",
+        "P3a-T04",
+        "P3b-T08"
+      ]
+    },
+    {
+      "id": "P5-T02",
+      "name": "Freeze monolith DB writes (set to read-only)",
+      "section": "Phase 5: Monolith Decommission",
+      "depends_on": [
+        "P5-T01"
+      ]
+    },
+    {
+      "id": "P5-T03",
+      "name": "Begin 30-day observation period",
+      "section": "Phase 5: Monolith Decommission",
+      "depends_on": [
+        "P5-T02"
+      ]
+    },
+    {
+      "id": "P5-T04",
+      "name": "Remove Debezium CDC connectors",
+      "section": "Phase 5: Monolith Decommission",
+      "depends_on": [
+        "P5-T03"
+      ]
+    },
+    {
+      "id": "P5-T05",
+      "name": "Decommission 'daytrader-legacy' K8s namespace and monolith app",
+      "section": "Phase 5: Monolith Decommission",
+      "depends_on": [
+        "P5-T04"
+      ]
+    },
+    {
+      "id": "P5-T06",
+      "name": "Archive and decommission monolith database",
+      "section": "Phase 5: Monolith Decommission",
+      "depends_on": [
+        "P5-T05"
+      ]
+    },
+    {
+      "id": "P5-T07",
+      "name": "Remove dual-write shims from services",
+      "section": "Phase 5: Monolith Decommission",
+      "depends_on": [
+        "P5-T06"
+      ]
+    },
+    {
+      "id": "P5-T08",
+      "name": "Finalize per-service DB schemas (remove compatibility artifacts)",
+      "section": "Phase 5: Monolith Decommission",
+      "depends_on": [
+        "P5-T07"
+      ]
+    },
+    {
+      "id": "P5-T09",
+      "name": "Perform final GDPR compliance audit",
+      "section": "Phase 5: Monolith Decommission",
+      "depends_on": [
+        "P5-T08",
+        "P3b-T11"
+      ]
+    },
+    {
+      "id": "P5-T10",
+      "name": "Document final architecture",
+      "section": "Phase 5: Monolith Decommission",
+      "depends_on": [
+        "P5-T09"
+      ]
+    }
+  ],
+  "verifiedMetrics": {
+    "totalTasks": 62,
+    "tasksWithExplicitDependencies": 59,
+    "orphanedTasks": 1,
+    "maxDependencyDepth": 26,
+    "dependencyCoverage": 0.9516129032258065,
+    "orphanRate": 0.016129032258064516,
+    "isValidDAG": true
+  },
+  "geminiSelfReportedMetrics": {
+    "totalTasks": 62,
+    "tasksWithExplicitDependencies": 59,
+    "orphanedTasks": 1,
+    "maxDependencyDepth": 25,
+    "isValidDAG": true
+  }
+}
