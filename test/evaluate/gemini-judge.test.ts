@@ -108,22 +108,23 @@ describe("geminiJudge", () => {
     mockGenerateContent.mockReset();
   });
 
-  it("throws when GEMINI_API_KEY is not set", async () => {
+  it("throws when no API key is available", async () => {
     const { geminiJudge } = await import(
       "../../src/evaluate/gemini-judge.js"
     );
 
-    const original = process.env.GEMINI_API_KEY;
+    const origGemini = process.env.GEMINI_API_KEY;
+    const origGoogle = process.env.GOOGLE_API_KEY;
     delete process.env.GEMINI_API_KEY;
+    delete process.env.GOOGLE_API_KEY;
 
     try {
       await expect(
         geminiJudge("Plan A", "Plan B", "template {PLAN_A} {PLAN_B}"),
       ).rejects.toThrow("GEMINI_API_KEY");
     } finally {
-      if (original !== undefined) {
-        process.env.GEMINI_API_KEY = original;
-      }
+      if (origGemini !== undefined) process.env.GEMINI_API_KEY = origGemini;
+      if (origGoogle !== undefined) process.env.GOOGLE_API_KEY = origGoogle;
     }
   });
 

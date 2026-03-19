@@ -149,6 +149,7 @@ export {
   geminiJudge,
   fillJudgePrompt,
   extractJsonFromResponse,
+  loadEnvFile,
 } from "./evaluate/gemini-judge.js";
 export type {
   GeminiJudgeResponse,
