@@ -92,6 +92,14 @@ Short-circuit **before** status server setup, `writeMergeResult`, and summary pr
 
 `--interactive` is NOT supported on `cpc run`. If passed, print error: "--interactive is only supported on 'cpc merge', not 'cpc run'" and exit 1. The `run` command chains generate -> merge -> evaluate -> verify — interactive mode breaks this pipeline.
 
+## Tool Access: Interactive vs Headless
+
+Interactive mode launches a full `claude` CLI session with **all tools** available (Read, Write, Glob, Grep, Bash, Agent, TeamCreate, SendMessage, WebFetch, WebSearch, etc.). No tool restrictions are applied — the user is present to supervise.
+
+Headless `AgentTeamsStrategy` restricts to 8 tools: `Read, Write, Glob, Grep, Agent, TeamCreate, SendMessage, TeamDelete`. This is intentional — headless runs are unsupervised and should not have unrestricted tool access.
+
+Interactive mode is a **superset** of headless tool access. This matches the bash CPC behavior where `exec claude` gave full tool access.
+
 ## What This Does NOT Change
 
 - No changes to existing merge strategies (simple, subagent-debate, agent-teams)
