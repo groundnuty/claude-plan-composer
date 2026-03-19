@@ -9,6 +9,7 @@ import {
   buildMergePrompt,
   buildAnalysisPrompt,
   buildJudgmentPrompt,
+  buildTeamLeadPrompt,
 } from "../../src/merge/prompt-builder.js";
 import type { ComparisonTables } from "../../src/types/comparison-tables.js";
 import {
@@ -838,5 +839,57 @@ describe("mergePlanPath resolution", () => {
     const result = buildHolisticMergePrompt(plans, config, absoluteMergePath);
     expect(result).toContain(absoluteMergePath);
     expect(path.isAbsolute(absoluteMergePath)).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// buildTeamLeadPrompt
+// ---------------------------------------------------------------------------
+
+describe("buildTeamLeadPrompt", () => {
+  const plans = makePlanSet([
+    makePlan({ variant: { name: "security", guidance: "" }, content: "Security plan content" }),
+    makePlan({ variant: { name: "performance", guidance: "" }, content: "Performance plan content" }),
+  ]);
+  const config = makeDefaultMergeConfig();
+  const mergePlanPath = "/tmp/test/merged-plan.md";
+
+  it("includes advocate definitions for each plan", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("Advocate 1 (security)");
+    expect(prompt).toContain("Advocate 2 (performance)");
+    expect(prompt).toContain("plan-security.md");
+    expect(prompt).toContain("plan-performance.md");
+  });
+
+  it("includes dimensions from config", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    for (const d of config.dimensions) {
+      const name = typeof d === "string" ? d : d.name;
+      expect(prompt).toContain(name);
+    }
+  });
+
+  it("includes constitution rules", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    for (const rule of config.constitution) {
+      expect(prompt).toContain(rule);
+    }
+  });
+
+  it("includes output path", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain(mergePlanPath);
+  });
+
+  it("includes eval summary when provided", () => {
+    const evalResult = makeBinaryEvalResult();
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath, evalResult);
+    expect(prompt).toContain("Pre-merge evaluation summary");
+  });
+
+  it("includes project description", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain(config.projectDescription);
   });
 });

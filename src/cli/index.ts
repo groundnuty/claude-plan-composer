@@ -210,6 +210,10 @@ program
   .option("--comparison <method>", "Comparison method: holistic, pairwise")
   .option("--model <name>", "Override model")
   .option("--dry-run", "Show resolved config and exit")
+  .option(
+    "--interactive",
+    "Launch interactive merge with Agent Teams",
+  )
   .action(async (plansDir: string, opts) => {
     try {
       const overrides: Record<string, unknown> = {};
@@ -222,6 +226,43 @@ program
         cliConfigPath: opts.config,
         cliOverrides: overrides,
       });
+
+      // Interactive mode: write prompt and launch claude CLI
+      if (opts.interactive) {
+        if (opts.strategy && opts.strategy !== "agent-teams") {
+          console.error(
+            "Warning: --interactive implies agent-teams strategy, ignoring --strategy",
+          );
+        }
+
+        const plans = await readPlanSet(plansDir);
+
+        if (opts.dryRun) {
+          console.log(
+            JSON.stringify(
+              {
+                mode: "interactive",
+                strategy: "agent-teams",
+                model: config.model,
+                plansDir,
+                plans: plans.plans.map(
+                  (p) => `plan-${p.variant.name}.md`,
+                ),
+                promptPath: `${plansDir}/merge-prompt.md`,
+                outputPath: `${plansDir}/merged-plan.md`,
+              },
+              null,
+              2,
+            ),
+          );
+          return;
+        }
+
+        const { launchInteractiveMerge } = await import(
+          "../merge/interactive.js"
+        );
+        launchInteractiveMerge(plans, config, plansDir);
+      }
 
       if (opts.dryRun) {
         console.log(JSON.stringify(config, null, 2));
