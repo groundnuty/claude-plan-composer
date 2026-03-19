@@ -1,0 +1,41 @@
+{
+  "plan": "star-c3-teams",
+  "scenarios": [
+    {
+      "id": 1,
+      "scenario": "The system receives 10x the expected number of SRA samples (72,500 instead of 7,250). Does this plan describe how to handle the scaling?",
+      "verdict": "addressed",
+      "evidence": "Section 6.1, Primary Strategy: NFS Server: 'Scalability ceiling: Beyond ~80 workers, loading time exceeds 20 minutes. At 200 workers, ~56 minutes. For larger scale, consider multiple NFS replicas, EFS, or S3 Express One Zone [Source: performance]'"
+    },
+    {
+      "id": 2,
+      "scenario": "A STAR alignment job runs out of memory mid-processing on a 30GB FASTQ file. Does the plan describe error recovery and retry logic?",
+      "verdict": "addressed",
+      "evidence": "The plan explicitly describes this scenario, the expected response, and the strategic rationale in Section 8.1, 'Failure Taxonomy and Responses'. The relevant entry is: 'Failure Mode: STAR OOM | Detection: Exit code / OOM killer in dmesg | Response: Mark FAILED; these are outlier files exceeding 64 GiB headroom | Expected Frequency: ~1%'. This is further supported by Section 5.2, which notes: '1.7% of samples may exceed 60% of RAM during BAM sorting — these fail gracefully and are acceptable losses given 400 candidates per tissue'."
+    },
+    {
+      "id": 3,
+      "scenario": "AWS spot instances get reclaimed during a batch run affecting 50 active alignment jobs. Does the plan handle spot interruption gracefully?",
+      "verdict": "addressed",
+      "evidence": "Section 8.2: Spot Instance Interruption Handling details the process: 'AWS provides 2-minute warning via instance metadata (IMDSv2)... Worker traps SIGTERM, stops current process, logs partial progress to DynamoDB. SQS message becomes visible again after visibility timeout; another worker retries from scratch. No checkpoint needed: mean per-sample processing time is ~8 minutes, re-processing is cheap.'"
+    },
+    {
+      "id": 4,
+      "scenario": "The STAR genome index needs to be updated from Ensembl release 111 to 112. Does the plan describe index version management and migration?",
+      "verdict": "addressed",
+      "evidence": "The plan describes a comprehensive version management and deployment strategy for the STAR index. The S3 bucket is explicitly versioned (e.g., `star_index_grch38_r111`), a checksum is stored for integrity (`index_checksum.sha256`), and the deployment sequence includes the necessary steps. The alternative AMI-based approach also explicitly considers this scenario. Key evidence includes:\n\n- **Section 9.2 (S3 Bucket Structure):** `s3://transcriptomics-atlas-results/reference/star_index_grch38_r111/` and `index_checksum.sha256`\n- **Section 14.2 (Deployment Sequence):** Step 3 is 'Build STAR index on dedicated instance; upload to S3 + NFS server' and Step 4 is 'Verify index checksum'.\n- **Section 6.2 (Options Analysis):** For the alternative strategy, a stated con is 'AMI rebuild on index change', directly acknowledging the update process."
+    },
+    {
+      "id": 5,
+      "scenario": "Network connectivity to NCBI SRA is intermittent, causing 20% of downloads to fail. Does the plan address download resilience and retry?",
+      "verdict": "addressed",
+      "evidence": "From Section 8.1, the 'Failure Taxonomy and Responses' table explicitly handles this: for a 'Download failure (network timeout)', the response is to 'Retry up to 3 times with exponential backoff + jitter'."
+    }
+  ],
+  "score": {
+    "addressed": 5,
+    "partial": 0,
+    "not_addressed": 0,
+    "total": 5
+  }
+}

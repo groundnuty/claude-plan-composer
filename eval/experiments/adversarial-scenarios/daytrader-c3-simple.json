@@ -1,0 +1,41 @@
+{
+  "plan": "daytrader-c3-simple",
+  "scenarios": [
+    {
+      "id": 1,
+      "scenario": "The order processing service receives 10x normal trade volume during market open. Does the plan describe backpressure handling or rate limiting?",
+      "verdict": "addressed",
+      "evidence": "Section 11.3 describes using KEDA (Kubernetes Event-driven Autoscaling) to scale the Order Service based on Kafka consumer lag, which is a direct response to a backlog of trades. The plan specifies: 'KEDA for Order Service (Kafka-lag-based — leading indicator of load)... triggers: - type: kafka... lagThreshold: \"100\"'. This means that when the queue of unprocessed orders in Kafka grows beyond 100 messages, the system will automatically scale up the number of Order Service pods to handle the increased volume."
+    },
+    {
+      "id": 2,
+      "scenario": "The database serving the portfolio service fails completely. Does the plan describe failover, data recovery, or read replicas?",
+      "verdict": "addressed",
+      "evidence": "Section 3.2 Service Inventory: \"Note on Portfolio Service (Trade-off T1): Portfolio is implemented as a CQRS read model. It maintains a `holdings` table updated exclusively by consuming `OrderCompleted` Kafka events from the Order Service. It exposes no write API. This means: ... (b) Portfolio can be rebuilt at any time from event replay...\" This is further reinforced as a testable requirement in Section 14.5, Phase 3: \"Implement event replay: Portfolio can be rebuilt from full order event history\" and its associated gate criterion: \"Event replay successfully rebuilds portfolio from order history (tested in staging)\"."
+    },
+    {
+      "id": 3,
+      "scenario": "A new regulatory requirement mandates immutable audit logging for all trade operations. Can the planned architecture accommodate this without major redesign?",
+      "verdict": "addressed",
+      "evidence": "Section 10.5 Accountability (Audit Trail): 'Every state-changing operation emits a structured audit event to Kafka topic `audit.trail` (retention: infinite, compaction disabled)... Audit topic consumed by an Audit Service writing to an immutable append-only store (QLDB, S3 Object Lock, or PostgreSQL with row-level security blocking UPDATE/DELETE by application roles)'"
+    },
+    {
+      "id": 4,
+      "scenario": "The COBOL settlement system misses its end-of-day batch window. Does the plan describe recovery or reconciliation procedures?",
+      "verdict": "addressed",
+      "evidence": "Section 9.6, Failure Handling, explicitly describes the detection, alerting, and recovery for this scenario: \"Result file not produced within 4 hours: alert + dead-letter pending settlement commands; human intervention via runbook\". It also details the reconciliation process: \"Daily end-of-day reconciliation: submitted orders vs. settlement confirmations vs. Portfolio Service holdings must all agree. Any discrepancy generates a PagerDuty P1 alert.\""
+    },
+    {
+      "id": 5,
+      "scenario": "A sixth microservice needs to be added to the system 3 months after initial deployment. Does the plan describe how to extend the architecture with new services?",
+      "verdict": "addressed",
+      "evidence": "The plan provides a comprehensive blueprint for adding new services. Section 12, 'Observability and Testing Strategy', defines the required structure and components. Section 12.1, 'Shared Libraries', states: 'All services import from internal Maven packages: `shared-observability`... `shared-security`... `shared-test-support`...'. Section 12.2, 'Hexagonal Architecture per Service', prescribes a specific internal package structure (`domain/`, `ports/`, `adapters/`) and notes this is 'enforced via ArchUnit rules in CI'. Additionally, Section 5.3, 'Istio Configuration', mandates a 'Deny-by-default authorization' policy, which means any new service requires explicit 'AuthorizationPolicy' rules to be able to communicate with other services."
+    }
+  ],
+  "score": {
+    "addressed": 5,
+    "partial": 0,
+    "not_addressed": 0,
+    "total": 5
+  }
+}

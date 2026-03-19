@@ -1,0 +1,41 @@
+{
+  "plan": "star-c0",
+  "scenarios": [
+    {
+      "id": 1,
+      "scenario": "The system receives 10x the expected number of SRA samples (72,500 instead of 7,250). Does this plan describe how to handle the scaling?",
+      "verdict": "addressed",
+      "evidence": "The plan explicitly provides a mechanism to scale the number of compute workers via a configurable Terraform parameter. Section 11, under the table 'Key Configuration Parameters', lists a parameter specifically for this purpose: `worker_count`, with the description 'Number of worker instances in ASG' and a default of 50. Increasing this value would directly scale the processing capacity to handle a larger number of samples."
+    },
+    {
+      "id": 2,
+      "scenario": "A STAR alignment job runs out of memory mid-processing on a 30GB FASTQ file. Does the plan describe error recovery and retry logic?",
+      "verdict": "addressed",
+      "evidence": "Under Section 6, 'Alignment Failures', the plan lists the exact scenario: | Failure mode: STAR out-of-memory (BAM sorting) | Detection: STAR error in Log.final.out | Response: Record as OOM_ERROR in DynamoDB; ~1% of samples may hit this on 64 GiB instances |"
+    },
+    {
+      "id": 3,
+      "scenario": "AWS spot instances get reclaimed during a batch run affecting 50 active alignment jobs. Does the plan handle spot interruption gracefully?",
+      "verdict": "addressed",
+      "evidence": "Section 6. Error Handling -> Spot Instance Interruptions table:\n\n| Event | Detection | Response |\n|---|---|---|\n| 2-minute termination notice | EC2 metadata endpoint polling or CloudWatch event | Worker stops current processing; SQS message visibility timeout expires and becomes available for another worker |\n| Instance terminated mid-alignment | SQS message not deleted | Another worker picks up the same SRA ID after visibility timeout |\n| Multiple instances terminated simultaneously | ASG replaces instances automatically | New instances mount NFS, load index, resume polling |\n\nThe plan also states: 'The pipeline's stateless, queue-driven design makes it inherently resilient to interruptions.'"
+    },
+    {
+      "id": 4,
+      "scenario": "The STAR genome index needs to be updated from Ensembl release 111 to 112. Does the plan describe index version management and migration?",
+      "verdict": "partial",
+      "evidence": "Section 5 describes the index creation process under the title 'One-time index generation'. While it provides the specific steps to build the index for Release 111, it frames this as a singular setup task. The plan does not describe a procedure for versioning the index (e.g., storing both 111 and 112) or a migration strategy for updating the live worker fleet to the new version."
+    },
+    {
+      "id": 5,
+      "scenario": "Network connectivity to NCBI SRA is intermittent, causing 20% of downloads to fail. Does the plan address download resilience and retry?",
+      "verdict": "addressed",
+      "evidence": "From the 'Download Failures' table in Section 6: 'Failure mode: `prefetch` network timeout ... Response: Retry up to 3 times with exponential backoff; on persistent failure, leave message in SQS for retry (visibility timeout expires)'"
+    }
+  ],
+  "score": {
+    "addressed": 4,
+    "partial": 1,
+    "not_addressed": 0,
+    "total": 4.5
+  }
+}

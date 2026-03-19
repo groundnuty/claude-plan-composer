@@ -1,0 +1,41 @@
+{
+  "plan": "star-c3-simple",
+  "scenarios": [
+    {
+      "id": 1,
+      "scenario": "The system receives 10x the expected number of SRA samples (72,500 instead of 7,250). Does this plan describe how to handle the scaling?",
+      "verdict": "addressed",
+      "evidence": "NFS scaling ceiling [Source: performance]: Beyond ~80 workers, index loading time exceeds 20 minutes. At 200 workers, ~56 minutes. For larger scale, use c6in.2xlarge, multiple NFS replicas, or migrate to Amazon EFS."
+    },
+    {
+      "id": 2,
+      "scenario": "A STAR alignment job runs out of memory mid-processing on a 30GB FASTQ file. Does the plan describe error recovery and retry logic?",
+      "verdict": "addressed",
+      "evidence": "Section 6.2 Alignment Failures | Failure Mode: Out-of-memory (BAM sort) | Detection: OOM killer in dmesg | Response: Mark `OOM_FAILED`; ~1.7% of samples affected. --- Failure Mode: STAR crash / segfault | Detection: Non-zero exit code | Response: Retry once (SQS redelivery), then DLQ"
+    },
+    {
+      "id": 3,
+      "scenario": "AWS spot instances get reclaimed during a batch run affecting 50 active alignment jobs. Does the plan handle spot interruption gracefully?",
+      "verdict": "addressed",
+      "evidence": "Section 6.4 Spot Instance Interruption: AWS provides a 2-minute warning via instance metadata. Worker traps SIGTERM: 1. Stops current STAR process. 2. Does NOT delete SQS message (it reappears after visibility timeout). 3. Logs partial progress to DynamoDB (status: INTERRUPTED). 4. Runs `STAR --genomeLoad Remove` to clean shared memory. Sample is reprocessed from scratch by another worker (faster than implementing checkpointing at $0.066/sample)."
+    },
+    {
+      "id": 4,
+      "scenario": "The STAR genome index needs to be updated from Ensembl release 111 to 112. Does the plan describe index version management and migration?",
+      "verdict": "addressed",
+      "evidence": "The plan addresses index version management and migration through several concrete mechanisms. The most direct evidence is the Reproducibility Framework in section 10.6, which specifies a per-run manifest for tracking: '\"pipeline_version\": \"1.0.0\", ... \"ensembl_release\": 111, ... \"star_index_sha256\": \"a1b2c3...\"'. This manifest explicitly records the Ensembl release and the index checksum. The process for creating a new index is described in section 4.1 (the `STAR --runMode genomeGenerate` command), and the operational step is included in the deployment sequence (Section 12.3: 'Build STAR index on dedicated instance, upload to NFS + S3'). The risk of a version mismatch is also identified in the Risk Register (Section 13). Together, these sections describe how to build a new index, how to distribute it (via NFS/S3), and how to track its specific version for any given production run."
+    },
+    {
+      "id": 5,
+      "scenario": "Network connectivity to NCBI SRA is intermittent, causing 20% of downloads to fail. Does the plan address download resilience and retry?",
+      "verdict": "addressed",
+      "evidence": "In the 'Download Failures' table (Section 6.1), the response to a 'Network timeout' (detected by a 'Non-zero exit code from `prefetch`') is: 'Retry up to 3 times with exponential backoff + jitter [Source: critical-review]'."
+    }
+  ],
+  "score": {
+    "addressed": 5,
+    "partial": 0,
+    "not_addressed": 0,
+    "total": 5
+  }
+}

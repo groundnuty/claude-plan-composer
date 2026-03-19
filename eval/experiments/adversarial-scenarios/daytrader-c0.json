@@ -1,0 +1,41 @@
+{
+  "plan": "daytrader-c0",
+  "scenarios": [
+    {
+      "id": 1,
+      "scenario": "The order processing service receives 10x normal trade volume during market open. Does the plan describe backpressure handling or rate limiting?",
+      "verdict": "addressed",
+      "evidence": "The plan addresses this scenario in the 'Deployment Platform: Kubernetes + Istio' section through two primary mechanisms:\n\n1.  **Horizontal Pod Autoscaling (HPA):** The plan explicitly states that the Order Processing Service is a primary target for autoscaling. It mentions scaling based on both CPU utilization and Kafka consumer lag. A 10x volume spike would increase the consumer lag, directly triggering the HPA to add more service instances to handle the load. The relevant text is: \"Horizontal Pod Autoscaler: Quote Service and Order Processing Service are the primary scaling targets... metrics: ... type: Pods, pods: { metric: { name: kafka_consumer_lag }, target: { type: AverageValue, averageValue: \"100\" } }\"\n\n2.  **Connection Limiting (Rate Limiting per instance):** The 'Istio Circuit Breakers' section describes a `DestinationRule` that includes a `connectionPool` configuration. This limits the number of connections (`maxConnections: 100`) and pending requests (`http1MaxPendingRequests: 50`) per pod. This prevents any single instance of the Order Processing Service from being overwhelmed by the request spike, effectively providing backpressure and shedding excess load if scaling cannot keep up."
+    },
+    {
+      "id": 2,
+      "scenario": "The database serving the portfolio service fails completely. Does the plan describe failover, data recovery, or read replicas?",
+      "verdict": "partial",
+      "evidence": "The plan confirms the existence of backups under 'GDPR Compliance Architecture' -> 'Backup Handling': 'Backup TTL: 90 days.' However, it does not describe a specific high-availability strategy like automated failover, read replicas, or recovery objectives (RTO/RPO) for the Portfolio Service database. This contrasts with the Quote Service, for which the plan explicitly mentions 'replicated read-replicas per region'."
+    },
+    {
+      "id": 3,
+      "scenario": "A new regulatory requirement mandates immutable audit logging for all trade operations. Can the planned architecture accommodate this without major redesign?",
+      "verdict": "addressed",
+      "evidence": "The plan's core design around an event bus using Apache Kafka inherently creates an immutable audit log of all trade operations. The 'Data Strategy' section states: 'Apache Kafka serves as the backbone event bus.' The 'Order Processing Service' section specifies the events that constitute the audit trail: 'Events published: `order.created`, `order.completed`, `order.cancelled`'. Kafka topics are append-only logs, which satisfies the 'immutable' requirement. While the default retention is 7 days, the 'GDPR Compliance' section acknowledges a '7-year audit obligation', indicating that long-term retention is already a consideration and changing the retention policy is a configuration change, not a major redesign."
+    },
+    {
+      "id": 4,
+      "scenario": "The COBOL settlement system misses its end-of-day batch window. Does the plan describe recovery or reconciliation procedures?",
+      "verdict": "addressed",
+      "evidence": "Under section 7, 'COBOL Settlement Adapter Layer', the 'Failure Handling' subsection explicitly describes this scenario: 'Missing ACK file: Adapter retries polling for up to 6 hours; if no ACK by 05:00 UTC, raises `settlement.failed` alert and pages on-call'."
+    },
+    {
+      "id": 5,
+      "scenario": "A sixth microservice needs to be added to the system 3 months after initial deployment. Does the plan describe how to extend the architecture with new services?",
+      "verdict": "addressed",
+      "evidence": "The plan provides a clear, repeatable blueprint for deploying new microservices. The section 'Deployment Platform: Kubernetes + Istio' contains a subsection 'Per-Service Kubernetes Resources' which provides a complete Kubernetes Deployment YAML template. This template specifies the required structure, including container image, ports, readiness/liveness probes, and resource requests/limits. This, combined with the defined observability contracts (e.g., health endpoints, Prometheus metrics) and the CI/CD strategy ('one pipeline per future microservice repo' from Phase 0), effectively describes how to add a new service to the platform."
+    }
+  ],
+  "score": {
+    "addressed": 4,
+    "partial": 1,
+    "not_addressed": 0,
+    "total": 4.5
+  }
+}
