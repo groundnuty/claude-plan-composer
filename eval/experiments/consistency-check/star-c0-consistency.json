@@ -1,0 +1,31 @@
+{
+  "contradictions": [
+    {
+      "section_a": "5. STAR Genome Index Distribution",
+      "claim_a": "This section calculates and budgets for a 'Cross-AZ transfer cost' of ~$15, assuming the NFS server and worker instances may be in different availability zones.",
+      "section_b": "11. Infrastructure as Code",
+      "claim_b": "This section's Terraform plan specifies creating the network in a 'single AZ to minimize cross-AZ costs', a decision explicitly stated in Section 14 to eliminate the exact cost calculated in Section 5.",
+      "severity": "critical",
+      "nature": "direct_contradiction"
+    },
+    {
+      "section_a": "9. Cost Estimation (Total Cost Summary)",
+      "claim_a": "The total cost estimate of ~$320–$395 is based on component costs that include the ~$15 cross-AZ transfer fee and the unoptimized, more expensive EBS storage configuration (~$73).",
+      "section_b": "9. Cost Estimation (Comparison with published results paragraph)",
+      "claim_b": "Immediately following the cost summary, a paragraph justifies the low cost estimate by claiming it 'reflects the dual-queue EBS optimization and same-AZ NFS placement', which are assumptions (optimized storage at ~$30, transfer cost at $0) that contradict the numbers used to generate the total.",
+      "severity": "critical",
+      "nature": "direct_contradiction"
+    },
+    {
+      "section_a": "4. Resource Management (Custom AMI)",
+      "claim_a": "The Custom AMI built for worker instances is specified to contain 'R with DESeq2 package (for optional per-worker normalization checks)'.",
+      "section_b": "2. Pipeline Stages in Detail (Stage 3: Normalization)",
+      "claim_b": "The plan's workflow defines normalization as a final, batch operation that runs once per tissue type on a separate, dedicated instance (e.g., r7a.large) after all per-sample alignment work is complete, not as a per-worker task.",
+      "severity": "minor",
+      "nature": "incompatible_assumption"
+    }
+  ],
+  "totalContradictions": 3,
+  "criticalContradictions": 2,
+  "summary": "The plan is largely coherent but contains critical contradictions in its cost estimation, where the calculated total cost is based on architectural assumptions (cross-AZ data transfer, unoptimized storage) that are directly contradicted by the plan's stated design decisions (single-AZ deployment, optimized storage)."
+}

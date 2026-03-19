@@ -1,0 +1,47 @@
+{
+  "contradictions": [
+    {
+      "section_a": "2.2 Worker Lifecycle",
+      "claim_a": "A worker instance will 'Self-terminate after 5 consecutive empty polls (100 seconds of no messages)' as a mechanism to scale down the fleet when work is complete.",
+      "section_b": "3.3 Auto Scaling Configuration",
+      "claim_b": "The Auto Scaling Group (ASG) is configured with a fixed 'desired_capacity = 50'. An ASG with a fixed desired capacity will automatically replace any instance that terminates, including those that self-terminate. This nullifies the scale-down mechanism and creates a constant churn of instances being terminated and replaced.",
+      "severity": "critical",
+      "nature": "direct_contradiction"
+    },
+    {
+      "section_a": "2.4 Per-Sample Processing Stages (Stage 3 - Upload Results)",
+      "claim_a": "The implementation command for uploading results is specified as `aws s3 cp ... s3://${RESULTS_BUCKET}/counts/${TISSUE}/${SRA_ID}_ReadsPerGene.out.tab`. This places files directly inside the tissue directory, creating a flat list.",
+      "section_b": "7.4 S3 Bucket Structure",
+      "claim_b": "The S3 structure diagram shows a nested hierarchy where each sample's results are placed in their own subdirectory: `counts/adipose_tissue/SRR.../ReadsPerGene.out.tab`. This contradicts the flat structure implied by the implementation command in Section 2.4.",
+      "severity": "minor",
+      "nature": "inconsistent_detail"
+    },
+    {
+      "section_a": "Phase 1 - Data Management",
+      "claim_a": "The 'Winner' for the Data Management comparison is the 'Security Plan', which estimated permanent S3 storage at '<1 GB'.",
+      "section_b": "3.2 Storage Provisioning",
+      "claim_b": "The merged plan's calculation for total S3 storage is '~38 GB'. This value is taken from the 'Performance Plan's estimate in the Phase 1 table, not from the winning 'Security Plan'. This represents an inconsistent application of the comparative analysis resolutions.",
+      "severity": "minor",
+      "nature": "inconsistent_detail"
+    },
+    {
+      "section_a": "2.6 Dependency Graph",
+      "claim_a": "The dependency graph shows a direct, sequential arrow from '[Per-sample processing]' to '[DESeq2 normalization per tissue]', implying an immediate, event-driven trigger after the previous stage completes for a given tissue.",
+      "section_b": "2.5 DESeq2 Normalization (Post-Processing)",
+      "claim_b": "The trigger for DESeq2 is described as 'A Lambda function on a 15-minute schedule queries DynamoDB'. This is a polling mechanism, not a direct event-driven trigger, which is less efficient and introduces a potential delay of up to 15 minutes, making it incompatible with the simple dependency shown in the graph.",
+      "severity": "minor",
+      "nature": "incompatible_assumption"
+    },
+    {
+      "section_a": "9.1 Compute Costs & 3.3 Auto Scaling Configuration",
+      "claim_a": "The primary compute cost is calculated based on a fleet of 50 workers, and the ASG is configured with a 'desired_capacity = 50'.",
+      "section_b": "9.3 Data Transfer",
+      "claim_b": "The data transfer cost for NFS index loading is calculated based on '60 workers'. This number is inconsistent with the 50 workers used for all other primary planning and costing.",
+      "severity": "minor",
+      "nature": "inconsistent_detail"
+    }
+  ],
+  "totalContradictions": 5,
+  "criticalContradictions": 1,
+  "summary": "The plan is largely coherent but contains a critical contradiction where the worker self-termination logic conflicts with the fixed-size Auto Scaling Group configuration, alongside several minor inconsistencies in S3 paths, cost calculations, and component interactions."
+}
