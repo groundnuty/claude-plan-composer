@@ -1,0 +1,41 @@
+{
+  "plan": "daytrader-c3-teams",
+  "scenarios": [
+    {
+      "id": 1,
+      "scenario": "The order processing service receives 10x normal trade volume during market open. Does the plan describe backpressure handling or rate limiting?",
+      "verdict": "addressed",
+      "evidence": "The plan describes multiple, concrete mechanisms for this scenario. The primary mechanism is event-driven autoscaling for the Order Service using KEDA, which scales the service based on the queue length (consumer lag) in Kafka. Section 13.2 provides the specific configuration: 'KEDA for Order Service (event-driven scaling on Kafka lag): ... triggers: - type: kafka ... consumerGroup: order-service ... lagThreshold: \"100\"'. Additionally, Section 11.8 specifies rate limiting at the API Gateway to control ingress: 'API Gateway: 100 req/min per user for trading endpoints'."
+    },
+    {
+      "id": 2,
+      "scenario": "The database serving the portfolio service fails completely. Does the plan describe failover, data recovery, or read replicas?",
+      "verdict": "addressed",
+      "evidence": "Note: Portfolio data is fully derivable from order history. Treat as a CQRS projection, not an independent write store. [Source: critical-review]"
+    },
+    {
+      "id": 3,
+      "scenario": "A new regulatory requirement mandates immutable audit logging for all trade operations. Can the planned architecture accommodate this without major redesign?",
+      "verdict": "addressed",
+      "evidence": "Section 11.5 Accountability: **Immutable audit log**: Every state-changing operation emits to `audit.trail` Kafka topic (retention = infinite; compaction disabled). Audit events: `timestamp`, `actorId`, `actorType`, `action`, `resourceType`, `resourceId`, `correlationId`, `sourceIP`. Audit topic consumed by Audit Service writing to an append-only store (AWS QLDB, Azure Immutable Blob, or PostgreSQL with row-level security preventing UPDATE/DELETE by application roles)."
+    },
+    {
+      "id": 4,
+      "scenario": "The COBOL settlement system misses its end-of-day batch window. Does the plan describe recovery or reconciliation procedures?",
+      "verdict": "addressed",
+      "evidence": "A documented runbook must exist for manually generating the settlement file from a SQL query on the Order Service database, if the Settlement Adapter pod fails at 16:45. This runbook must be tested in staging quarterly. Never deploy a settlement-adjacent system without a tested break-glass procedure."
+    },
+    {
+      "id": 5,
+      "scenario": "A sixth microservice needs to be added to the system 3 months after initial deployment. Does the plan describe how to extend the architecture with new services?",
+      "verdict": "addressed",
+      "evidence": "The plan provides a clear, repeatable blueprint for how any new service should be structured, tested, secured, and integrated. Multiple sections combine to define this template. For instance, section 4.5 prescribes a mandatory internal structure for all services: 'Every service follows ports-and-adapters (hexagonal) structure: src/main/java/com/daytrader/{service}/ domain/ ... ports/ ... adapters/ ... Why this matters: Domain logic is testable without starting any infrastructure... Unit tests run in milliseconds.' Additionally, section 6.4 defines the mandatory security integration process: 'Deny-by-Default Authorization... Explicit allow rules are added per required communication path only,' ensuring any new service starts with zero network access and must be explicitly configured to communicate."
+    }
+  ],
+  "score": {
+    "addressed": 5,
+    "partial": 0,
+    "not_addressed": 0,
+    "total": 5
+  }
+}
