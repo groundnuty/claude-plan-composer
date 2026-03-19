@@ -1,0 +1,91 @@
+{
+  "comparisons": [
+    {
+      "tag": "c3-simple-vs-c3-teams",
+      "leftLabel": "C3-simple",
+      "rightLabel": "C3-teams",
+      "leftAvg": {
+        "completeness": 5,
+        "actionability": 4.5,
+        "consistency": 3.5,
+        "coverageBreadth": 5,
+        "technicalDepth": 5,
+        "scientificRigor": 5,
+        "scalabilityDesign": 5,
+        "costAwareness": 5,
+        "reproducibility": 5,
+        "riskMitigation": 5
+      },
+      "rightAvg": {
+        "completeness": 5,
+        "actionability": 5,
+        "consistency": 4.5,
+        "coverageBreadth": 5,
+        "technicalDepth": 5,
+        "scientificRigor": 5,
+        "scalabilityDesign": 5,
+        "costAwareness": 5,
+        "reproducibility": 4.5,
+        "riskMitigation": 4.5
+      },
+      "leftTotal": 48,
+      "rightTotal": 48.5,
+      "pref1": "C3-teams",
+      "pref2": "C3-simple",
+      "positionBias": true
+    },
+    {
+      "tag": "c0-vs-c3-teams",
+      "leftLabel": "C0",
+      "rightLabel": "C3-teams",
+      "leftAvg": {
+        "completeness": 4,
+        "actionability": 4,
+        "consistency": 4.5,
+        "coverageBreadth": 4,
+        "technicalDepth": 4.5,
+        "scientificRigor": 4,
+        "scalabilityDesign": 4,
+        "costAwareness": 4.5,
+        "reproducibility": 3,
+        "riskMitigation": 3.5
+      },
+      "rightAvg": {
+        "completeness": 5,
+        "actionability": 5,
+        "consistency": 5,
+        "coverageBreadth": 5,
+        "technicalDepth": 5,
+        "scientificRigor": 5,
+        "scalabilityDesign": 5,
+        "costAwareness": 5,
+        "reproducibility": 5,
+        "riskMitigation": 5
+      },
+      "leftTotal": 40,
+      "rightTotal": 50,
+      "pref1": "C3-teams",
+      "pref2": "C3-teams",
+      "positionBias": false
+    }
+  ],
+  "gscoring": {
+    "coherence": {
+      "score": 5,
+      "justification": "Excellent logical organization flowing from executive summary → architecture overview → detailed pipeline stages → operational concerns → testing/deployment. Each section builds naturally on previous ones, with clear hierarchical structure and smooth transitions between technical depth levels."
+    },
+    "consistency": {
+      "score": 5,
+      "justification": "No contradictions found. Cost estimates align across sections ($480 total, $0.066/sample), instance types consistently specified (r7a.2xlarge workers, c6in.xlarge NFS), memory allocations match throughout (64 GB RAM, 29.5 GB index), and quality thresholds uniformly applied (10% abort, 30% flag). The comparison table explicitly resolves conflicts between source approaches."
+    },
+    "relevance": {
+      "score": 5,
+      "justification": "Stays tightly focused on AWS RNA-seq pipeline requirements. Every section directly addresses core needs: infrastructure design, cost optimization, scientific quality control, production security, and operational deployment. No irrelevant tangents - even detailed sections like risk register and security are essential for production bioinformatics systems."
+    },
+    "specificity": {
+      "score": 5,
+      "justification": "Highly implementable with concrete details: exact instance types (r7a.2xlarge), specific software versions (STAR 2.7.10b), precise parameters (--limitBAMsortRAM 20GB), detailed cost breakdowns ($267-319 compute), actual code snippets, complete Terraform configurations, and specific testing procedures with success criteria. Ready for immediate implementation."
+    },
+    "total": 20
+  }
+}
