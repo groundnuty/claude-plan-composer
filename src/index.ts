@@ -144,6 +144,18 @@ export {
 export type { EntropyResult } from "./evaluate/entropy.js";
 export { measureDiversity } from "./evaluate/diversity.js";
 
+// Gemini cross-family judge
+export {
+  geminiJudge,
+  fillJudgePrompt,
+  extractJsonFromResponse,
+} from "./evaluate/gemini-judge.js";
+export type {
+  GeminiJudgeResponse,
+  GeminiDimensionScores,
+  GeminiJudgeOptions,
+} from "./evaluate/gemini-judge.js";
+
 // Selection ceiling (disagreement distribution)
 export {
   computeRunDistribution,
