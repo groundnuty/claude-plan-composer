@@ -1,0 +1,102 @@
+{
+  "label": "star-c3-simple",
+  "response": {
+    "questions": [
+      {
+        "category": "missing_detail",
+        "question": "The plan cites 'Kica et al. (ICCS 2025)' as validation for r7a.2xlarge instance performance, but this paper appears unavailable. Do you have access to this research, or alternative benchmark data to validate the instance type selection?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the specific AWS account details (account ID, region preferences, any organizational policies or constraints) for deployment?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What should the actual S3 bucket name be? The plan uses 'transcriptomics-atlas-results' as an example but doesn't specify the real name."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What should the ECR repository be named for the Docker image?"
+      },
+      {
+        "category": "unclear_sequence",
+        "question": "Who builds and provides the SRA ID manifest with ~7,250 entries sorted by file size? Is this something I need to implement or will it be provided?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "Where do I get SRA file size information to implement the 'sort by size, largest first' optimization?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the specific URLs for downloading Ensembl Release 111 reference files (Homo_sapiens.GRCh38.dna.toplevel.fa and Homo_sapiens.GRCh38.111.gtf)?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the actual SHA-256 checksums for STAR 2.7.10b binary and SRA Toolkit 3.0.x for the supply chain verification?"
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "Section 13 lists 7 open questions requiring human decisions (Ensembl release, two-pass mode, BAM retention, etc.). What are the final decisions for these?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "For Phase 1 testing, what are the specific SRA IDs for the 'known-good' small, medium, and large samples, plus the known-bad sample?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the specific reference datasets from ENCODE/GTEx that I should compare against for scientific validation, and where do I download them?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "Should the STAR index building and AMI creation be automated as part of Terraform deployment, or are these manual one-time setup steps?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "For Terraform state management, should I create the S3 bucket and DynamoDB table for remote state, or are they pre-existing? What are their names?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the specific IP ranges or domain names for 'NCBI endpoints' that need to be allowed in the worker security group outbound rules?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the exact DynamoDB table schema (partition key, sort key, attribute definitions, indices)?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How should the custom CloudWatch metrics for DynamoDB completion counts and 'samples_processed_per_minute' be implemented and published?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "The plan mentions a 'coordinator script' that populates SQS - is this something I need to build, or does it already exist?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What specific NFS export configuration and mount options should be used for the index distribution?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "Are there any AWS IAM permissions or organizational constraints I need to be aware of for creating VPCs, security groups, etc.?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What Object Lock retention period and mode should be configured for the S3 results bucket?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "The early stopping code uses 'bc -l' for floating point math - should I verify this is available on Amazon Linux 2023 or use a different approach?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What should the VPC CIDR blocks be? The plan uses 10.0.0.0/16 as an example - are there any conflicts to avoid?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "Where should I deploy the Lambda function for DESeq2 normalization triggering, and what specific DynamoDB queries should it run?"
+      }
+    ],
+    "totalQuestions": 23,
+    "couldStartWithout": false,
+    "overallReadiness": "needs_clarification"
+  }
+}

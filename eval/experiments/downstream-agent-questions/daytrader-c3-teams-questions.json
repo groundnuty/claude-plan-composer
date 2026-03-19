@@ -1,0 +1,214 @@
+{
+  "label": "daytrader-c3-teams",
+  "response": {
+    "questions": [
+      {
+        "category": "missing_detail",
+        "question": "What is the current DayTrader 7 codebase structure? The plan references specific classes like TradeAction and TradeSLSB but provides no code repository access or documentation."
+      },
+      {
+        "category": "missing_detail",
+        "question": "How do I run the TradeScenario benchmark to establish baseline metrics? No execution instructions or tooling details provided."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the current database schema? The plan mentions JPA entities and FK constraints but provides no ERD or schema documentation."
+      },
+      {
+        "category": "missing_detail",
+        "question": "Where is the existing DayTrader 7 deployment running? Need current infrastructure details to plan the migration substrate."
+      },
+      {
+        "category": "ambiguity",
+        "question": "What causes the 4-week variance in the 36-40 week timeline? No criteria provided for when to expect 36 vs 40 weeks."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the current traffic volume and user load? Resource sizing tables are provided but no baseline load characteristics."
+      },
+      {
+        "category": "missing_detail",
+        "question": "Where are the OpenAPI specifications that need to be created 'before code'? No templates or examples provided."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the KeySequenceDirect table structure and how much existing data needs UUID conversion?"
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "What constitutes 'zero data divergence' in dual-write validation? Need specific reconciliation criteria and tools."
+      },
+      {
+        "category": "missing_detail",
+        "question": "How is the saga state machine implemented? High-level description provided but no code patterns or frameworks specified."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the COBOL system interface? Plan mentions copybook discovery but provides no contact information or existing documentation."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What specific feature flag system should be used? Plan mentions Unleash/LaunchDarkly but no selection criteria or configuration."
+      },
+      {
+        "category": "ambiguity",
+        "question": "What does 'EU user data' specifically include? Need data classification mapping to determine GDPR scope."
+      },
+      {
+        "category": "missing_detail",
+        "question": "How is the shadow comparator infrastructure implemented? Mentioned as requirement but no technical approach provided."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What are the current Liberty server configurations that need to be replicated in the compatibility shim?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How are the existing database connections configured? Need current connection pool settings to plan PgBouncer migration."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the current settlement file format used by the COBOL system? Fixed-width schema provided is marked as 'starting hypothesis only'."
+      },
+      {
+        "category": "unclear_sequence",
+        "question": "When exactly do the OpenAPI contracts need to be completed relative to service implementation? Plan says 'before code' but timeline unclear."
+      },
+      {
+        "category": "missing_detail",
+        "question": "How is JWT validation currently implemented in the monolith? Need current auth patterns to design service-to-service authentication."
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "What specific tests constitute the 'GDPR erasure end-to-end test'? Need test scenarios and pass/fail criteria."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What monitoring and alerting infrastructure exists currently? Plan assumes Prometheus/Grafana but no current state documented."
+      },
+      {
+        "category": "missing_detail",
+        "question": "How are database credentials currently managed? Plan mentions Vault migration but no current credential storage details."
+      },
+      {
+        "category": "ambiguity",
+        "question": "What constitutes 'zero discrepancy reconciliation' for 30 consecutive days in Phase 4? Need specific reconciliation algorithms and tolerance levels."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the current network topology between regions? Cross-region latency budgets provided but no current infrastructure details."
+      },
+      {
+        "category": "missing_detail",
+        "question": "How are WebSocket connections currently handled in the monolith? Need current implementation to plan streaming migration."
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "What specific load test scenarios constitute the '3× peak load' requirement in Definition of Done?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "Who are the business stakeholders that need to sign off on eventual consistency semantics? No approval process defined."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the current GDPR compliance status? Plan mentions Day 0 audit but no current compliance baseline."
+      },
+      {
+        "category": "missing_detail",
+        "question": "How is the current EOD settlement process implemented in the monolith? Need details to plan Settlement Adapter parallel run."
+      },
+      {
+        "category": "ambiguity",
+        "question": "What does 'regulatory counsel sign-off' specifically entail? No process or deliverables defined."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What team members are available and what are their skill levels? Team structure outlined but no actual staffing information."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What is the budget for cloud infrastructure during the dual-system maintenance period?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will Kubernetes clusters be provisioned? Plan assumes they exist but no provisioning approach specified."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What specific Istio version and configuration baseline should be used? Plan says '1.23+' but no specific version pinning."
+      },
+      {
+        "category": "unclear_sequence",
+        "question": "How do the three-phase data decoupling timelines (weeks 1-8, 9-16, 17-24 per service) align with the overall 36-40 week migration timeline?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What current backup and disaster recovery procedures need to be maintained during migration?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How is the current market data sourced? Plan assumes Market Simulation Service but no current data pipeline details."
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "What specific penetration testing scope and methodology is required for the security gates?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "What certificate authority will be used for mTLS? Plan mentions SPIFFE/SPIRE but no CA infrastructure details."
+      },
+      {
+        "category": "ambiguity",
+        "question": "What does 'DPO sign-off' specifically require? No data protection officer approval process defined."
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will the 15-minute consistency checker be implemented? Algorithm and tooling not specified."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What current logging infrastructure exists? Plan assumes structured logging but no current logging analysis."
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will Kafka topic schemas be versioned and evolved? Schema Registry mentioned but no governance process."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What current session management implementation needs to be externalized to Redis?"
+      },
+      {
+        "category": "ambiguity",
+        "question": "What constitutes 'financial-grade traceability'? No specific tracing requirements or compliance standards referenced."
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will the transactional outbox pattern be implemented technically? High-level description but no code patterns."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What specific data lineage tool will be used for GDPR compliance? Marquez mentioned but no selection criteria."
+      },
+      {
+        "category": "missing_acceptance_criteria",
+        "question": "What specific chaos engineering experiments need to pass before production deployment?"
+      },
+      {
+        "category": "missing_detail",
+        "question": "How will database migrations be handled during the three-phase data decoupling? No migration tooling specified."
+      },
+      {
+        "category": "missing_detail",
+        "question": "What current performance benchmarks exist to establish the 10% regression threshold?"
+      },
+      {
+        "category": "unclear_sequence",
+        "question": "How do the COBOL copybook discovery timeline (Phase 0b, weeks 3-8) integrate with settlement adapter implementation (Phase 5, weeks 32-38)?"
+      }
+    ],
+    "totalQuestions": 51,
+    "couldStartWithout": false,
+    "overallReadiness": "needs_clarification"
+  }
+}
