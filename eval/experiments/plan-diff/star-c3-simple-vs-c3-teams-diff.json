@@ -1,0 +1,116 @@
+{
+  "differences": [
+    {
+      "topic": "Overall document structure",
+      "classification": "structural_difference",
+      "planA_summary": "Structured in two main parts: 'Phase 1 - Comparative Analysis' which is a detailed, tabular breakdown of the source plans, and 'Phase 2 - Synthesized Merged Plan' which is the final plan.",
+      "planB_summary": "Begins with a high-level summary of the comparison ('Comparison Table: Winner Per Dimension') and an Executive Summary, then presents the integrated plan as a single, cohesive document. It moves detailed source attribution to an appendix."
+    },
+    {
+      "topic": "Executive Summary",
+      "classification": "B_adds_detail",
+      "planA_summary": "Does not contain an executive summary.",
+      "planB_summary": "Includes an Executive Summary section that provides a high-level overview of the project, goals, key design principles, cost, and timeline."
+    },
+    {
+      "topic": "STAR command parameters",
+      "classification": "different_approach",
+      "planA_summary": "Specifies `--limitBAMsortRAM 10000000000` (10 GB) and omits several other detailed filtering parameters.",
+      "planB_summary": "Specifies `--limitBAMsortRAM 20000000000` (20 GB) and includes many additional parameters for fine-tuning alignment, such as `--outFilterMultimapNmax`, `--alignSJoverhangMin`, and `--outFilterMismatchNoverReadLmax`."
+    },
+    {
+      "topic": "Early stopping logic",
+      "classification": "different_approach",
+      "planA_summary": "Proposes a single threshold: kill STAR if mapping rate is < 30% after 10% of reads are processed. Provides a sample implementation in a bash script.",
+      "planB_summary": "Proposes a two-tier threshold: abort immediately if rate < 10%, but complete alignment and flag as LOW_QUALITY if rate is between 10-30%. Provides a Python function skeleton for this logic."
+    },
+    {
+      "topic": "Security section organization",
+      "classification": "structural_difference",
+      "planA_summary": "Security topics are broken into specific sections: 'Network Security', 'IAM', 'Supply Chain Integrity', and 'Data Protection and Compliance'.",
+      "planB_summary": "Consolidates all security topics into a single, comprehensive 'Security and Compliance' section (Section 11) with subsections for Confidentiality, Integrity, Auth/Authz, Auditing, Supply Chain, and Compliance."
+    },
+    {
+      "topic": "Inclusion of Dockerfile",
+      "classification": "A_adds_detail",
+      "planA_summary": "Includes the complete, ready-to-use Dockerfile within the document.",
+      "planB_summary": "Describes the contents and purpose of the Dockerfile but does not include the file's code in the plan."
+    },
+    {
+      "topic": "Project timeline",
+      "classification": "A_adds_detail",
+      "planA_summary": "Includes a 5-week timeline table with specific milestones for each week.",
+      "planB_summary": "Does not include a projected timeline."
+    },
+    {
+      "topic": "S3 bucket structure for results",
+      "classification": "different_approach",
+      "planA_summary": "Uses a flat structure within the tissue directory: `s3://.../counts/{TISSUE}/{SRA_ID}_ReadsPerGene.out.tab`.",
+      "planB_summary": "Uses an additional subdirectory per sample: `s3://.../counts/{tissue}/{SRA_ID}/ReadsPerGene.out.tab`."
+    },
+    {
+      "topic": "Error handling presentation",
+      "classification": "structural_difference",
+      "planA_summary": "Presents failure modes in two separate tables for 'Download Failures' and 'Alignment Failures'.",
+      "planB_summary": "Presents all failure modes in a single, comprehensive 'Failure Taxonomy and Responses' table, which also includes an 'Expected Frequency' column."
+    },
+    {
+      "topic": "Quality thresholds YAML configuration",
+      "classification": "B_adds_detail",
+      "planA_summary": "Provides a YAML configuration with several high-level thresholds for metadata, early stopping, and post-alignment.",
+      "planB_summary": "Provides a more detailed YAML configuration with more specific thresholds, such as `abort_mapping_rate` vs `flag_mapping_rate`, `max_multimapped_pct`, and `max_mismatch_rate_per_base`."
+    },
+    {
+      "topic": "Risk Register content",
+      "classification": "B_adds_detail",
+      "planA_summary": "Includes a risk register with 8 items, focusing on operational and scientific risks.",
+      "planB_summary": "Includes a risk register with 10 items, adding security-specific risks like 'SQS queue poisoning' and 'Terraform state file compromise'."
+    },
+    {
+      "topic": "Normalization trigger logic",
+      "classification": "B_adds_detail",
+      "planA_summary": "Mentions a Lambda function trigger that queries DynamoDB for completed samples.",
+      "planB_summary": "Adds a specific 'staleness check' to the trigger logic: if a sample has been in the RUNNING state for >3 hours, it is marked as FAILED to prevent blocking the normalization step."
+    },
+    {
+      "topic": "NFS Server resilience",
+      "classification": "B_adds_detail",
+      "planA_summary": "Mentions the NFS server and its role but integrates its security and failure modes into other sections.",
+      "planB_summary": "Has a dedicated subsection 'NFS Server Resilience' that explicitly discusses placing it in the same AZ, its security group, and automated re-provisioning on failure."
+    },
+    {
+      "topic": "BAM retention cost justification",
+      "classification": "A_adds_reasoning",
+      "planA_summary": "Justifies discarding BAMs by stating that re-computation is cheaper than storage unless BAMs are needed more than once every 3.5 months.",
+      "planB_summary": "States that re-computation is cheaper than storage but does not include the breakeven time calculation (e.g., 'once every 3.5 months')."
+    },
+    {
+      "topic": "Justification for Ensembl Release 111",
+      "classification": "B_adds_reasoning",
+      "planA_summary": "States that Release 111 produces a smaller index (29.5 GiB vs 85 GiB) and is faster.",
+      "planB_summary": "Adds the technical reason for the size difference: 'Between releases 109 and 110, many unlocalized scaffolds were assigned to chromosomes, simplifying the index.'"
+    },
+    {
+      "topic": "Performance and Resource Utilization sections",
+      "classification": "structural_difference",
+      "planA_summary": "Has a separate 'Resource Utilization Analysis' section (15) at the end of the plan.",
+      "planB_summary": "Consolidates this analysis into a larger 'Performance Analysis and Bottleneck Identification' section (13) earlier in the document."
+    },
+    {
+      "topic": "Final plan review section",
+      "classification": "structural_difference",
+      "planA_summary": "Ends with a 'Phase 3 - Constitutional Review' section, checking the plan against 5 principles.",
+      "planB_summary": "Includes a similar check in 'Appendix B: Quality Principles Verification'."
+    }
+  ],
+  "summary": {
+    "B_adds_detail": 6,
+    "A_adds_detail": 2,
+    "different_approach": 4,
+    "B_adds_reasoning": 1,
+    "A_adds_reasoning": 1,
+    "structural_difference": 6,
+    "total_differences": 20
+  },
+  "patterns": "Plan B is structured more like a final, standalone report, with an executive summary and consolidated sections for major themes like Security and Performance. It tends to provide more explanatory reasoning ('the why') for its technical choices and includes slightly more detail in areas like risk management and quality control configuration. Plan A is structured as a two-part document (analysis then plan) and provides more concrete, self-contained artifacts like the full Dockerfile and a project timeline. While both plans cover the same core content, they differ on a few specific technical implementations, such as the STAR RAM limit, early stopping logic, and S3 folder structure."
+}

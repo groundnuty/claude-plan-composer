@@ -1,0 +1,116 @@
+{
+  "differences": [
+    {
+      "topic": "Overall Document Structure and Meta-Information",
+      "classification": "structural_difference",
+      "planA_summary": "Presents a unified plan with a header detailing the synthesis method and a list of sources consulted at the end. It includes a dedicated 'Minimum Viable Migration' section.",
+      "planB_summary": "Frames the plan as a 'debate merge'. It includes a 'Debate Summary' table, inline source attributions (e.g., [Source: performance]), a 'Definition of Done' checklist, and an appendix summarizing unique insights from each source plan. It lacks a single 'Sources Consulted' list."
+    },
+    {
+      "topic": "Project Timeline Recommendation",
+      "classification": "different_approach",
+      "planA_summary": "Recommends a 24-month timeline, arguing that shorter estimates systematically underestimate COBOL, GDPR, and saga complexity.",
+      "planB_summary": "Recommends a 36-40 week timeline, justifying it as achievable for a benchmark application with a dedicated team, while acknowledging 24 months would be correct for a full production system."
+    },
+    {
+      "topic": "Saga Pattern Implementation",
+      "classification": "different_approach",
+      "planA_summary": "Proposes a 'Choreography-Orchestrated Hybrid' saga, with the Order Service maintaining explicit state and driving compensations deterministically.",
+      "planB_summary": "Explicitly debates Choreography vs. Orchestration and decisively chooses Orchestration, arguing that traceability and auditability in a financial system outweigh the simplicity of choreography. This is captured in ADR-001."
+    },
+    {
+      "topic": "Initial Service Extraction Order",
+      "classification": "different_approach",
+      "planA_summary": "Recommends extracting the Quote Service first to capture immediate scaling benefits, mitigated by running it in shadow mode for 4 weeks.",
+      "planB_summary": "Recommends extracting the Market Simulation service first as a low-risk exercise to validate the platform pattern, followed by the Quote Service."
+    },
+    {
+      "topic": "Architecture Decision Record (ADR) Format and Content",
+      "classification": "structural_difference",
+      "planA_summary": "Includes 9 ADRs presented in a prose format, explaining the decision and rationale.",
+      "planB_summary": "Includes 12 ADRs presented in a structured table with columns for 'Decision', 'Rationale', 'Alternative Considered', and 'Why Rejected', making the trade-offs more explicit."
+    },
+    {
+      "topic": "Inclusion of a 'Definition of Done'",
+      "classification": "B_adds_detail",
+      "planA_summary": "The plan does not contain a specific 'Definition of Done' section or checklist.",
+      "planB_summary": "Includes a detailed, multi-category 'Definition of Done' checklist covering functional, performance, compliance, settlement, resilience, observability, and security criteria."
+    },
+    {
+      "topic": "Inclusion of a Team Structure Plan",
+      "classification": "B_adds_detail",
+      "planA_summary": "Does not outline a proposed team structure for executing the migration.",
+      "planB_summary": "Provides a 'Team Structure' table mapping specific teams (Platform, Quote, Identity, Order, etc.) to their responsibilities and the phases during which they are active."
+    },
+    {
+      "topic": "Detailing of API Contracts",
+      "classification": "A_adds_detail",
+      "planA_summary": "Provides specific, formatted lists of REST endpoints for each service (e.g., 'GET /v1/quotes/{symbol} → QuoteDTO').",
+      "planB_summary": "Describes the service APIs in prose within each service's responsibility list, without listing the exact endpoint paths and methods."
+    },
+    {
+      "topic": "Handling of Stateful Sessions and Raw JDBC",
+      "classification": "B_adds_detail",
+      "planA_summary": "The 'Coupling Hotspots' table does not mention `TradeSFSB` (stateful sessions) or `TradeJEEDirect` (raw JDBC path).",
+      "planB_summary": "The 'Coupling Hotspots' table explicitly identifies `TradeSFSB` and `TradeJEEDirect` as risks, noting that stateful sessions must be externalized and the raw JDBC path must be preserved for benchmark comparability."
+    },
+    {
+      "topic": "Visualization of Service Communication",
+      "classification": "B_adds_detail",
+      "planA_summary": "Describes service interactions within the saga section and other prose, but lacks a summary diagram or table.",
+      "planB_summary": "Includes a 'Communication Matrix' table that clearly shows which services communicate with each other and whether the communication is synchronous or asynchronous (Kafka)."
+    },
+    {
+      "topic": "Failure Mode Analysis for Real-Time Streaming",
+      "classification": "B_adds_detail",
+      "planA_summary": "Focuses on the architecture and latency budget for the streaming pipeline but does not discuss the business implications of a regional network partition.",
+      "planB_summary": "Explicitly raises the business-rule question of what to do during a market data partition (e.g., reject orders, accept with stale price), identifying it as a decision for business owners."
+    },
+    {
+      "topic": "Security Gates in Implementation Plan",
+      "classification": "B_adds_detail",
+      "planA_summary": "The implementation plan includes security-related tasks but does not structure them as formal, explicit gates between phases.",
+      "planB_summary": "The implementation plan explicitly includes 'Security gate' checkpoints at the end of key phases, such as a 'Red team review of cluster baseline' in Phase 0."
+    },
+    {
+      "topic": "Justification for Dual-Write Risks",
+      "classification": "B_adds_reasoning",
+      "planA_summary": "Describes the three-phase data decoupling approach including dual writes.",
+      "planB_summary": "Describes the same three-phase approach but adds a trade-off box explicitly warning that the dual-write phase will double the write load on the shared database, requiring pre-validation."
+    },
+    {
+      "topic": "Detail of HPA Configuration",
+      "classification": "B_adds_detail",
+      "planA_summary": "Provides an HPA example for the Quote Service that triggers scaling based only on CPU utilization.",
+      "planB_summary": "Provides an HPA example for the Quote Service that uses two metrics (CPU utilization and requests per second) for more responsive scaling."
+    },
+    {
+      "topic": "Risk Register Format",
+      "classification": "B_adds_detail",
+      "planA_summary": "Presents the risk register in a table with ID, Risk, Likelihood, Impact, Mitigation, and Owner.",
+      "planB_summary": "Presents a similar risk register but adds a 'Source' column, attributing each risk to the input plan(s) that originally identified it."
+    },
+    {
+      "topic": "Specific Procedure for Write-Path Cutover",
+      "classification": "A_adds_detail",
+      "planA_summary": "Includes a detailed, step-by-step 'Safe cutover procedure for Order Service' that specifies a maintenance window, draining in-flight orders, and an automated rollback trigger.",
+      "planB_summary": "Addresses the Order Service cutover within a 'Canary Rollout Percentages' table, noting it's the strictest gate, but does not provide a detailed procedural checklist."
+    },
+    {
+      "topic": "Discussion of Istio Circuit Breaker Limitations",
+      "classification": "A_adds_detail",
+      "planA_summary": "Adds a note explicitly stating that Istio circuit breakers protect against failing services but not slow services, requiring application-level timeouts as well.",
+      "planB_summary": "Describes the circuit breaker configuration but does not include this specific limitation warning in its Istio section."
+    }
+  ],
+  "summary": {
+    "B_adds_detail": 9,
+    "A_adds_detail": 3,
+    "different_approach": 4,
+    "B_adds_reasoning": 1,
+    "A_adds_reasoning": 0,
+    "structural_difference": 4,
+    "total_differences": 21
+  },
+  "patterns": "The primary pattern is that Plan B is structured to be transparent about its synthesis process. It frequently exposes the 'why' behind decisions by summarizing debates, explicitly stating trade-offs, and attributing ideas to their sources (e.g., [Source: critical-review]). It also adds significant project management and governance artifacts, such as a 'Debate Summary', a 'Definition of Done' checklist, a team structure plan, and a more structured ADR format. Plan A presents as a more direct, unified final proposal, and while it contains much of the same technical detail, it sometimes provides more concrete implementation examples (like specific API endpoint lists or cutover procedures) without the surrounding meta-discussion."
+}
