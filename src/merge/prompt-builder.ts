@@ -3,6 +3,12 @@ import type { MergeConfig } from "../types/config.js";
 import type { EvalResult } from "../types/evaluation.js";
 import type { ComparisonTables, DimensionTable } from "../types/comparison-tables.js";
 
+/** System prompt enforcing TeamCreate usage for agent-teams merge */
+export const AGENT_TEAMS_SYSTEM_PROMPT =
+  "You MUST use the TeamCreate tool for multi-agent work. " +
+  "Never use the Agent tool to spawn independent subagents. " +
+  "Never simulate a multi-agent debate by role-playing multiple advocates yourself.";
+
 /** Embed a plan with XML safety tags to prevent prompt injection */
 export function embedPlan(plan: Plan): string {
   return [

@@ -9,7 +9,7 @@ import { NdjsonLogger } from "../../pipeline/logger.js";
 import { SessionProgress } from "../../pipeline/progress.js";
 import type { OnStatusMessage } from "../../monitor/types.js";
 import type { MergeStrategy } from "../strategy.js";
-import { buildTeamLeadPrompt } from "../prompt-builder.js";
+import { buildTeamLeadPrompt, AGENT_TEAMS_SYSTEM_PROMPT } from "../prompt-builder.js";
 
 export class AgentTeamsStrategy implements MergeStrategy {
   readonly name = "agent-teams" as const;
@@ -59,6 +59,7 @@ export class AgentTeamsStrategy implements MergeStrategy {
               ? config.mcpServers
               : undefined,
           strictMcpConfig: config.strictMcp,
+          systemPrompt: AGENT_TEAMS_SYSTEM_PROMPT,
           persistSession: false,
           env: {
             ...process.env,
