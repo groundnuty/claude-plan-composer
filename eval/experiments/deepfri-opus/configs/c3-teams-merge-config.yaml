@@ -1,0 +1,24 @@
+# C3-teams merge: agent-teams strategy, single-stage (opus)
+model: opus
+max_turns: 40
+timeout_ms: 900000
+strategy: agent-teams
+merge_stages: 1
+typed_resolution: false
+comparison_method: holistic
+project_description: "DeepFRI protein function prediction scalability redesign"
+role: "an expert bioinformatics software architect specializing in ML pipeline scalability"
+dimensions:
+  - name: Architecture and Scalability
+    weight: 3
+  - name: ML Pipeline Optimization
+    weight: 2
+  - Usability and Packaging
+  - Testing and Validation
+  - Integration and Extensibility
+constitution:
+  - "Every architecture decision must consider both laptop (no GPU) and HPC (multi-GPU) targets"
+  - "Structure prediction alternatives must address the metagenomics scale constraint (200K+ proteins)"
+  - "CLI design must be simple enough for biologists without ML expertise"
+  - "Interpretability must provide biological explanations, not just scores"
+  - "Performance targets must be quantified (time, memory, throughput)"

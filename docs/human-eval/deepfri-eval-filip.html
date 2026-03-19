@@ -39,13 +39,14 @@
 
 <div class="intro">
   <p>You built Metagenomic-DeepFRI to solve DeepFRI's scalability problem. We generated scalability plans for the original DeepFRI using an AI system with different configurations. Please evaluate them against what you actually did.</p>
-  <p><strong>Read BOTH plans before filling this form.</strong></p>
+  <p><strong>Read ALL THREE plans before filling this form.</strong></p>
 </div>
 
 <div class="plan-links">
   <strong>Plans to read:</strong>
   <a href="https://github.com/groundnuty/claude-plan-composer/blob/main/eval/experiments/deepfri-opus/results/human-eval/plan-A.md" target="_blank">📄 Plan A</a>
   <a href="https://github.com/groundnuty/claude-plan-composer/blob/main/eval/experiments/deepfri-opus/results/human-eval/plan-B.md" target="_blank">📄 Plan B</a>
+  <a href="https://github.com/groundnuty/claude-plan-composer/blob/main/eval/experiments/deepfri-opus/results/human-eval/plan-C.md" target="_blank">📄 Plan C</a>
 </div>
 
 <form id="eval-form">
@@ -91,6 +92,10 @@
   <label>Plan B — Critique</label>
   <textarea name="critique_B" placeholder="What did Plan B get right? What did it get wrong? What's missing?"></textarea>
 </div>
+<div class="question-block">
+  <label>Plan C — Critique</label>
+  <textarea name="critique_C" placeholder="What did Plan C get right? What did it get wrong? What's missing?"></textarea>
+</div>
 
 <h2>Part 4: Targeted Questions</h2>
 
@@ -111,7 +116,7 @@
   <textarea name="best_plan_right"></textarea>
 </div>
 <div class="question-block">
-  <label>What did BOTH plans miss?</label>
+  <label>What did ALL THREE plans miss?</label>
   <textarea name="all_plans_missed"></textarea>
 </div>
 <div class="question-block">
@@ -119,7 +124,7 @@
   <textarea name="justification_difference"></textarea>
 </div>
 <div class="question-block">
-  <label>Did either plan propose something you did NOT do but wish you had?</label>
+  <label>Did any plan propose something you did NOT do but wish you had?</label>
   <textarea name="novel_proposals"></textarea>
 </div>
 
@@ -167,10 +172,10 @@ const targetedQuestions = [
   "Overall: which plan would you use?"
 ];
 
-const plans = ["A", "B"];
+const plans = ["A", "B", "C"];
 const verdicts = ["", "Discovered", "Partial", "Missed"];
 const smaczkiVerdicts = ["", "Addressed", "Partially", "Missed"];
-const prefs = ["", "Plan A", "Plan B", "Tie"];
+const prefs = ["", "Plan A", "Plan B", "Plan C", "Tie"];
 
 function buildChecklist() {
   const container = document.getElementById("checklist-container");
@@ -255,7 +260,8 @@ function generateJSON() {
 
   data.per_plan_critique = {
     plan_A: form.querySelector('[name="critique_A"]').value,
-    plan_B: form.querySelector('[name="critique_B"]').value
+    plan_B: form.querySelector('[name="critique_B"]').value,
+    plan_C: form.querySelector('[name="critique_C"]').value
   };
 
   targetedQuestions.forEach((q, i) => {
