@@ -4,10 +4,13 @@
  * Sends the same pairwise judge prompt used for Claude to a Gemini model,
  * enabling same-family bias detection (Zheng et al., MT-Bench, NeurIPS 2023).
  *
- * API key: GEMINI_API_KEY environment variable.
+ * API key: GEMINI_API_KEY or GOOGLE_API_KEY environment variable.
+ * Reads from .env file when scripts are run with --env-file=.env flag.
  * Default model: gemini-2.5-pro (configurable).
  */
 
+import * as fs from "node:fs";
+import * as path from "node:path";
 import { GoogleGenAI } from "@google/genai";
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -71,6 +74,28 @@ export function extractJsonFromResponse(text: string): GeminiJudgeResponse {
   return parsed as GeminiJudgeResponse;
 }
 
+/**
+ * Load .env file from project root into process.env (if it exists).
+ * Simple key=value parser — no dependency needed.
+ */
+export function loadEnvFile(envPath?: string): void {
+  const filePath = envPath ?? path.resolve(process.cwd(), ".env");
+  if (!fs.existsSync(filePath)) return;
+
+  const content = fs.readFileSync(filePath, "utf-8");
+  for (const line of content.split("\n")) {
+    const trimmed = line.trim();
+    if (trimmed === "" || trimmed.startsWith("#")) continue;
+    const eqIndex = trimmed.indexOf("=");
+    if (eqIndex === -1) continue;
+    const key = trimmed.slice(0, eqIndex).trim();
+    const value = trimmed.slice(eqIndex + 1).trim();
+    if (!(key in process.env)) {
+      process.env[key] = value;
+    }
+  }
+}
+
 // ── Main function ──────────────────────────────────────────────────────────
 
 const DEFAULT_MODEL = "gemini-2.5-pro";
@@ -93,10 +118,13 @@ export async function geminiJudge(
   judgePrompt: string,
   options: GeminiJudgeOptions = {},
 ): Promise<GeminiJudgeResponse> {
-  const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY;
+  const apiKey =
+    options.apiKey ??
+    process.env.GEMINI_API_KEY ??
+    process.env.GOOGLE_API_KEY;
   if (!apiKey) {
     throw new Error(
-      "GEMINI_API_KEY environment variable is not set. " +
+      "GEMINI_API_KEY (or GOOGLE_API_KEY) environment variable is not set. " +
         "Set it or pass apiKey in options.",
     );
   }
