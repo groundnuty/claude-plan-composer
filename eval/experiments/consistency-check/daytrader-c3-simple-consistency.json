@@ -1,0 +1,55 @@
+{
+  "contradictions": [
+    {
+      "section_a": "1.1 Migration Goal",
+      "claim_a": "The plan is driven by a hard constraint of 'Zero-downtime migration'.",
+      "section_b": "6.4 Write-Path Cutover Safety",
+      "claim_b": "The cutover for the critical Order Service requires a 'low-traffic maintenance window (e.g., Sunday 02:00–04:00 UTC)'.",
+      "severity": "critical",
+      "nature": "direct_contradiction"
+    },
+    {
+      "section_a": "4.6 GDPR Erasure vs. Financial Retention",
+      "claim_a": "Upon a GDPR erasure request, 'Financial records (orders, holdings): pseudonymization — PII fields replaced with a pseudonym token; the transaction record itself is retained'. This explicitly includes 'holdings'.",
+      "section_b": "8.2 Right to Erasure Orchestration",
+      "claim_b": "The GDPR erasure saga description states, 'Portfolio Service: delete holdings (not subject to financial retention)'.",
+      "severity": "critical",
+      "nature": "direct_contradiction"
+    },
+    {
+      "section_a": "3.2 Service Inventory (Note on Portfolio Service)",
+      "claim_a": "The Portfolio Service is a CQRS read model that 'can be rebuilt at any time from event replay'.",
+      "section_b": "8.2 Right to Erasure Orchestration",
+      "claim_b": "For GDPR erasure, backups use per-account KMS keys, and 'Key destruction on erasure renders all historical data for that user cryptographically inaccessible'. This strategy, known as crypto-shredding, makes historical events for erased users permanently unreadable.",
+      "severity": "critical",
+      "nature": "incompatible_assumption"
+    },
+    {
+      "section_a": "14.5 Phase 3 — Portfolio Service Extraction",
+      "claim_a": "Phase 3 involves implementing the Portfolio Service, which 'consumes `OrderCompleted` events' to build its data model.",
+      "section_b": "14.6 Phase 4 — Order Service Extraction",
+      "claim_b": "The new Order Service, which is the source of the new microservice-native `OrderCompleted` events (via its transactional outbox), is not extracted until Phase 4, after the Portfolio service is meant to be completed.",
+      "severity": "critical",
+      "nature": "inconsistent_detail"
+    },
+    {
+      "section_a": "3.2 Service Inventory",
+      "claim_a": "The plan includes a 'Notification Service *(optional)*'.",
+      "section_b": "8.2 Right to Erasure Orchestration",
+      "claim_b": "The GDPR erasure saga assumes the existence of the Notification Service and requires it to participate: 'Notification Svc: purge all delivery records'. This makes the service a mandatory component of the compliance strategy, not an optional one.",
+      "severity": "minor",
+      "nature": "inconsistent_detail"
+    },
+    {
+      "section_a": "5.3 Istio Configuration",
+      "claim_a": "Recommends using Istio ambient mode for the Quote Service to reduce sidecar CPU overhead, justifying it for loads 'at high RPS (>800/pod)'.",
+      "section_b": "11.3 Capacity Planning per Service",
+      "claim_b": "The capacity plan projects a peak load for the Quote Service of 600 RPS, with the Horizontal Pod Autoscaler set to trigger at 'RPS > 600'. The service is therefore not planned to reach the 800+ RPS load that is used to justify the ambient mode recommendation.",
+      "severity": "minor",
+      "nature": "incompatible_assumption"
+    }
+  ],
+  "totalContradictions": 6,
+  "criticalContradictions": 4,
+  "summary": "The plan is exceptionally detailed but contains several critical contradictions concerning its zero-downtime promise, GDPR data handling, event sourcing strategy, and implementation sequencing that must be resolved before execution."
+}

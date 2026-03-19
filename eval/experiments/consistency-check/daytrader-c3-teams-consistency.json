@@ -1,0 +1,55 @@
+{
+  "contradictions": [
+    {
+      "section_a": "9. GDPR Compliance Strategy",
+      "claim_a": "Section 9.1 states, 'EU user data (accounts, orders, portfolios) resides exclusively in EU-West cluster' and 'Cross-region calls involving EU PII are blocked at the mesh layer'.",
+      "section_b": "6. Deployment Architecture & 10. COBOL Settlement Integration",
+      "claim_b": "Section 6.1 shows the 'Settlement Adapter' is deployed only in the US-East cluster. This service, as described in Section 10, consumes 'orders.completed' events, which contain PII. This requires EU user order data to be processed outside the EU, directly contradicting the data residency mandate.",
+      "severity": "critical",
+      "nature": "direct_contradiction"
+    },
+    {
+      "section_a": "5. Data Strategy",
+      "claim_a": "Section 5.3 acknowledges the critical risk of overselling a stock due to saga concurrency: 'Two concurrent buy orders for the last 10 shares of a stock can both be accepted'.",
+      "section_b": "5. Data Strategy",
+      "claim_b": "The same section (5.3) proposes a mitigation for this risk: 'optimistic locking (version column) on account balance deductions'. This mitigation prevents a user from overspending their own money but does nothing to solve the stated problem of overselling a limited quantity of stock to multiple different users.",
+      "severity": "critical",
+      "nature": "direct_contradiction"
+    },
+    {
+      "section_a": "5. Data Strategy",
+      "claim_a": "Section 5.5 defines the Portfolio Service as a pure CQRS read model whose state is built entirely by consuming Kafka events: 'maintains a denormalized holdings read model updated from order-events Kafka topic'.",
+      "section_b": "15. Implementation Sequencing",
+      "claim_b": "Section 15.5, which details the migration steps for this service, specifies a 'Dual-write HOLDING table' phase. A dual-write strategy is incompatible with the fundamental CQRS architecture of the service, which has no direct write path for holdings.",
+      "severity": "critical",
+      "nature": "incompatible_assumption"
+    },
+    {
+      "section_a": "4. Service Decomposition",
+      "claim_a": "The Communication Matrix in Section 4.4 indicates the Order service makes a synchronous REST call to the Account service for 'JWT validation'.",
+      "section_b": "11. Security Architecture",
+      "claim_b": "Section 11.2 states that the 'API Gateway validates JWT signature against IDP JWKS endpoint on every request'. This is a different and standard approach that makes the service-to-service validation call redundant and inefficient.",
+      "severity": "critical",
+      "nature": "direct_contradiction"
+    },
+    {
+      "section_a": "8. Real-Time Streaming Architecture",
+      "claim_a": "Section 8.3 identifies that the key scaling bottleneck for the Quote Service is WebSocket connections and explicitly states that the autoscaler must 'trigger HPA at 4,000 connections per pod'.",
+      "section_b": "13. Performance, Capacity, and Scalability",
+      "claim_b": "The concrete HPA YAML example provided for the Quote Service in Section 13.2 scales only on CPU and HTTP requests, completely omitting the custom WebSocket connection metric identified as critical for preventing overload.",
+      "severity": "critical",
+      "nature": "inconsistent_detail"
+    },
+    {
+      "section_a": "1. Executive Summary",
+      "claim_a": "The summary states the migration will occur over 'five phases'.",
+      "section_b": "15. Implementation Sequencing",
+      "claim_b": "The detailed timeline in Section 15 lays out six distinct phases: Phase 0, Phase 1, Phase 2, Phase 3, Phase 4, and Phase 5.",
+      "severity": "minor",
+      "nature": "direct_contradiction"
+    }
+  ],
+  "totalContradictions": 6,
+  "criticalContradictions": 5,
+  "summary": "The plan is exceptionally detailed but contains several critical contradictions where the proposed implementation, migration strategy, or security model directly conflicts with core architectural decisions and compliance requirements."
+}

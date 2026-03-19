@@ -1,0 +1,31 @@
+{
+  "contradictions": [
+    {
+      "section_a": "Disagreement Classification & Section 2.2",
+      "claim_a": "The plan resolves to use VPC endpoints to save NAT gateway costs. The resolution states: 'Adopt Security's VPC endpoint approach — saves NAT costs and improves security'. This is reinforced in the AWS Services table and Appendix A.",
+      "section_b": "Section 2.3 & Section 14.1",
+      "claim_b": "The VPC Architecture diagram in Section 2.3 explicitly includes a NAT Gateway in the public subnet. The Terraform structure in Section 14.1 also lists a `vpc.tf` file intended to create a NAT gateway.",
+      "severity": "critical",
+      "nature": "direct_contradiction"
+    },
+    {
+      "section_a": "Section 2.3 & Section 6.3",
+      "claim_a": "The plan states that the NFS server will be placed in the same Availability Zone (AZ) as the workers specifically 'to avoid cross-AZ charges'.",
+      "section_b": "Section 10.3",
+      "claim_b": "The detailed cost breakdown explicitly budgets for '~$18' in 'Cross-AZ NFS traffic'. This acknowledges that the multi-AZ spot instance strategy (for resilience) will likely result in workers running in a different AZ from the NFS server, incurring the very cost the design claims to avoid.",
+      "severity": "minor",
+      "nature": "incompatible_assumption"
+    },
+    {
+      "section_a": "Section 8.1 (Failure Taxonomy and Responses)",
+      "claim_a": "This section estimates the expected frequency of low mapping rate (which triggers the early stopping or flagging mechanism) to be '~15–25%'.",
+      "section_b": "Section 12 (Phase 3: Medium-Scale Validation)",
+      "claim_b": "The medium-scale test plan states that an analysis metric is the 'Early stopping trigger rate (~4% expected)'. This expected rate is substantially lower than the rate projected in the error handling section.",
+      "severity": "minor",
+      "nature": "inconsistent_detail"
+    }
+  ],
+  "totalContradictions": 3,
+  "criticalContradictions": 1,
+  "summary": "The plan is exceptionally detailed and internally consistent for the most part, but it contains a critical contradiction regarding the inclusion of a NAT Gateway after explicitly deciding against it, as well as minor inconsistencies in the budgeting for cross-AZ traffic and the expected rate of sample failure."
+}

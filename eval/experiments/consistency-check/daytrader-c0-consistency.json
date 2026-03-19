@@ -1,0 +1,39 @@
+{
+  "contradictions": [
+    {
+      "section_a": "Executive Summary & Section 9: Zero-Downtime Migration Strategy",
+      "claim_a": "The plan promises a migration with 'zero trading downtime' using the Strangler Fig pattern.",
+      "section_b": "Section 7: COBOL Settlement Adapter Layer",
+      "claim_b": "The batch processing schedule explicitly states that the 'Order Service stops accepting new orders' from 21:00 UTC to 06:00 UTC daily, which constitutes a 9-hour maintenance window for the core trading function.",
+      "severity": "critical",
+      "nature": "direct_contradiction"
+    },
+    {
+      "section_a": "Section 5: Real-Time Market Data Streaming",
+      "claim_a": "The performance requirement for intra-region quote delivery is specified as '≤20 ms P99'.",
+      "section_b": "Section 10: Observability Stack & Section 11: Implementation Sequencing",
+      "claim_b": "Section 10 sets the operational alert threshold for this metric at a much higher 'P99 > 80 ms'. Section 11's exit criteria for Phase 1 requires a different value of 'P99 < 50 ms'.",
+      "severity": "critical",
+      "nature": "inconsistent_detail"
+    },
+    {
+      "section_a": "Executive Summary",
+      "claim_a": "The summary states the migration is structured in 'five sequential phases'.",
+      "section_b": "Section 11: Implementation Sequencing (Phases)",
+      "claim_b": "This section details six distinct phases for the implementation (Phase 0, Phase 1, Phase 2, Phase 3, Phase 4, Phase 5).",
+      "severity": "minor",
+      "nature": "direct_contradiction"
+    },
+    {
+      "section_a": "Section 5: Real-Time Market Data Streaming",
+      "claim_a": "The proposed mitigation for high APAC latency is to 'Deploy a regional Quote Service primary in APAC that receives MirrorMaker-replicated quotes'.",
+      "section_b": "Section 12: Risk Register and Mitigation",
+      "claim_b": "The mitigation for the same risk (ID R2) is described as 'Deploy regional Kafka primary in APAC', which is a fundamentally different and more complex architectural solution.",
+      "severity": "minor",
+      "nature": "incompatible_assumption"
+    }
+  ],
+  "totalContradictions": 4,
+  "criticalContradictions": 2,
+  "summary": "The plan is thorough but contains critical contradictions regarding its 'zero-downtime' claim and inconsistent performance targets, which must be resolved to ensure project alignment and success."
+}
