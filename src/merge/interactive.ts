@@ -71,15 +71,22 @@ export function launchInteractiveMerge(
   const args = buildInteractiveArgs(config, promptPath, resolvedDir);
   const env = buildInteractiveEnv();
 
+  // Use work_dir as cwd if set (for .claude/ project config + source access),
+  // otherwise fall back to the user's current directory.
+  // Plan files are referenced by absolute path in the prompt, so they're
+  // accessible regardless of cwd.
+  const cwd = config.workDir || process.cwd();
+
   console.error(`Merge prompt written to: ${promptPath}`);
   console.error(`Output will be at: ${mergePlanPath}`);
+  console.error(`Working directory: ${cwd}`);
   console.error("");
   console.error("Launching interactive Claude with Agent Teams...");
   console.error("");
 
   const result = spawnSync("claude", args, {
     stdio: "inherit",
-    cwd: resolvedDir,
+    cwd,
     env,
   });
 
