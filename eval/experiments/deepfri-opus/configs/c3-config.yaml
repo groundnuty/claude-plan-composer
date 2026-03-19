@@ -1,0 +1,14 @@
+# C3: ISO lenses + single-stage merge (opus)
+model: opus
+work_dir: /tmp/DeepFRI
+max_turns: 120
+timeout_ms: 3600000
+prompt: eval/experiments/deepfri-opus/prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+# 4 ISO lenses
+variants:
+  - name: security
+  - name: maintainability
+  - name: performance
+  - name: critical-review
