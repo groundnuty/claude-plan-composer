@@ -127,6 +127,14 @@ export type { GenerateOptions } from "./generate/index.js";
 export { merge } from "./merge/index.js";
 export type { MergeStrategy } from "./merge/index.js";
 
+// Interactive merge
+export {
+  launchInteractiveMerge,
+  writeInteractivePrompt,
+  buildInteractiveArgs,
+  buildInteractiveEnv,
+} from "./merge/interactive.js";
+
 // Evaluate
 export { evaluate } from "./evaluate/index.js";
 export type { EvaluateOptions } from "./evaluate/index.js";
