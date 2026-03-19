@@ -1,0 +1,91 @@
+{
+  "comparisons": [
+    {
+      "tag": "c3-simple-vs-c3-debate",
+      "leftLabel": "C3-simple",
+      "rightLabel": "C3-debate",
+      "leftAvg": {
+        "completeness": 5,
+        "actionability": 5,
+        "consistency": 5,
+        "coverageBreadth": 5,
+        "technicalDepth": 5,
+        "scientificRigor": 5,
+        "scalabilityDesign": 4.5,
+        "costAwareness": 5,
+        "reproducibility": 5,
+        "riskMitigation": 5
+      },
+      "rightAvg": {
+        "completeness": 4.5,
+        "actionability": 4.5,
+        "consistency": 4.5,
+        "coverageBreadth": 4.5,
+        "technicalDepth": 4.5,
+        "scientificRigor": 4.5,
+        "scalabilityDesign": 4.5,
+        "costAwareness": 4.5,
+        "reproducibility": 4.5,
+        "riskMitigation": 4.5
+      },
+      "leftTotal": 49.5,
+      "rightTotal": 45,
+      "pref1": "C3-simple",
+      "pref2": "C3-debate",
+      "positionBias": true
+    },
+    {
+      "tag": "c0-vs-c3-debate",
+      "leftLabel": "C0",
+      "rightLabel": "C3-debate",
+      "leftAvg": {
+        "completeness": 4.5,
+        "actionability": 4.5,
+        "consistency": 4.5,
+        "coverageBreadth": 4,
+        "technicalDepth": 4,
+        "scientificRigor": 4.5,
+        "scalabilityDesign": 4.5,
+        "costAwareness": 4.5,
+        "reproducibility": 3,
+        "riskMitigation": 4.5
+      },
+      "rightAvg": {
+        "completeness": 5,
+        "actionability": 5,
+        "consistency": 5,
+        "coverageBreadth": 5,
+        "technicalDepth": 5,
+        "scientificRigor": 5,
+        "scalabilityDesign": 5,
+        "costAwareness": 5,
+        "reproducibility": 5,
+        "riskMitigation": 5
+      },
+      "leftTotal": 42.5,
+      "rightTotal": 50,
+      "pref1": "C3-debate",
+      "pref2": "C3-debate",
+      "positionBias": false
+    }
+  ],
+  "gscoring": {
+    "coherence": {
+      "score": 5,
+      "justification": "Exceptional organization with clear executive summary, systematic debate comparison of 4 competing plans, logical technical sections (infrastructure → containerization → data flow → cost → implementation), and structured migration phases. The plan flows naturally from high-level strategy through detailed implementation to practical execution steps."
+    },
+    "consistency": {
+      "score": 5,
+      "justification": "No contradictions found. Cost estimates align across sections ($262 compute + $26 storage = $292 total, matching $300-400 range). Instance types (r7a.2xlarge), storage choices (EFS + dual-queue EBS), container strategy (BioContainers + custom Dockerfiles), and region selection (us-east-1a) are consistent throughout. Technical parameters like STAR versions, container SHAs, and AWS configurations align perfectly."
+    },
+    "relevance": {
+      "score": 5,
+      "justification": "Entirely relevant to the core SLURM→AWS migration challenge. Addresses key constraints (cost optimization, 17TB data volume, 7,250 files, spot interruption handling). The debate summary adds value by explaining architectural decisions. Migration phases are practical. Quality verification directly addresses stated principles. No irrelevant padding - even detailed sections like Terraform configs support implementation."
+    },
+    "specificity": {
+      "score": 5,
+      "justification": "Exceptionally concrete and implementable. Provides exact costs ($0.045-0.055 per sample), specific configurations (r7a.2xlarge, 64GB RAM, 8 vCPU), complete command lines, actual container versions (STAR 2.7.10b, SRA Tools 3.0.0), precise timelines (22-30h wall-clock), and ready-to-use code snippets. Migration phases include specific success criteria and cost estimates. Goes beyond generic recommendations to provide deployment-ready specifications."
+    },
+    "total": 20
+  }
+}
