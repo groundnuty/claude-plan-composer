@@ -6,11 +6,12 @@
  */
 
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import type { PlanSet } from "../types/plan.js";
 import type { MergeConfig } from "../types/config.js";
-import { buildTeamLeadPrompt } from "./prompt-builder.js";
+import { buildTeamLeadPrompt, AGENT_TEAMS_SYSTEM_PROMPT } from "./prompt-builder.js";
 
 /** Write the merge prompt to <plansDir>/merge-prompt.md and return the path */
 export function writeInteractivePrompt(
@@ -25,13 +26,78 @@ export function writeInteractivePrompt(
   return promptPath;
 }
 
+/** Options for launching an interactive merge session */
+export interface InteractiveMergeOptions {
+  /** Skip all permission prompts (default: false) */
+  readonly skipPermissions?: boolean;
+}
+
+/**
+ * If config has inline mcpServers, write them to a temp JSON file
+ * and return the path. Claude CLI needs --mcp-config <file>.
+ */
+function writeMcpConfigIfNeeded(config: MergeConfig): string | undefined {
+  // Prefer mcpConfig file path if set
+  if (config.mcpConfig) {
+    const resolved = path.isAbsolute(config.mcpConfig)
+      ? config.mcpConfig
+      : path.resolve(process.cwd(), config.mcpConfig);
+    if (fs.existsSync(resolved)) return resolved;
+  }
+
+  // Write inline mcpServers to temp file
+  if (Object.keys(config.mcpServers).length > 0) {
+    const tmpFile = path.join(
+      os.tmpdir(),
+      `cpc-mcp-${process.pid}.json`,
+    );
+    fs.writeFileSync(
+      tmpFile,
+      JSON.stringify({ mcpServers: config.mcpServers }, null, 2),
+    );
+    return tmpFile;
+  }
+
+  return undefined;
+}
+
 /** Build the CLI args array for the interactive claude session */
 export function buildInteractiveArgs(
   config: MergeConfig,
   promptPath: string,
   plansDir: string,
+  options: InteractiveMergeOptions = {},
 ): string[] {
-  const args: string[] = ["--model", config.model];
+  const args: string[] = [
+    "--model", config.model,
+    "--system-prompt", AGENT_TEAMS_SYSTEM_PROMPT,
+  ];
+
+  // Note: maxTurns intentionally NOT passed — interactive mode has no
+  // turn limit. The user controls when the session ends.
+
+  // Permission mode
+  if (options.skipPermissions) {
+    args.push("--dangerously-skip-permissions");
+  }
+
+  // Setting sources — default to "project" (load .claude/ at cwd only,
+  // exclude global user settings to prevent wild plugins/skills leaking in)
+  const sources = config.settingSources.length > 0
+    ? config.settingSources.join(",")
+    : "project";
+  args.push("--setting-sources", sources);
+
+  // MCP config
+  const mcpConfigPath = writeMcpConfigIfNeeded(config);
+  if (mcpConfigPath) {
+    args.push("--mcp-config", mcpConfigPath);
+  }
+
+  // Strict MCP
+  if (config.strictMcp) {
+    args.push("--strict-mcp-config");
+  }
 
   // Initial message — tells Claude to read the prompt file
   args.push(
@@ -64,11 +130,12 @@ export function launchInteractiveMerge(
   plans: PlanSet,
   config: MergeConfig,
   plansDir: string,
+  options: InteractiveMergeOptions = {},
 ): never {
   const resolvedDir = path.resolve(plansDir);
   const promptPath = writeInteractivePrompt(plans, config, resolvedDir);
   const mergePlanPath = path.resolve(resolvedDir, "merged-plan.md");
-  const args = buildInteractiveArgs(config, promptPath, resolvedDir);
+  const args = buildInteractiveArgs(config, promptPath, resolvedDir, options);
   const env = buildInteractiveEnv();
 
   // Use work_dir as cwd if set (for .claude/ project config + source access),

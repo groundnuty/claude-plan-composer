@@ -134,6 +134,7 @@ export {
   buildInteractiveArgs,
   buildInteractiveEnv,
 } from "./merge/interactive.js";
+export type { InteractiveMergeOptions } from "./merge/interactive.js";
 
 // Evaluate
 export { evaluate } from "./evaluate/index.js";

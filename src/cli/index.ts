@@ -214,6 +214,10 @@ program
     "--interactive",
     "Launch interactive merge with Agent Teams",
   )
+  .option(
+    "--skip-permissions",
+    "Skip all permission prompts in interactive mode",
+  )
   .action(async (plansDir: string, opts) => {
     try {
       const overrides: Record<string, unknown> = {};
@@ -261,7 +265,9 @@ program
         const { launchInteractiveMerge } = await import(
           "../merge/interactive.js"
         );
-        launchInteractiveMerge(plans, config, plansDir);
+        launchInteractiveMerge(plans, config, plansDir, {
+          skipPermissions: opts.skipPermissions ?? false,
+        });
       }
 
       if (opts.dryRun) {
