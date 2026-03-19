@@ -1,0 +1,301 @@
+{
+  "label": "star-c3-teams",
+  "planPath": "/Users/orzech/Dropbox/home/repos/hyperflow/1000genome/claude-plan-composer-ts/.claude/worktrees/agent-a92bb069/eval/experiments/star-pipeline-opus/results/c3-teams/merged-plan.md",
+  "tasks": [
+    {
+      "id": "T1",
+      "name": "Define Foundational IaC (VPC, Endpoints, SG)",
+      "section": "14",
+      "depends_on": []
+    },
+    {
+      "id": "T2",
+      "name": "Define S3 Results Bucket IaC",
+      "section": "14",
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T3",
+      "name": "Define DynamoDB Status Table IaC",
+      "section": "14",
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T4",
+      "name": "Define SQS Queues IaC (Job + DLQ)",
+      "section": "14",
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T5",
+      "name": "Define IAM Roles & Policies IaC",
+      "section": "11.3, 14",
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "id": "T6",
+      "name": "Implement Worker Code (Orchestration, All Stages)",
+      "section": "4.1",
+      "depends_on": []
+    },
+    {
+      "id": "T7",
+      "name": "Implement Early Stopping Monitor Logic",
+      "section": "3.3",
+      "depends_on": [
+        "T6"
+      ]
+    },
+    {
+      "id": "T8",
+      "name": "Implement DESeq2 Normalization Script",
+      "section": "3.5",
+      "depends_on": []
+    },
+    {
+      "id": "T9",
+      "name": "Implement Normalization Trigger Lambda Code",
+      "section": "3.5",
+      "depends_on": [
+        "T8"
+      ]
+    },
+    {
+      "id": "T10",
+      "name": "Write Unit Tests for All Implemented Code",
+      "section": "4.1",
+      "depends_on": [
+        "T6",
+        "T7",
+        "T9"
+      ]
+    },
+    {
+      "id": "T11",
+      "name": "Generate STAR Genome Index",
+      "section": "3.1",
+      "depends_on": []
+    },
+    {
+      "id": "T12",
+      "name": "Create SRA Sample Manifest",
+      "section": "3.1, 7.2",
+      "depends_on": []
+    },
+    {
+      "id": "T13",
+      "name": "Build Custom Worker AMI with Packer",
+      "section": "3.1",
+      "depends_on": [
+        "T6",
+        "T7",
+        "T10"
+      ]
+    },
+    {
+      "id": "T14",
+      "name": "Define Worker Launch Template & ASG IaC",
+      "section": "4.5, 14",
+      "depends_on": [
+        "T1",
+        "T5",
+        "T13"
+      ]
+    },
+    {
+      "id": "T15",
+      "name": "Define NFS Server IaC",
+      "section": "3.1, 14",
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T16",
+      "name": "Define Lambda Function IaC",
+      "section": "14",
+      "depends_on": [
+        "T1",
+        "T5",
+        "T9"
+      ]
+    },
+    {
+      "id": "T17",
+      "name": "Define CloudWatch Monitoring & Alarms IaC",
+      "section": "15",
+      "depends_on": [
+        "T1",
+        "T3",
+        "T4",
+        "T14"
+      ]
+    },
+    {
+      "id": "T18",
+      "name": "Provision All AWS Infrastructure (Terraform Apply)",
+      "section": "14.2",
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T14",
+        "T15",
+        "T16",
+        "T17"
+      ]
+    },
+    {
+      "id": "T19",
+      "name": "Archive STAR Index to S3",
+      "section": "3.1",
+      "depends_on": [
+        "T11",
+        "T18"
+      ]
+    },
+    {
+      "id": "T20",
+      "name": "Deploy NFS Server with STAR Index",
+      "section": "3.1, 6",
+      "depends_on": [
+        "T18",
+        "T19"
+      ]
+    },
+    {
+      "id": "T21",
+      "name": "Perform Pre-Flight Checks",
+      "section": "15.1",
+      "depends_on": [
+        "T18",
+        "T20"
+      ]
+    },
+    {
+      "id": "T22",
+      "name": "Perform Manual Single-Sample Smoke Test (Phase 1)",
+      "section": "12",
+      "depends_on": [
+        "T21",
+        "T12"
+      ]
+    },
+    {
+      "id": "T23",
+      "name": "Populate SQS with Small Batch for Test",
+      "section": "12",
+      "depends_on": [
+        "T18",
+        "T12"
+      ]
+    },
+    {
+      "id": "T24",
+      "name": "Perform Small Batch Test (Phase 2)",
+      "section": "12",
+      "depends_on": [
+        "T22",
+        "T23"
+      ]
+    },
+    {
+      "id": "T25",
+      "name": "Populate SQS with Medium Batch for Test",
+      "section": "12",
+      "depends_on": [
+        "T18",
+        "T12"
+      ]
+    },
+    {
+      "id": "T26",
+      "name": "Perform Medium-Scale Validation (Phase 3)",
+      "section": "12",
+      "depends_on": [
+        "T24",
+        "T25"
+      ]
+    },
+    {
+      "id": "T27",
+      "name": "Populate SQS with Full Sample Manifest",
+      "section": "12",
+      "depends_on": [
+        "T18",
+        "T12"
+      ]
+    },
+    {
+      "id": "T28",
+      "name": "Perform Full-Scale Production Run (Phase 4)",
+      "section": "12",
+      "depends_on": [
+        "T26",
+        "T27"
+      ]
+    },
+    {
+      "id": "T29",
+      "name": "Execute Per-Tissue DESeq2 Normalization",
+      "section": "3.5",
+      "depends_on": [
+        "T28"
+      ]
+    },
+    {
+      "id": "T30",
+      "name": "Perform Post-Run Validation & Analysis",
+      "section": "15.4",
+      "depends_on": [
+        "T28",
+        "T29"
+      ]
+    },
+    {
+      "id": "T31",
+      "name": "Generate Final Cost Report",
+      "section": "15.4, 10",
+      "depends_on": [
+        "T30"
+      ]
+    },
+    {
+      "id": "T32",
+      "name": "Destroy Ephemeral Infrastructure (Terraform Destroy)",
+      "section": "15.4",
+      "depends_on": [
+        "T31"
+      ]
+    }
+  ],
+  "verifiedMetrics": {
+    "totalTasks": 32,
+    "tasksWithExplicitDependencies": 27,
+    "orphanedTasks": 0,
+    "maxDependencyDepth": 17,
+    "dependencyCoverage": 0.84375,
+    "orphanRate": 0,
+    "isValidDAG": true
+  },
+  "geminiSelfReportedMetrics": {
+    "totalTasks": 32,
+    "tasksWithExplicitDependencies": 27,
+    "orphanedTasks": 0,
+    "maxDependencyDepth": 13,
+    "isValidDAG": true
+  }
+}

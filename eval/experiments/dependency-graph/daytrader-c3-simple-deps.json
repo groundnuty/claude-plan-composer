@@ -1,0 +1,613 @@
+{
+  "label": "daytrader-c3-simple",
+  "planPath": "/Users/orzech/Dropbox/home/repos/hyperflow/1000genome/claude-plan-composer-ts/.claude/worktrees/agent-a92bb069/eval/experiments/daytrader/results/c3/merged-plan.md",
+  "tasks": [
+    {
+      "id": "P0-K8S-SETUP",
+      "name": "Deploy Kubernetes clusters (US, EU, APAC) with Istio",
+      "section": "14.2",
+      "depends_on": []
+    },
+    {
+      "id": "P0-APIGW-SETUP",
+      "name": "Deploy API Gateway in passthrough mode",
+      "section": "14.2",
+      "depends_on": [
+        "P0-K8S-SETUP"
+      ]
+    },
+    {
+      "id": "P0-ISTIO-DENY-POLICY",
+      "name": "Configure deny-by-default Istio AuthorizationPolicy",
+      "section": "14.2, 10.4.2",
+      "depends_on": [
+        "P0-K8S-SETUP"
+      ]
+    },
+    {
+      "id": "P0-KAFKA-SETUP",
+      "name": "Deploy Kafka, MirrorMaker 2, and Schema Registry",
+      "section": "14.2",
+      "depends_on": [
+        "P0-K8S-SETUP"
+      ]
+    },
+    {
+      "id": "P0-KAFKA-MTLS",
+      "name": "Configure strict mTLS for Kafka communication",
+      "section": "14.2",
+      "depends_on": [
+        "P0-KAFKA-SETUP"
+      ]
+    },
+    {
+      "id": "P0-OBSERVABILITY-STACK",
+      "name": "Deploy OTel, Jaeger, Prometheus, Grafana, Loki",
+      "section": "14.2, 12.4",
+      "depends_on": [
+        "P0-K8S-SETUP"
+      ]
+    },
+    {
+      "id": "P0-CICD-PIPELINE",
+      "name": "Setup CI/CD with image signing and vulnerability scanning",
+      "section": "14.2, 10.6",
+      "depends_on": []
+    },
+    {
+      "id": "P0-VAULT-SETUP",
+      "name": "Deploy Vault and External Secrets Operator",
+      "section": "14.2, 10.4.3",
+      "depends_on": [
+        "P0-K8S-SETUP"
+      ]
+    },
+    {
+      "id": "P0-MIGRATE-SECRETS",
+      "name": "Migrate monolith DB credentials from env vars to Vault",
+      "section": "14.2",
+      "depends_on": [
+        "P0-VAULT-SETUP"
+      ]
+    },
+    {
+      "id": "P0-PGBOUNCER-DEPLOY",
+      "name": "Deploy PgBouncer for all PostgreSQL instances",
+      "section": "14.2, 11.2",
+      "depends_on": [
+        "P0-K8S-SETUP"
+      ]
+    },
+    {
+      "id": "P0-FEATURE-FLAG-SETUP",
+      "name": "Setup feature flag infrastructure",
+      "section": "14.2, 6.5",
+      "depends_on": []
+    },
+    {
+      "id": "P0-PACT-BROKER-SETUP",
+      "name": "Setup Pact contract test broker",
+      "section": "14.2, 12.3",
+      "depends_on": []
+    },
+    {
+      "id": "P0-SHARED-LIBS",
+      "name": "Create and publish shared libraries (observability, security, test)",
+      "section": "14.2, 12.1",
+      "depends_on": [
+        "P0-CICD-PIPELINE"
+      ]
+    },
+    {
+      "id": "P0-CDC-SETUP",
+      "name": "Deploy Debezium to capture monolith DB events",
+      "section": "14.2, 4.4",
+      "depends_on": [
+        "P0-KAFKA-SETUP"
+      ]
+    },
+    {
+      "id": "P0-MONOLITH-K8S-DEPLOY",
+      "name": "Deploy monolith to Kubernetes for baseline measurement",
+      "section": "14.2",
+      "depends_on": [
+        "P0-K8S-SETUP"
+      ]
+    },
+    {
+      "id": "P0-BENCHMARK-BASELINE",
+      "name": "Establish baseline performance benchmarks (B1-B8)",
+      "section": "14.2, 11.4",
+      "depends_on": [
+        "P0-MONOLITH-K8S-DEPLOY",
+        "P0-OBSERVABILITY-STACK"
+      ]
+    },
+    {
+      "id": "P0-COBOL-DISCOVERY",
+      "name": "Reverse-engineer COBOL copybooks",
+      "section": "14.2, 9.2",
+      "depends_on": []
+    },
+    {
+      "id": "P0-COBOL-TEST-FILE",
+      "name": "Validate COBOL format interpretation with a test file",
+      "section": "14.2",
+      "depends_on": [
+        "P0-COBOL-DISCOVERY"
+      ]
+    },
+    {
+      "id": "P0-GDPR-AUDIT",
+      "name": "Conduct data residency audit for all EU PII",
+      "section": "14.2, 8.1",
+      "depends_on": []
+    },
+    {
+      "id": "P0-GDPR-MIGRATION-PLAN",
+      "name": "Create EU PII data residency migration plan, if needed",
+      "section": "14.2",
+      "depends_on": [
+        "P0-GDPR-AUDIT"
+      ]
+    },
+    {
+      "id": "P0-LEGAL-GDPR-SIGNOFF",
+      "name": "Get legal sign-off on pseudonymization approach for GDPR/MiFID II",
+      "section": "14.2, 1.2, 4.6",
+      "depends_on": []
+    },
+    {
+      "id": "GATE-0",
+      "name": "Complete Phase 0 deliverables and pass gate criteria",
+      "section": "14.2",
+      "depends_on": [
+        "P0-BENCHMARK-BASELINE",
+        "P0-GDPR-MIGRATION-PLAN",
+        "P0-LEGAL-GDPR-SIGNOFF",
+        "P0-COBOL-TEST-FILE",
+        "P0-PGBOUNCER-DEPLOY"
+      ]
+    },
+    {
+      "id": "P1-QUOTE-API-SPEC",
+      "name": "Author OpenAPI spec for Quote Service",
+      "section": "14.3",
+      "depends_on": [
+        "GATE-0"
+      ]
+    },
+    {
+      "id": "P1-QUOTE-PACT-CONTRACTS",
+      "name": "Establish Pact consumer contracts from monolith shim",
+      "section": "14.3",
+      "depends_on": [
+        "P1-QUOTE-API-SPEC",
+        "P0-PACT-BROKER-SETUP"
+      ]
+    },
+    {
+      "id": "P1-QUOTE-SVC-IMPL",
+      "name": "Implement Quote Service (API, DB, cache, Kafka, WebSocket)",
+      "section": "14.3",
+      "depends_on": [
+        "P1-QUOTE-API-SPEC",
+        "P0-SHARED-LIBS"
+      ]
+    },
+    {
+      "id": "P1-MM2-REPLICATION-CONFIG",
+      "name": "Configure MirrorMaker 2 replication for quote topics",
+      "section": "14.3, 7.1",
+      "depends_on": [
+        "P0-KAFKA-SETUP"
+      ]
+    },
+    {
+      "id": "P1-QUOTE-SVC-DEPLOY-SHADOW",
+      "name": "Deploy Quote Service in shadow mode for 4 weeks",
+      "section": "14.3, 6.3",
+      "depends_on": [
+        "P1-QUOTE-SVC-IMPL",
+        "P0-APIGW-SETUP",
+        "P0-FEATURE-FLAG-SETUP"
+      ]
+    },
+    {
+      "id": "P1-QUOTE-DUAL-WRITE",
+      "name": "Implement dual-write for Quote table and enable",
+      "section": "14.3, 4.2",
+      "depends_on": [
+        "P1-QUOTE-SVC-DEPLOY-SHADOW"
+      ]
+    },
+    {
+      "id": "P1-QUOTE-SVC-CANARY",
+      "name": "Gradually shift live traffic to Quote Service (5% to 100%)",
+      "section": "14.3, 6.2",
+      "depends_on": [
+        "P1-QUOTE-DUAL-WRITE"
+      ]
+    },
+    {
+      "id": "P1-QUOTE-CUTOVER",
+      "name": "Make Quote Service the system of record for quotes",
+      "section": "14.3",
+      "depends_on": [
+        "P1-QUOTE-SVC-CANARY"
+      ]
+    },
+    {
+      "id": "P1-VALIDATE-PERF",
+      "name": "Validate B3 (read throughput) & B6 (WebSocket scale) benchmarks",
+      "section": "14.3",
+      "depends_on": [
+        "P1-QUOTE-SVC-CANARY"
+      ]
+    },
+    {
+      "id": "GATE-1",
+      "name": "Complete Phase 1 deliverables and pass gate criteria",
+      "section": "14.3",
+      "depends_on": [
+        "P1-QUOTE-CUTOVER",
+        "P1-VALIDATE-PERF",
+        "P1-MM2-REPLICATION-CONFIG"
+      ]
+    },
+    {
+      "id": "P2-ACCT-API-SPEC",
+      "name": "Author OpenAPI spec for Account Service",
+      "section": "14.4",
+      "depends_on": [
+        "GATE-0"
+      ]
+    },
+    {
+      "id": "P2-ACCT-PACT-CONTRACTS",
+      "name": "Establish Pact consumer contracts from monolith shim",
+      "section": "14.4",
+      "depends_on": [
+        "P2-ACCT-API-SPEC"
+      ]
+    },
+    {
+      "id": "P2-SESSION-REDIS",
+      "name": "Externalize monolith session management to Redis",
+      "section": "14.4",
+      "depends_on": [
+        "GATE-0"
+      ]
+    },
+    {
+      "id": "P2-ACCT-SVC-IMPL",
+      "name": "Implement Account Service with GDPR logic and erasure coordinator",
+      "section": "14.4, 8.2",
+      "depends_on": [
+        "P2-ACCT-API-SPEC",
+        "P0-LEGAL-GDPR-SIGNOFF",
+        "P0-SHARED-LIBS"
+      ]
+    },
+    {
+      "id": "P2-GDPR-DATA-MIGRATE",
+      "name": "Execute data residency migration for EU PII, if needed",
+      "section": "14.4",
+      "depends_on": [
+        "P0-GDPR-MIGRATION-PLAN",
+        "P2-ACCT-SVC-IMPL"
+      ]
+    },
+    {
+      "id": "P2-ACCT-DATA-CLASSIFICATION",
+      "name": "Implement data-classification.yaml and get DPO review",
+      "section": "14.4, 4.5",
+      "depends_on": [
+        "P2-ACCT-SVC-IMPL"
+      ]
+    },
+    {
+      "id": "P2-ACCT-SVC-DEPLOY-SHADOW",
+      "name": "Deploy Account Service in shadow mode",
+      "section": "14.4",
+      "depends_on": [
+        "P2-ACCT-SVC-IMPL",
+        "P2-SESSION-REDIS"
+      ]
+    },
+    {
+      "id": "P2-ACCT-SVC-CANARY",
+      "name": "Gradually shift live traffic to Account Service",
+      "section": "14.4",
+      "depends_on": [
+        "P2-ACCT-SVC-DEPLOY-SHADOW",
+        "P2-GDPR-DATA-MIGRATE"
+      ]
+    },
+    {
+      "id": "P2-ACCT-DB-MIGRATION",
+      "name": "Perform data migration (dual-write & cutover) for Account tables",
+      "section": "14.4",
+      "depends_on": [
+        "P2-ACCT-SVC-CANARY"
+      ]
+    },
+    {
+      "id": "P2-VALIDATE-GDPR-E2E",
+      "name": "Validate GDPR erasure E2E test, including crypto-shredding",
+      "section": "14.4",
+      "depends_on": [
+        "P2-ACCT-DB-MIGRATION"
+      ]
+    },
+    {
+      "id": "GATE-2",
+      "name": "Complete Phase 2 deliverables and get DPO sign-off",
+      "section": "14.4",
+      "depends_on": [
+        "P2-VALIDATE-GDPR-E2E"
+      ]
+    },
+    {
+      "id": "P3-PORTFOLIO-SVC-IMPL",
+      "name": "Implement Portfolio Service as a CQRS read model",
+      "section": "14.5, 3.2",
+      "depends_on": [
+        "GATE-1",
+        "GATE-2",
+        "P0-PGBOUNCER-DEPLOY"
+      ]
+    },
+    {
+      "id": "P3-PORTFOLIO-EVENT-REPLAY-IMPL",
+      "name": "Implement event replay capability",
+      "section": "14.5",
+      "depends_on": [
+        "P3-PORTFOLIO-SVC-IMPL"
+      ]
+    },
+    {
+      "id": "P3-PORTFOLIO-SVC-DEPLOY-SHADOW",
+      "name": "Deploy Portfolio Service in read-only shadow mode",
+      "section": "14.5",
+      "depends_on": [
+        "P3-PORTFOLIO-SVC-IMPL"
+      ]
+    },
+    {
+      "id": "P3-PORTFOLIO-VALIDATE",
+      "name": "Validate new portfolio view against monolith calculations",
+      "section": "14.5",
+      "depends_on": [
+        "P3-PORTFOLIO-SVC-DEPLOY-SHADOW"
+      ]
+    },
+    {
+      "id": "P3-PORTFOLIO-SVC-CANARY",
+      "name": "Shift live read traffic to Portfolio Service",
+      "section": "14.5",
+      "depends_on": [
+        "P3-PORTFOLIO-VALIDATE"
+      ]
+    },
+    {
+      "id": "P3-VALIDATE-EVENT-REPLAY",
+      "name": "Test event replay functionality in staging",
+      "section": "14.5",
+      "depends_on": [
+        "P3-PORTFOLIO-EVENT-REPLAY-IMPL",
+        "P3-PORTFOLIO-SVC-DEPLOY-SHADOW"
+      ]
+    },
+    {
+      "id": "GATE-3",
+      "name": "Complete Phase 3 deliverables and pass gate criteria",
+      "section": "14.5",
+      "depends_on": [
+        "P3-PORTFOLIO-SVC-CANARY",
+        "P3-VALIDATE-EVENT-REPLAY"
+      ]
+    },
+    {
+      "id": "P4-ORDER-API-SPEC",
+      "name": "Author OpenAPI spec for Order Service",
+      "section": "14.6",
+      "depends_on": [
+        "GATE-3"
+      ]
+    },
+    {
+      "id": "P4-ORDER-SAGA-IMPL",
+      "name": "Implement Order Service saga state machine",
+      "section": "14.6, 3.4",
+      "depends_on": [
+        "P4-ORDER-API-SPEC",
+        "P0-SHARED-LIBS"
+      ]
+    },
+    {
+      "id": "P4-OUTBOX-IMPL",
+      "name": "Implement Transactional Outbox pattern for event publishing",
+      "section": "14.6, 4.4",
+      "depends_on": [
+        "P4-ORDER-SAGA-IMPL",
+        "P0-CDC-SETUP"
+      ]
+    },
+    {
+      "id": "P4-SAGA-TRACE-ENDPOINT-IMPL",
+      "name": "Implement /saga-trace debug endpoint",
+      "section": "14.6",
+      "depends_on": [
+        "P4-ORDER-SAGA-IMPL"
+      ]
+    },
+    {
+      "id": "P4-SETTLEMENT-ADAPTER-IMPL",
+      "name": "Implement Settlement Adapter based on COBOL discovery",
+      "section": "14.6, 9.1",
+      "depends_on": [
+        "P0-COBOL-TEST-FILE"
+      ]
+    },
+    {
+      "id": "P4-SETTLEMENT-ADAPTER-TEST",
+      "name": "Test Settlement Adapter against staging COBOL system",
+      "section": "14.6",
+      "depends_on": [
+        "P4-SETTLEMENT-ADAPTER-IMPL"
+      ]
+    },
+    {
+      "id": "P4-SETTLEMENT-RUNBOOK-CREATE",
+      "name": "Create and test break-glass manual runbook for settlement",
+      "section": "9.5",
+      "depends_on": [
+        "P4-SETTLEMENT-ADAPTER-IMPL"
+      ]
+    },
+    {
+      "id": "P4-ORDER-SVC-DEPLOY-SHADOW",
+      "name": "Deploy Order Service in shadow mode for 6 weeks",
+      "section": "14.6",
+      "depends_on": [
+        "P4-OUTBOX-IMPL",
+        "P4-SAGA-TRACE-ENDPOINT-IMPL"
+      ]
+    },
+    {
+      "id": "P4-ORDER-SVC-CANARY-LOW",
+      "name": "Enable 1% canary traffic for Order Service",
+      "section": "14.6",
+      "depends_on": [
+        "P4-ORDER-SVC-DEPLOY-SHADOW",
+        "P4-SETTLEMENT-ADAPTER-TEST"
+      ]
+    },
+    {
+      "id": "P4-ORDER-WRITE-CUTOVER",
+      "name": "Perform atomic write-path cutover in maintenance window",
+      "section": "14.6, 6.4",
+      "depends_on": [
+        "P4-ORDER-SVC-CANARY-LOW"
+      ]
+    },
+    {
+      "id": "P4-FINANCIAL-RECONCILIATION",
+      "name": "Run daily automated financial reconciliation post-cutover",
+      "section": "14.6, 4.2",
+      "depends_on": [
+        "P4-ORDER-WRITE-CUTOVER"
+      ]
+    },
+    {
+      "id": "P4-SETTLEMENT-CUTOVER",
+      "name": "Flip SETTLEMENT_OWNER flag to the new adapter",
+      "section": "14.6, 9.4",
+      "depends_on": [
+        "P4-ORDER-WRITE-CUTOVER",
+        "P4-SETTLEMENT-RUNBOOK-CREATE"
+      ]
+    },
+    {
+      "id": "P4-VALIDATE-PERF",
+      "name": "Validate B4 (write throughput) & B8 (settlement) benchmarks",
+      "section": "14.6",
+      "depends_on": [
+        "P4-ORDER-WRITE-CUTOVER",
+        "P4-SETTLEMENT-CUTOVER"
+      ]
+    },
+    {
+      "id": "GATE-4",
+      "name": "Complete Phase 4 deliverables and pass gate criteria",
+      "section": "14.6",
+      "depends_on": [
+        "P4-FINANCIAL-RECONCILIATION",
+        "P4-VALIDATE-PERF"
+      ]
+    },
+    {
+      "id": "P5-MARKET-SIM-EXTRACT",
+      "name": "Extract Market Simulation Service",
+      "section": "14.7",
+      "depends_on": [
+        "GATE-4"
+      ]
+    },
+    {
+      "id": "P5-VERIFY-ZERO-MONOLITH-TRAFFIC",
+      "name": "Confirm 100% of traffic is on microservices",
+      "section": "14.7",
+      "depends_on": [
+        "P5-MARKET-SIM-EXTRACT"
+      ]
+    },
+    {
+      "id": "P5-MONOLITH-SCALE-DOWN",
+      "name": "Scale monolith deployment to 0 replicas",
+      "section": "14.7",
+      "depends_on": [
+        "P5-VERIFY-ZERO-MONOLITH-TRAFFIC"
+      ]
+    },
+    {
+      "id": "P5-FINAL-VALIDATION",
+      "name": "Validate all SLOs, chaos tests, and benchmarks on new architecture",
+      "section": "14.7, 12.4",
+      "depends_on": [
+        "P5-MONOLITH-SCALE-DOWN"
+      ]
+    },
+    {
+      "id": "P5-FINAL-GDPR-AUDIT",
+      "name": "Perform final GDPR data residency audit and get DPO sign-off",
+      "section": "14.7",
+      "depends_on": [
+        "P5-MONOLITH-SCALE-DOWN"
+      ]
+    },
+    {
+      "id": "P5-PEN-TEST",
+      "name": "Perform post-migration penetration test",
+      "section": "14.7",
+      "depends_on": [
+        "P5-MONOLITH-SCALE-DOWN"
+      ]
+    },
+    {
+      "id": "P5-MONOLITH-DECOMMISSION",
+      "name": "Decommission monolith deployment and archive codebase",
+      "section": "14.7",
+      "depends_on": [
+        "P5-FINAL-VALIDATION",
+        "P5-FINAL-GDPR-AUDIT",
+        "P5-PEN-TEST"
+      ]
+    },
+    {
+      "id": "GATE-5",
+      "name": "Project Complete: All services migrated and monolith decommissioned",
+      "section": "14.7",
+      "depends_on": [
+        "P5-MONOLITH-DECOMMISSION"
+      ]
+    }
+  ],
+  "verifiedMetrics": {
+    "totalTasks": 72,
+    "tasksWithExplicitDependencies": 65,
+    "orphanedTasks": 0,
+    "maxDependencyDepth": 30,
+    "dependencyCoverage": 0.9027777777777778,
+    "orphanRate": 0,
+    "isValidDAG": true
+  },
+  "geminiSelfReportedMetrics": {
+    "totalTasks": 76,
+    "tasksWithExplicitDependencies": 69,
+    "orphanedTasks": 0,
+    "maxDependencyDepth": 10,
+    "isValidDAG": true
+  }
+}
