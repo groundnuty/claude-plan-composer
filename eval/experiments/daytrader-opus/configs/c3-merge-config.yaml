@@ -1,0 +1,20 @@
+# C3 merge: Single-stage, no typed resolution (opus)
+model: opus
+max_turns: 30
+timeout_ms: 3600000
+strategy: simple
+merge_stages: 1
+typed_resolution: false
+comparison_method: holistic
+
+project_description: "DayTrader 7 monolith-to-microservices migration"
+role: "an expert software architect specializing in monolith decomposition and cloud-native migration"
+
+dimensions:
+  - name: Service Decomposition
+    weight: 3
+  - name: Data Strategy
+    weight: 2
+  - Risk Management
+  - Deployment and Migration Approach
+  - Implementation Sequencing
