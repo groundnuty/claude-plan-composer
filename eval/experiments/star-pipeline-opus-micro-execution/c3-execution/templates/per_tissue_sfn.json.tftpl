@@ -1,0 +1,287 @@
+{
+  "Comment": "Per-tissue STAR-Atlas RNA-seq pipeline: download, align, quality filter, DESeq2 normalize",
+  "StartAt": "ReadManifest",
+  "States": {
+
+    "ReadManifest": {
+      "Type": "Task",
+      "Comment": "Read tissue manifest CSV from S3; returns sra_ids list and sample_count",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${read_manifest_arn}",
+        "Payload": {
+          "tissue.$": "$.tissue",
+          "bucket.$": "$.bucket"
+        }
+      },
+      "ResultSelector": {
+        "body.$": "$.Payload"
+      },
+      "ResultPath": "$.manifest",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException", "Lambda.AWSLambdaException", "Lambda.TooManyRequestsException"],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "SubmitDownloadAlignJobs"
+    },
+
+    "SubmitDownloadAlignJobs": {
+      "Type": "Map",
+      "Comment": "Submit one Batch job per SRA ID. MaxConcurrency=150 limits simultaneous submissions to avoid NCBI rate limiting.",
+      "ItemsPath": "$.manifest.body.sra_ids",
+      "MaxConcurrency": 150,
+      "ItemSelector": {
+        "sra_id.$": "$$.Map.Item.Value",
+        "tissue.$": "$.tissue",
+        "bucket.$": "$.bucket"
+      },
+      "Iterator": {
+        "StartAt": "CheckCircuitBreaker",
+        "States": {
+
+          "CheckCircuitBreaker": {
+            "Type": "Task",
+            "Comment": "Check NCBI download failure rate. If >20% in last 10 min, open circuit and wait 30 min before retrying.",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${check_circuit_breaker_arn}",
+              "Payload": {}
+            },
+            "ResultSelector": {
+              "body.$": "$.Payload"
+            },
+            "ResultPath": "$.circuit_breaker",
+            "Retry": [
+              {
+                "ErrorEquals": ["Lambda.ServiceException", "Lambda.AWSLambdaException"],
+                "IntervalSeconds": 2,
+                "MaxAttempts": 2,
+                "BackoffRate": 1
+              }
+            ],
+            "Next": "IsCircuitOpen"
+          },
+
+          "IsCircuitOpen": {
+            "Type": "Choice",
+            "Choices": [
+              {
+                "Variable": "$.circuit_breaker.body.circuit_open",
+                "BooleanEquals": true,
+                "Next": "CircuitBreakerWait"
+              }
+            ],
+            "Default": "SubmitBatchJob"
+          },
+
+          "CircuitBreakerWait": {
+            "Type": "Wait",
+            "Comment": "Pause 30 minutes to allow NCBI rate limits to recover, then re-check.",
+            "Seconds": 1800,
+            "Next": "CheckCircuitBreaker"
+          },
+
+          "SubmitBatchJob": {
+            "Type": "Task",
+            "Comment": "Submit download+align job. .sync waits for completion. Catch handles OOM → re-route to fallback queue.",
+            "Resource": "arn:aws:states:::batch:submitJob.sync",
+            "Parameters": {
+              "JobName.$": "States.Format('dl-align-{}-{}', $.tissue, $.sra_id)",
+              "JobDefinition": "${download_align_job_def_arn}",
+              "JobQueue": "${main_job_queue_arn}",
+              "Parameters": {
+                "sra_id.$": "$.sra_id",
+                "tissue.$": "$.tissue",
+                "s3_bucket.$": "$.bucket"
+              }
+            },
+            "ResultPath": "$.job_result",
+            "Catch": [
+              {
+                "Comment": "Route persistent OOM failures to the r6i.4xlarge fallback queue",
+                "ErrorEquals": ["Batch.BatchException"],
+                "ResultPath": "$.batch_error",
+                "Next": "CheckIfOOMFailure"
+              },
+              {
+                "Comment": "Other failures (data errors, app errors) — log and continue pipeline",
+                "ErrorEquals": ["States.ALL"],
+                "ResultPath": "$.batch_error",
+                "Next": "JobFailed"
+              }
+            ],
+            "End": true
+          },
+
+          "CheckIfOOMFailure": {
+            "Type": "Choice",
+            "Comment": "ASSUMPTION: Batch error cause contains exit code. Step Functions injects $.batch_error.Cause as a string.",
+            "Choices": [
+              {
+                "Variable": "$.batch_error.Cause",
+                "StringMatches": "*Exit Code: 137*",
+                "Next": "SubmitOOMFallbackJob"
+              }
+            ],
+            "Default": "JobFailed"
+          },
+
+          "SubmitOOMFallbackJob": {
+            "Type": "Task",
+            "Comment": "Re-submit on r6i.4xlarge (128 GiB) OOM fallback queue",
+            "Resource": "arn:aws:states:::batch:submitJob.sync",
+            "Parameters": {
+              "JobName.$": "States.Format('dl-align-oom-{}-{}', $.tissue, $.sra_id)",
+              "JobDefinition": "${download_align_oom_job_def_arn}",
+              "JobQueue": "${oom_job_queue_arn}",
+              "Parameters": {
+                "sra_id.$": "$.sra_id",
+                "tissue.$": "$.tissue",
+                "s3_bucket.$": "$.bucket"
+              }
+            },
+            "ResultPath": "$.oom_job_result",
+            "Catch": [
+              {
+                "ErrorEquals": ["States.ALL"],
+                "ResultPath": "$.oom_error",
+                "Next": "JobFailed"
+              }
+            ],
+            "End": true
+          },
+
+          "JobFailed": {
+            "Type": "Pass",
+            "Comment": "Sample failure logged by container in DynamoDB (FAILED status). Pipeline continues with remaining samples.",
+            "End": true
+          }
+        }
+      },
+      "ResultPath": "$.batch_results",
+      "Next": "QualityFilterLambda"
+    },
+
+    "QualityFilterLambda": {
+      "Type": "Task",
+      "Comment": "Apply Gates 1+2: job completion check and STAR mapping rate filter. Writes filtered manifest to S3.",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${quality_filter_arn}",
+        "Payload": {
+          "tissue.$": "$.tissue",
+          "bucket.$": "$.bucket",
+          "sra_ids.$": "$.manifest.body.sra_ids"
+        }
+      },
+      "ResultSelector": {
+        "body.$": "$.Payload"
+      },
+      "ResultPath": "$.quality_filter",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException", "Lambda.AWSLambdaException", "Lambda.TooManyRequestsException"],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "CheckSampleCount"
+    },
+
+    "CheckSampleCount": {
+      "Type": "Choice",
+      "Comment": "Abort pipeline if fewer than ${min_passing_samples} samples passed quality gates.",
+      "Choices": [
+        {
+          "Variable": "$.quality_filter.body.passing_count",
+          "NumericLessThan": ${min_passing_samples},
+          "Next": "AlertTooFewSamples"
+        }
+      ],
+      "Default": "SubmitDESeq2Job"
+    },
+
+    "AlertTooFewSamples": {
+      "Type": "Task",
+      "Comment": "Send SNS alert then abort. Per spec: alert via SNS and stop if < 30 passing samples.",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "${alerts_topic_arn}",
+        "Subject": "STAR-Atlas ALERT: Too Few Samples — Pipeline Aborted",
+        "Message.$": "States.Format('ALERT: Tissue {} has only {} passing samples (minimum ${min_passing_samples} required). Pipeline aborted. Check DynamoDB atlas-tracking for exclusion reasons.', $.tissue, $.quality_filter.body.passing_count)"
+      },
+      "Next": "TooFewSamplesFail"
+    },
+
+    "TooFewSamplesFail": {
+      "Type": "Fail",
+      "Error": "TooFewSamples",
+      "Cause": "Fewer than ${min_passing_samples} samples passed quality gates. Check atlas-tracking DynamoDB table."
+    },
+
+    "SubmitDESeq2Job": {
+      "Type": "Task",
+      "Comment": "Submit DESeq2 normalization job. On failure, retried once with estimateSizeFactors(type='iterate') via Batch retry strategy.",
+      "Resource": "arn:aws:states:::batch:submitJob.sync",
+      "Parameters": {
+        "JobName.$": "States.Format('deseq2-normalize-{}', $.tissue)",
+        "JobDefinition": "${deseq2_job_def_arn}",
+        "JobQueue": "${deseq2_job_queue_arn}",
+        "Parameters": {
+          "tissue.$": "$.tissue",
+          "s3_bucket.$": "$.bucket",
+          "filtered_manifest_key.$": "$.quality_filter.body.filtered_manifest_key"
+        }
+      },
+      "ResultPath": "$.deseq2_result",
+      "Catch": [
+        {
+          "Comment": "DESeq2 failed after retries. Alert operator to inspect outliers manually per spec.",
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.deseq2_error",
+          "Next": "AlertDESeq2Failed"
+        }
+      ],
+      "Next": "PipelineDone"
+    },
+
+    "AlertDESeq2Failed": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "${alerts_topic_arn}",
+        "Subject": "STAR-Atlas ALERT: DESeq2 Normalization Failed",
+        "Message.$": "States.Format('ALERT: DESeq2 normalization failed for tissue {} after retries. Inspect outliers manually per runbook. Error: {}', $.tissue, $.deseq2_error.Cause)"
+      },
+      "Next": "DESeq2Fail"
+    },
+
+    "DESeq2Fail": {
+      "Type": "Fail",
+      "Error": "DESeq2ConvergenceFailure",
+      "Cause": "DESeq2 normalization failed after retries. Inspect outliers manually."
+    },
+
+    "PipelineDone": {
+      "Type": "Task",
+      "Comment": "Emit SNS success notification per spec: [Done] — SNS notification",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "${alerts_topic_arn}",
+        "Subject": "STAR-Atlas: Tissue Pipeline Complete",
+        "Message.$": "States.Format('SUCCESS: Tissue {} pipeline complete. {}/{} samples passed quality gates and were normalized.', $.tissue, $.quality_filter.body.passing_count, $.quality_filter.body.total_count)"
+      },
+      "Next": "Succeed"
+    },
+
+    "Succeed": {
+      "Type": "Succeed"
+    }
+
+  }
+}
