@@ -952,6 +952,13 @@ describe("buildRefinementPhase", () => {
     expect(result).toContain("### Step 3:");
     expect(result).toContain("### Step 4:");
   });
+
+  it("Step 1 requires exact copy, not placeholder", () => {
+    const result = buildRefinementPhase("/tmp/merged-plan.md");
+    expect(result).toContain("EXACT content");
+    expect(result).toContain("byte-for-byte identical");
+    expect(result).toContain("not a placeholder");
+  });
 });
 
 describe("computeRefinementLogPath", () => {

@@ -76,10 +76,14 @@ export function buildRefinementPhase(mergePlanPath: string): string {
 
 After writing the merged plan to ${mergePlanPath}:
 
-### Step 1: Save the pre-refinement version
-Copy the merged plan you just wrote to a backup:
-- Use the Read tool to read ${mergePlanPath}
-- Use the Write tool to save it to: ${preRefinePath}
+### Step 1: Save the pre-refinement version (CRITICAL)
+Before making ANY changes, save an exact copy of the merged plan:
+1. Use the Read tool to read the FULL content of: ${mergePlanPath}
+2. Use the Write tool to write that EXACT content (every line, unchanged) to: ${preRefinePath}
+
+The backup MUST contain the complete merged plan text — not a summary, not a placeholder,
+not a description. It must be byte-for-byte identical to the merged plan you just wrote.
+This backup is used for scientific measurement of refinement quality.
 
 ### Step 2: Critique
 Re-read your merged plan and compare against each original lens plan.
