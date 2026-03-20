@@ -123,6 +123,21 @@ export async function generate(
       )
     : config;
 
+  // Warn if using default lenses without customization
+  const DEFAULT_LENS_NAMES = ["security", "maintainability", "performance", "critical-review"];
+  const variantNames = resolvedConfig.variants.map((v) => v.name);
+  const isDefaultLenses =
+    variantNames.length === DEFAULT_LENS_NAMES.length &&
+    variantNames.every((n) => DEFAULT_LENS_NAMES.includes(n)) &&
+    !resolvedConfig.autoLenses;
+  if (isDefaultLenses) {
+    console.error(
+      "[INFO] Using default ISO 25010 lenses. For best results, select lenses\n" +
+        "       matching your task's primary quality tensions. See the lens catalog\n" +
+        "       in src/generate/lens-catalog.ts for all 12 available lenses.",
+    );
+  }
+
   const materialized = await materializeConfig(resolvedConfig);
 
   const hasPromptFiles = resolvedConfig.variants.some((v) => v.promptFile);

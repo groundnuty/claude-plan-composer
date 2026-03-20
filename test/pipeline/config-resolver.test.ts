@@ -196,12 +196,12 @@ describe("resolveMergeConfig", () => {
   it("returns defaults when no config file is found", async () => {
     const config = await resolveMergeConfig();
     expect(config.model).toBe("opus");
-    expect(config.maxTurns).toBe(30);
+    expect(config.maxTurns).toBe(60);
     expect(config.timeoutMs).toBe(3_600_000);
     expect(config.strategy).toBe("simple");
     expect(config.comparisonMethod).toBe("holistic");
     expect(config.dimensions).toHaveLength(6);
-    expect(config.constitution).toHaveLength(5);
+    expect(config.constitution).toHaveLength(8);
     expect(config.evalScoring).toBe("binary");
     expect(config.evalPasses).toBe(1);
     expect(config.outputTitle).toBe("Merged Plan");

@@ -85,7 +85,7 @@ export const DimensionSchema = z.union([
 
 export const MergeConfigSchema = z.object({
   model: z.string().default("opus"),
-  maxTurns: z.number().default(30),
+  maxTurns: z.number().default(60),
   timeoutMs: z.number().default(3_600_000),
   budgetUsd: z.number().optional(),
   workDir: z.string().default(""),
@@ -111,18 +111,23 @@ export const MergeConfigSchema = z.object({
   constitution: z
     .array(z.string())
     .default([
+      "Every recommendation must include rationale — no unexplained choices",
       "Every trade-off must be explicitly acknowledged with pros and cons",
       "No section should be purely aspirational — each needs a concrete next step",
       "Risks identified in any source plan must appear in the merged plan",
       "The plan must be self-consistent — no section contradicts another",
-      "When resolving disagreement, verify correction in every section mentioning the topic",
+      "Resolve conflicts between lens perspectives explicitly — do not silently drop one side",
+      "The merged plan must be executable by an autonomous agent — no ambiguity, no vague instructions",
+      "Include acceptance criteria for each major decision",
     ]),
   advocateInstructions: z
     .string()
     .default(
-      "Argue for your plan's approach. Challenge others where your plan is stronger. " +
-        "Identify at least 2 weaknesses in your OWN plan. " +
-        "Identify at least 2 strengths in a COMPETING plan.",
+      "Champion your plan's unique contributions. " +
+        "Identify at least 4 weaknesses in your OWN plan and " +
+        "at least 4 strengths in competing plans. " +
+        "Be specific — cite exact sections, data points, and recommendations. " +
+        "The more honest your self-critique, the better the merged plan will be.",
     ),
   outputGoal: z
     .string()
