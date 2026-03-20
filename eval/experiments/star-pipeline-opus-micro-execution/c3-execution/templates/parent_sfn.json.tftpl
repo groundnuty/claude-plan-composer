@@ -1,0 +1,71 @@
+{
+  "Comment": "Parent state machine: launches up to 20 parallel per-tissue pipeline executions",
+  "StartAt": "LaunchTissuePipelines",
+  "States": {
+
+    "LaunchTissuePipelines": {
+      "Type": "Map",
+      "Comment": "Launch one per-tissue execution per tissue in the input list. MaxConcurrency=20 matches the 20 parallel tissue executions per spec.",
+      "ItemsPath": "$.tissues",
+      "MaxConcurrency": 20,
+      "ItemSelector": {
+        "tissue.$": "$$.Map.Item.Value",
+        "bucket.$": "$.bucket"
+      },
+      "Iterator": {
+        "StartAt": "ExecuteTissuePipeline",
+        "States": {
+
+          "ExecuteTissuePipeline": {
+            "Type": "Task",
+            "Comment": "Start child execution synchronously. .sync:2 waits for completion and surfaces child output/error.",
+            "Resource": "arn:aws:states:::states:startExecution.sync:2",
+            "Parameters": {
+              "StateMachineArn": "${per_tissue_state_machine_arn}",
+              "Input": {
+                "tissue.$": "$.tissue",
+                "bucket.$": "$.bucket"
+              }
+            },
+            "ResultPath": "$.execution_result",
+            "Catch": [
+              {
+                "Comment": "Individual tissue failure does not stop other tissues. Failure already alerted by child execution.",
+                "ErrorEquals": ["States.ALL"],
+                "ResultPath": "$.tissue_error",
+                "Next": "TissueFailed"
+              }
+            ],
+            "End": true
+          },
+
+          "TissueFailed": {
+            "Type": "Pass",
+            "Comment": "Tissue failure is surfaced by child SNS alert (TooFewSamples or DESeq2ConvergenceFailure). Other tissues continue.",
+            "End": true
+          }
+
+        }
+      },
+      "ResultPath": "$.tissue_results",
+      "Next": "AllTissuesDone"
+    },
+
+    "AllTissuesDone": {
+      "Type": "Task",
+      "Comment": "Send completion notification after all tissue pipelines finish (some may have failed individually).",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "${alerts_topic_arn}",
+        "Subject": "STAR-Atlas: All Tissue Pipelines Complete",
+        "Message": "All tissue pipeline executions have finished. Review individual tissue results in S3 (normalized/) and DynamoDB (atlas-tracking). Check CloudWatch dashboard for per-tissue pass rates."
+      },
+      "Next": "Succeed"
+    },
+
+    "Succeed": {
+      "Type": "Succeed"
+    }
+
+  }
+}

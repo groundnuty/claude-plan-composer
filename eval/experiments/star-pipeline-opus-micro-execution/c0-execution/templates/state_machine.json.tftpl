@@ -1,0 +1,721 @@
+{
+  "Comment": "Atlas RNA-seq pipeline. Outer Map: up to ${max_concurrent_tissues} tissues in parallel. Inner Map: up to ${max_concurrent_samples} samples per tissue (Stage1→Stage2 chain). Followed by per-tissue Stage3 DESeq2 normalization.",
+  "StartAt": "ProcessAllTissues",
+  "States": {
+    "ProcessAllTissues": {
+      "Type": "Map",
+      "Comment": "Fans out over the list of tissue names supplied in $.tissues. Up to ${max_concurrent_tissues} tissues run concurrently.",
+      "ItemsPath": "$.tissues",
+      "ItemSelector": {
+        "tissue.$": "$$.Map.Item.Value"
+      },
+      "MaxConcurrency": ${max_concurrent_tissues},
+      "ToleratedFailurePercentage": 100,
+      "Iterator": {
+        "StartAt": "ReadSampleManifest",
+        "States": {
+
+          "ReadSampleManifest": {
+            "Type": "Task",
+            "Comment": "Reads manifests/<tissue>.json from S3 and returns enriched sample list.",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${read_manifest_lambda_arn}",
+              "Payload": {
+                "tissue.$": "$.tissue",
+                "input_bucket": "${input_bucket_name}"
+              }
+            },
+            "ResultSelector": {
+              "tissue.$":       "$.Payload.tissue",
+              "samples.$":      "$.Payload.samples",
+              "sample_count.$": "$.Payload.sample_count"
+            },
+            "ResultPath": "$",
+            "Retry": [
+              {
+                "ErrorEquals": [
+                  "Lambda.ServiceException",
+                  "Lambda.AWSLambdaException",
+                  "Lambda.TooManyRequestsException",
+                  "Lambda.SdkClientException"
+                ],
+                "MaxAttempts": 3,
+                "IntervalSeconds": 5,
+                "BackoffRate": 2
+              }
+            ],
+            "Next": "RecordTissueStarted"
+          },
+
+          "RecordTissueStarted": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::dynamodb:updateItem",
+            "Parameters": {
+              "TableName": "${tracking_table_name}",
+              "Key": {
+                "entity_id":   { "S.$": "States.Format('TISSUE#{}', $.tissue)" },
+                "record_type": { "S": "TISSUE" }
+              },
+              "UpdateExpression": "SET #st = :status, tissue = :tissue, sample_count = :sc, updated_at = :ts",
+              "ExpressionAttributeNames": { "#st": "status" },
+              "ExpressionAttributeValues": {
+                ":status": { "S": "processing" },
+                ":tissue": { "S.$": "$.tissue" },
+                ":sc":     { "N.$": "States.Format('{}', $.sample_count)" },
+                ":ts":     { "S.$": "$$.State.EnteredTime" }
+              }
+            },
+            "ResultPath": null,
+            "Retry": [
+              {
+                "ErrorEquals": [
+                  "DynamoDB.ProvisionedThroughputExceededException",
+                  "DynamoDB.RequestLimitExceeded",
+                  "States.TaskFailed"
+                ],
+                "MaxAttempts": 3,
+                "IntervalSeconds": 2,
+                "BackoffRate": 2
+              }
+            ],
+            "Next": "ProcessSamples"
+          },
+
+          "ProcessSamples": {
+            "Type": "Map",
+            "Comment": "Per-sample fan-out: Stage1 (download+convert) then Stage2 (STAR). Up to ${max_concurrent_samples} samples run concurrently per tissue.",
+            "ItemsPath": "$.samples",
+            "MaxConcurrency": ${max_concurrent_samples},
+            "ToleratedFailurePercentage": 100,
+            "Iterator": {
+              "StartAt": "MarkSampleQueued",
+              "States": {
+
+                "MarkSampleQueued": {
+                  "Type": "Task",
+                  "Resource": "arn:aws:states:::dynamodb:updateItem",
+                  "Parameters": {
+                    "TableName": "${tracking_table_name}",
+                    "Key": {
+                      "entity_id":   { "S.$": "States.Format('SAMPLE#{}#{}', $.tissue, $.sample_id)" },
+                      "record_type": { "S": "SAMPLE" }
+                    },
+                    "UpdateExpression": "SET #st = :status, tissue = :tissue, sample_id = :sid, updated_at = :ts",
+                    "ExpressionAttributeNames": { "#st": "status" },
+                    "ExpressionAttributeValues": {
+                      ":status": { "S": "queued" },
+                      ":tissue": { "S.$": "$.tissue" },
+                      ":sid":    { "S.$": "$.sample_id" },
+                      ":ts":     { "S.$": "$$.State.EnteredTime" }
+                    }
+                  },
+                  "ResultPath": null,
+                  "Retry": [
+                    {
+                      "ErrorEquals": [
+                        "DynamoDB.ProvisionedThroughputExceededException",
+                        "DynamoDB.RequestLimitExceeded",
+                        "States.TaskFailed"
+                      ],
+                      "MaxAttempts": 3,
+                      "IntervalSeconds": 2,
+                      "BackoffRate": 2
+                    }
+                  ],
+                  "Next": "SubmitStage1Job"
+                },
+
+                "SubmitStage1Job": {
+                  "Type": "Task",
+                  "Comment": "Stage 1: SRA prefetch + fasterq-dump. Batch job definition carries 3 internal retries; Spot interruptions are retried automatically by Batch.",
+                  "Resource": "arn:aws:states:::batch:submitJob.sync",
+                  "Parameters": {
+                    "JobName.$":       "States.Format('stage1-{}-{}', $.tissue, $.sample_id)",
+                    "JobDefinition":   "${stage1_job_definition_arn}",
+                    "JobQueue":        "${stage12_job_queue_arn}",
+                    "ContainerOverrides": {
+                      "Environment": [
+                        { "Name": "SAMPLE_ID", "Value.$": "$.sample_id" },
+                        { "Name": "TISSUE",    "Value.$": "$.tissue" }
+                      ]
+                    }
+                  },
+                  "ResultPath": null,
+                  "Retry": [
+                    {
+                      "Comment": "Retry transient Step Functions / Batch API errors once. Spot interruptions handled by the Batch job retryStrategy.",
+                      "ErrorEquals": ["Batch.AmazonBatchException", "States.TaskFailed"],
+                      "MaxAttempts": 1,
+                      "IntervalSeconds": 30,
+                      "BackoffRate": 2
+                    }
+                  ],
+                  "Catch": [
+                    {
+                      "Comment": "Any Stage 1 failure (including SRA-not-found exit 2 after Batch exhausts retries) marks the sample as download_failed and skips Stage 2.",
+                      "ErrorEquals": ["States.ALL"],
+                      "ResultPath": "$.error",
+                      "Next": "MarkDownloadFailed"
+                    }
+                  ],
+                  "Next": "MarkSampleDownloaded"
+                },
+
+                "MarkSampleDownloaded": {
+                  "Type": "Task",
+                  "Resource": "arn:aws:states:::dynamodb:updateItem",
+                  "Parameters": {
+                    "TableName": "${tracking_table_name}",
+                    "Key": {
+                      "entity_id":   { "S.$": "States.Format('SAMPLE#{}#{}', $.tissue, $.sample_id)" },
+                      "record_type": { "S": "SAMPLE" }
+                    },
+                    "UpdateExpression": "SET #st = :status, updated_at = :ts",
+                    "ExpressionAttributeNames": { "#st": "status" },
+                    "ExpressionAttributeValues": {
+                      ":status": { "S": "downloaded" },
+                      ":ts":     { "S.$": "$$.State.EnteredTime" }
+                    }
+                  },
+                  "ResultPath": null,
+                  "Retry": [
+                    {
+                      "ErrorEquals": [
+                        "DynamoDB.ProvisionedThroughputExceededException",
+                        "DynamoDB.RequestLimitExceeded",
+                        "States.TaskFailed"
+                      ],
+                      "MaxAttempts": 3,
+                      "IntervalSeconds": 2,
+                      "BackoffRate": 2
+                    }
+                  ],
+                  "Next": "SubmitStage2Job"
+                },
+
+                "SubmitStage2Job": {
+                  "Type": "Task",
+                  "Comment": "Stage 2: STAR alignment. Low mapping rate is classified by CheckAlignmentQuality Lambda after job completes. OOM (exit 137) is not retried by Batch (evaluateOnExit rule); Step Functions Catch handles it.",
+                  "Resource": "arn:aws:states:::batch:submitJob.sync",
+                  "Parameters": {
+                    "JobName.$":       "States.Format('stage2-{}-{}', $.tissue, $.sample_id)",
+                    "JobDefinition":   "${stage2_job_definition_arn}",
+                    "JobQueue":        "${stage12_job_queue_arn}",
+                    "ContainerOverrides": {
+                      "Environment": [
+                        { "Name": "SAMPLE_ID", "Value.$": "$.sample_id" },
+                        { "Name": "TISSUE",    "Value.$": "$.tissue" }
+                      ]
+                    }
+                  },
+                  "ResultPath": null,
+                  "Retry": [
+                    {
+                      "ErrorEquals": ["Batch.AmazonBatchException", "States.TaskFailed"],
+                      "MaxAttempts": 1,
+                      "IntervalSeconds": 30,
+                      "BackoffRate": 2
+                    }
+                  ],
+                  "Catch": [
+                    {
+                      "ErrorEquals": ["States.ALL"],
+                      "ResultPath": "$.error",
+                      "Next": "MarkAlignmentFailed"
+                    }
+                  ],
+                  "Next": "CheckAlignmentQuality"
+                },
+
+                "CheckAlignmentQuality": {
+                  "Type": "Task",
+                  "Comment": "Reads STAR Log.final.out from S3; classifies sample as aligned / low_quality / likely_non_human / non_human per mapping rate thresholds in spec.",
+                  "Resource": "arn:aws:states:::lambda:invoke",
+                  "Parameters": {
+                    "FunctionName": "${check_alignment_quality_lambda_arn}",
+                    "Payload": {
+                      "sample_id.$":     "$.sample_id",
+                      "tissue.$":        "$.tissue",
+                      "logs_bucket":     "${logs_bucket_name}",
+                      "tracking_table":  "${tracking_table_name}"
+                    }
+                  },
+                  "ResultSelector": {
+                    "sample_id.$":      "$.Payload.sample_id",
+                    "tissue.$":         "$.Payload.tissue",
+                    "quality_status.$": "$.Payload.quality_status",
+                    "mapping_rate.$":   "$.Payload.mapping_rate"
+                  },
+                  "ResultPath": "$",
+                  "Retry": [
+                    {
+                      "ErrorEquals": [
+                        "Lambda.ServiceException",
+                        "Lambda.AWSLambdaException",
+                        "Lambda.TooManyRequestsException",
+                        "Lambda.SdkClientException"
+                      ],
+                      "MaxAttempts": 3,
+                      "IntervalSeconds": 5,
+                      "BackoffRate": 2
+                    }
+                  ],
+                  "Next": "RouteOnQuality"
+                },
+
+                "RouteOnQuality": {
+                  "Type": "Choice",
+                  "Comment": "Routes based on quality_status from CheckAlignmentQuality.",
+                  "Choices": [
+                    {
+                      "Variable": "$.quality_status",
+                      "StringEquals": "aligned",
+                      "Next": "MarkSampleAligned"
+                    },
+                    {
+                      "Variable": "$.quality_status",
+                      "StringEquals": "low_quality",
+                      "Next": "MarkSampleLowQuality"
+                    },
+                    {
+                      "Variable": "$.quality_status",
+                      "StringEquals": "likely_non_human",
+                      "Next": "MarkSampleLikelyNonHuman"
+                    },
+                    {
+                      "Variable": "$.quality_status",
+                      "StringEquals": "non_human",
+                      "Next": "MarkSampleNonHuman"
+                    }
+                  ],
+                  "Default": "MarkSampleAligned"
+                },
+
+                "MarkSampleAligned": {
+                  "Type": "Task",
+                  "Resource": "arn:aws:states:::dynamodb:updateItem",
+                  "Parameters": {
+                    "TableName": "${tracking_table_name}",
+                    "Key": {
+                      "entity_id":   { "S.$": "States.Format('SAMPLE#{}#{}', $.tissue, $.sample_id)" },
+                      "record_type": { "S": "SAMPLE" }
+                    },
+                    "UpdateExpression": "SET #st = :status, mapping_rate = :rate, updated_at = :ts",
+                    "ExpressionAttributeNames": { "#st": "status" },
+                    "ExpressionAttributeValues": {
+                      ":status": { "S": "aligned" },
+                      ":rate":   { "S.$": "States.Format('{}', $.mapping_rate)" },
+                      ":ts":     { "S.$": "$$.State.EnteredTime" }
+                    }
+                  },
+                  "ResultPath": null,
+                  "Retry": [
+                    {
+                      "ErrorEquals": [
+                        "DynamoDB.ProvisionedThroughputExceededException",
+                        "DynamoDB.RequestLimitExceeded",
+                        "States.TaskFailed"
+                      ],
+                      "MaxAttempts": 3,
+                      "IntervalSeconds": 2,
+                      "BackoffRate": 2
+                    }
+                  ],
+                  "End": true
+                },
+
+                "MarkSampleLowQuality": {
+                  "Type": "Task",
+                  "Comment": "Mapping rate 20–50%. Per spec: do NOT include in Stage 3.",
+                  "Resource": "arn:aws:states:::dynamodb:updateItem",
+                  "Parameters": {
+                    "TableName": "${tracking_table_name}",
+                    "Key": {
+                      "entity_id":   { "S.$": "States.Format('SAMPLE#{}#{}', $.tissue, $.sample_id)" },
+                      "record_type": { "S": "SAMPLE" }
+                    },
+                    "UpdateExpression": "SET #st = :status, mapping_rate = :rate, updated_at = :ts",
+                    "ExpressionAttributeNames": { "#st": "status" },
+                    "ExpressionAttributeValues": {
+                      ":status": { "S": "low_quality" },
+                      ":rate":   { "S.$": "States.Format('{}', $.mapping_rate)" },
+                      ":ts":     { "S.$": "$$.State.EnteredTime" }
+                    }
+                  },
+                  "ResultPath": null,
+                  "Retry": [
+                    {
+                      "ErrorEquals": [
+                        "DynamoDB.ProvisionedThroughputExceededException",
+                        "DynamoDB.RequestLimitExceeded",
+                        "States.TaskFailed"
+                      ],
+                      "MaxAttempts": 3,
+                      "IntervalSeconds": 2,
+                      "BackoffRate": 2
+                    }
+                  ],
+                  "End": true
+                },
+
+                "MarkSampleLikelyNonHuman": {
+                  "Type": "Task",
+                  "Comment": "Mapping rate 1–20%. Per spec: flag for manual review.",
+                  "Resource": "arn:aws:states:::dynamodb:updateItem",
+                  "Parameters": {
+                    "TableName": "${tracking_table_name}",
+                    "Key": {
+                      "entity_id":   { "S.$": "States.Format('SAMPLE#{}#{}', $.tissue, $.sample_id)" },
+                      "record_type": { "S": "SAMPLE" }
+                    },
+                    "UpdateExpression": "SET #st = :status, mapping_rate = :rate, updated_at = :ts, flagged_for_review = :flag",
+                    "ExpressionAttributeNames": { "#st": "status" },
+                    "ExpressionAttributeValues": {
+                      ":status": { "S": "likely_non_human" },
+                      ":rate":   { "S.$": "States.Format('{}', $.mapping_rate)" },
+                      ":ts":     { "S.$": "$$.State.EnteredTime" },
+                      ":flag":   { "BOOL": true }
+                    }
+                  },
+                  "ResultPath": null,
+                  "Retry": [
+                    {
+                      "ErrorEquals": [
+                        "DynamoDB.ProvisionedThroughputExceededException",
+                        "DynamoDB.RequestLimitExceeded",
+                        "States.TaskFailed"
+                      ],
+                      "MaxAttempts": 3,
+                      "IntervalSeconds": 2,
+                      "BackoffRate": 2
+                    }
+                  ],
+                  "End": true
+                },
+
+                "MarkSampleNonHuman": {
+                  "Type": "Task",
+                  "Comment": "Mapping rate <1%. Per spec: exclude from atlas.",
+                  "Resource": "arn:aws:states:::dynamodb:updateItem",
+                  "Parameters": {
+                    "TableName": "${tracking_table_name}",
+                    "Key": {
+                      "entity_id":   { "S.$": "States.Format('SAMPLE#{}#{}', $.tissue, $.sample_id)" },
+                      "record_type": { "S": "SAMPLE" }
+                    },
+                    "UpdateExpression": "SET #st = :status, mapping_rate = :rate, updated_at = :ts",
+                    "ExpressionAttributeNames": { "#st": "status" },
+                    "ExpressionAttributeValues": {
+                      ":status": { "S": "non_human" },
+                      ":rate":   { "S.$": "States.Format('{}', $.mapping_rate)" },
+                      ":ts":     { "S.$": "$$.State.EnteredTime" }
+                    }
+                  },
+                  "ResultPath": null,
+                  "Retry": [
+                    {
+                      "ErrorEquals": [
+                        "DynamoDB.ProvisionedThroughputExceededException",
+                        "DynamoDB.RequestLimitExceeded",
+                        "States.TaskFailed"
+                      ],
+                      "MaxAttempts": 3,
+                      "IntervalSeconds": 2,
+                      "BackoffRate": 2
+                    }
+                  ],
+                  "End": true
+                },
+
+                "MarkDownloadFailed": {
+                  "Type": "Task",
+                  "Comment": "Stage 1 failed after all Batch retries. Sample is marked download_failed; Stage 2 is skipped.",
+                  "Resource": "arn:aws:states:::dynamodb:updateItem",
+                  "Parameters": {
+                    "TableName": "${tracking_table_name}",
+                    "Key": {
+                      "entity_id":   { "S.$": "States.Format('SAMPLE#{}#{}', $.tissue, $.sample_id)" },
+                      "record_type": { "S": "SAMPLE" }
+                    },
+                    "UpdateExpression": "SET #st = :status, updated_at = :ts",
+                    "ExpressionAttributeNames": { "#st": "status" },
+                    "ExpressionAttributeValues": {
+                      ":status": { "S": "download_failed" },
+                      ":ts":     { "S.$": "$$.State.EnteredTime" }
+                    }
+                  },
+                  "ResultPath": null,
+                  "Retry": [
+                    {
+                      "ErrorEquals": [
+                        "DynamoDB.ProvisionedThroughputExceededException",
+                        "DynamoDB.RequestLimitExceeded",
+                        "States.TaskFailed"
+                      ],
+                      "MaxAttempts": 3,
+                      "IntervalSeconds": 2,
+                      "BackoffRate": 2
+                    }
+                  ],
+                  "End": true
+                },
+
+                "MarkAlignmentFailed": {
+                  "Type": "Task",
+                  "Comment": "Stage 2 failed (e.g. OOM). Sample is marked failed.",
+                  "Resource": "arn:aws:states:::dynamodb:updateItem",
+                  "Parameters": {
+                    "TableName": "${tracking_table_name}",
+                    "Key": {
+                      "entity_id":   { "S.$": "States.Format('SAMPLE#{}#{}', $.tissue, $.sample_id)" },
+                      "record_type": { "S": "SAMPLE" }
+                    },
+                    "UpdateExpression": "SET #st = :status, updated_at = :ts",
+                    "ExpressionAttributeNames": { "#st": "status" },
+                    "ExpressionAttributeValues": {
+                      ":status": { "S": "failed" },
+                      ":ts":     { "S.$": "$$.State.EnteredTime" }
+                    }
+                  },
+                  "ResultPath": null,
+                  "Retry": [
+                    {
+                      "ErrorEquals": [
+                        "DynamoDB.ProvisionedThroughputExceededException",
+                        "DynamoDB.RequestLimitExceeded",
+                        "States.TaskFailed"
+                      ],
+                      "MaxAttempts": 3,
+                      "IntervalSeconds": 2,
+                      "BackoffRate": 2
+                    }
+                  ],
+                  "End": true
+                }
+
+              }
+            },
+            "ResultPath": null,
+            "Next": "CheckStage3Readiness"
+          },
+
+          "CheckStage3Readiness": {
+            "Type": "Task",
+            "Comment": "Queries DynamoDB to count aligned samples. If < ${stage3_min_good_samples}, flags tissue for manual review instead of running Stage 3.",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${check_stage3_readiness_lambda_arn}",
+              "Payload": {
+                "tissue.$":          "$.tissue",
+                "tracking_table":    "${tracking_table_name}",
+                "min_good_samples":  ${stage3_min_good_samples}
+              }
+            },
+            "ResultSelector": {
+              "tissue.$":            "$.Payload.tissue",
+              "good_sample_count.$": "$.Payload.good_sample_count",
+              "ready.$":             "$.Payload.ready",
+              "message.$":           "$.Payload.message"
+            },
+            "ResultPath": "$.stage3_check",
+            "Retry": [
+              {
+                "ErrorEquals": [
+                  "Lambda.ServiceException",
+                  "Lambda.AWSLambdaException",
+                  "Lambda.TooManyRequestsException",
+                  "Lambda.SdkClientException"
+                ],
+                "MaxAttempts": 3,
+                "IntervalSeconds": 5,
+                "BackoffRate": 2
+              }
+            ],
+            "Next": "IsStage3Ready"
+          },
+
+          "IsStage3Ready": {
+            "Type": "Choice",
+            "Choices": [
+              {
+                "Variable": "$.stage3_check.ready",
+                "BooleanEquals": true,
+                "Next": "MarkTissueNormalizationStarting"
+              }
+            ],
+            "Default": "FlagTissueInsufficientSamples"
+          },
+
+          "MarkTissueNormalizationStarting": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::dynamodb:updateItem",
+            "Parameters": {
+              "TableName": "${tracking_table_name}",
+              "Key": {
+                "entity_id":   { "S.$": "States.Format('TISSUE#{}', $.tissue)" },
+                "record_type": { "S": "TISSUE" }
+              },
+              "UpdateExpression": "SET #st = :status, updated_at = :ts",
+              "ExpressionAttributeNames": { "#st": "status" },
+              "ExpressionAttributeValues": {
+                ":status": { "S": "normalizing" },
+                ":ts":     { "S.$": "$$.State.EnteredTime" }
+              }
+            },
+            "ResultPath": null,
+            "Retry": [
+              {
+                "ErrorEquals": [
+                  "DynamoDB.ProvisionedThroughputExceededException",
+                  "DynamoDB.RequestLimitExceeded",
+                  "States.TaskFailed"
+                ],
+                "MaxAttempts": 3,
+                "IntervalSeconds": 2,
+                "BackoffRate": 2
+              }
+            ],
+            "Next": "SubmitStage3Job"
+          },
+
+          "SubmitStage3Job": {
+            "Type": "Task",
+            "Comment": "Stage 3: DESeq2 normalization for a single tissue. Runs once after all per-sample jobs complete.",
+            "Resource": "arn:aws:states:::batch:submitJob.sync",
+            "Parameters": {
+              "JobName.$":       "States.Format('stage3-{}', $.tissue)",
+              "JobDefinition":   "${stage3_job_definition_arn}",
+              "JobQueue":        "${stage3_job_queue_arn}",
+              "ContainerOverrides": {
+                "Environment": [
+                  { "Name": "TISSUE",            "Value.$": "$.tissue" },
+                  { "Name": "GOOD_SAMPLE_COUNT", "Value.$": "States.Format('{}', $.stage3_check.good_sample_count)" }
+                ]
+              }
+            },
+            "ResultPath": null,
+            "Retry": [
+              {
+                "ErrorEquals": ["Batch.AmazonBatchException", "States.TaskFailed"],
+                "MaxAttempts": 3,
+                "IntervalSeconds": 60,
+                "BackoffRate": 2
+              }
+            ],
+            "Catch": [
+              {
+                "ErrorEquals": ["States.ALL"],
+                "ResultPath": "$.error",
+                "Next": "MarkTissueNormalizationFailed"
+              }
+            ],
+            "Next": "MarkTissueComplete"
+          },
+
+          "MarkTissueComplete": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::dynamodb:updateItem",
+            "Parameters": {
+              "TableName": "${tracking_table_name}",
+              "Key": {
+                "entity_id":   { "S.$": "States.Format('TISSUE#{}', $.tissue)" },
+                "record_type": { "S": "TISSUE" }
+              },
+              "UpdateExpression": "SET #st = :status, completed_at = :ts, updated_at = :ts",
+              "ExpressionAttributeNames": { "#st": "status" },
+              "ExpressionAttributeValues": {
+                ":status": { "S": "complete" },
+                ":ts":     { "S.$": "$$.State.EnteredTime" }
+              }
+            },
+            "ResultPath": null,
+            "Retry": [
+              {
+                "ErrorEquals": [
+                  "DynamoDB.ProvisionedThroughputExceededException",
+                  "DynamoDB.RequestLimitExceeded",
+                  "States.TaskFailed"
+                ],
+                "MaxAttempts": 3,
+                "IntervalSeconds": 2,
+                "BackoffRate": 2
+              }
+            ],
+            "End": true
+          },
+
+          "FlagTissueInsufficientSamples": {
+            "Type": "Task",
+            "Comment": "Fewer than ${stage3_min_good_samples} aligned samples for this tissue. Per spec: flag for manual review; do not normalise.",
+            "Resource": "arn:aws:states:::dynamodb:updateItem",
+            "Parameters": {
+              "TableName": "${tracking_table_name}",
+              "Key": {
+                "entity_id":   { "S.$": "States.Format('TISSUE#{}', $.tissue)" },
+                "record_type": { "S": "TISSUE" }
+              },
+              "UpdateExpression": "SET #st = :status, updated_at = :ts, flagged_for_review = :flag, review_reason = :reason",
+              "ExpressionAttributeNames": { "#st": "status" },
+              "ExpressionAttributeValues": {
+                ":status": { "S": "flagged_insufficient_samples" },
+                ":ts":     { "S.$": "$$.State.EnteredTime" },
+                ":flag":   { "BOOL": true },
+                ":reason": { "S.$": "$.stage3_check.message" }
+              }
+            },
+            "ResultPath": null,
+            "Retry": [
+              {
+                "ErrorEquals": [
+                  "DynamoDB.ProvisionedThroughputExceededException",
+                  "DynamoDB.RequestLimitExceeded",
+                  "States.TaskFailed"
+                ],
+                "MaxAttempts": 3,
+                "IntervalSeconds": 2,
+                "BackoffRate": 2
+              }
+            ],
+            "End": true
+          },
+
+          "MarkTissueNormalizationFailed": {
+            "Type": "Task",
+            "Comment": "Stage 3 DESeq2 failed (e.g. outlier samples caused size factor estimation failure, or memory exhaustion). Batch retries are exhausted.",
+            "Resource": "arn:aws:states:::dynamodb:updateItem",
+            "Parameters": {
+              "TableName": "${tracking_table_name}",
+              "Key": {
+                "entity_id":   { "S.$": "States.Format('TISSUE#{}', $.tissue)" },
+                "record_type": { "S": "TISSUE" }
+              },
+              "UpdateExpression": "SET #st = :status, updated_at = :ts",
+              "ExpressionAttributeNames": { "#st": "status" },
+              "ExpressionAttributeValues": {
+                ":status": { "S": "normalization_failed" },
+                ":ts":     { "S.$": "$$.State.EnteredTime" }
+              }
+            },
+            "ResultPath": null,
+            "Retry": [
+              {
+                "ErrorEquals": [
+                  "DynamoDB.ProvisionedThroughputExceededException",
+                  "DynamoDB.RequestLimitExceeded",
+                  "States.TaskFailed"
+                ],
+                "MaxAttempts": 3,
+                "IntervalSeconds": 2,
+                "BackoffRate": 2
+              }
+            ],
+            "End": true
+          }
+
+        }
+      },
+      "End": true
+    }
+  }
+}
