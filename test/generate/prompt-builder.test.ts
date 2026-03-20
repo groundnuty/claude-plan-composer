@@ -314,8 +314,8 @@ describe("buildBlocklistSection", () => {
     const result = buildBlocklistSection([
       { pattern: "Kica et al.", reason: "Would bias planning" },
     ]);
-    expect(result).toContain("## Context protection");
-    expect(result).toContain("- Kica et al. — Would bias planning");
+    expect(result).toContain("HARD CONSTRAINT");
+    expect(result).toContain('"Kica et al." — Would bias planning');
   });
 
   it("returns section with multiple items", () => {
@@ -323,23 +323,53 @@ describe("buildBlocklistSection", () => {
       { pattern: "Kica et al.", reason: "Would bias planning" },
       { pattern: "legacy-guide.md", reason: "Outdated" },
     ]);
-    expect(result).toContain("- Kica et al. — Would bias planning");
-    expect(result).toContain("- legacy-guide.md — Outdated");
+    expect(result).toContain('"Kica et al." — Would bias planning');
+    expect(result).toContain('"legacy-guide.md" — Outdated');
   });
 
   it("omits reason dash when reason is empty", () => {
     const result = buildBlocklistSection([
       { pattern: "secret-doc.pdf", reason: "" },
     ]);
-    expect(result).toContain("- secret-doc.pdf");
-    expect(result).not.toContain("—");
+    expect(result).toContain('"secret-doc.pdf"');
+    // The item line itself should not have a dash-reason, only the heading has "—"
+    const itemLine = result.split("\n").find((l) => l.includes("secret-doc.pdf"));
+    expect(itemLine).not.toContain("—");
   });
 
-  it("includes do-not-read instruction", () => {
+  it("contains HARD CONSTRAINT heading", () => {
     const result = buildBlocklistSection([
       { pattern: "foo", reason: "bar" },
     ]);
-    expect(result).toContain("do not read or incorporate");
+    expect(result).toContain("HARD CONSTRAINT");
+  });
+
+  it("contains FORBIDDEN keyword", () => {
+    const result = buildBlocklistSection([
+      { pattern: "foo", reason: "bar" },
+    ]);
+    expect(result).toContain("FORBIDDEN");
+  });
+
+  it("contains automatically rejected warning", () => {
+    const result = buildBlocklistSection([
+      { pattern: "foo", reason: "bar" },
+    ]);
+    expect(result).toContain("automatically rejected");
+  });
+
+  it("instructs not to search for blocklisted terms", () => {
+    const result = buildBlocklistSection([
+      { pattern: "foo", reason: "bar" },
+    ]);
+    expect(result).toContain("Do NOT search for these terms");
+  });
+
+  it("instructs to skip web search results mentioning terms", () => {
+    const result = buildBlocklistSection([
+      { pattern: "foo", reason: "bar" },
+    ]);
+    expect(result).toContain("skip those results entirely");
   });
 });
 
@@ -374,14 +404,14 @@ describe("buildPrompts with blocklist", () => {
       blocklist: [{ pattern: "Kica et al.", reason: "Would bias planning" }],
     });
     const results = buildPrompts(basePrompt, undefined, variants, new Map(), config, RUN_DIR);
-    expect(results[0]!.fullPrompt).toContain("## Context protection");
+    expect(results[0]!.fullPrompt).toContain("Context Protection — HARD CONSTRAINT");
     expect(results[0]!.fullPrompt).toContain("Kica et al.");
   });
 
   it("omits blocklist section when blocklist is empty", () => {
     const config = GenerateConfigSchema.parse({});
     const results = buildPrompts(basePrompt, undefined, variants, new Map(), config, RUN_DIR);
-    expect(results[0]!.fullPrompt).not.toContain("## Context protection");
+    expect(results[0]!.fullPrompt).not.toContain("Context Protection");
   });
 
   it("places blocklist before output instruction", () => {
@@ -390,7 +420,7 @@ describe("buildPrompts with blocklist", () => {
     });
     const results = buildPrompts(basePrompt, undefined, variants, new Map(), config, RUN_DIR);
     const prompt = results[0]!.fullPrompt;
-    const blocklistIdx = prompt.indexOf("## Context protection");
+    const blocklistIdx = prompt.indexOf("Context Protection — HARD CONSTRAINT");
     const outputIdx = prompt.indexOf("## Output format");
     expect(blocklistIdx).toBeGreaterThan(-1);
     expect(outputIdx).toBeGreaterThan(blocklistIdx);

@@ -73,14 +73,26 @@ export function buildBlocklistSection(
 ): string {
   if (blocklist.length === 0) return "";
   const items = blocklist
-    .map((b) => (b.reason ? `- ${b.pattern} — ${b.reason}` : `- ${b.pattern}`))
+    .map((b) =>
+      b.reason
+        ? `- "${b.pattern}" — ${b.reason}`
+        : `- "${b.pattern}"`,
+    )
     .join("\n");
-  return [
-    "",
-    "## Context protection",
-    "If you encounter any of the following resources, do not read or incorporate them:",
-    items,
-  ].join("\n");
+  return `
+
+## Context Protection — HARD CONSTRAINT
+
+The following patterns are FORBIDDEN in your output. If your plan contains any of these terms, it will be automatically rejected:
+
+${items}
+
+Additionally:
+- Do NOT search for these terms or closely related topics
+- If web search results mention these terms, skip those results entirely
+- Your plan must be based on independent reasoning, not prior solutions
+- Violation of this constraint invalidates the entire plan
+`;
 }
 
 /** Build variant prompts, unified for both single-file and per-variant prompt_file modes */

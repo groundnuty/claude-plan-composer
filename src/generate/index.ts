@@ -11,6 +11,7 @@ import {
   runParallelSessions,
   runSequentialSessions,
 } from "./session-runner.js";
+import { validateBlocklist } from "./blocklist.js";
 
 export interface GenerateOptions {
   /** Override output directory base */
@@ -189,9 +190,26 @@ export async function generate(
         options.onStatusMessage,
       );
 
-  return {
+  const planSet: PlanSet = {
     plans,
     timestamp: new Date().toISOString(),
     runDir,
   };
+
+  const violations = validateBlocklist(planSet, resolvedConfig.blocklist);
+  if (violations.length > 0) {
+    console.error("\n[WARN] Blocklist violations detected:");
+    for (const v of violations) {
+      console.error(
+        `  plan-${v.plan}.md: "${v.pattern}" found ${v.count} time(s) — ${v.reason}`,
+      );
+    }
+    console.error("");
+    await fs.writeFile(
+      path.join(runDir, "blocklist-violations.json"),
+      JSON.stringify(violations, null, 2),
+    );
+  }
+
+  return planSet;
 }
