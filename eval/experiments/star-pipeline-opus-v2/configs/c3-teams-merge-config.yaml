@@ -1,0 +1,32 @@
+# C3-teams merge: agent-teams strategy, single-stage (opus v2)
+model: opus
+max_turns: 60
+timeout_ms: 3600000
+strategy: agent-teams
+merge_stages: 1
+typed_resolution: false
+comparison_method: holistic
+project_description: "STAR RNA-seq pipeline HPC-to-AWS cloud migration"
+role: "an expert cloud architect specializing in HPC-to-cloud migration for bioinformatics workloads"
+dimensions:
+  - name: Infrastructure and Portability
+    weight: 3
+  - name: Fault Tolerance and Reliability
+    weight: 3
+  - name: Cost and Performance Optimization
+    weight: 2
+  - Data Management and Storage
+  - Migration Sequencing and Testing
+advocate_instructions: >
+  Champion your plan's unique contributions. Identify at least 4 weaknesses
+  in your own plan and at least 4 strengths in competing plans.
+  Be specific — cite exact sections, data points, and recommendations.
+constitution:
+  - "Cost projections must account for both compute and data transfer costs"
+  - "Spot instance strategies must include interruption handling and fallback"
+  - "Containerization must guarantee reproducibility against HPC baselines"
+  - "The plan must address region selection for optimal spot availability and data proximity"
+  - "Storage choices (EBS vs EFS vs S3) must be justified with performance and cost analysis"
+  - "Every recommendation must include rationale"
+  - "Resolve conflicts between lens perspectives explicitly"
+  - "The plan must be executable by an autonomous agent — no ambiguity"
