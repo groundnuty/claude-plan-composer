@@ -894,6 +894,24 @@ describe("buildTeamLeadPrompt", () => {
     const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
     expect(prompt).toContain(config.projectDescription);
   });
+
+  it("includes explicit synthesis instruction after Output section", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("After dispatching ALL advocates and receiving their responses");
+    expect(prompt).toContain("You (the lead) MUST synthesize the debate");
+    expect(prompt).toContain("MUST use the Write tool to save the complete plan");
+  });
+
+  it("warns session is NOT complete until plan file is written", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("NOT complete until the merged plan file has been written");
+  });
+
+  it("instructs not to end session after dispatching advocates", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("Do NOT end your session after creating the team or dispatching advocates");
+    expect(prompt).toContain("wait for responses, then synthesize");
+  });
 });
 
 // ---------------------------------------------------------------------------

@@ -692,7 +692,13 @@ ${constitutionRules}
 ## Output (CRITICAL)
 Write the final merged plan (titled "${config.outputTitle}") to this exact file path
 using the Write tool:
-  ${mergePlanPath}${config.refinement ? "\n" + buildRefinementPhase(mergePlanPath) : ""}`;
+  ${mergePlanPath}
+
+IMPORTANT: After dispatching ALL advocates and receiving their responses:
+1. You (the lead) MUST synthesize the debate into a single merged plan
+2. You MUST use the Write tool to save the complete plan to the output path above
+3. The session is NOT complete until the merged plan file has been written
+4. Do NOT end your session after creating the team or dispatching advocates — wait for responses, then synthesize${config.refinement ? "\n" + buildRefinementPhase(mergePlanPath) : ""}`;
 }
 
 /** Build merge prompt based on comparison method */
