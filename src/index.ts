@@ -153,6 +153,10 @@ export {
 export type { EntropyResult } from "./evaluate/entropy.js";
 export { measureDiversity } from "./evaluate/diversity.js";
 
+// Provenance markers
+export { measureProvenance } from "./evaluate/provenance.js";
+export type { ProvenanceResult } from "./evaluate/provenance.js";
+
 // Gemini cross-family judge
 export {
   geminiJudge,
