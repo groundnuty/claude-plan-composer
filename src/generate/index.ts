@@ -12,6 +12,8 @@ import {
   runSequentialSessions,
 } from "./session-runner.js";
 import { validateBlocklist } from "./blocklist.js";
+import { measureDiversity } from "../evaluate/diversity.js";
+import { writeDiversityResult } from "../pipeline/io.js";
 
 export interface GenerateOptions {
   /** Override output directory base */
@@ -209,6 +211,25 @@ export async function generate(
       path.join(runDir, "blocklist-violations.json"),
       JSON.stringify(violations, null, 2),
     );
+  }
+
+  // Compute and save diversity score when multiple plans exist
+  if (planSet.plans.length >= 2) {
+    const diversityResult = measureDiversity(
+      planSet.plans,
+      resolvedConfig.diversityThreshold,
+    );
+    await writeDiversityResult(diversityResult, runDir);
+
+    console.error(
+      `[diversity] Composite score: ${diversityResult.compositeScore.toFixed(2)}` +
+        ` (jaccard: ${diversityResult.jaccardDistance.toFixed(2)},` +
+        ` entropy: ${diversityResult.normalizedEntropy.toFixed(2)})`,
+    );
+
+    if (diversityResult.warning) {
+      console.warn(`\n[WARN] ${diversityResult.warning}\n`);
+    }
   }
 
   return planSet;
