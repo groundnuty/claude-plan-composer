@@ -68,6 +68,14 @@ export const GenerateConfigSchema = z.object({
   minOutputBytes: z.number().default(5000),
   diversityThreshold: z.number().min(0).max(1).default(0.30),
   selfReflection: z.boolean().default(false),
+  blocklist: z
+    .array(
+      z.object({
+        pattern: z.string(),
+        reason: z.string().default(""),
+      }),
+    )
+    .default([]),
 });
 
 export type GenerateConfig = z.infer<typeof GenerateConfigSchema>;

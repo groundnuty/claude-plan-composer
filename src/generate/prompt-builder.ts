@@ -65,6 +65,24 @@ export function buildSelfReflectionInstruction(): string {
   ].join("\n");
 }
 
+/** Build the context protection blocklist section.
+ *  Tells generation agents to skip specific resources that could bias planning.
+ *  Returns empty string when blocklist is empty (no section added). */
+export function buildBlocklistSection(
+  blocklist: readonly { readonly pattern: string; readonly reason: string }[],
+): string {
+  if (blocklist.length === 0) return "";
+  const items = blocklist
+    .map((b) => (b.reason ? `- ${b.pattern} — ${b.reason}` : `- ${b.pattern}`))
+    .join("\n");
+  return [
+    "",
+    "## Context protection",
+    "If you encounter any of the following resources, do not read or incorporate them:",
+    items,
+  ].join("\n");
+}
+
 /** Build variant prompts, unified for both single-file and per-variant prompt_file modes */
 export function buildPrompts(
   basePrompt: string | undefined,
@@ -85,6 +103,11 @@ export function buildPrompts(
 
     if (resolved.guidance) {
       parts.push(`\n## Additional guidance\n${resolved.guidance}`);
+    }
+
+    const blocklistSection = buildBlocklistSection(config.blocklist);
+    if (blocklistSection) {
+      parts.push(blocklistSection);
     }
 
     parts.push(`\n${buildOutputInstruction(runDir, resolved.name)}`);

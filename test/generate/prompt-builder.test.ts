@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import * as path from "node:path";
 import {
+  buildBlocklistSection,
   buildOutputInstruction,
   buildPrompts,
   buildSelfReflectionInstruction,
@@ -301,6 +302,98 @@ describe("isValidMergeInput", () => {
   it("returns false for < 1000 bytes", () => {
     expect(isValidMergeInput("a".repeat(999))).toBe(false);
     expect(isValidMergeInput("")).toBe(false);
+  });
+});
+
+describe("buildBlocklistSection", () => {
+  it("returns empty string for empty blocklist", () => {
+    expect(buildBlocklistSection([])).toBe("");
+  });
+
+  it("returns section with single item and reason", () => {
+    const result = buildBlocklistSection([
+      { pattern: "Kica et al.", reason: "Would bias planning" },
+    ]);
+    expect(result).toContain("## Context protection");
+    expect(result).toContain("- Kica et al. — Would bias planning");
+  });
+
+  it("returns section with multiple items", () => {
+    const result = buildBlocklistSection([
+      { pattern: "Kica et al.", reason: "Would bias planning" },
+      { pattern: "legacy-guide.md", reason: "Outdated" },
+    ]);
+    expect(result).toContain("- Kica et al. — Would bias planning");
+    expect(result).toContain("- legacy-guide.md — Outdated");
+  });
+
+  it("omits reason dash when reason is empty", () => {
+    const result = buildBlocklistSection([
+      { pattern: "secret-doc.pdf", reason: "" },
+    ]);
+    expect(result).toContain("- secret-doc.pdf");
+    expect(result).not.toContain("—");
+  });
+
+  it("includes do-not-read instruction", () => {
+    const result = buildBlocklistSection([
+      { pattern: "foo", reason: "bar" },
+    ]);
+    expect(result).toContain("do not read or incorporate");
+  });
+});
+
+describe("blocklist in GenerateConfigSchema", () => {
+  it("defaults to empty blocklist", () => {
+    const config = GenerateConfigSchema.parse({});
+    expect(config.blocklist).toEqual([]);
+  });
+
+  it("parses blocklist from config object", () => {
+    const config = GenerateConfigSchema.parse({
+      blocklist: [
+        { pattern: "Kica et al.", reason: "Would bias planning" },
+        { pattern: "old-guide.md" },
+      ],
+    });
+    expect(config.blocklist).toHaveLength(2);
+    expect(config.blocklist[0]!.pattern).toBe("Kica et al.");
+    expect(config.blocklist[0]!.reason).toBe("Would bias planning");
+    expect(config.blocklist[1]!.reason).toBe("");
+  });
+});
+
+describe("buildPrompts with blocklist", () => {
+  const basePrompt = "Create a deployment plan.";
+  const variants: readonly Variant[] = [
+    { name: "security", guidance: "Focus on security." },
+  ];
+
+  it("includes blocklist section when blocklist is non-empty", () => {
+    const config = GenerateConfigSchema.parse({
+      blocklist: [{ pattern: "Kica et al.", reason: "Would bias planning" }],
+    });
+    const results = buildPrompts(basePrompt, undefined, variants, new Map(), config, RUN_DIR);
+    expect(results[0]!.fullPrompt).toContain("## Context protection");
+    expect(results[0]!.fullPrompt).toContain("Kica et al.");
+  });
+
+  it("omits blocklist section when blocklist is empty", () => {
+    const config = GenerateConfigSchema.parse({});
+    const results = buildPrompts(basePrompt, undefined, variants, new Map(), config, RUN_DIR);
+    expect(results[0]!.fullPrompt).not.toContain("## Context protection");
+  });
+
+  it("places blocklist before output instruction", () => {
+    const config = GenerateConfigSchema.parse({
+      blocklist: [{ pattern: "test-doc", reason: "irrelevant" }],
+    });
+    const results = buildPrompts(basePrompt, undefined, variants, new Map(), config, RUN_DIR);
+    const prompt = results[0]!.fullPrompt;
+    const blocklistIdx = prompt.indexOf("## Context protection");
+    const outputIdx = prompt.indexOf("## Output format");
+    expect(blocklistIdx).toBeGreaterThan(-1);
+    expect(outputIdx).toBeGreaterThan(blocklistIdx);
   });
 });
 
