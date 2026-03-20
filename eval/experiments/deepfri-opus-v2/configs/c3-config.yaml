@@ -1,0 +1,15 @@
+# C3: Task-specific lenses + single-stage merge (opus v2)
+model: opus
+work_dir: /tmp/DeepFRI
+max_turns: 200
+timeout_ms: 7200000
+prompt: eval/experiments/deepfri-opus-v2/prompt.md
+system_prompt: eval/experiments/deepfri-opus-v2/system-prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+# 4 task-specific lenses (replaces security+maintainability with usability+compatibility)
+variants:
+  - name: usability
+  - name: performance
+  - name: compatibility
+  - name: critical-review

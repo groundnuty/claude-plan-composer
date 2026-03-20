@@ -1,0 +1,13 @@
+# C0: Single-shot baseline — one variant, no diversity, no merge (opus v2)
+model: opus
+work_dir: /tmp/DeepFRI
+max_turns: 200
+timeout_ms: 7200000
+prompt: eval/experiments/deepfri-opus-v2/prompt.md
+system_prompt: eval/experiments/deepfri-opus-v2/system-prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+# Single variant, no lens guidance
+variants:
+  - name: baseline
+    guidance: ""
