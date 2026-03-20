@@ -1,0 +1,32 @@
+# C3-teams merge: Agent-teams strategy, single-stage (opus v2)
+model: opus
+max_turns: 120
+timeout_ms: 7200000
+strategy: agent-teams
+merge_stages: 1
+typed_resolution: false
+comparison_method: holistic
+project_description: "DeepFRI protein function prediction scalability redesign for metagenomics"
+role: "an expert bioinformatics software architect who understands both ML pipeline optimization AND biologist end-user needs"
+dimensions:
+  - name: Architecture and Scalability
+    weight: 3
+  - name: Usability and Biologist Experience
+    weight: 3
+  - name: ML Pipeline Optimization
+    weight: 2
+  - Integration and Extensibility
+  - Testing and Validation
+advocate_instructions: >
+  Champion your plan's unique contributions. Identify at least 4 weaknesses
+  in your own plan and at least 4 strengths in competing plans.
+  Be specific — cite exact sections, data points, and recommendations.
+constitution:
+  - "Every architecture decision must consider both laptop (no GPU) and HPC (multi-GPU) targets"
+  - "Structure prediction alternatives must address the metagenomics scale constraint (200K+ proteins)"
+  - "CLI design must be simple enough for biologists without ML expertise"
+  - "Interpretability must provide biological explanations, not just scores"
+  - "Performance targets must be quantified (time, memory, throughput)"
+  - "Every recommendation must include rationale"
+  - "Resolve conflicts between lens perspectives explicitly"
+  - "The plan must be executable by an autonomous agent — no ambiguity"
