@@ -65,6 +65,34 @@ function buildWeightInstructions(config: MergeConfig): string {
   )}. A win in a weighted dimension earns its weight as score. Unweighted dimensions share the remaining weight equally.\n`;
 }
 
+/** Build the self-critique refinement phase appended after the output instruction */
+export function buildRefinementPhase(refinementLogPath: string): string {
+  return `
+## Final Phase — SELF-CRITIQUE REFINEMENT
+
+After writing the merged plan, perform a critical self-review:
+
+1. **Re-read your merged plan** and compare against each original lens plan
+2. **Critique** — for each issue found:
+   - Content loss: Did you drop specific details (table specs, parameters, code examples) that a lens plan included?
+   - Contradictions: Do any sections contradict each other?
+   - Shallow treatment: Did you gloss over hard problems with vague language?
+   - Unnecessary bloat: Are there sections that repeat or add nothing?
+3. **Fix all critical and important issues** — rewrite the merged plan
+4. **Overwrite** the merged plan file with the refined version using the Write tool
+5. **Write a refinement log** to this path using the Write tool:
+   ${refinementLogPath}
+
+   The log should list each change: what was wrong, what you fixed, and why.
+   Format: one issue per line with severity (critical/important/minor).
+`;
+}
+
+/** Compute the refinement log path from the merge plan path */
+export function computeRefinementLogPath(mergePlanPath: string): string {
+  return mergePlanPath.replace(/\.md$/, "-refinement.md");
+}
+
 /** Build the merge output instruction */
 export function buildMergeOutputInstruction(config: MergeConfig, mergePlanPath: string): string {
   return [
@@ -137,7 +165,7 @@ ${constitutionRules}
 For each principle: does the merged plan satisfy it? If not, revise the
 relevant section before finalizing.
 
-${buildMergeOutputInstruction(config, mergePlanPath)}`;
+${buildMergeOutputInstruction(config, mergePlanPath)}${config.refinement ? "\n" + buildRefinementPhase(computeRefinementLogPath(mergePlanPath)) : ""}`;
 }
 
 /** Build pairwise 4-phase merge prompt */
@@ -217,7 +245,7 @@ ${constitutionRules}
 For each principle: does the merged plan satisfy it? If not, revise the
 relevant section before finalizing.
 
-${buildMergeOutputInstruction(config, mergePlanPath)}`;
+${buildMergeOutputInstruction(config, mergePlanPath)}${config.refinement ? "\n" + buildRefinementPhase(computeRefinementLogPath(mergePlanPath)) : ""}`;
 }
 
 /** Build the analysis output instruction — Write tool instruction for JSON output */
@@ -514,7 +542,7 @@ Write the merge rationale to this exact file path using the Write tool:
 The JSON must match this MergeRationale schema:
 ${rationaleSchema}
 
-After writing both files, output a brief confirmation.`;
+After writing both files, output a brief confirmation.${config.refinement ? "\n" + buildRefinementPhase(computeRefinementLogPath(mergePlanPath)) : ""}`;
 }
 
 /** Build holistic simple merge prompt — no dimension decomposition */
@@ -541,7 +569,7 @@ Combine these plans into one comprehensive plan. Draw the best elements from eac
 Verify the merged plan against these quality principles before finalizing:
 ${constitutionRules}
 
-${buildMergeOutputInstruction(config, mergePlanPath)}`;
+${buildMergeOutputInstruction(config, mergePlanPath)}${config.refinement ? "\n" + buildRefinementPhase(computeRefinementLogPath(mergePlanPath)) : ""}`;
 }
 
 /** Build team lead prompt for agent-teams merge (shared by headless and interactive) */
@@ -622,7 +650,7 @@ ${constitutionRules}
 ## Output (CRITICAL)
 Write the final merged plan (titled "${config.outputTitle}") to this exact file path
 using the Write tool:
-  ${mergePlanPath}`;
+  ${mergePlanPath}${config.refinement ? "\n" + buildRefinementPhase(computeRefinementLogPath(mergePlanPath)) : ""}`;
 }
 
 /** Build merge prompt based on comparison method */

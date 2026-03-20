@@ -228,7 +228,26 @@ Rules:
 4. Include ALL sections in that single Write call — do not split across
    multiple Write calls
 5. Do NOT write to .claude/plans/ or any other path — ONLY the path above
-6. After writing the file, output a brief confirmation"
+6. After writing the file, output a brief confirmation
+
+## Final Phase — SELF-CRITIQUE REFINEMENT
+
+After writing the merged plan, perform a critical self-review:
+
+1. **Re-read your merged plan** and compare against each original lens plan
+2. **Critique** — for each issue found:
+   - Content loss: Did you drop specific details (table specs, parameters, code examples) that a lens plan included?
+   - Contradictions: Do any sections contradict each other?
+   - Shallow treatment: Did you gloss over hard problems with vague language?
+   - Unnecessary bloat: Are there sections that repeat or add nothing?
+3. **Fix all critical and important issues** — rewrite the merged plan
+4. **Overwrite** the merged plan file with the refined version using the Write tool
+5. **Write a refinement log** to this path using the Write tool:
+   /tmp/test-run/merged-refinement.md
+
+   The log should list each change: what was wrong, what you fixed, and why.
+   Format: one issue per line with severity (critical/important/minor).
+"
 `;
 
 exports[`merge pipeline integration snapshots > merge-config.yaml pairwise override -> buildPairwiseMergePrompt 1`] = `
@@ -304,5 +323,24 @@ Rules:
 4. Include ALL sections in that single Write call — do not split across
    multiple Write calls
 5. Do NOT write to .claude/plans/ or any other path — ONLY the path above
-6. After writing the file, output a brief confirmation"
+6. After writing the file, output a brief confirmation
+
+## Final Phase — SELF-CRITIQUE REFINEMENT
+
+After writing the merged plan, perform a critical self-review:
+
+1. **Re-read your merged plan** and compare against each original lens plan
+2. **Critique** — for each issue found:
+   - Content loss: Did you drop specific details (table specs, parameters, code examples) that a lens plan included?
+   - Contradictions: Do any sections contradict each other?
+   - Shallow treatment: Did you gloss over hard problems with vague language?
+   - Unnecessary bloat: Are there sections that repeat or add nothing?
+3. **Fix all critical and important issues** — rewrite the merged plan
+4. **Overwrite** the merged plan file with the refined version using the Write tool
+5. **Write a refinement log** to this path using the Write tool:
+   /tmp/test-run/merged-refinement.md
+
+   The log should list each change: what was wrong, what you fixed, and why.
+   Format: one issue per line with severity (critical/important/minor).
+"
 `;

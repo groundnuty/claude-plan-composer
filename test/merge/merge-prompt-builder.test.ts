@@ -10,6 +10,8 @@ import {
   buildAnalysisPrompt,
   buildJudgmentPrompt,
   buildTeamLeadPrompt,
+  buildRefinementPhase,
+  computeRefinementLogPath,
 } from "../../src/merge/prompt-builder.js";
 import type { ComparisonTables } from "../../src/types/comparison-tables.js";
 import {
@@ -891,5 +893,162 @@ describe("buildTeamLeadPrompt", () => {
   it("includes project description", () => {
     const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
     expect(prompt).toContain(config.projectDescription);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// buildRefinementPhase (#229: post-merge self-critique refinement)
+// ---------------------------------------------------------------------------
+
+describe("buildRefinementPhase", () => {
+  it("includes the refinement log path", () => {
+    const result = buildRefinementPhase("/tmp/test/merged-plan-refinement.md");
+    expect(result).toContain("/tmp/test/merged-plan-refinement.md");
+  });
+
+  it("includes self-critique instructions", () => {
+    const result = buildRefinementPhase("/tmp/log.md");
+    expect(result).toContain("SELF-CRITIQUE REFINEMENT");
+    expect(result).toContain("Content loss");
+    expect(result).toContain("Contradictions");
+    expect(result).toContain("Shallow treatment");
+    expect(result).toContain("Unnecessary bloat");
+  });
+
+  it("instructs overwriting the merged plan", () => {
+    const result = buildRefinementPhase("/tmp/log.md");
+    expect(result).toContain("Overwrite");
+    expect(result).toContain("Write tool");
+  });
+});
+
+describe("computeRefinementLogPath", () => {
+  it("replaces .md suffix with -refinement.md", () => {
+    expect(computeRefinementLogPath("/tmp/merged-plan.md")).toBe(
+      "/tmp/merged-plan-refinement.md",
+    );
+  });
+
+  it("handles paths without .md suffix", () => {
+    // If no .md suffix, appends nothing (no replacement)
+    expect(computeRefinementLogPath("/tmp/merged-plan")).toBe(
+      "/tmp/merged-plan",
+    );
+  });
+});
+
+describe("refinement config integration", () => {
+  const planA = makePlan({
+    variant: { name: "alpha", guidance: "" },
+    content: "Plan Alpha content",
+  });
+  const planB = makePlan({
+    variant: { name: "beta", guidance: "" },
+    content: "Plan Beta content",
+  });
+  const plans = makePlanSet([planA, planB]);
+  const mergePlanPath = "/output/merged.md";
+
+  it("default config has refinement=true", () => {
+    const config = makeDefaultMergeConfig();
+    expect(config.refinement).toBe(true);
+  });
+
+  it("refinement=true includes refinement phase in holistic prompt", () => {
+    const config = makeDefaultMergeConfig({ refinement: true });
+    const result = buildHolisticMergePrompt(plans, config, mergePlanPath);
+    expect(result).toContain("SELF-CRITIQUE REFINEMENT");
+    expect(result).toContain("/output/merged-refinement.md");
+  });
+
+  it("refinement=false excludes refinement phase from holistic prompt", () => {
+    const config = makeDefaultMergeConfig({ refinement: false });
+    const result = buildHolisticMergePrompt(plans, config, mergePlanPath);
+    expect(result).not.toContain("SELF-CRITIQUE REFINEMENT");
+    expect(result).not.toContain("refinement.md");
+  });
+
+  it("refinement=true includes refinement phase in pairwise prompt", () => {
+    const config = makeDefaultMergeConfig({ refinement: true });
+    const result = buildPairwiseMergePrompt(plans, config, mergePlanPath);
+    expect(result).toContain("SELF-CRITIQUE REFINEMENT");
+  });
+
+  it("refinement=false excludes refinement phase from pairwise prompt", () => {
+    const config = makeDefaultMergeConfig({ refinement: false });
+    const result = buildPairwiseMergePrompt(plans, config, mergePlanPath);
+    expect(result).not.toContain("SELF-CRITIQUE REFINEMENT");
+  });
+
+  it("refinement=true includes refinement phase in holistic simple prompt", () => {
+    const config = makeDefaultMergeConfig({ refinement: true, holistic: true });
+    const result = buildHolisticSimplePrompt(plans, config, mergePlanPath);
+    expect(result).toContain("SELF-CRITIQUE REFINEMENT");
+  });
+
+  it("refinement=false excludes refinement phase from holistic simple prompt", () => {
+    const config = makeDefaultMergeConfig({ refinement: false, holistic: true });
+    const result = buildHolisticSimplePrompt(plans, config, mergePlanPath);
+    expect(result).not.toContain("SELF-CRITIQUE REFINEMENT");
+  });
+
+  it("refinement=true includes refinement phase in team lead prompt", () => {
+    const config = makeDefaultMergeConfig({ refinement: true });
+    const result = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(result).toContain("SELF-CRITIQUE REFINEMENT");
+  });
+
+  it("refinement=false excludes refinement phase from team lead prompt", () => {
+    const config = makeDefaultMergeConfig({ refinement: false });
+    const result = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(result).not.toContain("SELF-CRITIQUE REFINEMENT");
+  });
+
+  it("refinement=true includes refinement phase in judgment prompt", () => {
+    const config = makeDefaultMergeConfig({ refinement: true });
+    const comparisonTables = {
+      dimensions: [{
+        dimension: "Approach",
+        keyPoints: [{ variant: "alpha", points: ["point"] }],
+        agreements: [],
+        disagreements: [],
+        uniqueInsights: [],
+        strongest: { variant: "alpha", justification: "best" },
+      }],
+    };
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      "/output/rationale.json",
+    );
+    expect(result).toContain("SELF-CRITIQUE REFINEMENT");
+  });
+
+  it("refinement=false excludes refinement phase from judgment prompt", () => {
+    const config = makeDefaultMergeConfig({ refinement: false });
+    const comparisonTables = {
+      dimensions: [{
+        dimension: "Approach",
+        keyPoints: [{ variant: "alpha", points: ["point"] }],
+        agreements: [],
+        disagreements: [],
+        uniqueInsights: [],
+        strongest: { variant: "alpha", justification: "best" },
+      }],
+    };
+    const result = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      "/output/rationale.json",
+    );
+    expect(result).not.toContain("SELF-CRITIQUE REFINEMENT");
+  });
+
+  it("refinement log path is computed correctly from merge plan path", () => {
+    const config = makeDefaultMergeConfig({ refinement: true });
+    const result = buildHolisticMergePrompt(plans, config, "/out/plan.md");
+    expect(result).toContain("/out/plan-refinement.md");
   });
 });
