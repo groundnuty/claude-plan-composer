@@ -176,6 +176,19 @@ export type {
   GptJudgeOptions,
 } from "./evaluate/gpt-judge.js";
 
+// Multi-family judge
+export {
+  runMultiFamilyJudge,
+  sumScores,
+  computeAgreement,
+  buildSummary,
+} from "./evaluate/multi-family-judge.js";
+export type {
+  FamilyJudgeResult,
+  MultiFamilyResult,
+  MultiFamilyOptions,
+} from "./evaluate/multi-family-judge.js";
+
 // Selection ceiling (disagreement distribution)
 export {
   computeRunDistribution,
