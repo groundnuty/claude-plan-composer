@@ -92,9 +92,60 @@ export class AgentTeamsStrategy implements MergeStrategy {
     try {
       content = await fs.readFile(mergePlanPath, "utf-8");
     } catch {
-      throw new MergeError(
-        `Agent-teams session did not write the merged plan file at ${mergePlanPath}`,
-      );
+      // First attempt failed — retry once
+      console.warn("Warning: agent-teams first attempt did not write plan. Retrying...");
+      const retryLogger = new NdjsonLogger(logPath.replace(/\.log$/, "-retry.log"), phase);
+      try {
+        for await (const msg of query({
+          prompt,
+          options: {
+            model: config.model,
+            maxTurns: config.maxTurns,
+            maxBudgetUsd: config.budgetUsd,
+            tools: [
+              "Read",
+              "Write",
+              "Glob",
+              "Grep",
+              "Agent",
+              "TeamCreate",
+              "SendMessage",
+              "TeamDelete",
+            ],
+            permissionMode: "bypassPermissions",
+            allowDangerouslySkipPermissions: true,
+            cwd: config.workDir || undefined,
+            settingSources: config.settingSources,
+            mcpServers:
+              Object.keys(config.mcpServers).length > 0
+                ? config.mcpServers
+                : undefined,
+            strictMcpConfig: config.strictMcp,
+            systemPrompt: AGENT_TEAMS_SYSTEM_PROMPT,
+            persistSession: false,
+            env: {
+              ...process.env,
+              CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: "1",
+              CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
+              CLAUDECODE: "",
+            },
+          },
+        })) {
+          messages.push(msg);
+          progress.onMessage(msg);
+          onStatusMessage?.(`merge-${this.name}-retry`, msg);
+          await retryLogger.write(msg);
+        }
+      } finally {
+        await retryLogger.close();
+      }
+      try {
+        content = await fs.readFile(mergePlanPath, "utf-8");
+      } catch {
+        throw new MergeError(
+          `Agent-teams session did not write the merged plan file at ${mergePlanPath} (failed after retry)`,
+        );
+      }
     }
 
     const modelKeys = Object.keys(resultMsg.modelUsage ?? {});
