@@ -577,6 +577,13 @@ best elements into one final plan.
 
 ## Instructions
 
+BEFORE creating any team members:
+1. Read ALL plan files listed below using the Read tool
+2. For each plan, note its 2-3 strongest unique contributions
+3. Use these notes when defining each advocate's role and instructions
+
+Do NOT create the team until you have read every plan.
+
 IMPORTANT: When creating the team with TeamCreate, set the model for ALL
 teammates to **${config.model}** (same as your model). Do NOT use the default model.
 
