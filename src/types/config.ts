@@ -93,7 +93,7 @@ export const DimensionSchema = z.union([
 
 export const MergeConfigSchema = z.object({
   model: z.string().default("claude-opus-4-6[1m]"),
-  maxTurns: z.number().default(60),
+  maxTurns: z.number().default(120),
   timeoutMs: z.number().default(3_600_000),
   budgetUsd: z.number().optional(),
   workDir: z.string().default(""),
