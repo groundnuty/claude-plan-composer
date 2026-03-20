@@ -198,6 +198,10 @@ export type {
   PreMortemOptions,
 } from "./verify/pre-mortem.js";
 
+// Log analysis
+export { analyzeSessionLog, jaccardOverlap } from "./evaluate/log-analyzer.js";
+export type { LogAnalysis } from "./evaluate/log-analyzer.js";
+
 // Pipeline
 export { runPipeline } from "./pipeline/run.js";
 export type { RunOptions } from "./pipeline/run.js";
