@@ -146,6 +146,7 @@ export const MergeConfigSchema = z.object({
   mergeStages: z.union([z.literal(1), z.literal(2)]).default(1),
   typedResolution: z.boolean().default(true),
   holistic: z.boolean().default(false),
+  refinement: z.boolean().default(true),
   evalScoring: z.enum(["binary", "likert"]).default("binary"),
   evalPasses: z.number().default(1),
   evalConsensus: z.enum(["median", "majority", "min"]).default("median"),
