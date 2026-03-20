@@ -166,6 +166,16 @@ export type {
   GeminiJudgeOptions,
 } from "./evaluate/gemini-judge.js";
 
+// GPT cross-family judge
+export {
+  gptJudge,
+} from "./evaluate/gpt-judge.js";
+export type {
+  GptJudgeResponse,
+  GptDimensionScores,
+  GptJudgeOptions,
+} from "./evaluate/gpt-judge.js";
+
 // Selection ceiling (disagreement distribution)
 export {
   computeRunDistribution,
