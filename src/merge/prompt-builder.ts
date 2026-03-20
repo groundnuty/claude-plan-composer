@@ -577,6 +577,9 @@ best elements into one final plan.
 
 ## Instructions
 
+IMPORTANT: When creating the team with TeamCreate, set the model for ALL
+teammates to **${config.model}** (same as your model). Do NOT use the default model.
+
 Create an agent team with these teammates:
 
 ${advocateDefs}
