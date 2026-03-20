@@ -232,21 +232,55 @@ Rules:
 
 ## Final Phase — SELF-CRITIQUE REFINEMENT
 
-After writing the merged plan, perform a critical self-review:
+After writing the merged plan to /tmp/test-run/merged.md:
 
-1. **Re-read your merged plan** and compare against each original lens plan
-2. **Critique** — for each issue found:
-   - Content loss: Did you drop specific details (table specs, parameters, code examples) that a lens plan included?
-   - Contradictions: Do any sections contradict each other?
-   - Shallow treatment: Did you gloss over hard problems with vague language?
-   - Unnecessary bloat: Are there sections that repeat or add nothing?
-3. **Fix all critical and important issues** — rewrite the merged plan
-4. **Overwrite** the merged plan file with the refined version using the Write tool
-5. **Write a refinement log** to this path using the Write tool:
-   /tmp/test-run/merged-refinement.md
+### Step 1: Save the pre-refinement version
+Copy the merged plan you just wrote to a backup:
+- Use the Read tool to read /tmp/test-run/merged.md
+- Use the Write tool to save it to: /tmp/test-run/merged-pre-refine.md
 
-   The log should list each change: what was wrong, what you fixed, and why.
-   Format: one issue per line with severity (critical/important/minor).
+### Step 2: Critique
+Re-read your merged plan and compare against each original lens plan.
+Write your critique to: /tmp/test-run/merged-critique.md
+
+The critique MUST start with YAML frontmatter in this exact format:
+\`\`\`
+---
+total_issues: N
+by_severity:
+  critical: N
+  important: N
+  minor: N
+by_type:
+  content_loss: N
+  contradiction: N
+  shallow_treatment: N
+  bloat: N
+by_lens:
+  lens-name-1: N
+  lens-name-2: N
+issues_fixed: N
+issues_acknowledged_not_fixed: N
+---
+\`\`\`
+
+Then list each issue with:
+- **Type**: content_loss | contradiction | shallow_treatment | bloat
+- **Severity**: critical | important | minor
+- **Lens**: which lens plan(s) it relates to
+- **Original content**: exact content from the lens plan
+- **What merged plan has**: what the merge produced instead
+- **Fix**: what should change
+- **Fixed**: yes | no
+
+### Step 3: Fix
+Fix all critical and important issues. Overwrite the merged plan at:
+  /tmp/test-run/merged.md
+Preserve everything that was good. Only change what you flagged.
+
+### Step 4: Changelog
+Write a brief changelog to: /tmp/test-run/merged-refinement.md
+List what you changed and why (one line per fix).
 "
 `;
 
@@ -327,20 +361,54 @@ Rules:
 
 ## Final Phase — SELF-CRITIQUE REFINEMENT
 
-After writing the merged plan, perform a critical self-review:
+After writing the merged plan to /tmp/test-run/merged.md:
 
-1. **Re-read your merged plan** and compare against each original lens plan
-2. **Critique** — for each issue found:
-   - Content loss: Did you drop specific details (table specs, parameters, code examples) that a lens plan included?
-   - Contradictions: Do any sections contradict each other?
-   - Shallow treatment: Did you gloss over hard problems with vague language?
-   - Unnecessary bloat: Are there sections that repeat or add nothing?
-3. **Fix all critical and important issues** — rewrite the merged plan
-4. **Overwrite** the merged plan file with the refined version using the Write tool
-5. **Write a refinement log** to this path using the Write tool:
-   /tmp/test-run/merged-refinement.md
+### Step 1: Save the pre-refinement version
+Copy the merged plan you just wrote to a backup:
+- Use the Read tool to read /tmp/test-run/merged.md
+- Use the Write tool to save it to: /tmp/test-run/merged-pre-refine.md
 
-   The log should list each change: what was wrong, what you fixed, and why.
-   Format: one issue per line with severity (critical/important/minor).
+### Step 2: Critique
+Re-read your merged plan and compare against each original lens plan.
+Write your critique to: /tmp/test-run/merged-critique.md
+
+The critique MUST start with YAML frontmatter in this exact format:
+\`\`\`
+---
+total_issues: N
+by_severity:
+  critical: N
+  important: N
+  minor: N
+by_type:
+  content_loss: N
+  contradiction: N
+  shallow_treatment: N
+  bloat: N
+by_lens:
+  lens-name-1: N
+  lens-name-2: N
+issues_fixed: N
+issues_acknowledged_not_fixed: N
+---
+\`\`\`
+
+Then list each issue with:
+- **Type**: content_loss | contradiction | shallow_treatment | bloat
+- **Severity**: critical | important | minor
+- **Lens**: which lens plan(s) it relates to
+- **Original content**: exact content from the lens plan
+- **What merged plan has**: what the merge produced instead
+- **Fix**: what should change
+- **Fixed**: yes | no
+
+### Step 3: Fix
+Fix all critical and important issues. Overwrite the merged plan at:
+  /tmp/test-run/merged.md
+Preserve everything that was good. Only change what you flagged.
+
+### Step 4: Changelog
+Write a brief changelog to: /tmp/test-run/merged-refinement.md
+List what you changed and why (one line per fix).
 "
 `;

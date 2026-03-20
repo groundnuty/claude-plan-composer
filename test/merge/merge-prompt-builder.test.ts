@@ -901,24 +901,56 @@ describe("buildTeamLeadPrompt", () => {
 // ---------------------------------------------------------------------------
 
 describe("buildRefinementPhase", () => {
-  it("includes the refinement log path", () => {
-    const result = buildRefinementPhase("/tmp/test/merged-plan-refinement.md");
-    expect(result).toContain("/tmp/test/merged-plan-refinement.md");
+  it("includes pre-refine path derived from mergePlanPath", () => {
+    const result = buildRefinementPhase("/tmp/merged-plan.md");
+    expect(result).toContain("/tmp/merged-plan-pre-refine.md");
+  });
+
+  it("includes critique path with YAML frontmatter format", () => {
+    const result = buildRefinementPhase("/tmp/merged-plan.md");
+    expect(result).toContain("/tmp/merged-plan-critique.md");
+    expect(result).toContain("total_issues:");
+    expect(result).toContain("by_severity:");
+    expect(result).toContain("by_type:");
+    expect(result).toContain("by_lens:");
+    expect(result).toContain("issues_fixed:");
+    expect(result).toContain("issues_acknowledged_not_fixed:");
+  });
+
+  it("includes refinement log path derived from mergePlanPath", () => {
+    const result = buildRefinementPhase("/tmp/merged-plan.md");
+    expect(result).toContain("/tmp/merged-plan-refinement.md");
+  });
+
+  it("all paths are derived from mergePlanPath", () => {
+    const result = buildRefinementPhase("/output/my-plan.md");
+    expect(result).toContain("/output/my-plan-pre-refine.md");
+    expect(result).toContain("/output/my-plan-critique.md");
+    expect(result).toContain("/output/my-plan-refinement.md");
+    expect(result).toContain("/output/my-plan.md");
   });
 
   it("includes self-critique instructions", () => {
-    const result = buildRefinementPhase("/tmp/log.md");
+    const result = buildRefinementPhase("/tmp/merged-plan.md");
     expect(result).toContain("SELF-CRITIQUE REFINEMENT");
-    expect(result).toContain("Content loss");
-    expect(result).toContain("Contradictions");
-    expect(result).toContain("Shallow treatment");
-    expect(result).toContain("Unnecessary bloat");
+    expect(result).toContain("content_loss");
+    expect(result).toContain("contradiction");
+    expect(result).toContain("shallow_treatment");
+    expect(result).toContain("bloat");
   });
 
-  it("instructs overwriting the merged plan", () => {
-    const result = buildRefinementPhase("/tmp/log.md");
-    expect(result).toContain("Overwrite");
+  it("instructs overwriting the merged plan in Step 3", () => {
+    const result = buildRefinementPhase("/tmp/merged-plan.md");
+    expect(result).toContain("Overwrite the merged plan");
     expect(result).toContain("Write tool");
+  });
+
+  it("includes 4 steps", () => {
+    const result = buildRefinementPhase("/tmp/merged-plan.md");
+    expect(result).toContain("### Step 1:");
+    expect(result).toContain("### Step 2:");
+    expect(result).toContain("### Step 3:");
+    expect(result).toContain("### Step 4:");
   });
 });
 
@@ -958,6 +990,8 @@ describe("refinement config integration", () => {
     const config = makeDefaultMergeConfig({ refinement: true });
     const result = buildHolisticMergePrompt(plans, config, mergePlanPath);
     expect(result).toContain("SELF-CRITIQUE REFINEMENT");
+    expect(result).toContain("/output/merged-pre-refine.md");
+    expect(result).toContain("/output/merged-critique.md");
     expect(result).toContain("/output/merged-refinement.md");
   });
 
@@ -1046,9 +1080,11 @@ describe("refinement config integration", () => {
     expect(result).not.toContain("SELF-CRITIQUE REFINEMENT");
   });
 
-  it("refinement log path is computed correctly from merge plan path", () => {
+  it("all refinement paths are computed correctly from merge plan path", () => {
     const config = makeDefaultMergeConfig({ refinement: true });
     const result = buildHolisticMergePrompt(plans, config, "/out/plan.md");
+    expect(result).toContain("/out/plan-pre-refine.md");
+    expect(result).toContain("/out/plan-critique.md");
     expect(result).toContain("/out/plan-refinement.md");
   });
 });
