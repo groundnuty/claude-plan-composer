@@ -44,9 +44,9 @@
 
 <div class="plan-links">
   <strong>Plans to read:</strong>
-  <a href="https://github.com/groundnuty/claude-plan-composer/blob/main/eval/experiments/star-pipeline-opus-no-papers/human-eval/plan-A.md" target="_blank">📄 Plan A</a>
-  <a href="https://github.com/groundnuty/claude-plan-composer/blob/main/eval/experiments/star-pipeline-opus-no-papers/human-eval/plan-B.md" target="_blank">📄 Plan B</a>
-  <a href="https://github.com/groundnuty/claude-plan-composer/blob/main/eval/experiments/star-pipeline-opus-no-papers/human-eval/plan-C.md" target="_blank">📄 Plan C</a>
+  <a href="https://github.com/groundnuty/claude-plan-composer/blob/main/eval/experiments/star-pipeline-opus-v2/results/human-eval/plan-A.md" target="_blank">📄 Plan A</a>
+  <a href="https://github.com/groundnuty/claude-plan-composer/blob/main/eval/experiments/star-pipeline-opus-v2/results/human-eval/plan-B.md" target="_blank">📄 Plan B</a>
+  <a href="https://github.com/groundnuty/claude-plan-composer/blob/main/eval/experiments/star-pipeline-opus-v2/results/human-eval/plan-C.md" target="_blank">📄 Plan C</a>
 </div>
 
 <form id="eval-form">
@@ -66,11 +66,35 @@
   <textarea name="missing_items" placeholder="Describe additional items..."></textarea>
 </div>
 
-<h2>Part 2: Targeted Questions</h2>
+<h2>Part 2: Per-Plan Critique</h2>
+<p class="section-note">For each plan individually — what's good, what's wrong, what's missing?</p>
+
+<div class="question-block">
+  <label>Plan A — Critique</label>
+  <textarea name="critique_A" placeholder="What did Plan A get right? What did it get wrong? What's missing?"></textarea>
+</div>
+<div class="question-block">
+  <label>Plan B — Critique</label>
+  <textarea name="critique_B" placeholder="What did Plan B get right? What did it get wrong? What's missing?"></textarea>
+</div>
+<div class="question-block">
+  <label>Plan C — Critique</label>
+  <textarea name="critique_C" placeholder="What did Plan C get right? What did it get wrong? What's missing?"></textarea>
+</div>
+
+<h2>Part 3: Targeted Questions</h2>
 
 <div id="targeted-container"></div>
 
-<h2>Part 3: Open Feedback</h2>
+<h2>Part 4: General Remarks</h2>
+<p class="section-note">Any overall observations about the plans, the approach, or anything else you want to share.</p>
+
+<div class="question-block">
+  <label>General remarks</label>
+  <textarea name="general_remarks" placeholder="Overall observations, thoughts, suggestions..."></textarea>
+</div>
+
+<h2>Part 5: Open Feedback</h2>
 
 <div class="question-block">
   <label>What did the best plan get right?</label>
@@ -190,6 +214,14 @@ function generateJSON() {
       why: form.querySelector(`[name="tq_${i+1}_why"]`).value
     });
   });
+
+  data.per_plan_critique = {
+    plan_A: form.querySelector('[name="critique_A"]').value,
+    plan_B: form.querySelector('[name="critique_B"]').value,
+    plan_C: form.querySelector('[name="critique_C"]').value
+  };
+
+  data.general_remarks = form.querySelector('[name="general_remarks"]').value;
 
   data.open_feedback = {
     best_plan_right: form.querySelector('[name="best_plan_right"]').value,
