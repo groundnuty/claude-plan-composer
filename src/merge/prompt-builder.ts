@@ -66,25 +66,63 @@ function buildWeightInstructions(config: MergeConfig): string {
 }
 
 /** Build the self-critique refinement phase appended after the output instruction */
-export function buildRefinementPhase(refinementLogPath: string): string {
+export function buildRefinementPhase(mergePlanPath: string): string {
+  const preRefinePath = mergePlanPath.replace(/\.md$/, "-pre-refine.md");
+  const critiquePath = mergePlanPath.replace(/\.md$/, "-critique.md");
+  const refinementLogPath = mergePlanPath.replace(/\.md$/, "-refinement.md");
+
   return `
 ## Final Phase — SELF-CRITIQUE REFINEMENT
 
-After writing the merged plan, perform a critical self-review:
+After writing the merged plan to ${mergePlanPath}:
 
-1. **Re-read your merged plan** and compare against each original lens plan
-2. **Critique** — for each issue found:
-   - Content loss: Did you drop specific details (table specs, parameters, code examples) that a lens plan included?
-   - Contradictions: Do any sections contradict each other?
-   - Shallow treatment: Did you gloss over hard problems with vague language?
-   - Unnecessary bloat: Are there sections that repeat or add nothing?
-3. **Fix all critical and important issues** — rewrite the merged plan
-4. **Overwrite** the merged plan file with the refined version using the Write tool
-5. **Write a refinement log** to this path using the Write tool:
-   ${refinementLogPath}
+### Step 1: Save the pre-refinement version
+Copy the merged plan you just wrote to a backup:
+- Use the Read tool to read ${mergePlanPath}
+- Use the Write tool to save it to: ${preRefinePath}
 
-   The log should list each change: what was wrong, what you fixed, and why.
-   Format: one issue per line with severity (critical/important/minor).
+### Step 2: Critique
+Re-read your merged plan and compare against each original lens plan.
+Write your critique to: ${critiquePath}
+
+The critique MUST start with YAML frontmatter in this exact format:
+\`\`\`
+---
+total_issues: N
+by_severity:
+  critical: N
+  important: N
+  minor: N
+by_type:
+  content_loss: N
+  contradiction: N
+  shallow_treatment: N
+  bloat: N
+by_lens:
+  lens-name-1: N
+  lens-name-2: N
+issues_fixed: N
+issues_acknowledged_not_fixed: N
+---
+\`\`\`
+
+Then list each issue with:
+- **Type**: content_loss | contradiction | shallow_treatment | bloat
+- **Severity**: critical | important | minor
+- **Lens**: which lens plan(s) it relates to
+- **Original content**: exact content from the lens plan
+- **What merged plan has**: what the merge produced instead
+- **Fix**: what should change
+- **Fixed**: yes | no
+
+### Step 3: Fix
+Fix all critical and important issues. Overwrite the merged plan at:
+  ${mergePlanPath}
+Preserve everything that was good. Only change what you flagged.
+
+### Step 4: Changelog
+Write a brief changelog to: ${refinementLogPath}
+List what you changed and why (one line per fix).
 `;
 }
 
@@ -165,7 +203,7 @@ ${constitutionRules}
 For each principle: does the merged plan satisfy it? If not, revise the
 relevant section before finalizing.
 
-${buildMergeOutputInstruction(config, mergePlanPath)}${config.refinement ? "\n" + buildRefinementPhase(computeRefinementLogPath(mergePlanPath)) : ""}`;
+${buildMergeOutputInstruction(config, mergePlanPath)}${config.refinement ? "\n" + buildRefinementPhase(mergePlanPath) : ""}`;
 }
 
 /** Build pairwise 4-phase merge prompt */
@@ -245,7 +283,7 @@ ${constitutionRules}
 For each principle: does the merged plan satisfy it? If not, revise the
 relevant section before finalizing.
 
-${buildMergeOutputInstruction(config, mergePlanPath)}${config.refinement ? "\n" + buildRefinementPhase(computeRefinementLogPath(mergePlanPath)) : ""}`;
+${buildMergeOutputInstruction(config, mergePlanPath)}${config.refinement ? "\n" + buildRefinementPhase(mergePlanPath) : ""}`;
 }
 
 /** Build the analysis output instruction — Write tool instruction for JSON output */
@@ -542,7 +580,7 @@ Write the merge rationale to this exact file path using the Write tool:
 The JSON must match this MergeRationale schema:
 ${rationaleSchema}
 
-After writing both files, output a brief confirmation.${config.refinement ? "\n" + buildRefinementPhase(computeRefinementLogPath(mergePlanPath)) : ""}`;
+After writing both files, output a brief confirmation.${config.refinement ? "\n" + buildRefinementPhase(mergePlanPath) : ""}`;
 }
 
 /** Build holistic simple merge prompt — no dimension decomposition */
@@ -569,7 +607,7 @@ Combine these plans into one comprehensive plan. Draw the best elements from eac
 Verify the merged plan against these quality principles before finalizing:
 ${constitutionRules}
 
-${buildMergeOutputInstruction(config, mergePlanPath)}${config.refinement ? "\n" + buildRefinementPhase(computeRefinementLogPath(mergePlanPath)) : ""}`;
+${buildMergeOutputInstruction(config, mergePlanPath)}${config.refinement ? "\n" + buildRefinementPhase(mergePlanPath) : ""}`;
 }
 
 /** Build team lead prompt for agent-teams merge (shared by headless and interactive) */
@@ -650,7 +688,7 @@ ${constitutionRules}
 ## Output (CRITICAL)
 Write the final merged plan (titled "${config.outputTitle}") to this exact file path
 using the Write tool:
-  ${mergePlanPath}${config.refinement ? "\n" + buildRefinementPhase(computeRefinementLogPath(mergePlanPath)) : ""}`;
+  ${mergePlanPath}${config.refinement ? "\n" + buildRefinementPhase(mergePlanPath) : ""}`;
 }
 
 /** Build merge prompt based on comparison method */
