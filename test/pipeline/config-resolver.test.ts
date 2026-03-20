@@ -196,7 +196,7 @@ describe("resolveMergeConfig", () => {
   it("returns defaults when no config file is found", async () => {
     const config = await resolveMergeConfig();
     expect(config.model).toBe("claude-opus-4-6[1m]");
-    expect(config.maxTurns).toBe(60);
+    expect(config.maxTurns).toBe(120);
     expect(config.timeoutMs).toBe(3_600_000);
     expect(config.strategy).toBe("simple");
     expect(config.comparisonMethod).toBe("holistic");
