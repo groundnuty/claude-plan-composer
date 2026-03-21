@@ -294,6 +294,36 @@ function computeAgreementBuckets(
   return { fiveOfFive, fourOfFive, threeOfFive, twoOrLess, total };
 }
 
+function computeDiscriminatingItems(
+  majorityVotes: readonly MajorityVote[],
+  checklist: Checklist,
+): readonly { id: number; question: string; category: string; starC0: string; starC3s: string; starC3t: string; dfrC0: string; dfrC3s: string; dfrC3t: string }[] {
+  const items: { id: number; question: string; category: string; starC0: string; starC3s: string; starC3t: string; dfrC0: string; dfrC3s: string; dfrC3t: string }[] = [];
+  const getMajority = (planId: string, itemId: number): string => {
+    const mv = majorityVotes.find((v) => v.planId === planId);
+    return mv?.votes.get(itemId) ?? "N/A";
+  };
+  for (const item of checklist.items) {
+    const starC0 = getMajority("star-c0", item.id);
+    const starC3s = getMajority("star-c3-simple", item.id);
+    const starC3t = getMajority("star-c3-teams", item.id);
+    const dfrC0 = getMajority("deepfri-c0", item.id);
+    const dfrC3s = getMajority("deepfri-c3-simple", item.id);
+    const dfrC3t = getMajority("deepfri-c3-teams", item.id);
+    const anyC0No = starC0 === "NO" || dfrC0 === "NO";
+    const anyC3Yes = starC3s === "YES" || starC3t === "YES" || dfrC3s === "YES" || dfrC3t === "YES";
+    if (anyC0No && anyC3Yes) {
+      items.push({
+        id: item.id,
+        question: item.question.slice(0, 80) + (item.question.length > 80 ? "..." : ""),
+        category: item.category,
+        starC0, starC3s, starC3t, dfrC0, dfrC3s, dfrC3t,
+      });
+    }
+  }
+  return items;
+}
+
 function generateSummaryMarkdown(
   allResults: readonly ChecklistResult[],
   checklist: Checklist,
@@ -564,7 +594,7 @@ async function main(): Promise<void> {
       twoOrLess: agreement.twoOrLess,
       total: agreement.total,
     },
-    discriminatingItems: stats.discriminatingItems,
+    discriminatingItems: computeDiscriminatingItems(majorityVotes, checklist),
     perCategory: stats.perCategory,
   };
 
