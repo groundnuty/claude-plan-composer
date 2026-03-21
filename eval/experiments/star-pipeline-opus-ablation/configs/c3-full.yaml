@@ -1,0 +1,12 @@
+model: opus
+work_dir: /tmp/star-pipeline-no-papers
+max_turns: 200
+timeout_ms: 7200000
+prompt: eval/experiments/star-pipeline-opus-ablation/prompt.md
+system_prompt: eval/experiments/star-pipeline-opus-ablation/system-prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+variants:
+  - name: security
+  - name: maintainability
+  - name: performance
+  - name: critical-review
