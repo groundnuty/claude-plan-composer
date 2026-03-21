@@ -1,0 +1,24 @@
+{
+  "run": 1,
+  "planALabel": "C0-v5",
+  "planBLabel": "C3-v5",
+  "response": {
+    "planA": {
+      "completeness": 4,
+      "actionability": 4,
+      "consistency": 4,
+      "coverageBreadth": 4,
+      "technicalDepth": 4
+    },
+    "planB": {
+      "completeness": 5,
+      "actionability": 5,
+      "consistency": 5,
+      "coverageBreadth": 5,
+      "technicalDepth": 5
+    },
+    "overallPreference": "B",
+    "reasoning": "Plan B provides significantly more implementation detail, comprehensive risk analysis, and addresses edge cases that Plan A overlooks. While both plans follow similar architectural approaches, Plan B offers superior technical depth with specific tool choices (LMDB, detailed memory budgets, security threat model), more actionable implementation guidance, and honest acknowledgment of limitations."
+  },
+  "rawText": "```json\n{\n  \"planA\": {\n    \"completeness\": 4,\n    \"actionability\": 4,\n    \"consistency\": 4,\n    \"coverageBreadth\": 4,\n    \"technicalDepth\": 4\n  },\n  \"planB\": {\n    \"completeness\": 5,\n    \"actionability\": 5,\n    \"consistency\": 5,\n    \"coverageBreadth\": 5,\n    \"technicalDepth\": 5\n  },\n  \"overallPreference\": \"B\",\n  \"reasoning\": \"Plan B provides significantly more implementation detail, comprehensive risk analysis, and addresses edge cases that Plan A overlooks. While both plans follow similar architectural approaches, Plan B offers superior technical depth with specific tool choices (LMDB, detailed memory budgets, security threat model), more actionable implementation guidance, and honest acknowledgment of limitations.\"\n}\n```"
+}
