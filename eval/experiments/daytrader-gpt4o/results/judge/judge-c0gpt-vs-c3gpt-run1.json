@@ -1,0 +1,24 @@
+{
+  "run": 1,
+  "planALabel": "C0-gpt",
+  "planBLabel": "C3-gpt",
+  "response": {
+    "planA": {
+      "completeness": 3,
+      "actionability": 2,
+      "consistency": 4,
+      "coverageBreadth": 4,
+      "technicalDepth": 2
+    },
+    "planB": {
+      "completeness": 5,
+      "actionability": 5,
+      "consistency": 5,
+      "coverageBreadth": 5,
+      "technicalDepth": 5
+    },
+    "overallPreference": "B",
+    "reasoning": "Plan B is significantly superior across all dimensions, providing comprehensive technical detail, specific tool choices, concrete implementation steps, and thorough coverage of security, performance, and compliance requirements. While Plan A covers the basics, Plan B offers the depth and actionability needed for a complex enterprise migration with specific constraints like sub-100ms latency and GDPR compliance."
+  },
+  "rawText": "```json\n{\n  \"planA\": {\n    \"completeness\": 3,\n    \"actionability\": 2,\n    \"consistency\": 4,\n    \"coverageBreadth\": 4,\n    \"technicalDepth\": 2\n  },\n  \"planB\": {\n    \"completeness\": 5,\n    \"actionability\": 5,\n    \"consistency\": 5,\n    \"coverageBreadth\": 5,\n    \"technicalDepth\": 5\n  },\n  \"overallPreference\": \"B\",\n  \"reasoning\": \"Plan B is significantly superior across all dimensions, providing comprehensive technical detail, specific tool choices, concrete implementation steps, and thorough coverage of security, performance, and compliance requirements. While Plan A covers the basics, Plan B offers the depth and actionability needed for a complex enterprise migration with specific constraints like sub-100ms latency and GDPR compliance.\"\n}\n```"
+}

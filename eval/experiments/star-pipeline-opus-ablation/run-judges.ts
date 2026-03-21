@@ -23,7 +23,10 @@ const JUDGE_TEMPLATE = join(__dirname, "judge-prompt.md");
 
 const BASELINE_PATH = join(
   __dirname,
-  "c3-full",
+  "..",
+  "star-pipeline-opus-v2-no-papers",
+  "results",
+  "c3",
   "merged-plan.md",
 );
 
@@ -342,8 +345,8 @@ function buildSummaryMarkdown(
   lines.push("(security, maintainability, performance, critical-review),");
   lines.push("then compare each 3-lens ablation against the C3-full baseline.");
   lines.push("");
-  lines.push("**Baseline:** C3-full (security, maintainability, performance, critical-review)");
-  lines.push("Generated fresh with same lens set as ablations.");
+  lines.push("**Baseline:** C3-full (portability, reliability, performance, critical-review)");
+  lines.push("from `star-pipeline-opus-v2-no-papers/results/c3/merged-plan.md`");
   lines.push("");
   lines.push("Generation model: claude-opus-4-20250514");
   lines.push("Judge model: claude-sonnet-4-20250514");
