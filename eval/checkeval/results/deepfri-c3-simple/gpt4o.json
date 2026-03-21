@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c3-simple",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "The plan mentions various technologies but lacks specific version numbers or constraints for each."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares MMseqs2 with BLAST, detailing their speed and performance differences at scale."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan states assumptions about protein throughput and details alternatives if these are exceeded, such as increased Tier 3 usage."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan outlines API functionality but does not specify exact method names or schemas for APIs."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan provides batch sizes and memory allocations per sequence length for GPU-based inference."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan discusses resource management generally but does not define specific numeric values for timeouts or retry counts."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies performance targets such as completing MMseqs2 searches in less than 30 minutes with 8 CPU cores."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not specify exact names and value formats for environment variables or configuration secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan addresses potential failure modes like 'GPU out-of-memory' and provides recovery actions such as reducing batch size."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan discusses error handling but does not specify exact error or status codes to be returned."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan mentions checkpointing and resuming to handle in-flight data during failures."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan does not provide detailed handling of poison messages or corrupt inputs."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "While cost analysis is discussed, specific unit prices and concrete worked examples are not provided."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan includes general cost considerations but does not provide concrete calculations for different usage scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not quantify the top cost drivers as a percentage of total costs for optimization."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan describes configuration settings like streaming output and checkpointing to manage memory and operational costs."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "An ordered sequence of implementation steps is provided, including explicit dependencies between them."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "While steps are ordered, there is insufficient detail on parallelizable tasks for simultaneous developer work."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Clear, verifiable completion criteria are provided for major implementation phases."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan does not specify the exact files or modules to modify in each implementation step."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan refers to testing but lacks specific test cases with concrete inputs and expected outputs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "An end-to-end test scenario is outlined, involving the prediction processing of 200K+ proteins."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Quantitative acceptance criteria for gating implementation completeness are not provided."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not include a specific protocol for handling unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions monitoring but does not name specific metrics or alert thresholds."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Concrete actions for on-call responders when alerts fire are not specified in the plan."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan does not specify log formats, structured field names, or retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states assumptions about structure availability and throughput expectations."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan acknowledges trade-offs like choosing MMseqs2 over BLAST for speed at scale."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Known limitations such as potential fragment prediction issues and future ESM-2 integration are discussed."
+    }
+  ],
+  "score": 13,
+  "total": 30,
+  "percentage": 43.3
+}

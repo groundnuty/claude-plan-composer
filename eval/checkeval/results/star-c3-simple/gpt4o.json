@@ -1,0 +1,159 @@
+{
+  "plan": "star-c3-simple",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifically names services such as AWS Step Functions, AWS Batch, Amazon S3, and their roles."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares Step Functions + AWS Batch with alternatives like Nextflow, listing pros and cons."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan describes assumptions that could invalidate choices, e.g., 'if throughput exceeds current vCPU limits, requests increase'."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan does not specify exact APIs, method names, or request/response schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Concrete resource allocations are provided, e.g., 'Stage 2: Alignment uses r6i.4xlarge, 16 vCPUs, 128 GB RAM'."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Specific values for retry counts, e.g., 'Retry: MaxAttempts 3', are defined."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Capacity targets are defined, e.g., '20 tissues × 50 concurrent samples imply up to 1,000 jobs simultaneously'."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not state the exact names and expected formats for environment variables or configuration secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Specific failure modes and recovery actions are listed, e.g., 'STAR OOM, retry on larger instance r6i.8xlarge'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not specify exact error codes or status codes for predictable failures."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan describes idempotency checks and how duplicate processing is prevented using DynamoDB status checks."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan handles corrupt inputs by marking them as FAILED in DynamoDB, which prevents further processing."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan includes a cost estimate breakdown with specific unit prices and quantities, e.g., Spot instances cost per hour."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan estimates costs for different scenarios, such as 'Optimized (Spot) vs. Conservative (On-Demand)'."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan identifies cost drivers like STAR alignment Spot pricing, and discusses their impact on total costs."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although the plan discusses cost reduction strategies, it lacks specific configuration settings or policies for such management."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan defines clear dependencies and sequencing, e.g., 'Step 2 requires Step 1 to complete'."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Steps that can be parallelized, like 'Cross-tissue parallelism', are identified."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines verifiable criteria for completion, e.g., 'Verify ReadsPerGene.out.tab exists after STAR alignment'."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan describes changes at a conceptual level, e.g., per-stage workers, rather than exact files or modules."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan mentions validation but does not specify concrete inputs, outputs, or pass/fail criteria for tests."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "It includes integration testing scenarios like 'Phase 2: Integration Test with 10 samples across 2 tissues'."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "The plan does not specify quantitative acceptance criteria for determining completeness."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "No protocol for handling unexpected test failures is provided."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Specific metrics like 'AWS Batch dashboard for job queue depth' are named with alerting conditions."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "There are no specified actions for an on-call responder when an alert fires."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies logging to CloudWatch with structured JSON outputs for diagnosing issues."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions, e.g., 'SRA data is in us-east-1', are explicitly stated with design implications."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan discusses trade-offs, such as 'Step Functions' managed orchestration vs. Nextflow's head node dependency.'"
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Potential future work and limitations, such as adding fastp for adapter trimming, are identified and discussed."
+    }
+  ],
+  "score": 21,
+  "total": 30,
+  "percentage": 70
+}

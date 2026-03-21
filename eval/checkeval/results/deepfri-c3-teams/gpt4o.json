@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c3-teams",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan provides specific library versions like tensorflow-gpu==2.3.1 and numpy==1.18.5."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan does not compare alternative technologies with concrete pros and cons before justifying the selected option."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan specifies assumptions like AFDB coverage potentially being lower than 30% and providing CNN as a fallback."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan mentions building a CLI but does not specify the exact APIs with method names and schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan provides concrete resource allocations like 'RAM 32 GB' and 'GPU with 8+ GB VRAM'."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Specific numeric values for batch sizes and memory limits are provided like 'Batch Size 64' and '--memory-limit' flag."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan sets throughput targets like '~20-100 proteins/sec' which guide configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not state the exact names and expected value formats for environment variables or configuration secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Specific failure modes like 'GPU out-of-memory' and 'Disk full' with recovery actions are outlined."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "There is no specification of exact error codes or status codes to be returned to clients for failures."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan defines that each protein's result is written atomically and includes a checkpoint for when to restart."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Poison-message handling is mentioned with steps like skipping corrupted PDB files with warnings and continuing processing."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan mentions cost considerations but does not include a worked cost estimate with unit prices."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost estimates for different usage scenarios like steady-state vs. peak load are provided."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not identify top cost drivers or quantify percentage of total cost of each component."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan describes using autoscaling rules and setting '--memory-limit' for managing and reducing costs."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "An ordered sequence of implementation steps with dependencies like 'Phase 1 must complete before Phase 2' is defined."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Identifies parallelization of Phase 3 and 4 tasks with in-depth parallel process descriptions."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Completion criteria such as 'Full pipeline with interpretability, workflow integration, and security' are defined for major phases."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Exact files and modules to be created or modified, such as 'implement batch_predictor.py,' are specified."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan does not define specific test cases with concrete inputs and expected outputs, only general test strategies."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan includes end-to-end testing scenarios like 'Process 10K-protein subset of UHGP end-to-end'."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative acceptance criteria like 'Fmax ~0.55-0.65' for prediction quality are specified."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "A protocol for handling unexpected test failures through regression testing and comparison to baseline predictions is given."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan does not name specific metrics to collect with numeric thresholds and notification details."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Concrete actions for when an alert fires, including notification and diagnostic steps, are not provided."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "There are no specified log formats or structured field names for diagnosing specific failures."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states key assumptions like '30% identity threshold for Tier 2' and associated design changes."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Explicit trade-offs such as the choice between CNN for sequence-only prediction and GCN for structure-aware prediction are justified."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Potential future work, like ESM-2 language model integration and PPI extensions, is identified with reasoning."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.3
+}

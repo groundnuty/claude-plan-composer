@@ -1,0 +1,159 @@
+{
+  "plan": "star-c0",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies SRA Toolkit 3.0.x, STAR 2.7.11b, DESeq2, rocker/r-ver:4.3, Ubuntu 22.04, and other specific versions throughout"
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares S3 download vs EBS snapshot/AMI vs Amazon FSx for Lustre with concrete pros/cons for STAR index distribution, and fasterq-dump vs fastq-dump with performance reasoning"
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan states 'For repeated runs, an AMI with the index pre-loaded would be preferable' and 'Amazon FSx for Lustre: Worthwhile only if running >500 concurrent alignment jobs'"
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan mentions using existing AWS APIs (boto3, batch.submit_job) but does not specify exact APIs being created with method names, schemas, or endpoint paths"
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies c6i.2xlarge (8 vCPUs, 16 GB), r6i.4xlarge (16 vCPUs, 128 GB), r6i.xlarge (4 vCPUs, 32 GB), and job definitions with 8 vCPUs, 14 GB memory, 500 GB EBS scratch"
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies retry counts (3, 2, 1), MaxConcurrency (100 for Stage 1, 50 for Stage 2), thread counts (--runThreadN 16, --runThreadN 14), and timeout values"
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Plan mentions processing 7,250 samples but does not specify target throughput rates (requests/second, records/batch) that drive configuration choices"
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan does not specify exact environment variable names or expected value formats required for deployment"
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists NCBI rate limiting → AWS Batch retry, corrupted SRA file → retry once then skip, Spot interruption → re-queue, STAR OOM (exit code 137) → log and skip, and other specific failure modes with actions"
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions exit code 137 for OOM and 'exit code ≠ 0' but does not comprehensively specify error codes for all predictable failure scenarios"
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Plan mentions 'STAR is deterministic so re-run is safe' and local cleanup but does not comprehensively address in-flight data handling for all operations"
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies corrupted SRA file → retry once then mark failed, corrupt FASTQ → log error and mark failed, with specific retry limits (3, 2, 1) before discard"
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Plan provides detailed calculations like '7,250 × (20/60) hr × $0.10 = ~$242' and '$0.023/GB × storage amounts' with actual unit prices and quantities"
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan shows peak vs average storage (17 TB peak, ~2 TB avg) but does not present distinct usage scenarios with different cost scaling profiles"
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan identifies compute as ~98% of total cost ($1,332 of $1,361 total), clearly showing it as the dominant cost driver for optimization priorities"
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan mentions Spot instances, S3 lifecycle policies, and FASTQ cleanup for cost reduction but does not quantify estimated savings from these configurations"
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines Stage 0 → Stage 1 → Stage 2 → Stage 3 sequence with explicit dependencies: 'Each Stage 2 job depends on its corresponding Stage 1 job' and 'Stage 3 depends on all Stage 2 jobs completing'"
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan specifies 'Tissues are processed independently in parallel', 'Up to 100 concurrent download jobs', 'Up to 50 concurrent alignment jobs', with clear parallelization limits"
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "Plan describes testing phases but does not define verifiable completion criteria for major implementation phases or milestones"
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan mentions container images (atlas-sra, atlas-star, atlas-deseq2) and S3 structure but does not specify exact files or modules to create in each implementation step"
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan defines specific test cases: 'Pick one small SRA accession (~500 MB)', verify 'prefetch + fasterq-dump produce valid paired-end FASTQs', 'STAR alignment completes with reasonable mapping rate'"
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes 'Phase 2: Single-tissue pilot with ~400 samples full pipeline' and 'Phase 3: Multi-tissue scale test with 5 tissues' exercising full data path with realistic volumes"
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies 'Download success rate (expect >90%)', 'Alignment success rate (expect >85%)', 'QC filtering yields 100–200 passing samples', and 'mapping rate ≥ 60%' as quantitative acceptance criteria"
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions validating functionality but does not provide a specific protocol for triaging, reproducing, or prioritizing resolution of unexpected test failures"
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions 'jobs completed, failed, mapping rates' and '>10% failure rate per tissue' threshold but lacks comprehensive metrics with detailed alerting thresholds"
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions SNS notifications but does not specify concrete diagnostic steps or escalation procedures for on-call responders when alerts fire"
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan specifies JSON log formats like '{\"stage\":\"download\",\"status\":\"success\",\"srr_id\":\"...\"}' and retention periods with 'Glacier after 30 days for logs'"
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Plan mentions some assumptions like '7,250 samples' and '~50% attrition from QC' but does not comprehensively state key assumptions and what would change if they prove wrong"
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges trade-offs like 'No BAM retention saves significant storage costs but loses alignment details' and Spot vs On-Demand with justifications for each choice"
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 12 'Potential Optimizations' lists deferred work like 'Chained Stage 1+2 in a single job', 'Graviton instances', and 'Multi-sample STAR runs' with reasoning for deferral"
+    }
+  ],
+  "score": 17,
+  "total": 30,
+  "percentage": 56.7
+}

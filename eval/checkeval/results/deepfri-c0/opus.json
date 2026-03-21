@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c0",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific libraries with version constraints: tensorflow>=2.13,<3.0, numpy>=1.24, biopython>=1.80, click>=8.0, onnxruntime>=1.16, scipy, tqdm, pyyaml, mmseqs2, plus optional deps like foldseek, matplotlib, seaborn, and tools like MMseqs2, Foldseek, ESM-2, ProtTrans for each component."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan names alternatives in passing (e.g., ONNX Runtime vs TensorFlow, ESM-2 vs LSTM embeddings) but does not provide a structured comparison with concrete pros and cons for each primary technology choice such as the database, workflow engine, or ML framework."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Section 11 lists risks like 'AFDB coverage gaps' and 'memory exhaustion on large proteins' but does not define specific quantitative thresholds (e.g., 'if throughput exceeds X') that would invalidate technology choices and name concrete replacements."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan shows a Python API with method signatures like pipeline.predict() and pipeline.predict_sequences() and CLI commands, but does not specify REST/gRPC endpoint paths, request/response schemas, or formal API contracts with parameter types and return schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 9 specifies concrete resource values across three configurations: minimal (4+ cores, 8-16 GB RAM, 10+10 GB disk), standard (16-32 cores, 64 GB RAM, 50 GB disk, 1× A100), and full (64+ cores, 256 GB RAM, 100 GB disk, 4× A100), with GPU VRAM requirements of 8-12 GB and 16+ GB."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies batch sizes of 16-64 (Section 3.2), length bins [200, 400, 600, 800, 1200], prediction threshold of 0.1, confidence bands (HIGH >0.7, MEDIUM 0.3-0.7, LOW 0.1-0.3), sequence identity thresholds (≥30% for Tier 1, 20-30% for Tier 2), coverage threshold ≥70%, contact map distance threshold 10Å, and saliency cutoff 2σ."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 3.6 provides throughput targets: minimal config 5-10 proteins/sec (CNN) and 1-3/sec (GCN), standard 200-500/sec (CNN) and 50-100/sec (GCN), full 1000-2000/sec (CNN) and 200-400/sec (GCN), with total processing times for 200K proteins specified per configuration."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan mentions a config file (params.yaml) and CLI flags like --device, --batch-size, --workers, --low-memory but does not enumerate specific environment variable names, their expected formats, or deployment secrets required."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 11 lists specific failure modes with mitigations: AFDB coverage gaps (Tier 2/3 fallback), contact map approximation degrading accuracy (validate and fall back to CNN if Tier 2 < CNN), TF version migration breaking model loading (compatibility layer), memory exhaustion on >1200 residue proteins (dynamic batch size reduction + sparse matrices), MMseqs2 DB too large (subset index), GradCAM too slow (opt-in + parallelize)."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not specify HTTP status codes, exception types, or error codes to be returned to clients; it only describes general fallback strategies and risk mitigations."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 4.3 specifies resumability via checkpoint files written every N proteins, with restart logic that skips already-processed proteins, and streaming output ensures partial results are available; Section 8.2 includes an integration test verifying killed-and-restarted runs match uninterrupted output."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan mentions cache corruption recovery in unit tests (Section 8.1) but does not define specific handling for corrupt input sequences, malformed FASTA entries, or poison messages such as quarantine destinations or max retry counts."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan provides detailed resource specifications and storage budgets (e.g., ~10 GB for contact maps, ~200 MB for models) but never includes unit prices, dollar amounts, or worked cost estimates for compute, storage, or cloud resources."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost estimates are provided for any usage scenario; the plan describes three hardware configurations with performance targets but does not translate these into monetary costs."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan identifies storage components with sizes (Section 9.4) but does not quantify cost drivers as percentages of total cost or prioritize components for cost optimization."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan mentions a --low-memory flag and optional AFDB subset index to reduce resource usage but does not describe autoscaling rules, reserved instances, retention policies, or estimated savings from these configurations."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 10 defines five sequential phases with clear dependencies: Phase 1 (core infra, weeks 1-3) before Phase 2 (structure resolution, weeks 3-5) before Phase 3 (interpretability, weeks 5-7) before Phase 4 (integration, weeks 7-9) before Phase 5 (validation, weeks 9-12), with overlapping week ranges showing sequencing."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The phases are presented sequentially with week ranges suggesting some overlap, but the plan does not explicitly identify which tasks can be parallelized, which are on the critical path, or how two developers could split work without conflicts."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has a concrete milestone: Phase 1 '10× throughput improvement on single-protein benchmarks', Phase 2 'end-to-end pipeline processes 1K proteins with all three tiers', Phase 3 'interpretable, multi-format output for all predictions', Phase 4 'pip install && run works on fresh Linux/macOS', Phase 5 'v1.0 release with validated 200K UHGP annotations'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 4.1 specifies the exact package structure with named files and modules: cli.py, pipeline.py, structure/resolver.py, structure/afdb.py, structure/template.py, structure/cache.py, models/loader.py, models/gcn.py, inference/batcher.py, inference/runner.py, interpret/gradcam.py, output/formats.py, extensions/ppi.py, etc."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Section 8.1-8.2 lists test categories (contact map loading, sequence encoding, batching, tier routing, resumability) but does not define specific test cases with concrete input values, expected output values, and pass/fail criteria."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 8.2 specifies an end-to-end integration test: 'Run full pipeline on a small test set (100 proteins) across all three tiers' with verification of tier routing, resumability (kill mid-run and restart), and multi-format output consistency."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 8.3 specifies CAFA benchmark metrics (F-max, S-min, AUPR), Section 8.4 specifies floating-point regression tolerance (max delta < 1e-5), and the plan defines throughput targets per configuration; however confidence calibration thresholds (HIGH >0.7 etc.) serve as quantitative acceptance criteria for prediction quality."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan mentions CI with unit tests on PRs and nightly integration tests but does not describe a protocol for triaging, reproducing, or prioritizing unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan mentions progress bars showing proteins/sec and tier breakdown but does not define specific operational metrics to collect, numeric alerting thresholds, or notification targets for production monitoring."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan contains no mention of on-call procedures, alert response playbooks, notification channels, diagnostic steps, or escalation procedures."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan does not specify log formats, structured field names, or retention periods; logging is not addressed beyond the checkpoint/progress mechanisms."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan states key assumptions with invalidation conditions: AFDB covers ~40-60% of proteins (if not, more fall to Tier 2/3), AlphaFold2 is too expensive at ~2-10 GPU-min/protein for 200K, contact map approximation tolerance by MultiGraphConv, and Section 11 explicitly addresses what changes if assumptions fail (e.g., 'if Tier 2 accuracy < CNN, fall back to CNN')."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly trades accuracy for throughput in Tier 2 (approximate contact maps sacrifice precision for the ability to use GCN), trades saliency computation for speed (opt-in only), and chooses CNN fallback over expensive structure prediction, justifying each by the metagenomics scale constraint of 200K proteins."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 7.2-7.3 explicitly defer PPI support (stub in extensions/ppi.py) and ESM-2 embedding integration as future upgrade paths, with brief explanations of the extension architecture; the plan also defers full AlphaFold2 predictions to 'targeted structure prediction for cluster representatives only'."
+    }
+  ],
+  "score": 14,
+  "total": 30,
+  "percentage": 46.7
+}

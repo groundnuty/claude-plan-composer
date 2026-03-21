@@ -1,0 +1,159 @@
+{
+  "plan": "star-c3-simple",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Modules list exact tools and versions such as “SRA Toolkit 3.0.7”, “STAR 2.7.11b”, “DESeq2 1.42.0”, and managed services like AWS Batch, Step Functions, DynamoDB."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Only the orchestration layer (Step Functions vs Nextflow, ParallelCluster, HealthOmics, etc.) is compared; other primary choices like DynamoDB are accepted without any alternative discussion."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan states that if >50 concurrent aligners make S3-index download a bottleneck it will switch to an EBS-snapshot AMI, and if S3 cost grows it will merge download+align jobs."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "No REST or RPC interface definitions are included—only internal scripts and Lambdas are mentioned without path or schema details."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Table 5.1 gives concrete instance types, vCPU counts, RAM and disk (e.g., r6i.4xlarge 16 vCPU/128 GB/300 GB EBS for alignment)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Specific numbers such as Step Functions MaxAttempts = 3, IntervalSeconds = 60, Batch job timeout 7200 s, Map concurrency = 50 are provided."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Throughput targets like 'up to 1,000 jobs simultaneously' and tables showing samples/hour at different vCPU quotas are included."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Only a single variable name 'S3_BUCKET' is shown; the plan does not enumerate all environment variables or give expected formats for secrets like the NCBI API key."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 8.1 lists concrete failure modes (e.g., 'STAR out-of-memory', 'fasterq-dump disk full') with detection and retry/skip actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan never specifies HTTP status codes or exception classes to surface to callers."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Idempotency checks before work and DynamoDB status tracking are described to prevent duplicate processing after retries or crashes."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Corrupt or unexpected inputs (single-end runs, low mapping rate) are quarantined by marking samples as SKIPPED/LOW_QUALITY in DynamoDB and excluded from downstream steps."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Cost tables multiply Spot $/hr rates by job counts (e.g., r6i.4xlarge $0.35 × 7,250 × 25 min = $1,057) showing worked calculations."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Costs are given for 'Optimized', 'Conservative', and 'Worst case' scenarios, demonstrating scaling with different usage patterns."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Although alignment is called the largest cost driver, the plan does not state percentages of total spend per component."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Concrete savings tactics are quantified, e.g., 'Spot instances (60–70% cost reduction)' and deleting FASTQ reduces S3 from ~17 TB to 1–2 TB."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The week-by-week timeline lists activities in order (e.g., infrastructure in Week 2 must precede Phase 1 tests in Week 3)."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Timeline does not state which tasks can run in parallel or specify a critical path for multiple developers."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each test phase lists objective pass criteria such as 'Log.final.out shows >50% uniquely mapped' or 'Normalized matrix has expected dimensions'."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "While a repo tree is shown, individual implementation steps do not say exactly which files or modules are created or edited in each step."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Unit test specifies sample SRR13696760 and expects non-empty paired FASTQs and >50 % mapping, providing concrete input and pass/fail rules."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 2 'Integration Test' runs the whole Step Functions workflow on 10 samples across 2 tissues to exercise the full data path."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Acceptance checks include numeric targets like 'each tissue has 100–200 passing samples' and 'size factors 0.5–2.0 range' before production sign-off."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "There is no documented procedure for triaging or prioritizing unexpected test failures beyond rerunning or alerting."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "CloudWatch alarms are defined for 'failure rate > 20 % for any tissue' and cost thresholds with notifications via SNS."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan does not detail what an on-call engineer should do when an alert fires or how to escalate."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "It prescribes structured JSON log lines with fields like 'sample_id' and states S3 logs move to IA after 30 days, giving retention policy."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions such as 'one-shot pipeline', 'S3 download acceptable up to 50 concurrent workers', and what to change if violated (use EBS snapshot) are explicit."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs like 'Step Functions vs Nextflow' and '--outSAMtype None eliminates BAM at the cost of later re-alignment' are discussed and justified."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Future work and limitations—e.g., strandedness auto-detection, adapter trimming, batch-effect correction—are enumerated with reasons for deferral."
+    }
+  ],
+  "score": 21,
+  "total": 30,
+  "percentage": 70
+}

@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c3-simple",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Dependency list names exact libraries with version constraints like \"numpy>=1.24\", \"tensorflow>=2.15\", \"onnxruntime>=1.15\", and LMDB, MMseqs2, Pydantic etc."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan contrasts MMseqs2 vs BLAST/Foldseek, LMDB vs other formats, and ONNX vs TFLite vs TensorFlow with explicit pros/cons and rationale."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "It states ceilings such as 'single-GPU throughput ~200 proteins/sec – switch to multi-GPU if exceeded' and 'if ONNX conversion fails fall back to TFLite then TF-CPU'."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Defines concrete CLI and Python APIs (e.g., DeepFRIPredictor.predict_sequence, deepfri predict flags) including parameter names and expected schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Provides numeric resource allocations like GPU batch tables, 'keep batch memory under 4 GB', and laptop/HPC CPU-core and RAM counts."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "No specific numeric timeouts, retry limits, or connection pool sizes are given—only general statements like 'prefetch 2 batches ahead'."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Throughput targets such as '50-100 proteins/sec on RTX 3080' and capacity tables for 200 K proteins are explicitly quantified."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions environment-variable configuration but never lists concrete variable names or value formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Enumerates failure modes with actions: e.g., 'GPU out-of-memory → halve batch size and retry', 'corrupted PDB file → skip and log', 'disk full → fail early'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "No HTTP status codes or numeric error codes returned to clients are specified."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Describes checkpointing every 1 000 proteins and '--resume' that skips already-processed proteins to handle in-flight work after failure."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Specifies corrupt-input handling like rejecting sequences >10 000 aa and quarantining failed proteins into 'failed_proteins.tsv'."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "No dollar costs, unit prices, or cost equations appear anywhere in the document."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "There are no multi-scenario cost projections such as month-1 vs month-12 or steady vs peak."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Top cost drivers are never quantified as percentages of total spend."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although it discusses memory and disk tiers, it gives no concrete cost-saving policies like reserved instances with estimated savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Phase 1–4 timeline lists steps in week order with arrows showing dependencies (e.g., 'Phase 2 requires Phase 1 complete')."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Notes that Phases 3 and 4 can run in parallel while Phase 1 is critical path, explicitly enabling multi-developer work."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has deliverables such as 'pip install && deepfri predict works' that are objectively testable completion criteria."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Appendix A lists exact source files and even line ranges (e.g., 'Predictor.py lines 99-131') to be modified."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Unit tests specify concrete inputs like edge-case sequences and expected tolerance 'within 1e-5' for prediction equality."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Integration tests include an end-to-end run on 100 proteins through all tiers of the pipeline."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Defines quantitative gates such as 'predictions must match reference within ±0.001' and throughput/peak-memory targets."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "While CI is mentioned, no step-by-step triage or prioritization protocol for unexpected test failures is described."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan lacks any metrics/alert thresholds or monitoring strategy for production operations."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "No on-call responder actions or escalation procedures are provided."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Logging levels are mentioned but there is no defined log schema, field list, or retention period."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions such as AFDB coverage and ONNX viability are explicitly stated with design change triggers if violated."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs like choosing sequence search over structure prediction and not merging PPI edges are discussed with justification."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 'Honest Gaps' lists intentional deferrals such as model retraining and taxonomic context with reasons."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.3
+}

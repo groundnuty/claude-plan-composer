@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c3-teams",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies libraries with version constraints, such as `tensorflow>=2.10`, `onnxruntime>=1.14`, `click>=8.0`, and `pydantic>=2.0` in the `pyproject.toml` example."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares `MMseqs2` to `BLAST` based on speed, `ONNX Runtime` to `TensorFlow` based on package size and CPU speed, and `pyhmmer` to `InterProScan` based on speed and ease of installation."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan's \"Scalability Ceiling Analysis\" identifies that MMseqs2's index must fit in RAM and names sharding the database as the replacement strategy if this assumption is violated."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 9.1 defines internal API contracts with protocols like `ContactMapProvider` and dataclasses like `ResolvedProtein` that specify method signatures and data schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 11 specifies concrete resource requirements for three configurations, such as the \"Minimal Configuration\" needing \"8 GB minimum\" RAM and \"15-20 GB\" disk space."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 4.2 provides a detailed table specifying exact batch sizes for different hardware and sequence length buckets, such as a batch size of 64 for sequences 0-200 residues long on a GPU with 8GB VRAM."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 4.9, \"Performance Targets,\" provides a table with concrete throughput goals, such as \"~20-100 proteins/sec\" for a standard workstation with a single GPU."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 5.4 lists the exact names of environment variables, such as `DEEPFRI_DEVICE` and `DEEPFRI_STRUCT_DB`, that can be used for configuration."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 4.11 lists specific failure modes and their handling; for a \"GPU out-of-memory\" error, the plan is to perform \"automatic batch size reduction (halve and retry, down to batch_size=1)\"."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan describes logging failures to a file but does not specify the CLI exit codes or Python exception types that would be used to signal different error conditions."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 4.8 describes a checkpoint-and-resume mechanism that writes progress every 1000 proteins and skips already-processed proteins on restart to prevent duplicate work."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies that corrupted PDB files will be skipped with a warning and that failed proteins will be logged to a `failed_proteins.tsv` file with a reason for failure."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan estimates resource usage in terms of compute hours and gigabytes but includes no monetary cost estimates with unit prices (e.g., $/hour or $/GB)."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "While the plan estimates runtimes for different hardware tiers, it does not provide monetary cost estimates for any usage scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not include a monetary cost breakdown, so it cannot identify the top cost drivers as a percentage of a total budget."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan describes a policy of storing structures as compressed sparse `.npz` contact maps, quantifying the storage reduction from \"~50-500 KB\" per PDB file down to \"~0.5-2 KB\" per protein."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan provides a 6-phase implementation roadmap with an explicit dependency graph showing that Phase 2 depends on Phase 1, and Phase 5 depends on Phases 3 and 4."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The dependency graph in the roadmap explicitly notes that Phase 3 (Performance) and Phase 4 (Interpretability & Integration) \"can run in parallel\"."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase in the implementation roadmap (Section 12) concludes with a \"Deliverable\" that serves as a verifiable completion criterion, such as \"Meets all throughput targets from Section 4.9\" for Phase 3."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan provides a detailed package structure with specific file names in Section 5.5, and the implementation roadmap in Section 12 assigns the creation of these files (e.g., `cli.py`, `batch_predictor.py`) to specific phases."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan specifies that batched inference output must match serial inference \"within tolerance (±0.001)\" and that integration tests must match the original DeepFRI output within the same tolerance, providing a concrete pass/fail criterion."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 10.2 describes an end-to-end \"Scale test\" that involves processing a \"10K-protein subset of UHGP\" to verify completion and memory usage."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria, including meeting throughput targets like \"~20-100 proteins/sec\" (Section 4.9) and ensuring backend parity with a \"max absolute difference < 1e-5\" (Section 10.2)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan details the tests to be run but does not describe a protocol for triaging, reproducing, or prioritizing the resolution of unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan describes user-facing progress metrics like ETA and throughput but does not specify any operational metrics, alerting thresholds, or notification systems because it is a CLI tool, not a monitored service."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan is for a command-line tool and does not include an on-call or operational support component, so it does not define responder actions or escalation procedures."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies the availability of structured JSON logs (`--log-format json`) and details the contents of a `run_metadata.json` file, which includes specific fields like `input file hash` and `model checksums`."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly identifies the assumption about the 30% identity threshold for homology transfer and describes an empirical validation study (Section 3.5) to change the threshold if the assumption proves wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan acknowledges the trade-off between coverage and storage cost by offering tiered structure databases, justifying that the \"Lite\" and \"Standard\" tiers make the tool accessible to laptop users."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 14, \"What This Plan Does NOT Address,\" explicitly lists deferred items like \"Retraining the model\" and justifies the deferral by stating it is a \"research project, not an engineering project.\""
+    }
+  ],
+  "score": 23,
+  "total": 30,
+  "percentage": 76.7
+}

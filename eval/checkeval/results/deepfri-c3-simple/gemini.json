@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c3-simple",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific libraries like MMseqs2, TensorFlow >=2.15, ONNX Runtime >=1.15, LMDB, and Pydantic >=2.0 in sections like 5.5."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares MMseqs2 to BLAST in Section 2.2 and extensively compares TensorFlow, ONNX, and TFLite as inference backends in Section 4.5."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 4.5 identifies that ONNX conversion for GCN layers might fail and names TFLite or native TensorFlow as the replacements."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies a public Python API in Section 9.4 with class `DeepFRIPredictor` and methods, and internal data contracts like the `ResolvedProtein` dataclass in Section 7."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 13 specifies concrete resource requirements for a \"Minimal Configuration\" (4+ CPU cores, 8 GB RAM) and a \"Full Configuration\" (32+ cores, 64-128 GB RAM)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies concrete batch sizes (e.g., 64 for proteins 0-200 residues, 32 for 200-400) in the table in Section 4.1."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 4.6 provides a table of performance targets with specific numbers, such as \"~50-100 proteins/sec\" for a standard workstation."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan states that environment variables are a configuration source in Section 5.4 but does not list any specific variable names or their expected formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 4.8 lists specific failure modes and their recovery actions, such as handling \"GPU out-of-memory\" with \"automatic batch size reduction (halve and retry)\"."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan discusses logging errors and providing user messages but does not specify any concrete exit codes or custom exception types for failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan specifies a checkpoint/resume mechanism in Section 4.2 where progress is saved after every N proteins and a `--resume` flag prevents duplicate processing."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies that corrupt inputs like a \"Corrupted PDB file\" will be skipped and that all failed proteins will be logged to a quarantine file named `failed_proteins.tsv` (Section 5.6)."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan provides detailed hardware and compute time estimates but includes no monetary cost estimates with actual unit prices."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan analyzes performance scaling across different hardware scenarios but does not provide any associated monetary cost estimates for them."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "As the plan lacks any monetary cost analysis, it does not identify or quantify the top cost drivers in dollar terms."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan describes performance optimizations but does not connect them to specific monetary savings or discuss cost-management policies."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 14 presents a detailed, multi-phase implementation plan and includes a dependency graph showing that Phase 2 depends on Phase 1."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan explicitly states in Section 14 that \"Phase 1 is the critical path\" and that \"Phases 3 and 4 can proceed in parallel if two developers are available.\""
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 14 provides a verifiable \"Deliverable\" for each phase, such as for Phase 1: \"`pip install && deepfri predict ...` works for sequence-only (CNN) prediction at batch speed.\""
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Appendix A lists the exact files and even line numbers to be modified (e.g., \"`Predictor.py` lines 99-131\"), and Section 6 lays out the full target package structure."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 12.2 defines a specific regression test using a reference set of 100 proteins where results must be reproduced within a numerical tolerance of ±0.001."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 12.1 specifies multiple end-to-end tests, including a \"Nightly: scale test on 10K proteins\" and a \"UHGP full-scale 200K validation run.\""
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria, including performance targets in Section 4.6 (e.g., \"~50-100 proteins/sec\") and numerical tolerance for regression tests in Section 12.2 (±0.001)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan details what to test but does not specify a protocol for how to triage, reproduce, or prioritize the resolution of unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan describes progress reporting for the user but does not specify any metrics collection with numeric alerting thresholds for operational monitoring."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not include an alerting system and therefore does not specify any on-call response procedures or diagnostic steps for an operator."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Although the plan advocates for \"Structured logging\" in Section 5.6, it does not specify the actual log format or the structured field names to be used."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly lists key assumptions and risks, such as in Section 2.6 where it assumes a certain AFDB coverage and explains the design still works if the assumption is wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The three-tier structure resolution strategy in Section 2.2 is an explicit trade-off, choosing lower-accuracy, faster methods to avoid the prohibitive computational cost of structure prediction."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 16, titled \"Honest Gaps,\" explicitly lists intentionally deferred work like \"Model retraining\" and justifies the deferral by stating it is \"a research project, not an engineering project.\""
+    }
+  ],
+  "score": 20,
+  "total": 30,
+  "percentage": 66.7
+}

@@ -1,0 +1,159 @@
+{
+  "plan": "star-c3-teams",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies libraries like STAR 2.7.11b and DESeq2, along with AWS services such as S3 and Batch."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares Nextflow and Step Functions with AWS Batch, giving reasons for choosing Step Functions."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan does not identify specific assumptions that would invalidate chosen technology or what would replace it."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan lacks detailed API specifications including method names and schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies instance types and memory sizes, e.g., r6i.4xlarge with 128 GB RAM for STAR."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan defines retry counts and concurrency limits, e.g., Map state with max concurrency of 50."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies throughput targets, e.g., 375 samples/hour for STAR alignment."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan does not list exact environment variable names or formats for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists specific failure modes and recovery actions, e.g., network timeouts and retries."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan does not specify exact error codes or status codes for failures."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan describes idempotency checks and handling of partially completed operations."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan includes handling for corrupt input, e.g., retry mechanism and marking as SKIPPED."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Plan provides cost estimates with actual unit prices, e.g., $1,205 for compute."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan estimates costs for varying concurrency scenarios, showing scaling with growth."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan identifies compute as a top cost driver and breaks down cost contributions by stage."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan describes settings like `--outSAMtype None` to save costs by reducing output file size."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines a sequence with dependencies, such as STAR index needing to exist before alignment."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan identifies parallel execution for tissues and per-sample stages."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan defines completion criteria like verifying output TSV has correct dimensions."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan specifies exact files and Docker scripts to be created, like `normalize.R`."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan does not detail specific test cases with concrete inputs and expected outputs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes integration tests involving the entire Step Functions workflow with mock data."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan includes criteria such as ensuring normalized matrices have the expected number of genes."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Plan provides a protocol for unexpected failures, including logs and retry conditions."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan names metrics like job success rates and storage growth, with alerting conditions."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Plan specifies actions for alerts including notification and escalation procedures."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan specifies JSON-structured logging for easy parsing and diagnosis."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan states assumptions about data volume and processing locations, like co-location with SRA data."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges trade-offs, like choosing AWS Batch over Nextflow for simplicity and reliability."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan lists potential future improvements like adapter trimming and batch effect correction."
+    }
+  ],
+  "score": 25,
+  "total": 30,
+  "percentage": 83.3
+}

@@ -1,0 +1,159 @@
+{
+  "plan": "star-c0",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies package versions like `SRA Toolkit 3.0.x` and `STAR 2.7.11b` and container base images like `rocker/r-ver:4.3`."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares S3 download, custom AMI, and FSx for Lustre as alternatives for STAR index distribution, listing concrete pros and cons for each."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan states the choice of S3 download for the index is based on a one-time run and notes that for repeated runs, a custom AMI would be preferable."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan describes a data processing pipeline with file-based handoffs and does not specify any web APIs with method names, schemas, or endpoint paths."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies concrete resource allocations, such as 16 vCPUs, 120 GB memory, and a 200 GB EBS volume for the `star-alignment-job`."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan defines a `retry count` of 2 for alignment jobs and a `MaxConcurrency` of 50 for the Stage 2 Step Functions map state."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan's configuration is driven by the total dataset size (~7,250 samples), not a specific throughput target like 'samples per hour'."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan passes configuration to scripts via command-line arguments and does not specify any new environment variables or configuration secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan lists failure modes like 'NCBI rate limiting' and 'Spot interruption' and defines concrete responses like 'AWS Batch automatic retry' and 'Automatic re-queue'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan mentions detecting failures via exit codes like 137 but does not define a system of specific error codes or status codes to be returned to operators."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan states that STAR is deterministic and re-running a job after a Spot interruption is safe, implying that operations are idempotent."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies handling for a 'Corrupted SRA file' by retrying once, then marking the sample as failed in a log and skipping it."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan includes a worked cost estimate with unit prices and quantities, for example, for Stage 2 compute: `7,250 × (30/60) hr × $0.30 = ~$1,088`."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The cost analysis is provided for a single scenario of processing the full ~7,250 samples and does not show how costs would scale for other scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan's cost summary table identifies compute as the top driver ($1,332 of $1,361 total) and STAR alignment as the largest component within compute ($1,088)."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan describes cost management policies including using Spot instances, deleting intermediate FASTQ files from S3, and applying S3 lifecycle policies to logs."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan's Step Functions diagram and description define an ordered sequence with explicit dependencies, such as Stage 3 depending on all Stage 2 jobs completing."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan identifies parallel work in the Step Functions `Per-Tissue Parallel Map` state, which would allow developers to work on the containers and infrastructure simultaneously."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines verifiable completion criteria for the pilot test phase, including quantitative goals like \"Alignment success rate (>85%)\"."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies the exact components to create by providing the full source code for the bash and R scripts used in each pipeline stage."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan defines a smoke test with a concrete input (\"one small SRA accession...from 'liver tissues'\") and pass criteria like verifying the output `ReadsPerGene.out.tab` format."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan's Phase 2 'Single-Tissue Pilot' is an end-to-end test scenario that exercises the full data path with a realistic volume of ~400 samples."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria for its pilot phase, such as \"Download success rate (>90%)\" and \"QC filtering yields 100–200 passing samples\"."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan describes the tests to be run but does not provide a protocol for how to triage, reproduce, or prioritize the resolution of unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan specifies collecting metrics for 'jobs failed', setting a numeric alerting threshold of '>10% failure rate per tissue', and directing notifications to SNS."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan specifies what to monitor but does not provide concrete initial diagnostic steps or an escalation procedure for an on-call responder when an alert fires."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies a structured JSON format for QC metrics (`{\"srr_id\":...,\"mapping_rate\":...}`) and a log retention policy (\"Transition to S3 Glacier after 30 days\")."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan assumes a one-time pipeline run for its S3 download strategy and explicitly states that \"For repeated runs, an AMI with the index pre-loaded would be preferable.\""
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan acknowledges the trade-off between simplicity and management complexity when choosing the STAR index distribution strategy, justifying the simpler option for a one-time run."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The 'Potential Optimizations' section identifies future work like using Graviton instances and gives reasons for deferral, such as it \"Requires building ARM Docker images.\""
+    }
+  ],
+  "score": 23,
+  "total": 30,
+  "percentage": 76.7
+}

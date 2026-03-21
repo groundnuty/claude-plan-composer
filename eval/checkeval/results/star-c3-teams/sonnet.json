@@ -1,0 +1,159 @@
+{
+  "plan": "star-c3-teams",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact versions including STAR 2.7.11b, SRA Toolkit 3.0+, DESeq2 1.42.0, Ubuntu 22.04, R 4.3.2, and specific AWS services with detailed configurations."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan includes detailed comparisons like Step Functions vs Nextflow, EBS snapshot vs S3 vs EFS vs FSx for index distribution, and comprehensive alternatives section with concrete pros/cons for each option."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan identifies specific invalidation conditions like 'Use r6i.8xlarge (256 GB) if index build fails' and 'If EBS snapshot approach fails, each job downloads from S3' with named replacements."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan focuses on batch processing and S3 paths rather than REST APIs; while container interfaces and S3 paths are specified, there are no traditional API endpoints, methods, or request/response schemas defined."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies concrete values like r6i.4xlarge (16 vCPUs, 128 GB RAM, 300 GB EBS), c6id.xlarge (4 vCPUs, 8 GB RAM, 118 GB NVMe), AWS Batch maxvCpus=2,000, and specific memory allocations for all components."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan defines specific numeric values including retry attempts (3 for Stage 1, 2 for Stage 2), timeouts (7200s), Map state concurrency (50), NCBI download limits (200 concurrent), and backoff rates (2.0)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies throughput targets like '~375 samples/hour', 'S3 request rate: 5,500 PUT/s per prefix', 'NCBI API 3→10 requests/second', and includes detailed throughput scaling tables with specific numbers."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Plan lists exact environment variable names including SAMPLE_ID, TISSUE, S3_BUCKET for Stage 1; SAMPLE_ID, TISSUE, S3_BUCKET, S3_INDEX_PATH for Stage 2; and TISSUE, S3_BUCKET, SAMPLE_LIST_S3 for Stage 3."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 7 lists specific failure modes like 'prefetch network timeout → automatic retry with exponential backoff', 'fasterq-dump disk full → retry on c6id.2xlarge', 'STAR out-of-memory → retry on r6i.8xlarge' with concrete recovery actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "While plan mentions some specific codes like 'Exit code 137 (OOM kill)' and 'HTTP 429 for rate limiting', it doesn't provide a comprehensive mapping of all error conditions to specific status codes or exception types."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan explicitly addresses idempotency with 'Every stage checks for existing output on S3 before starting work' and states 'All state lives in S3 and DynamoDB; workers can be terminated and retried without corruption'."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies corrupt input handling including SRR ID validation with regex patterns, 'MD5 mismatch → mark as CORRUPT', 'Truncated SRA file → mark FAILED', max retry counts, and circuit breaker for >50% tissue failures."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 10 provides detailed cost calculations like 'c6id.xlarge ~$0.06/hr × 20 min × 7,250 samples = ~$145' and 'EBS snapshot ~$0.05/GB/month × 30 GB = $1.50/month' with unit prices and quantities."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan includes cost sensitivity analysis with scenarios like 'If Spot prices spike: alignment costs triple to ~$3,000' and throughput scaling table showing different vCPU scenarios with varying costs and timeframes."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "While cost breakdown shows Compute ~$1,205, Storage ~$185, Other ~$91, the plan doesn't explicitly calculate percentages or provide prioritized cost optimization guidance based on component cost share."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan describes specific cost optimization settings like 'S3 lifecycle rule with 7-day expiration', 'Spot instances: ~65-70% savings vs On-Demand', 'FASTQ compression: ~70% S3 storage savings', 'Immediate FASTQ cleanup: saves ~$400/mo'."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 12.6 provides ordered implementation timeline by week with explicit dependencies like 'Stage 2 depends on Stage 1 (per sample)' and 'Stage 3 depends on all Stage 2 jobs (per tissue)' rather than unordered tasks."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan identifies parallelization with 'Cross-tissue parallelism: All 20 tissue pipelines run concurrently' and 'Within-tissue parallelism: up to 50 samples concurrently per tissue' with sufficient detail for simultaneous development."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan defines verifiable completion criteria like Phase 1: 'verify paired-end FASTQ files exist and are non-empty', Phase 4: 'Each tissue has 100–200 passing samples', 'Normalized count matrices have expected dimensions'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 9.1 specifies exact files including 'containers/sra-download/Dockerfile', 'infrastructure/vpc.tf', 'lambda/quality_gate.py', and detailed repository structure rather than conceptual descriptions."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan defines specific test cases like 'Pick one known-good SRA accession (e.g., SRR13696760)', 'verify ReadsPerGene.out.tab has ~60,000 gene rows', 'Log.final.out shows >50% uniquely mapped' with concrete inputs and expected outputs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 2 'Integration Test (10 samples / 2 tissues)' and Phase 3 'Scale Test (100–250 samples / 5 tissues)' provide end-to-end scenarios that 'Deploy full AWS infrastructure and run complete Step Functions workflow' with realistic volumes."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "While plan includes biological validation criteria like 'Spearman r > 0.7 with GTEx' and quality thresholds, it lacks comprehensive technical acceptance criteria like error rates, latency percentiles, or test coverage that gate implementation completion."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan provides error handling for operational failures but doesn't specify a protocol for handling unexpected test failures during testing phases, including triage, reproduction, and prioritization procedures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan names specific metrics including 'Batch job success/failure rates, queue depth, instance utilization' with thresholds like 'Alert if failure rate > 20% for any tissue', 'AWS Budgets alerts at $1,000, $2,000, $3,500', and SNS notifications."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "While Section 14 provides some operational guidance like handling Spot interruptions and NCBI rate limiting, it doesn't specify notification channels, detailed diagnostic steps, or escalation procedures for on-call responders."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan specifies structured JSON logs with examples like '{\"stage\":\"download\",\"sample_id\":\"${SRR_ID}\",\"status\":\"started\"}', retention period 'S3: Logs retain 1 year', and field names for CloudWatch Logs Insights queries."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan states key assumptions like '~7,250 SRA RNA-seq samples across 20 human tissue types', 'expect ~50% pass rate → ~200 passing samples', 'STAR genome index ~27–30 GB' and explains what would change if assumptions prove wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan explicitly acknowledges trade-offs like 'Trade-off: Fargate has higher per-vCPU cost and no Spot pricing', discusses Step Functions vs Nextflow trade-offs, and provides 'Devil's Advocate' sections justifying choices."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan identifies deferred work like 'Consider optional ComBat-seq post-processing for cross-study comparisons', 'Graviton instances: Consider for future runs', and Section 15 'Weakest Points' with reasons for deferral."
+    }
+  ],
+  "score": 24,
+  "total": 30,
+  "percentage": 80
+}

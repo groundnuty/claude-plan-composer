@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c0",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies libraries with version constraints, such as `tensorflow>=2.13,<3.0` and `onnxruntime>=1.16`."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While the plan compares TensorFlow to ONNX Runtime for CPU performance, it does not provide a similar comparison for other primary technologies like the choice of MMseqs2 for sequence searching."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan states that if the GCN's accuracy with an approximate contact map (Tier 2) is lower than the CNN's, the system will fall back to using the CNN, identifying an invalidation condition and a replacement."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies a programmatic Python API with class `DeepFRIPipeline` and method names like `predict()` and `predict_sequences()`, as well as a detailed CLI with exact commands and flags."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies concrete resource allocations for three distinct configurations (Minimal, Standard, Full), including CPU cores (e.g., 16-32), RAM (e.g., 64 GB), and GPU type (e.g., 1x NVIDIA A100)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan defines specific numeric values for batch sizes, suggesting ranges like '16-64' for general use and '1-4' for low-memory mode."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan's 'Performance Targets' table specifies concrete throughput goals, such as '~50-100 proteins/sec (GCN)' for a standard workstation."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan describes configuration via CLI flags and a YAML file but does not specify any environment variables or their expected formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan lists the specific failure mode of 'Memory exhaustion on large proteins' and defines a concrete recovery action: 'Dynamic batch size reduction for long proteins'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not specify any error codes, status codes, or exception types that would be returned to a user of the CLI or programmatic API."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan defines a resumability feature that writes a checkpoint file, so on restart, 'already-processed proteins' are skipped, preventing duplicate processing after a failure."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan does not describe a strategy for handling corrupt input records, such as malformed FASTA entries, lacking any mention of quarantine queues or retry limits."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan provides a detailed breakdown of resource requirements in terms of CPU and GB but includes no worked cost estimates with unit prices."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not contain any monetary cost estimates, and therefore does not compare costs for different usage scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not identify cost drivers in monetary terms or quantify their percentage of any total cost."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan describes performance optimizations but does not mention any specific configuration settings intended to manage or reduce operational costs."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan defines a 5-phase implementation roadmap with a clear sequence (e.g., Phase 2 Weeks 3-5 follows Phase 1 Weeks 1-3) where later steps depend on earlier ones."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The implementation roadmap is presented as a single sequence of phases and does not identify which specific tasks can be parallelized by multiple developers."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines a verifiable 'Milestone' for each phase, such as '10x throughput improvement on single-protein benchmarks' for Phase 1."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The implementation roadmap describes conceptual tasks like 'Implement batched inference' but does not map these tasks to the specific files or modules defined in the package structure."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan defines specific test cases, such as verifying that for proteins with known active sites, 'GradCAM highlights the correct residues'."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan specifies an end-to-end integration test scenario to 'Run full pipeline on a small test set (100 proteins) across all three tiers'."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria for performance (e.g., '50-100 proteins/sec') and accuracy (e.g., 'F-max, S-min, and AUPR' on the CAFA benchmark)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan details what to test but does not provide a protocol for how to triage, reproduce, or prioritize the resolution of unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan describes a command-line tool and does not specify any metrics for operational monitoring, alerting thresholds, or notifications."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "As the plan does not include alerting, it does not specify any actions for an on-call responder."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan specifies data output formats but does not define any operational log formats, structured fields, or retention periods for diagnosing failures."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states the assumption that most proteins lack known structures, driving the entire tiered design, and its risk section details design changes if other assumptions (like accuracy) prove wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan's three-tier structure explicitly acknowledges the trade-off between prediction accuracy and computational cost, justifying the choice by stating that running AlphaFold2 on all proteins is 'prohibitively expensive'."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan identifies future work, such as a 'Protein-Protein Interaction Extension Point' and an 'ESM-2 Embedding Upgrade Path,' that is intentionally deferred."
+    }
+  ],
+  "score": 16,
+  "total": 30,
+  "percentage": 53.3
+}

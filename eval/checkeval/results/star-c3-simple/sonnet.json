@@ -1,0 +1,159 @@
+{
+  "plan": "star-c3-simple",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact versions: STAR 2.7.11b, SRA Toolkit 3.0.7, DESeq2 1.42.0, R 4.3.2, Ubuntu 22.04, and specific AWS services like Batch, Step Functions, S3, ECR, CloudWatch."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan includes detailed comparison table of alternatives (Step Functions vs Nextflow, AWS ParallelCluster vs HealthOmics vs Kubernetes, S3 download vs EBS snapshot vs EFS vs FSx) with concrete pros/cons for each option."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan identifies specific invalidation thresholds like 'if running >50 concurrent alignment workers and 60-second overhead becomes a bottleneck, switch to EBS snapshot AMI' and capacity limits that would trigger architecture changes."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan mentions Bio.Entrez API usage but does not specify exact method names, request/response schemas, or complete API endpoint specifications."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan provides detailed resource specifications: r6i.8xlarge (32 vCPU, 256 GB RAM), c6id.xlarge (4 vCPU, 8 GB RAM, 118 GB NVMe), r6i.4xlarge (16 vCPU, 128 GB RAM, 300 GB EBS gp3) for each stage."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies concrete values: 3 retry attempts, 7200 seconds timeout for alignment, max 50 concurrent samples per tissue, 30-50 NCBI download concurrency limit, 2,000 Batch maxvCpus."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan provides specific throughput targets: ~150-600 samples/hr depending on scale, 5,500 PUT/s per S3 prefix, detailed per-sample timing breakdowns (6 min for small samples, 100 min for large)."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions some environment variables like S3_BUCKET but does not provide a comprehensive list of all required environment variables and their exact expected formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan provides detailed failure taxonomy with specific modes: SRA download timeout → automatic retry, STAR out-of-memory (Exit code 137) → retry on larger instance, low mapping rate (<60%) → mark as LOW_QUALITY."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions some error codes (Exit code 137 for SIGKILL, HTTP 429 for rate limiting) but does not provide a comprehensive specification of all error codes/status codes to be returned."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan clearly states 'Every stage checks for existing output on S3 before starting work. If output file exists and is non-empty, worker exits without re-processing' and describes idempotency checks for each stage."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan describes some input validation (SRR ID regex) and circuit breaker (>50% failures), but does not specify concrete quarantine destinations or comprehensive poison-message handling protocols."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Plan includes detailed cost calculations with unit prices: c6id.xlarge $0.07/hr Spot, r6i.4xlarge $0.35/hr Spot, computing Stage 1 costs ($169), Stage 2 ($1,057), total optimized cost ~$1,410."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan provides multiple cost scenarios: Optimized (Spot + cleanup) ~$1,410, Conservative (On-Demand) ~$3,500, Worst case ~$5,000, plus different concurrency scenarios showing cost scaling."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan identifies STAR alignment as largest cost driver (~75% of compute costs at $1,057 out of $1,231 total compute) and provides detailed breakdown of storage vs compute vs other costs."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan describes specific cost optimization settings: Spot instances (60-70% savings), --outSAMtype None (30% runtime reduction), per-sample FASTQ cleanup, S3 lifecycle rules, autoscaling configurations."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines clear sequencing: 7-week timeline with explicit dependencies, Stage 2 depends on Stage 1 completion, Stage 3 depends on Stage 2, Step Functions workflow shows sequential dependencies."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan identifies parallelization: cross-tissue parallelism (20 tissues concurrent), within-tissue (50 samples per tissue), repository structure shows separate components (containers/, infrastructure/) for parallel development."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan defines clear completion criteria: Phase 1 requires paired-end files exist and index has correct size, Phase 2 requires all samples tracked in DynamoDB, Phase 3 requires quality filtering validation."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan specifies exact files to create: main.tf, batch.tf, vpc.tf, s3.tf, Dockerfiles, download_and_convert.sh, align.sh, normalize.R, and detailed repository structure."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan defines specific test cases: download SRR13696760 and verify paired-end files exist, alignment test expects ~60,000 gene rows and >50% uniquely mapped, includes known-bad samples for error handling."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes Phase 3 scale test: 100-250 samples across 5 tissues with production-level concurrency (30+ simultaneous workers) exercising the complete data path."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Plan mentions some criteria (>50% uniquely mapped, Spearman r > 0.7 with GTEx, 100-200 samples per tissue) but lacks comprehensive quantitative SLAs for error rates, latencies, or coverage."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions circuit breaker and measuring benchmarks but does not provide a detailed protocol for triaging, reproducing, and prioritizing resolution of unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan names specific metrics: job queue depth, running/failed/succeeded counts, failure rate >20% alert threshold, cost thresholds at $1,000, $2,000, $3,500 with SNS notifications."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions SNS alerts and some monitoring approaches but does not provide detailed on-call runbooks with specific responder actions, notification channels, or escalation procedures."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions structured JSON logging with sample_id, tissue, stage fields and retention policies, but does not provide comprehensive field specifications for log queries."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states key assumptions: 7,250 total samples, ~50% QC pass rate, sample size distribution (200 MB to 30 GB), STAR memory requirements, and explains design changes if assumptions prove wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges multiple trade-offs: Step Functions vs Nextflow (managed vs portable), two-stage vs merged jobs (failure isolation vs efficiency), Spot vs On-Demand (cost vs reliability), --outSAMtype None (performance vs BAM availability)."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan identifies deferred work: strandedness auto-detection (defaulting to unstranded is safe), no adapter trimming (STAR soft-clips adequately), batch effects handling (document limitation), ComBat-seq as future improvement."
+    }
+  ],
+  "score": 22,
+  "total": 30,
+  "percentage": 73.3
+}

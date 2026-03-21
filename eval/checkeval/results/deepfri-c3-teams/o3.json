@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c3-teams",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Sections on dependencies list specific libraries and versions such as 'tensorflow-gpu==2.3.1', 'onnxruntime>=1.14', 'click>=8.0', etc."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares MMseqs2 vs BLAST (\"100-1000x faster\"), ONNX Runtime vs TensorFlow, and provides pros/cons before choosing each."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "It states fall-backs like 'If ONNX conversion fails … fall back to TFLite' and 'GPU out-of-memory → automatic batch size reduction', naming replacements when assumptions break."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Explicit API signatures given, e.g., Python API with methods 'predict_sequence(sequence)' and 'predict_fasta(..., output_path)', including parameter names."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Resource tables give concrete CPU counts, RAM GB, GPU models, batch sizes and disk GB for minimal/standard/full configurations."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Numeric operational values like 'checkpoint after every N=1000 proteins', bucket batch sizes (64,32…), queue size 2-4 batches, and default timeouts for sequence length limits are specified."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Throughput targets (e.g., '20-100 proteins/sec – 30-90 min for 200K proteins') and capacity ceilings are laid out with numbers driving sizing."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Environment variables explicitly named: DEEPFRI_DEVICE, DEEPFRI_STRUCT_DB, DEEPFRI_THREADS, with examples of expected values like 'gpu'."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Failure modes list and actions: 'GPU out-of-memory → reduce batch size', 'Corrupted PDB file → skip with warning', 'Disk full → fail early'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan never states specific HTTP status codes or exception classes to return; it only says to log warnings or skip."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Checkpoint/resume section explains in-flight handling: write atomically per protein, resume via checkpoint file to avoid duplicate processing."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Corrupt inputs are quarantined by 'skip with warning, never silently drop proteins' and invalid FASTA sequences are rejected after validation."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "No dollar figures or unit-price calculations appear; cost is discussed only qualitatively (e.g., storage sizes)."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "There is no monetary cost estimate for different usage scenarios such as steady-state vs peak."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not quantify which components drive what percentage of total cost."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although it mentions tiered databases to save disk, it gives no dollar savings or cost-control policies like retention periods with savings figures."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Implementation Roadmap lists Phases 1-5 in order with dependencies, e.g., 'Phase 3 requires Phase 2 complete' in the dependency graph."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Graph shows Phase 3 and Phase 4 can run in parallel while others are on the critical path, enabling concurrent developer work."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has a deliverable like 'sequence-only predictions at >5× throughput' or 'meets throughput targets from Section 4.9', giving verifiable exit criteria."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Package structure names concrete files (e.g., 'batch_predictor.py', 'length_bucketing.py') to be created in specific steps."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Testing section outlines types of tests but omits concrete input strings and expected numeric outputs for individual cases."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Integration test specifies an end-to-end run on '1000 proteins' exercising tier routing and verifying outputs."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative gates such as 'max absolute difference < 1e-5', 'Fmax ~0.55-0.65', and throughput numbers are stated as acceptance criteria."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan does not lay out a triage or escalation protocol for unexpected test failures; it only notes CI will run tests."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Monitoring section is absent; no metrics or alert thresholds are defined."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Because no alerting is defined, there are no responder action plans or escalation paths."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Logging discussion mentions levels and JSON format but gives no field schema or retention duration."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions such as 'AFDB coverage ~15-30%' and 'ONNX conversion succeeds' are explicit and paired with design changes if false."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs like choosing ONNX Runtime over TensorFlow for CPU ('smaller footprint vs custom op risk') and deferring ESM-2 integration are spelled out."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 'What This Plan Does NOT Address' lists deferred items like model retraining and protein fragment handling with reasons for deferral."
+    }
+  ],
+  "score": 20,
+  "total": 30,
+  "percentage": 66.7
+}

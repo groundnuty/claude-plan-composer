@@ -1,0 +1,159 @@
+{
+  "plan": "star-c3-teams",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Modules list concrete tools and versions such as SRA-Toolkit 3.0.7, STAR 2.7.11b, DESeq2 1.42.0, R 4.3.2 and AWS managed services (Batch, Step Functions, DynamoDB)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 'Devil's Advocate: Why Not Nextflow?' compares Step Functions with Nextflow giving five explicit pros/cons before selecting Step Functions, and the storage section contrasts EBS-snapshot, EFS, S3 and FSx."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan states fall-backs like 'If the EBS snapshot approach fails... each job downloads from S3' and 'use r6i.8xlarge (256 GB) if index build fails', showing assumptions and replacements."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "No REST or RPC API definitions with paths or schemas are provided; only internal helper functions and Lambda names are mentioned."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Resource table assigns exact instance types, vCPUs, RAM (e.g., r6i.4xlarge 16 vCPU 128 GB, 300 GB EBS) for every stage."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Numeric settings such as 'retryStrategy attempts = 3', 'attemptDurationSeconds = 7200', 'Map concurrency = 50', and Step Functions 'IntervalSeconds: 60' are explicitly given."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Capacity goals like 'up to 1,000 jobs in flight', throughput tables (150–600 samples/hr) and S3 PUT limit 5,500/sec drive sizing decisions."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Environment variables (e.g., SAMPLE_ID, TISSUE, S3_BUCKET, S3_INDEX_PATH) are named and in some cases validated against regex '^SRR[0-9]{6,10}$'."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Tables in §7 list failures such as 'prefetch network timeout', 'STAR out-of-memory', each with detection and specific retry or skip action."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan does not prescribe HTTP status codes or error numbers returned to external callers; only generic exit codes are referenced."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Idempotency is handled by checking S3 for existing outputs before work and DynamoDB records enable safe re-runs of partially completed data."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Corrupt or truncated downloads are detected via MD5/size checks and marked 'CORRUPT' or skipped, providing concrete poison-data handling."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Cost section multiplies spot price $0.35/hr × 3,021 hrs = ~$1,057 and similar detailed calculations for each resource."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Cost sensitivity analysis models scenarios like Spot fallback raising compute to ~$3,500 and FASTQs retained a month adding ~$400, showing scaling."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Summary table lists Compute ~$1,205 vs Storage ~$185, identifying compute as the dominant cost driver with exact dollar amounts."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan proposes specific savings measures such as deleting FASTQs after alignment (saves ~$400/mo) and Spot instances saving 65-70% over On-Demand."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Implementation timeline lays out Week-by-Week ordered steps where later testing phases depend on earlier infrastructure setup."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The timeline is purely sequential and does not state which engineering tasks can be parallelized or which lie on the critical path for multiple developers."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Testing phases require verifiable outcomes like 'ReadsPerGene.out.tab has ~60,000 rows' and 'mapping rate >50%' before moving on."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Although a repo structure is shown, the plan never maps individual implementation steps to concrete files or modules to be edited."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Phase 1 unit test specifies using sample SRR13696760 and expects paired FASTQ files plus >50% uniquely mapped reads, giving concrete pass/fail criteria."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 2 'Integration Test' runs the full Step Functions pipeline on 10 samples across 2 tissues, constituting an end-to-end scenario."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Numeric gates such as 'Uniquely mapped reads ≥60%' and each tissue must have 100–200 passing samples serve as quantitative acceptance criteria."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Document lacks a procedure for triaging unexpected test failures beyond automatic job retries; no triage/escalation workflow is described."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Alerts are defined like 'CloudWatch Alarm if failure rate >20% for any tissue' and AWS Budgets at $1k/$2k/$3.5k with SNS notifications."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Runbook instructs responders to 'reduce Map concurrency from 50 to 20' on download failure spikes and details steps for Spot interruptions."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan mandates JSON-structured logs, names fields (stage, sample_id, status) and sets S3 log retention to one year under Standard-IA."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions like 7,250 samples, 50% QC pass rate and 128 GB sufficiency are explicit, with contingency plans if they prove false."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs such as 'Step Functions versus Nextflow' and 'EBS snapshot vs EFS vs S3 download' are openly discussed with reasons for the chosen side."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Deferred items like optional ComBat-seq for batch effects, adapter trimming with fastp, and future Graviton migration are listed as future work."
+    }
+  ],
+  "score": 25,
+  "total": 30,
+  "percentage": 83.3
+}

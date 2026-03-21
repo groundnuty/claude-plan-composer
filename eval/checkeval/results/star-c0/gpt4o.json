@@ -1,0 +1,159 @@
+{
+  "plan": "star-c0",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific libraries and services, such as STAR 2.7.11b and AWS Batch, for major components."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares alternatives for the STAR index distribution, such as S3 download per worker and Amazon FSx for Lustre, outlining concrete pros and cons."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan identifies that if the Spot interruption rate exceeds 20%, the strategy of using Spot instances will change to On-Demand."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan describes API interactions, such as using AWS Batch and S3 uploads, but does not specify exact APIs, method names, or schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Concrete resource allocations are specified, such as using r6i.4xlarge instances with 128 GB of memory for STAR alignment."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies concrete retry counts, such as 'retry count 3' for the sra-download-job."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan does not provide specific capacity or throughput targets with numerical values to drive configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan mentions environment variables for deployment but does not specify their exact names or value formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Specific failure modes, such as 'NCBI rate limiting / timeout', are listed with corresponding recovery actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "While specific error conditions are discussed, the plan does not specify exact error codes or status codes to be returned to clients."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan defines actions for in-flight data during failures, including cleanup procedures for incomplete FASTQs."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Corrupt SRA detection and handling, such as retrying once before skipping a failed sample, demonstrates concrete input handling."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan includes a cost estimate, detailing unit prices like instance costs, and projected quantities for each stage."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not provide estimates for multiple usage scenarios to show how costs scale, such as steady-state versus peak load."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "While the plan lists some cost components, it does not quantify the percentage of total cost each represents, hindering prioritized cost optimization."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Policies or configurations to manage costs, like autoscaling rules, are not covered with estimated savings in the plan."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan outlines a sequence for implementation, such as the completion of Stage 1 before Stage 2 can start, with dependencies specified."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan identifies which tasks can be parallelized, such as running per-tissue operations independently, and distinguishes these from critical-path tasks."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "The plan lacks clear, verifiable completion criteria for each phase or milestone to objectively measure progress."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Descriptive steps are provided but lack specifics about exact files or components to be created or modified in each implementation step."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "While testing phases are outlined, specific concrete test cases with inputs and expected outputs are not defined."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "An end-to-end test scenario is included, validating the pipeline from sample input to final normalized count matrices."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Quantitative acceptance criteria, such as specific performance metrics, are not specified for the completion of implementation."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "A protocol for handling test failures is provided, including triage steps and resolution prioritization through alerting systems."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan lacks naming of specific metrics to collect and numeric alerting thresholds for monitoring operational health."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Concrete actions for on-call responders are specified, such as using SNS for alerts about pipeline failures."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Log formats or structured fields are not specified, which could challenge operators in diagnosing specific failures."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions are explicitly stated, like the reliance on Spot instances with a specified interruption rate threshold."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan acknowledges trade-offs, such as using S3 downloads versus a custom AMI for genome index loading, and justifies the chosen approach."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Potential future optimizations are identified, such as the conversion to ARM instances, accompanied by brief rationales for deferral."
+    }
+  ],
+  "score": 17,
+  "total": 30,
+  "percentage": 56.7
+}

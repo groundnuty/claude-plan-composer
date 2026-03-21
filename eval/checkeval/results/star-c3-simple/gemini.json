@@ -1,0 +1,159 @@
+{
+  "plan": "star-c3-simple",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies tool versions like STAR 2.7.11b and SRA Toolkit 3.0.7, and pins base Docker images to SHA256 digests."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan includes a detailed table comparing Step Functions + Batch against five named alternatives like Nextflow and Kubernetes with specific pros and cons for each."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan states that if the 60-second S3 index download overhead becomes a bottleneck with >50 workers, the replacement strategy would be to use an EBS snapshot AMI."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan describes interactions with services like NCBI SRA but does not specify the exact API endpoints, request/response schemas, or method names to be consumed."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies exact instance types, vCPU counts, RAM, and disk sizes for each pipeline stage in the \"Instance Sizing\" table, such as using an r6i.4xlarge with 16 vCPUs and 128 GB RAM for alignment."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan defines specific values such as `MaxAttempts: 3` for Step Functions retries, a 7200-second timeout for Batch jobs, and a max concurrency of 50 for the sample processing Map state."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan provides a \"Throughput at different scales\" table that specifies concrete targets like \"~300 samples/hr\" with a 2,000 vCPU configuration."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies the environment variable `S3_BUCKET` in the AWS Batch job definition, including its name and expected value format."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan provides a \"Failure Taxonomy and Response\" table that lists specific failure modes like 'STAR out-of-memory' and defines concrete recovery actions such as 'Retry on larger instance (r6i.8xlarge, 256 GB)'."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan identifies specific failure indicators like 'Exit code 137 (SIGKILL)' for out-of-memory errors and 'HTTP 429' for rate limiting."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan explicitly describes its idempotency strategy, stating that every stage checks for existing output files on S3 and skips processing if they are found, which prevents duplicate work on retry."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies handling for corrupt or invalid inputs, such as validating the SRR ID format and marking samples as 'SKIPPED' if they are single-end instead of the expected paired-end."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan includes a detailed cost breakdown with specific unit prices, such as $0.35/hr for an r6i.4xlarge Spot instance, multiplied by the average time and total number of jobs."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan provides cost estimates for three scenarios: \"Optimized (Spot + cleanup)\", \"Conservative (On-Demand)\", and \"Worst case (On-Demand + retries)\"."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan identifies STAR alignment as the largest cost driver, accounting for $1,057 of the total ~$1,410 estimate, and explicitly states this in the cost sensitivity analysis."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan describes using Spot instances for a \"60–70% cost reduction\" and using an S3 VPC endpoint to eliminate NAT gateway data processing costs."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan defines an ordered 7-week implementation timeline and a four-phase testing approach where each phase builds on the successful completion of the previous one."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan's \"Parallelism Model\" section explicitly states that the 20 tissue pipelines can run concurrently and that up to 50 samples within each tissue can be processed in parallel."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan provides verifiable completion criteria for its testing phases, such as Phase 2 requiring that the quality gate correctly excludes bad samples and DESeq2 produces a valid output matrix."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan provides complete source code for Dockerfiles and shell scripts (e.g., `align.sh`), and specifies the exact Terraform file structure (e.g., `vpc.tf`, `batch.tf`)."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan defines a unit test case using a specific input sample (SRR13696760) and verifiable pass criteria, such as the output log showing >50% uniquely mapped reads."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan describes a Phase 2 integration test that runs the complete Step Functions workflow end-to-end for 10 samples across 2 tissues to validate the full data path."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria, such as requiring the final expression profile for a tissue to have a Spearman correlation of > 0.7 with GTEx data."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not describe a protocol for how the development team should triage, reproduce, or prioritize the resolution of unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan specifies alerting if the sample failure rate for any tissue exceeds 20% and sets concrete cost alerting thresholds at $1,000, $2,000, and $3,500."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan specifies what to alert on but does not define concrete initial diagnostic steps or an escalation procedure for an on-call responder when an alert fires."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies emitting structured JSON logs with specific fields like `sample_id` and `duration_seconds`, and defines a 30-day retention period before transitioning logs to S3-IA."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan identifies the risk of finding insufficient samples for rare tissues as a key assumption and states that the mitigation is to validate counts before starting, and if wrong, to expand the SRA query."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly acknowledges the trade-off between using AWS Step Functions (durable state) and Nextflow (portability), justifying the choice of Step Functions for a single-cloud project."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan identifies several deferred improvements in its \"Weakest Points\" section, such as auto-detecting library strandedness per-sample and adding an adapter trimming step."
+    }
+  ],
+  "score": 27,
+  "total": 30,
+  "percentage": 90
+}

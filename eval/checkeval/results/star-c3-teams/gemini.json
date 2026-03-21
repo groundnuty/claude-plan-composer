@@ -1,0 +1,159 @@
+{
+  "plan": "star-c3-teams",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies concrete versions for key tools, such as STAR 2.7.11b, SRA Toolkit 3.0.7, and DESeq2 1.42.0 in the `pipeline-manifest.json`."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares AWS Step Functions to a named alternative (Nextflow) and evaluates four named alternatives for STAR index distribution (EBS snapshot, S3 download, EFS, FSx) with concrete pros and cons."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan notes that if portability to other clouds or existing team expertise were primary concerns, Nextflow would be a viable alternative to the chosen AWS Step Functions."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan defines container interfaces via environment variables and data schemas for DynamoDB, but it does not specify any REST or RPC APIs with method names, request/response schemas, or endpoint paths."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan's resource table in Section 4.1 specifies instance types (e.g., r6i.4xlarge), vCPU counts (16), RAM (128 GB), and disk sizes (300 GB EBS gp3) for each pipeline stage."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies concrete values such as a Batch job retry count of 3, a timeout of 7200 seconds, and a Step Functions Map state max concurrency of 50."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 4.3 provides a throughput scaling table that specifies targets like \"~300 samples/hr\" for a configuration of 2,000 maxvCpus, driving the capacity choices."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan names the exact environment variables for each container's interface in Section 3, such as `SAMPLE_ID`, `TISSUE`, and `S3_BUCKET`."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 7 provides tables listing specific failure modes like \"STAR out-of-memory\" and defines concrete recovery actions for each, such as \"Retry on r6i.8xlarge (256 GB)\"."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan specifies concrete failure identifiers such as Batch job exit code 137 for OOM kills, HTTP 429 for rate limiting, and Step Functions error types like `States.TaskFailed`."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 7.5 specifies that every stage is idempotent by checking for its output file's existence on S3 before starting work, which prevents duplicate processing on failure."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies that corrupt SRA downloads will be marked as \"CORRUPT\" after retries, and samples with low mapping rates are failed at a quality gate, thus handling invalid inputs."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 10 provides a worked cost estimate with unit prices and quantities, for example calculating the Stage 2 compute cost as ~$0.35/hr multiplied by 3,021 hours for a total of ~$1,057."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan provides a cost estimate for a single full run and analyzes cost sensitivity to risks, but it does not project costs for different usage scenarios like a small run versus a large run."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The cost summary in Section 10.4 identifies compute as the primary cost driver at ~$1,205 out of a ~$1,481 subtotal, with Stage 2 alignment specifically costing ~$1,057."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 10.6 describes specific cost-saving policies like using Spot instances for a \"~65-70% savings\" and implementing immediate FASTQ cleanup to save \"~$400/mo\"."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The Step Functions state machine described in Section 2.1 defines a clear ordered sequence with explicit dependencies, such as Stage 3 waiting for the Map state (Stages 1 and 2) to complete."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 2.2 explicitly identifies that all 20 tissue pipelines can be run in parallel and that up to 50 samples within each tissue can be processed concurrently using a Step Functions Map state."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The testing plan in Section 12 defines verifiable completion criteria for each phase, such as Phase 1 requiring verification that a test sample's `Log.final.out` shows a mapping rate >50%."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The repository structure in Section 9.1 specifies the exact files and modules to be created, including `infrastructure/batch.tf`, `containers/star-align/align.sh`, and `config/paths.py`."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 12.1 defines a specific unit test case using a concrete input (`SRR13696760`) with verifiable pass criteria, such as the output `ReadsPerGene.out.tab` having ~60,000 rows."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 12.2 details an end-to-end integration test scenario involving 10 samples from 2 tissues, which exercises the full data path including quality filtering and cleanup."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria, including requiring a sample's uniquely mapped read percentage to be ≥ 60% and final results to have a Spearman correlation of r > 0.7 with GTEx profiles."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan defines how to handle runtime operational failures but does not provide a specific protocol for how to triage, reproduce, or prioritize unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan names specific metrics and numeric thresholds for alerting, such as \"Alert if failure rate > 20% for any tissue\" and \"AWS Budgets alerts at $1,000, $2,000, $3,500 thresholds.\""
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "While the plan specifies some recovery actions, it does not provide a complete on-call runbook specifying the notification channel, initial diagnostic steps, or escalation procedure for a generic alert."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies that containers will emit structured JSON logs with defined field names like `stage` and `sample_id`, and Section 6.3 sets the log retention period to 1 year."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states key assumptions and limitations, such as noting in Section 3.3 that the chosen normalization method \"corrects for sequencing depth but NOT for batch effects\"."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly discusses several trade-offs, such as choosing AWS Step Functions for durable state and native integration over Nextflow's portability in Section 1."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan identifies deferred work and known limitations in Section 15, such as noting that adapter trimming is not included and advising to \"consider adding fastp for production.\""
+    }
+  ],
+  "score": 26,
+  "total": 30,
+  "percentage": 86.7
+}
