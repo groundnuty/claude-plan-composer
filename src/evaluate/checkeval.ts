@@ -90,7 +90,7 @@ export function parseChecklistResponse(
 
   const parsed: unknown = JSON.parse(stripped.slice(start, end + 1));
 
-  // Handle wrapper object: {"items": [...]} or direct array
+  // Handle wrapper object {"items": [...]}, or direct object with items
   let rawItems: unknown[];
   if (
     typeof parsed === "object" &&
@@ -137,7 +137,6 @@ async function collectAgentText(prompt: string, model: string): Promise<string> 
       maxTurns: 3,
       tools: [],
       permissionMode: "bypassPermissions" as const,
-      allowDangerouslySkipPermissions: true,
       settingSources: [],
       persistSession: false,
       env: {
@@ -397,6 +396,7 @@ export interface ChecklistStats {
  */
 export function computeChecklistStats(
   results: readonly ChecklistResult[],
+  checklist?: Checklist,
 ): ChecklistStats {
   if (results.length === 0) {
     return {
@@ -428,12 +428,17 @@ export function computeChecklistStats(
   }
 
   // Per-category breakdown
+  const idToCategory: Record<number, string> = {};
+  if (checklist) {
+    for (const ci of checklist.items) {
+      idToCategory[ci.id] = ci.category;
+    }
+  }
+
   const perCategory: Record<string, Record<string, { yes: number; total: number }>> = {};
   for (const r of results) {
     for (const item of r.items) {
-      // We need the checklist to know categories — use item.id as proxy
-      // Category info not available in ChecklistAnswer, so we group by plan
-      const catKey = `item-${item.id}`;
+      const catKey = idToCategory[item.id] ?? `item-${item.id}`;
       const planCats = perCategory[catKey] ?? {};
       const existing = planCats[r.plan] ?? { yes: 0, total: 0 };
       perCategory[catKey] = {
@@ -514,9 +519,12 @@ export function computeChecklistStats(
           c0Majority === "NO" &&
           (c3sMajority === "YES" || c3tMajority === "YES")
         ) {
+          const questionText = checklist
+            ? (checklist.items.find((ci) => ci.id === item.id)?.question ?? item.justification)
+            : item.justification;
           discriminatingItems.push({
             id: item.id,
-            question: item.justification,
+            question: questionText,
             c0: c0Majority,
             c3simple: c3sMajority,
             c3teams: c3tMajority,
