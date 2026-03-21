@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c3-teams",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact libraries with versions: onnxruntime 1.17.0, PyOpal ~0.7, biotite >=1.3, pysam >=0.18, numpy ~2.3, click ~8.0, plus external binaries MMseqs2 and FoldComp."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares homolog search vs de novo structure prediction with concrete numbers: AlphaFold2 requires ~2000 GPU-hours, ESMFold ~600 GPU-hours vs minutes for homolog search; also compares VTML80 vs BLOSUM62 scoring matrices."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan identifies specific invalidation conditions: 'If >2% Fmax drop from quantization, keep FP32', 'If curve shows sharp drop below 70% identity, raise threshold and accept more CNN fallback', PLM methods could render architecture obsolete."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan provides detailed API signatures like 'HomologSearcher.search(query: QueryFile, databases: list[DatabaseSpec], sensitivity: float = 5.7, min_identity: float = 0.5, top_k: int = 5) -> SearchResult'."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies concrete resource allocations: GPU RTX 3090 batch size 64, T4 batch size 32, 16-core CPU batch size 8, 16GB recommended RAM, 64GB for workstation, database sizes 5GB-80GB."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan provides specific numeric values: MMseqs2 sensitivity=5.7, e-value<1e-3, identity >=0.5, coverage >=0.9, top-k=5, gap open=10, contact_threshold=6.0, checkpoint every 5000 proteins."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies throughput targets: GPU RTX 3090 ~120 proteins/sec, 16-core CPU ~8 proteins/sec, targets 200K+ proteins scale, laptop ~22hr, workstation ~1.5hr timing estimates."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions OMP_NUM_THREADS but does not comprehensively specify exact names and expected value formats for all new environment variables required for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists specific failure modes with concrete recovery: 'Selenoproteins: Remove entirely; log IDs', 'PDB formatting failures: Catch IndexError, fall through to CNN', 'OOM exit code 137: Halve batch size, retry'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions 'Process exit code 137' for OOM detection but does not specify a comprehensive set of exact error codes or status codes to be returned to clients."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Plan mentions 'append-only TSV' and checkpointing but does not explicitly define idempotency guarantees or how duplicate processing is prevented during failures."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies concrete corrupt-input handling: 'Pre-filter using JSON error ID list for broken FoldComp structures', 'Validate against regex; reject shell metacharacters', 'Reject oversized sequences with clear error message'."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan discusses resource requirements (time, storage, compute) but includes no monetary cost estimates with actual unit prices and projected quantities."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No monetary cost analysis provided for different usage scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "No cost drivers or percentage breakdowns provided since no monetary cost analysis is included."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "No monetary cost management settings or estimated savings provided."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines ordered phases: 'Phase 1: Core Types (Weeks 1-2) Dependencies: None', 'Phase 2: Search & Alignment (Weeks 3-5) Dependencies: Phase 1 types', with explicit dependency chains."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan mentions some parallelism strategies but does not clearly identify which implementation steps can be parallelized by different developers working simultaneously."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan provides verifiable completion criteria: 'Validate output parity (tolerance 1e-5) for all 4 modes', 'End-to-end: FASTA → search → align → contact map → predict', 'Pure Python, zero dependencies, exhaustively tested'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan specifies exact files to create: 'cli.py', 'pipeline.py', 'search/homolog_searcher.py', 'search/mmseqs_bindings.py', 'contact_map/_cython_utils.pyx', etc."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan defines specific test cases: 'Test known sequences: Correct 26-dim encoding', 'Shuffled sequences: verify scores < 0.2', 'Golden test set of 50 proteins with expected outputs in version control'."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes end-to-end testing: 'Test with 100 UHGP proteins', 'Small batch (100 proteins): FASTA with mixed sizes: results.tsv with all proteins', full pipeline integration tests."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative criteria: 'tolerance 1e-5' for ONNX vs TensorFlow parity, 'scores < 0.2' for shuffled sequences, 'If >2% Fmax drop from quantization', performance targets like '< 1 hour' for 1K proteins."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions testing strategies but does not provide a detailed protocol for triaging, reproducing, and prioritizing resolution of discovered test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan focuses on the tool development rather than operational deployment and does not specify concrete monitoring metrics, alerting thresholds, or notification procedures."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "No operational monitoring or on-call response procedures specified since this is a tool development plan, not an operational system deployment plan."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions logging configuration and debug flags but does not specify exact log formats, structured field names, or retention periods for operational use."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states key assumptions: 'Coverage estimates are optimistic for UHGP specifically', 'Performance targets assume SSD', '50% identity threshold comes from Gligorijevic et al.', explains what would change if assumptions prove wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges significant trade-offs: 'Without Tier 2, these proteins use weaker CNN predictions — a known accuracy tradeoff', homolog search vs structure prediction trade-offs, 'choosing consistency over availability' type decisions."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan identifies deferred work with clear reasons: 'ESM-2 Predicted Contact Maps (Tier 2) - deferred, requires validation', 'Quantization deferred to Phase 6 pending benchmarks', 'PPI extension is speculative — no trained model'."
+    }
+  ],
+  "score": 18,
+  "total": 30,
+  "percentage": 60
+}

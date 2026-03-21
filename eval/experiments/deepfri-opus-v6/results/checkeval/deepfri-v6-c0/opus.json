@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c0",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies exact libraries with version constraints in pyproject.toml (e.g., click~=8.0, numpy~=2.3, biotite>=1.3, pysam>=0.18, pyopal~=0.7, cython~=3.0, setuptools>=80, onnxruntime/onnxruntime-gpu, Python >=3.11,<3.13) and names managed services/tools like MMseqs2, FoldComp, ONNX Runtime with specific provider configurations."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan selects technologies (e.g., ONNX over TensorFlow, biotite over BioPython, VTML80 over BLOSUM62) and sometimes states why, but does not present structured comparisons with named alternatives listing concrete pros and cons for each major component choice."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan mentions the 50% identity threshold boundary and notes scaling limits (e.g., 'consider splitting into chunks' at 2M proteins), but does not formally identify invalidating assumptions with specific thresholds and named replacement technologies."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies the Python API with exact function names (load_query_file, hierarchical_database_search, predict_protein_function), CLI commands with all parameters, the ProteinFeatures dataclass schema, output TSV column schemas, and the JSON saliency output format with field names and types."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan provides concrete resource values across configurations: minimal (4 cores, 8GB RAM, 10GB disk), standard (16 cores, 64GB RAM), full (16+ cores, 64GB RAM, 130GB disk, 8GB+ VRAM), plus per-stage memory profiles (4GB peak MMseqs2, 2GB per ONNX model instance, 1GB steady state)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies concrete numeric values: MMseqs2 sensitivity=5.7, e-value<1e-3, identity>=0.5, coverage>=0.9, top-k=5 hits, contact map threshold=6 Angstrom, gap open=10, gap extend=1, generated_contacts=2, ONNX tolerance=1e-5, sequence length filter 30-5000 aa, confidence score thresholds 0.5/0.2/0.1."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan provides specific throughput targets: 200K proteins in 2-4 hours (full HPC), 24-48 hours (laptop), with scaling table showing 10K/20-30min, 50K/45-90min, 1M/10-20h, and per-stage timing breakdowns (MMseqs2 30-60min, PyOpal 20-40min, ONNX inference 10-20min)."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not specify environment variable names or configuration secrets; it references CLI flags and pyproject.toml settings but never defines env vars like DATABASE_PATH, MODEL_DIR, or any secret management approach."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 1.5 lists specific failure modes with concrete handling: selenoproteins (remove, log IDs), PDB formatting failures ~10% (catch IndexError, fall through to next DB or CNN), FoldComp broken structures (pre-filter via pickled error ID list), ESM header inconsistency (correct via sed), gzip vs bgzip (auto-detect and re-encode)."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan describes recovery actions for failures (fall through to CNN, log and skip) but does not specify exact error codes, HTTP status codes, or exception types to be returned to users or calling systems."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "The plan mentions 'resume capability for interrupted runs' in Phase 5 and idempotent database building checks, but does not define what happens to in-flight predictions or partially completed batches during a failure, nor does it address duplicate processing prevention."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan handles corrupt/problematic inputs explicitly: selenoproteins are removed entirely with logged IDs, FoldComp broken structures are pre-filtered via a pickled error ID list (highquality_clust30_error_ids.pkl), non-standard amino acids use a 193-entry mapping table, and PDB failures fall through to the next database or CNN branch."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan provides database storage sizes (e.g., afdb_rep_v4 ~40GB, esmatlas ~80GB) but includes no cost estimates with unit prices, cloud compute costs, GPU-hour pricing, or any monetary figures."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost estimates are provided for any usage scenario; the plan discusses performance at different scales but never translates hardware requirements into monetary costs."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan identifies no cost drivers, percentages, or cost optimization priorities since no cost analysis is performed."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan mentions --skip-matrix to save ~200MB disk and the shrinking query mechanism for performance, but these are framed as performance optimizations, not cost management policies with estimated savings in monetary terms."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 10 defines 5 phases with explicit dependencies (e.g., 'Phase 2 Dependencies: Phase 1 (contact map pipeline)', 'Phase 3 Dependencies: Phase 1 + Phase 2') and week-level ordering with 18 numbered steps specifying which must complete before others begin."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Phase 1 shows tasks 1 (ONNX conversion) and 2 (Cython modules) can be parallelized in Week 1-2 with no dependency between them, while Phase 2 tasks depend on Phase 1 completion; the plan separates independent streams (e.g., unit tests in parallel with module development) with enough module-level detail to avoid conflicts."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has verifiable criteria: Phase 1 requires ONNX output parity within 1e-5, Phase 2 requires end-to-end test with 100 UHGP proteins, Phase 5 requires full UHGP 200K run with performance measurement and comparison with published results from Maranga et al."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan names exact files to create or modify: predict.pyx, contact_map.pyx, contact_map_utils.pyx, alignment.py, mmseqs.py, database.py, pipeline.py, cli.py, bio_utils.py, go_propagation.py, utils.py, pyproject.toml, plus specific classes like Predictor, QueryFile, ContactMap, Database, and AlignmentResult."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 8.1 defines specific test cases with concrete inputs and assertions (e.g., seq2onehot test: 'correct 26-dim encoding, gap handling'; ContactMap: 'symmetric matrix, values in {0, 1}'; align_contact_map: 'correct index mapping, bounds checking') and Section 8.2 defines integration tests with specific inputs and expected outputs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 8.2 specifies an integration test with 100 UHGP proteins going through the full pipeline (FASTA -> search -> align -> contact map -> predict), and Section 8.5 defines performance benchmarks at 1K, 10K, and 200K protein scales with target completion times."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative criteria: ONNX vs TensorFlow parity within 1e-5 tolerance, performance targets (<1 hour for 1K proteins, <2 hours for 10K, <4 hours for 200K), CAFA benchmark metrics (F-max, S-min, AUPR), and cross-method concordance targets (~73% at score>=0.5, ~70% at score>=0.2)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan defines regression tests and validation benchmarks but does not specify a protocol for triaging, reproducing, or prioritizing resolution of unexpected test failures discovered during development."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan specifies performance benchmarking metrics (wall time, peak memory, disk I/O, per-stage timing) but does not define operational alerting thresholds, notification recipients, or monitoring infrastructure for production deployment."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan contains no on-call procedures, notification channels, diagnostic steps, or escalation procedures for operational incidents."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan mentions a --debug flag for verbose logging and logging of selenoprotein removal, but does not specify log formats, structured field names, or retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states assumptions like expected GCN coverage (~80%), the 50% identity threshold rationale (below which 'PyOpal alignment quality degrades'), expected concordance rates from Maranga et al., and notes that scaling beyond 2M proteins requires splitting; Section 1.4 explains what changes if alignment quality degrades."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan acknowledges the trade-off between de novo structure prediction (higher quality but 2000 GPU-hours for AlphaFold2) vs. homolog search (lower quality but practical), explicitly choosing the latter because 'neither is practical for routine metagenomics annotation,' and the GCN vs CNN quality-coverage trade-off with quantified coverage percentages."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 7.2-7.3 explicitly identifies PPI extension and PLM embedding augmentation as future work, noting PPI 'would require model retraining' and that the current architecture provides extension points via the ProteinFeatures dataclass; GradCAM Option B (ONNX gradient support) is noted as 'experimental' and deferred in favor of Option A."
+    }
+  ],
+  "score": 17,
+  "total": 30,
+  "percentage": 56.7
+}
