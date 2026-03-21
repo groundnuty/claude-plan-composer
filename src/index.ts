@@ -219,6 +219,26 @@ export type {
 export { analyzeSessionLog, jaccardOverlap } from "./evaluate/log-analyzer.js";
 export type { LogAnalysis } from "./evaluate/log-analyzer.js";
 
+// CheckEval binary checklist evaluation
+export {
+  generateChecklistItems,
+  mergeChecklistItems,
+  evaluatePlanWithChecklist,
+  parseChecklistResponse,
+  computeChecklistStats,
+  CHECKLIST_CATEGORIES,
+  GENERATION_PROMPT,
+  MERGE_PROMPT,
+  JUDGE_PROMPT_TEMPLATE,
+} from "./evaluate/checkeval.js";
+export type {
+  ChecklistItem,
+  Checklist,
+  ChecklistAnswer,
+  ChecklistResult,
+  ChecklistStats,
+} from "./evaluate/checkeval.js";
+
 // Pipeline
 export { runPipeline } from "./pipeline/run.js";
 export type { RunOptions } from "./pipeline/run.js";

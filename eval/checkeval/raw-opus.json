@@ -1,0 +1,152 @@
+[
+  {
+    "id": 1,
+    "category": "technology-decisions",
+    "question": "Does the plan explicitly name the specific technologies, frameworks, or services chosen for each major component (e.g., compute, storage, messaging) rather than using generic terms like 'a database' or 'a queue'?",
+    "source": "opus"
+  },
+  {
+    "id": 2,
+    "category": "technology-decisions",
+    "question": "Does the plan compare at least two candidate technologies or approaches with concrete pros and cons before justifying the chosen option?",
+    "source": "opus"
+  },
+  {
+    "id": 3,
+    "category": "technology-decisions",
+    "question": "Does the plan state specific version numbers or version constraints for key dependencies rather than leaving versions unspecified?",
+    "source": "opus"
+  },
+  {
+    "id": 4,
+    "category": "technology-decisions",
+    "question": "Does the plan identify assumptions that would invalidate the chosen technology (e.g., 'if throughput exceeds X, this choice no longer holds') and name what would replace it?",
+    "source": "opus"
+  },
+  {
+    "id": 5,
+    "category": "configuration-values",
+    "question": "Does the plan specify concrete resource sizing numbers (e.g., instance count, memory, CPU cores, disk size, replica count) rather than deferring sizing to implementation time?",
+    "source": "opus"
+  },
+  {
+    "id": 6,
+    "category": "configuration-values",
+    "question": "Does the plan define specific numeric values for timeouts, retry counts, batch sizes, rate limits, or concurrency limits rather than saying 'configure appropriately'?",
+    "source": "opus"
+  },
+  {
+    "id": 7,
+    "category": "configuration-values",
+    "question": "Does the plan specify capacity or throughput targets with actual numbers (e.g., requests per second, records per batch, messages per minute) that drive the configuration choices?",
+    "source": "opus"
+  },
+  {
+    "id": 8,
+    "category": "error-handling",
+    "question": "Does the plan enumerate at least three distinct failure modes (e.g., network partition, upstream timeout, disk full, schema mismatch) specific to the architecture rather than just saying 'handle errors'?",
+    "source": "opus"
+  },
+  {
+    "id": 9,
+    "category": "error-handling",
+    "question": "Does the plan specify a concrete recovery action or fallback behavior for each identified failure mode (e.g., retry with backoff parameters, circuit-breaker thresholds, dead-letter routing)?",
+    "source": "opus"
+  },
+  {
+    "id": 10,
+    "category": "error-handling",
+    "question": "Does the plan define what happens to in-flight data or partially completed operations during a failure, including whether operations are idempotent and how duplicate processing is prevented?",
+    "source": "opus"
+  },
+  {
+    "id": 11,
+    "category": "error-handling",
+    "question": "Does the plan specify concrete poison-message or corrupt-input handling (e.g., quarantine destination, max retry count before discard, alerting) rather than assuming all inputs are valid?",
+    "source": "opus"
+  },
+  {
+    "id": 12,
+    "category": "cost-analysis",
+    "question": "Does the plan include a worked cost estimate with actual unit prices and projected quantities (e.g., '$0.023/GB × 500 GB = $11.50/month') rather than just naming cost as a consideration?",
+    "source": "opus"
+  },
+  {
+    "id": 13,
+    "category": "cost-analysis",
+    "question": "Does the plan estimate costs for at least two usage scenarios (e.g., steady-state vs. peak load, or month-1 vs. month-12) to show how costs scale with growth?",
+    "source": "opus"
+  },
+  {
+    "id": 14,
+    "category": "cost-analysis",
+    "question": "Does the plan identify the top cost drivers and quantify what percentage of total cost each component represents, enabling prioritized cost optimization?",
+    "source": "opus"
+  },
+  {
+    "id": 15,
+    "category": "implementation-sequencing",
+    "question": "Does the plan define an ordered sequence of implementation steps with explicit dependencies between them (e.g., 'Step 3 requires Step 1 and Step 2 to be complete') rather than listing tasks as an unordered set?",
+    "source": "opus"
+  },
+  {
+    "id": 16,
+    "category": "implementation-sequencing",
+    "question": "Does the plan identify which steps can be parallelized and which are on the critical path, with enough detail that two developers could work simultaneously without conflicts?",
+    "source": "opus"
+  },
+  {
+    "id": 17,
+    "category": "implementation-sequencing",
+    "question": "Does the plan specify a concrete milestone or verification checkpoint after each major phase so that progress can be objectively assessed before proceeding?",
+    "source": "opus"
+  },
+  {
+    "id": 18,
+    "category": "implementation-sequencing",
+    "question": "Does the plan specify the exact files, modules, or components to create or modify in each step, rather than describing changes at a purely conceptual level?",
+    "source": "opus"
+  },
+  {
+    "id": 19,
+    "category": "testing-validation",
+    "question": "Does the plan define specific test cases with concrete inputs, expected outputs, and pass/fail criteria rather than just saying 'write unit tests'?",
+    "source": "opus"
+  },
+  {
+    "id": 20,
+    "category": "testing-validation",
+    "question": "Does the plan include at least one end-to-end or integration test scenario that exercises the full data path with realistic volumes or payloads?",
+    "source": "opus"
+  },
+  {
+    "id": 21,
+    "category": "testing-validation",
+    "question": "Does the plan specify quantitative acceptance criteria (e.g., latency p99 < 200ms, error rate < 0.1%, test coverage > 80%) that gate whether the implementation is considered complete?",
+    "source": "opus"
+  },
+  {
+    "id": 22,
+    "category": "monitoring-operations",
+    "question": "Does the plan name specific metrics to collect (e.g., queue depth, error count by type, p95 latency) with concrete alerting thresholds and who or what gets notified when thresholds are breached?",
+    "source": "opus"
+  },
+  {
+    "id": 23,
+    "category": "monitoring-operations",
+    "question": "Does the plan define a concrete operational runbook or escalation procedure for at least the most likely production incident, including specific diagnostic commands or dashboards to check?",
+    "source": "opus"
+  },
+  {
+    "id": 24,
+    "category": "monitoring-operations",
+    "question": "Does the plan specify log formats, retention periods, and what structured fields to include, such that an operator could query logs to diagnose a specific failure without guessing field names?",
+    "source": "opus"
+  },
+  {
+    "id": 25,
+    "category": "reasoning-quality",
+    "question": "Does the plan explicitly state its key assumptions (e.g., expected data volume, user concurrency, SLA requirements) and explain what would need to change in the design if any assumption proves wrong?",
+    "source": "opus"
+  }
+]
