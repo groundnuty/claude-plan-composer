@@ -1,0 +1,159 @@
+{
+  "plan": "star-c0",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific tools with versions (STAR 2.7.11b, SRA Toolkit 3.0.x, R 4.3/rocker base, DESeq2, samtools, pigz), specific AWS services (AWS Batch, Step Functions, S3, ECR, CloudWatch, SNS, DynamoDB), specific instance types (c6i.2xlarge, r6i.4xlarge, r6i.xlarge), and specific base images (Ubuntu 22.04, rocker/r-ver:4.3)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 7 compares three STAR index distribution strategies (S3 download vs. Custom AMI vs. FSx for Lustre) with concrete pros/cons including cost ($170/month for FSx), complexity, and download time; Section 3.3 compares index loading approaches (S3 download vs. EBS snapshot/AMI baking vs. FSx); Section 4.2 presents Step Functions vs. Python control script alternative."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan does not explicitly state invalidation thresholds like 'if throughput exceeds X, this choice no longer holds'; it mentions FSx being worthwhile for >500 concurrent jobs and Graviton as an optimization, but these are framed as optional enhancements rather than formal invalidation conditions with named replacements."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan does not define REST API endpoints, method signatures, or request/response schemas; it shows shell scripts and R code for pipeline stages and a Python boto3 snippet for orchestration, but no formal API specification is provided."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 2.3 specifies exact instance types with vCPUs and memory (c6i.2xlarge: 8 vCPU/16GB, r6i.4xlarge: 16 vCPU/128GB, r6i.xlarge: 4 vCPU/32GB), and Section 2.4 specifies per-job resource allocations (e.g., star-alignment-job: 16 vCPUs, 120 GB memory, 200 GB EBS scratch)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies retry counts per stage (3 for download, 2 for alignment, 1 for normalization), concurrency limits (100 concurrent downloads, 50 concurrent alignments via Step Functions MaxConcurrency), QC thresholds (60% mapping rate, 1M minimum reads), and STAR thread counts (14 threads for alignment, 16 for index generation)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan states 7,250 total samples, up to 400 accessions per tissue, targeting 100-200 passing samples per tissue, 100 concurrent download jobs, 50 concurrent alignment jobs, and per-sample runtime estimates (20 min download, 30 min alignment, 10 min normalization per tissue)."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not list environment variable names, configuration secret names, or their expected formats; it references IAM roles and S3 paths but does not specify the exact environment variables or secrets (e.g., AWS credentials, S3 bucket name variables) needed for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Sections 5.1 and 5.2 provide detailed tables listing specific failure modes (NCBI rate limiting, corrupted SRA file, Spot interruption, STAR OOM with exit code 137, low mapping rate, non-human data, corrupt FASTQ) with concrete detection methods and recovery actions for each."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan mentions exit code 137 for OOM kills and prefetch exit code ≠ 0, but does not systematically define error codes or status codes returned to clients; the pipeline is batch-oriented with no client-facing API, and error reporting is limited to JSON log entries with 'status' fields."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan addresses idempotency by noting 'STAR is deterministic so re-run is safe' for Spot interruptions, stages 1-2 are described as 'stateless, retryable,' and the design ensures partial failures in Stage 2 don't block Stage 3 (DESeq2 processes only passing samples, with failed samples skipped)."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "While the plan handles QC failures (low mapping rate, too few reads) by flagging and excluding samples, it does not define a formal quarantine destination, max retry before discard policy for corrupt inputs, or alerting specifically for poison messages; corrupt FASTQs are simply logged and skipped."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 9 provides detailed worked cost estimates: e.g., Stage 1: 7,250 × (20/60) hr × $0.10 = ~$242; Stage 2: 7,250 × (30/60) hr × $0.30 = ~$1,088; FASTQ storage: $0.023/GB for ~2TB avg ≈ ~$11; S3 GET traffic for index: 30GB × 200 = 6TB ≈ $0.54; total ~$1,361."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan provides a single cost estimate for the full pipeline run and a buffer recommendation ($1,800-$2,000), but does not model costs for multiple scenarios such as steady-state vs. peak load, or different sample counts, or Spot price fluctuation scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 9.5 breaks down costs showing compute ($1,332) dominates at ~98% of total ($1,361), with Stage 2 alignment ($1,088) being the largest single component at ~80% of total, followed by Stage 1 downloads ($242 / ~18%), with storage ($13) and other services ($16) being negligible."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan specifies Spot instances for stages 1-2 (vs On-Demand for stage 3), FASTQ deletion after alignment to avoid ~17TB storage costs, S3 lifecycle policies (auto-delete fastq/ after 7 days, transition logs/ to Glacier after 30 days), no BAM retention saving 36-145TB of storage, and pipelining to limit peak FASTQ S3 usage to ~115GB."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 4.1 defines an explicit ordered sequence: Stage 0 (index generation) → per-tissue parallel processing with Stage 1 (download) → Stage 2 (alignment, depends on corresponding Stage 1 job) → Stage 3 (normalization, depends on all Stage 2 jobs for that tissue), with explicit dependency statements."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan explicitly states tissues are processed independently in parallel (20 tissues), Stage 1 and Stage 2 are pipelined per sample, MaxConcurrency is set to 100 for downloads and 50 for alignments, and the Step Functions state machine shows fan-out/fan-in patterns that would allow multiple developers to work on different stages independently."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 10 defines four testing phases with specific completion criteria: Phase 1 (single sample smoke test - verify valid paired-end FASTQs, reasonable mapping rate, expected output format), Phase 2 (single tissue - >90% download success, >85% alignment success, 100-200 passing samples, cost ~$68), Phase 3 (5 tissues - no resource contention), Phase 4 (full run)."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies exact S3 paths (s3://transcriptomics-atlas-pipeline/fastq/, counts/, normalized/), exact filenames (ReadsPerGene.out.tab, Log.final.out, qc_metrics.json), three Docker images to create (atlas-sra, atlas-star, atlas-deseq2), three AWS Batch job definitions, complete shell scripts for each stage, and an R script for normalization."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The testing section describes phases and general validation goals (e.g., 'verify valid paired-end FASTQs', 'reasonable mapping rate') but does not specify concrete test inputs with expected outputs and explicit pass/fail criteria for specific business logic assertions."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 2 (Section 10.2) describes an end-to-end integration test with a full tissue (~400 samples) at production concurrency settings, including validation of download success rates, alignment rates, QC filtering, DESeq2 normalization output, and cost verification against estimates (~$68)."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "While the plan mentions expected success rates (>90% download, >85% alignment) and QC thresholds (60% mapping rate), these are described as expectations during testing rather than formal quantitative acceptance criteria that gate completion; there are no latency, coverage, or error rate gates defined."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not define a protocol for triaging, reproducing, or prioritizing resolution of unexpected test failures; it describes error handling for known pipeline failure modes but not a process for handling unexpected failures discovered during testing."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Section 5.4 mentions CloudWatch Logs, custom CloudWatch Metrics, and SNS Alerts with general triggers ('>10% failure rate per tissue', Stage 3 failures, pipeline completion) but does not specify concrete numeric alerting thresholds for specific metrics (e.g., queue depth > X) or who/what gets notified."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Section 11.2 provides general monitoring guidance ('Watch CloudWatch for error rate spikes', 'if Spot interruption rate >20% consider switching to On-Demand') but does not specify notification channels, initial diagnostic steps, or escalation procedures for an on-call responder."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan mentions CloudWatch Logs capture container stdout/stderr and shows JSON log format examples ({'stage':'download','status':'success','srr_id':'...'}), but does not specify structured field names systematically, log retention periods for CloudWatch, or queryable field schemas."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan states key assumptions: ~7,250 samples, 100-200 passing per tissue after ~50% attrition, STAR needing ~32GB RAM for index, NCBI tolerating 100 concurrent prefetch calls, Spot pricing at ~$0.30/hr for r6i.4xlarge; Section 8.3 notes 'If fewer than 100 samples pass, consider lowering mapping rate threshold to 50%' showing design adaptation if assumptions fail."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly acknowledges several trade-offs: Spot vs On-Demand (cost vs reliability, choosing Spot for stages 1-2 because they're stateless/retryable), no BAM retention (storage savings vs losing alignment data), S3 download vs AMI baking for STAR index ('simpler for one-time run' vs 'preferable for repeated runs'), and combined Stage 1+2 jobs (simpler data flow vs wasted RAM)."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 12 identifies specific deferred optimizations with reasons: chained Stage 1+2 in single job ('likely cost-neutral'), Graviton ARM instances ('requires building ARM Docker images'), pre-filtering with FastQC ('most quality issues only detectable via alignment'), multi-sample STAR runs ('complicates error handling and job scheduling'), and DynamoDB tracking table is marked as 'optional'."
+    }
+  ],
+  "score": 18,
+  "total": 30,
+  "percentage": 60
+}

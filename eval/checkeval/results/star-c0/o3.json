@@ -1,0 +1,159 @@
+{
+  "plan": "star-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan lists concrete technologies with versions (e.g., STAR 2.7.11b, SRA Toolkit 3.0.x, DESeq2 in rocker/r-ver:4.3, AWS Batch, S3, Step Functions)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 7 compares S3 download vs Custom AMI vs FSx for the STAR index with explicit pros and cons before choosing Option A."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "It states assumptions like '<500 concurrent jobs' or 'Spot interruption <20%' and names alternatives (FSx, On-Demand) if those limits are exceeded."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "No external or internal API endpoints, method names, or schemas are defined—only shell scripts and Batch jobs are described."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Tables specify exact instance types, vCPUs, memory, EBS scratch sizes, and retry counts for each AWS Batch environment and job definition."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Concrete numeric settings are given such as retry counts (3/2/1), Map MaxConcurrency 100 and 50, QC threshold ≥60 % mapping, and prefetch --max-size 35 G."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Throughput/capacity targets like 'Up to 100 concurrent download jobs' and '50 concurrent alignment jobs' are specified to guide sizing."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The document never enumerates environment variable names or secret formats needed at deploy time."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Failure-mode tables list specific problems (e.g., 'NCBI rate limiting', 'STAR out of memory') with detection and response actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "It mentions internal exit codes like 137 but does not define any error/status codes to be returned to consuming clients."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan notes that Spot requeues are safe because 'STAR is deterministic so re-run is safe' and describes cleanup of partial data."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Corrupt inputs are handled with 'Retry once; if persistent, mark sample as failed in log, skip', satisfying poison-message handling."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Cost section multiplies unit prices (e.g., '$0.30/hr × 30/60 hr × 7,250 = $1,088') for a worked estimate."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Only a single full-run scenario is costed; no alternate load or growth scenarios are provided."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "While costs are itemized, it never states what percentage of total each driver (e.g., compute vs storage) represents."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Policies like a 7-day S3 delete are listed but no numeric dollar or percentage savings are estimated from them."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The Step Functions workflow shows an explicit ordered sequence where Stage 2 depends on Stage 1 and Stage 3 depends on completed Stage 2 jobs."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan does not flag which development/configuration tasks can occur in parallel or outline a critical path for multiple developers."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Testing phases include verifiable gates such as 'Download success rate >90%' and 'QC filtering yields 100–200 passing samples' before progressing."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "It never names specific code files or modules to create/modify, only high-level components like 'Docker images' or 'job definitions'."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Smoke test description lacks explicit input values and expected outputs with pass/fail assertions beyond generic 'valid' checks."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The 'Single-Tissue Pilot' runs ~400 real samples through all stages, constituting an end-to-end integration test with realistic volume."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative criteria such as 'uniquely mapped reads ≥60 %' and 'too few passing samples (<50) aborts' act as acceptance gates."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "No protocol is provided for triaging, reproducing, or prioritizing unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Monitoring section sets numeric alert thresholds (e.g., '>10% failure rate per tissue') and states notifications go via SNS."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "It does not outline on-call actions or escalation steps once an SNS alert is triggered."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Sample JSON log lines with fields like 'stage','status','srr_id' are shown and a 30-day Glacier retention policy is specified."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Assumptions such as 'NCBI tolerates 100 concurrent prefetch' and 'processing ~7,250 samples' are stated along with design changes if violated."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs like deleting BAMs to save 36–145 TB at the cost of downstream re-alignment are explicitly discussed and justified."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 12 'Potential Optimizations' lists deferred work (e.g., Graviton images, chained jobs) and explains why each is postponed."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.3
+}

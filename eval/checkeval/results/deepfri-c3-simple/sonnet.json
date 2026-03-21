@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c3-simple",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact technologies with versions: TensorFlow >=2.15, ONNX Runtime >=1.15, Pydantic >=2.0, Click >=8.0, Rich >=12.0, BioPython >=1.81, numpy >=1.24, plus MMseqs2, LMDB, pyhmmer, scipy.sparse CSR format, and zstd compression"
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares alternatives with concrete pros/cons: LMDB vs other storage for 'fast random-access reads, memory-mapped I/O', MMseqs2 vs BLAST '100-1000x faster', ONNX vs TensorFlow vs TFLite with specific use cases"
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan identifies specific invalidation conditions: 'if ONNX conversion fails for custom GCN layers' → fallback to TFLite then TF-CPU, 'if MMseqs2 index exceeds RAM' → disk-based search (10× slower), GPU out-of-memory → automatic batch size reduction"
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan specifies exact APIs: ModelBackend.predict_batch() method, ContactMapProvider.get_contact_map() protocol, ResolvedProtein and Prediction dataclasses with specific fields, predictor.predict_sequence() Python API"
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan provides specific resource values: memory budgets per bucket (10MB, 20MB, 23MB), batch sizes (64, 32, 16, 8, 4, 2), RAM requirements (8GB minimum, 16GB recommended, 32GB+ for caching), disk space (10GB lite, 50GB standard, 500GB full), CPU cores (4+ minimum, 8 recommended, 32+ for HPC)"
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan defines specific numeric values: batch sizes [64, 32, 16, 8, 4, 2] for different buckets, workers 'os.cpu_count() // 2' by default, checkpoint frequency every 1000 proteins, contact map threshold 10.0 Angstroms, 4GB batch memory budget"
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies throughput targets: ~5 proteins/sec (minimal), ~50-100/sec (standard), ~200-800/sec (full), MMseqs2 200K queries in <30 minutes on 8 cores, total runtime 14-28 hours (minimal), 33-60 minutes (standard), 4-15 minutes (full)"
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions Pydantic BaseSettings and config structure but does not specify exact environment variable names or their expected formats"
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists specific failure modes with recovery actions: 'GPU out-of-memory → automatic batch size reduction (halve and retry, down to batch_size=1)', 'Corrupted PDB file → skip with warning', 'Disk full → check available space before starting; fail early with actionable message'"
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions error handling and logging but does not specify exact HTTP status codes, exit codes, or exception types for different failure scenarios"
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan defines checkpoint/resume handling: 'Write a checkpoint file after every N proteins (default: 1000). On restart with --resume, skip already-processed proteins. Each protein's result is written atomically' and streaming output to prevent data loss"
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies input validation: 'Check FASTA format before starting. Reject sequences >10,000 residues', 'Failed proteins: Logged to failed_proteins.tsv with failure reason. Never silently drop proteins', and warnings on non-standard amino acids"
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan provides resource requirements and storage sizes but includes no actual monetary cost calculations or unit prices"
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost analysis is provided for any usage scenarios"
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "No cost breakdown or identification of cost drivers is provided"
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While plan mentions storage optimization with sparse matrices and tiered database sizes, no actual cost savings estimates are provided"
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 14 provides ordered implementation phases with explicit dependencies: Phase 1 (Weeks 1-4) → Phase 2 (Weeks 5-7) → Phase 3 (Weeks 8-9) → Phase 4 (Weeks 10-12), with dependency graph showing Phase 1 as prerequisite"
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan identifies critical path and parallelization: 'Phase 1 is the critical path. Phases 3 and 4 can proceed in parallel if two developers are available'"
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan defines clear deliverables: Phase 1 'pip install && deepfri predict works for sequence-only prediction at batch speed', Phase 2 'Full three-tier pipeline processing UHGP proteins', Phase 3 'Multi-level interpretability', Phase 4 'Production-ready release'"
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan specifies exact files: Week 5 'Implement MMseqs2 wrapper and LMDB contact map database', package structure shows specific modules, Appendix A lists exact files to modify like 'Predictor.py lines 99-131'"
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 12 defines specific test cases: 'seq2onehot correctness for all amino acid characters + edge cases', 'Compare batched vs sequential for 50 proteins (must match within tolerance)', 'ONNX vs TF backend: predictions within 1e-5 absolute difference'"
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes end-to-end tests: 'End-to-end prediction for 100 proteins with known GO annotations', 'UHGP full-scale 200K validation run', 'Throughput on 1K, 10K, 100K proteins: verify linear scaling'"
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative criteria: 'predictions within 1e-5 absolute difference' for ONNX vs TF, '±0.001' tolerance for regression tests, 'Ensure no OOM on 8 GB machines'"
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions CI testing but does not provide a specific protocol for triaging, reproducing, and prioritizing resolution of test failures"
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions progress bars and logging but does not specify operational monitoring metrics or numeric alerting thresholds"
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "No monitoring or alerting system is described, so no on-call response procedures are specified"
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions 'Structured logging via logging module' and run_metadata.json but does not specify exact log formats, field names, or retention periods"
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states key assumptions throughout: 'transforms DeepFRI from single-protein to 200K+ proteins', 'most lack experimental structures', 'GCN architecture is robust to imperfect contact maps because...', plus Section 16 'Honest Gaps' acknowledges limitations"
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges trade-offs: ONNX vs TensorFlow backend choices with fallback strategy, tier strategy trade-offs between accuracy and coverage, memory vs speed trade-offs in batching decisions"
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 10 'Modularity and Future Extension' covers PPI features and ESM-2 upgrades, Section 16 'Honest Gaps' explicitly lists deferred items: 'Model retraining', 'Protein-level confidence calibration', 'Handling protein fragments', 'Taxonomic context', 'Numerical reproducibility across hardware'"
+    }
+  ],
+  "score": 20,
+  "total": 30,
+  "percentage": 66.7
+}

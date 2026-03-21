@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c3-simple",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific libraries with version constraints throughout: numpy>=1.24, biopython>=1.81, click>=8.0, pydantic>=2.0, rich>=12.0, onnxruntime>=1.15, tensorflow>=2.15, fair-esm>=2.0, Python>=3.9, CUDA 11.8+, and specifies LMDB for contact map storage, MMseqs2 for sequence search, pyhmmer for domain annotation."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares ONNX Runtime vs TFLite vs TensorFlow for CPU inference with concrete pros (2-5× CPU speedup for ONNX, 3-5× for TFLite) and fallback logic; compares MMseqs2 vs BLAST (100-1000× faster); compares LMDB vs custom indexed binary format; and evaluates ESM-2 vs existing LSTM language model."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 4.7 identifies scalability ceilings: MMseqs2 index must fit in RAM (shard for >100M targets), single-GPU throughput ceiling of ~200 proteins/sec requiring multi-GPU, and Section 4.8 specifies degradation scenarios like MMseqs2 index exceeding RAM falling back to disk-based search at 10× slower."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan defines Python API classes (DeepFRIPredictor with predict_sequence/predict_fasta methods) and CLI subcommands, but does not specify REST/HTTP endpoint paths, request/response schemas, or formal API method signatures with parameter types and return types beyond illustrative pseudocode."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies concrete resource values: batch memory budgets per bucket (10-23 MB), GPU memory budget of 4 GB, model weights ~200 MB, 8 GB minimum RAM, 4+ CPU cores, 8+ GB VRAM for GPU, and tiered database sizes (5 GB lite, 50 GB standard, 500 GB full)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies batch sizes per length bucket (64/32/16/8/4/2), checkpoint interval of every 1000 proteins, contact map threshold of 10.0Å, E-value filter <1e-10, flat threshold replacement from 0.1, sequence identity thresholds (90%/30%), MMseqs2 coverage threshold ≥80%, and worker counts (2-4 data loading workers)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies throughput targets: 5 proteins/sec (minimal), 50-100/sec (standard), 200-800/sec (full HPC); MMseqs2 target of 200K queries in <30 minutes on 8 cores; 200K protein processing times of 14-28 hours (laptop) to 4-15 minutes (HPC); and disk I/O of 500 MB/s SSD reads."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions configuration via Pydantic BaseSettings with fields like model_dir, structure_db, min_identity, but does not enumerate specific environment variable names (e.g., DEEPFRI_MODEL_DIR) or specify expected value formats for deployment secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 4.8 lists specific failure modes with recovery actions: GPU OOM → automatic batch size halving down to 1; corrupted PDB file → skip with warning and continue; disk full → check available space before starting and fail early; MMseqs2 missing → fall back to CNN-only; GPU unavailable → fall back to CPU."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan describes graceful degradation and logging of failed proteins to failed_proteins.tsv with failure reasons, but does not specify exact error codes, exit codes, status codes, or exception types to be returned to callers."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan specifies checkpoint/resume mechanism where each protein's result is written atomically, streaming output after each batch so partial results are preserved, and --resume skips already-processed proteins; Section 4.2 explicitly addresses in-flight data handling via atomic writes and checkpoint files every N=1000 proteins."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies: reject sequences >10,000 residues (would create 100M-element contact maps), warn on non-standard amino acids, validate FASTA format before starting, verify adjacency matrix properties (symmetric, binary), reject contact maps failing sanity checks, and log all failed proteins to failed_proteins.tsv with failure reason rather than silently dropping them."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan provides storage sizes (5-500 GB for databases) and hardware requirements but includes no monetary cost estimates, unit prices, or worked cost calculations for compute, storage, or data transfer."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan describes three hardware tiers (laptop/workstation/HPC) with resource requirements but provides no monetary cost estimates for any scenario."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan identifies storage components with sizes (Section 13.3) but does not quantify monetary costs or percentages of total cost for any component."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan describes tiered database sizes and auto-detection of hardware to optimize resource usage, but specifies no autoscaling rules, reserved instance strategies, or estimated cost savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 14 defines five phases with explicit dependencies: Phase 2 depends on Phase 1, Phases 3 and 4 depend on Phase 2, Phase 5 depends on Phase 4; a dependency graph is provided showing the critical path through Phase 1."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan explicitly states 'Phases 3 and 4 can proceed in parallel if two developers are available' and identifies Phase 1 as the critical path, with a visual dependency graph showing parallel branches."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has a concrete deliverable: Phase 1 delivers 'pip install && deepfri predict works for sequence-only prediction at batch speed'; Phase 2 delivers 'Full three-tier pipeline processing UHGP proteins'; Phase 4 includes 'UHGP 200K validation run' and performance benchmarking."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 6 specifies exact package structure with file paths (cli.py, config.py, pipeline/orchestrator.py, structure/resolver.py, inference/batch_predictor.py, etc.) and Appendix A maps specific changes to original files (Predictor.py lines 99-131, utils.py lines 123-138, setup.py, predict.py)."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 12 defines specific test cases: batched vs sequential predictions for 50 proteins must match within tolerance, ONNX vs TF backend within 1e-5 absolute difference, regression testing against 100 reference proteins within ±0.001, and Tier 2 calibration measuring AUPR as a function of template identity for 1000 proteins."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan specifies end-to-end integration tests on 100 proteins with known GO annotations, a user journey test in a clean Docker container simulating full biologist workflow, and a UHGP full-scale 200K validation run comparing against EggNOG-mapper/InterProScan."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies regression tolerance of ±0.001, ONNX/TF numerical equivalence threshold of 1e-5, CAFA benchmark metrics (Fmax, Smin, AUPR per ontology), memory profiling to ensure no OOM on 8 GB machines, and throughput verification of linear scaling across 1K/10K/100K proteins."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan describes CI strategy (unit/integration on PR, nightly scale tests, weekly CAFA regression) but does not specify a triage protocol, reproduction steps, or prioritization framework for handling unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions structured logging with verbosity levels and progress bars showing throughput/ETA, but does not define specific operational metrics with numeric alerting thresholds or notification channels for production monitoring."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan does not describe on-call procedures, notification channels, diagnostic steps for alert response, or escalation procedures."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions structured logging via the logging module with four verbosity levels and run_metadata.json for provenance, but does not specify log formats, structured field names, or retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states assumptions like AFDB coverage may be <20% for gut microbial proteins (would route more to Tier 3), 30% identity threshold must be empirically validated (calibration curve), ONNX conversion may fail for custom GCN layers (fallback plan), and laptop throughput estimates depend on ONNX achieving significant speedup (could be 2× slower otherwise)."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges multiple trade-offs: accuracy vs speed (Tier 3 CNN is 5-15% lower AUPR but avoids structure dependency), GradCAM faithfulness vs availability (designed for CNNs, may be unfaithful for GCNs), database size vs accessibility (500 GB full vs 5 GB lite as default for biologists), and ONNX default vs TF requirement for saliency features."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 16 'Honest Gaps' explicitly lists five deferred items with reasons: model retraining (research not engineering), protein-level confidence calibration (out of scope), handling protein fragments (unknown accuracy), taxonomic context (future extension via GTDB-Tk), and numerical cross-hardware reproducibility (GPU non-determinism documented but not solved)."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.3
+}

@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c3-teams",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact versions like tensorflow>=2.10, onnxruntime>=1.14, biopython>=1.80, click>=8.0, pydantic>=2.0, numpy>=1.22, and identifies MMseqs2 for homology search."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares ONNX Runtime vs TensorFlow (2-5× CPU speedup), MMseqs2 vs BLAST (100-1000× faster), Pydantic vs argparse (type-safe validation), and TFLite vs ONNX alternatives with concrete pros/cons."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan identifies assumptions like custom GCN layers may not convert to ONNX (fallback: TFLite), MMseqs2 missing (fallback: --no-structures mode), GPU unavailable (fallback: CPU), and AFDB coverage lower than expected."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan shows interface examples like predictor.predict_sequence() and CLI commands but does not provide complete API specifications with full request/response schemas and endpoint paths."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies concrete values: 4+ CPU cores, 8-16 GB RAM, batch sizes (64/128 GPU, 16 CPU), 50 GB structure DB, 4 GB GPU memory budget, and detailed storage requirements totaling ~130 GB."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan provides some values like batch sizes and checkpoint interval (1000 proteins) but lacks concrete retry counts, specific timeout values, and rate limits - only mentions 'exponential backoff' generically."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan provides specific throughput targets: ~2-5 proteins/sec (minimal), ~20-100 proteins/sec (standard), ~80-500 proteins/sec (full), driving configuration choices for batch sizes and hardware."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions some environment variables (DEEPFRI_DEVICE, DEEPFRI_STRUCT_DB, DEEPFRI_THREADS) but does not provide a complete list with expected value formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists specific failures: GPU OOM → halve batch size and retry, corrupted PDB → skip with warning, network timeout → exponential backoff, disk full → check space and fail early."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan does not specify exact error codes, HTTP status codes, or exception types to be returned for predictable failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan defines checkpoint files after every 1000 proteins, --resume to skip completed proteins, and idempotent output with atomic writes per protein to handle failures."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies rejecting sequences >10,000 residues, validating FASTA format, character validation for non-amino acids, skipping corrupted PDB files with warnings, and avoiding pickle.load."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan contains no dollar amounts, unit prices, or worked cost calculations with actual pricing data."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan provides no cost estimates for any usage scenarios since no cost analysis is included."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan identifies no cost drivers or percentage breakdowns since no cost analysis is provided."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan mentions efficiency measures like batching and memory limits but does not frame these as cost optimization with estimated savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines ordered phases 1-5 (Core Pipeline → Structure Resolution → Performance/Interpretability → Validation → Extensions) with explicit dependency graph showing Phase 1 → Phase 2 → Phase 3/4 → Phase 5."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan explicitly states 'Phase 3 (Performance) Phase 4 (Interpret + Integrate) [can run in parallel]' and shows parallel vs sequential phases in dependency graph."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has specific deliverables: Phase 1 - 'deepfri predict works with >5× throughput improvement', Phase 2 - 'uses structural homologs with CNN fallback', Phase 3 - 'meets all throughput targets'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan specifies exact files/modules: 'Implement cli.py', 'Implement batch_predictor.py', 'Port FASTA loading from utils.py:load_FASTA', and detailed package structure with specific file names."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan defines specific test cases: 1000 proteins covering edge cases (short <50aa, long >2000aa), output matching original DeepFRI within ±0.001 tolerance, ONNX vs TF within 1e-5 difference."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes end-to-end tests: full pipeline on 1000 proteins, 10K-protein UHGP subset scale test, and full 200K UHGP benchmark with realistic volumes."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative criteria: throughput targets (~2-5 proteins/sec), memory usage <16 GB, Fmax accuracy targets (0.55-0.65 MF), numerical tolerance ±0.001."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan does not provide a specific protocol for triaging, reproducing, and prioritizing test failures when they occur unexpectedly."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions logging and progress reporting but does not specify concrete monitoring metrics or numeric alerting thresholds for production operations."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan provides no concrete actions for on-call responders since no alerting system or monitoring thresholds are defined."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions structured JSON logs and run_metadata.json but does not specify complete field names, log formats, or retention periods for operational logs."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states key assumptions like AFDB coverage rates, 30% identity threshold requiring validation, and what changes if assumptions prove wrong (e.g., 'If the curve shows sharp drops below 40%, raise the threshold')."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges trade-offs like homology transfer producing noisy predictions vs providing structural context, speed vs accuracy between CNN and GCN models, and memory vs throughput in batching decisions."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan includes Section 14 'What This Plan Does NOT Address (Honest Gaps)' explicitly identifying deferred work like model retraining, protein fragments, taxonomic context, and ESM-2 integration as future extensions."
+    }
+  ],
+  "score": 18,
+  "total": 30,
+  "percentage": 60
+}

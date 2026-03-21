@@ -1,0 +1,455 @@
+{
+  "totalRuns": 30,
+  "judges": [
+    "claude-sonnet-4-20250514",
+    "claude-opus-4-6",
+    "gemini-2.5-pro",
+    "gpt-4o",
+    "o3"
+  ],
+  "plans": [
+    "star-c0",
+    "star-c3-simple",
+    "star-c3-teams",
+    "deepfri-c0",
+    "deepfri-c3-simple",
+    "deepfri-c3-teams"
+  ],
+  "perPlanMajority": {
+    "star-c0": {
+      "score": 19,
+      "total": 30,
+      "percentage": 63.3
+    },
+    "star-c3-simple": {
+      "score": 25,
+      "total": 30,
+      "percentage": 83.3
+    },
+    "star-c3-teams": {
+      "score": 26,
+      "total": 30,
+      "percentage": 86.7
+    },
+    "deepfri-c0": {
+      "score": 14,
+      "total": 30,
+      "percentage": 46.7
+    },
+    "deepfri-c3-simple": {
+      "score": 20,
+      "total": 30,
+      "percentage": 66.7
+    },
+    "deepfri-c3-teams": {
+      "score": 19,
+      "total": 30,
+      "percentage": 63.3
+    }
+  },
+  "perPlanRaw": {
+    "star-c0": {
+      "score": 18.8,
+      "total": 30,
+      "percentage": 62.66666666666667
+    },
+    "star-c3-simple": {
+      "score": 23,
+      "total": 30,
+      "percentage": 76.66666666666667
+    },
+    "star-c3-teams": {
+      "score": 25.2,
+      "total": 30,
+      "percentage": 84
+    },
+    "deepfri-c0": {
+      "score": 12.2,
+      "total": 30,
+      "percentage": 40.666666666666664
+    },
+    "deepfri-c3-simple": {
+      "score": 18.2,
+      "total": 30,
+      "percentage": 60.66666666666667
+    },
+    "deepfri-c3-teams": {
+      "score": 19.8,
+      "total": 30,
+      "percentage": 66
+    }
+  },
+  "agreement": {
+    "fiveOfFive": 112,
+    "fourOfFive": 43,
+    "threeOfFive": 25,
+    "twoOrLess": 0,
+    "total": 180
+  },
+  "discriminatingItems": [
+    {
+      "id": 2,
+      "question": "For each primary technology chosen (e.g., database, message queue), does the pla...",
+      "category": "technology-decisions",
+      "starC0": "YES",
+      "starC3s": "YES",
+      "starC3t": "YES",
+      "dfrC0": "NO",
+      "dfrC3s": "YES",
+      "dfrC3t": "YES"
+    },
+    {
+      "id": 4,
+      "question": "Does the plan specify the exact APIs to be created or consumed, including method...",
+      "category": "technology-decisions",
+      "starC0": "NO",
+      "starC3s": "NO",
+      "starC3t": "NO",
+      "dfrC0": "NO",
+      "dfrC3s": "YES",
+      "dfrC3t": "NO"
+    },
+    {
+      "id": 7,
+      "question": "Does the plan specify capacity or throughput targets with actual numbers (e.g., ...",
+      "category": "configuration-values",
+      "starC0": "NO",
+      "starC3s": "YES",
+      "starC3t": "YES",
+      "dfrC0": "YES",
+      "dfrC3s": "YES",
+      "dfrC3t": "YES"
+    },
+    {
+      "id": 8,
+      "question": "Does the plan state the exact names and expected value formats for all new envir...",
+      "category": "configuration-values",
+      "starC0": "NO",
+      "starC3s": "NO",
+      "starC3t": "YES",
+      "dfrC0": "NO",
+      "dfrC3s": "NO",
+      "dfrC3t": "NO"
+    },
+    {
+      "id": 12,
+      "question": "Does the plan specify concrete poison-message or corrupt-input handling (e.g., q...",
+      "category": "error-handling",
+      "starC0": "YES",
+      "starC3s": "YES",
+      "starC3t": "YES",
+      "dfrC0": "NO",
+      "dfrC3s": "YES",
+      "dfrC3t": "YES"
+    },
+    {
+      "id": 13,
+      "question": "Does the plan include a worked cost estimate with actual unit prices and project...",
+      "category": "cost-analysis",
+      "starC0": "YES",
+      "starC3s": "YES",
+      "starC3t": "YES",
+      "dfrC0": "NO",
+      "dfrC3s": "NO",
+      "dfrC3t": "NO"
+    },
+    {
+      "id": 14,
+      "question": "Does the plan estimate costs for at least two usage scenarios (e.g., steady-stat...",
+      "category": "cost-analysis",
+      "starC0": "NO",
+      "starC3s": "YES",
+      "starC3t": "YES",
+      "dfrC0": "NO",
+      "dfrC3s": "NO",
+      "dfrC3t": "NO"
+    },
+    {
+      "id": 15,
+      "question": "Does the plan identify the top cost drivers and quantify what percentage of tota...",
+      "category": "cost-analysis",
+      "starC0": "YES",
+      "starC3s": "YES",
+      "starC3t": "YES",
+      "dfrC0": "NO",
+      "dfrC3s": "NO",
+      "dfrC3t": "NO"
+    },
+    {
+      "id": 16,
+      "question": "Does the plan describe specific configuration settings or policies (e.g., autosc...",
+      "category": "cost-analysis",
+      "starC0": "NO",
+      "starC3s": "YES",
+      "starC3t": "YES",
+      "dfrC0": "NO",
+      "dfrC3s": "NO",
+      "dfrC3t": "NO"
+    },
+    {
+      "id": 18,
+      "question": "Does the plan identify which steps can be parallelized and which are on the crit...",
+      "category": "implementation-sequencing",
+      "starC0": "YES",
+      "starC3s": "YES",
+      "starC3t": "YES",
+      "dfrC0": "NO",
+      "dfrC3s": "YES",
+      "dfrC3t": "YES"
+    },
+    {
+      "id": 20,
+      "question": "Does the plan specify the exact files, modules, or components to create or modif...",
+      "category": "implementation-sequencing",
+      "starC0": "NO",
+      "starC3s": "YES",
+      "starC3t": "YES",
+      "dfrC0": "NO",
+      "dfrC3s": "YES",
+      "dfrC3t": "YES"
+    },
+    {
+      "id": 21,
+      "question": "Does the plan define specific test cases with concrete inputs, expected outputs,...",
+      "category": "testing-validation",
+      "starC0": "NO",
+      "starC3s": "YES",
+      "starC3t": "YES",
+      "dfrC0": "NO",
+      "dfrC3s": "YES",
+      "dfrC3t": "YES"
+    },
+    {
+      "id": 25,
+      "question": "Does the plan name specific metrics to collect (e.g., queue depth, error count b...",
+      "category": "monitoring-operations",
+      "starC0": "NO",
+      "starC3s": "YES",
+      "starC3t": "YES",
+      "dfrC0": "NO",
+      "dfrC3s": "NO",
+      "dfrC3t": "NO"
+    },
+    {
+      "id": 27,
+      "question": "Does the plan specify log formats, structured field names, and retention periods...",
+      "category": "monitoring-operations",
+      "starC0": "YES",
+      "starC3s": "YES",
+      "starC3t": "YES",
+      "dfrC0": "NO",
+      "dfrC3s": "NO",
+      "dfrC3t": "NO"
+    }
+  ],
+  "perCategory": {
+    "technology-decisions": {
+      "star-c0": {
+        "yes": 14,
+        "total": 20
+      },
+      "star-c3-simple": {
+        "yes": 14,
+        "total": 20
+      },
+      "star-c3-teams": {
+        "yes": 14,
+        "total": 20
+      },
+      "deepfri-c0": {
+        "yes": 8,
+        "total": 20
+      },
+      "deepfri-c3-simple": {
+        "yes": 17,
+        "total": 20
+      },
+      "deepfri-c3-teams": {
+        "yes": 16,
+        "total": 20
+      }
+    },
+    "configuration-values": {
+      "star-c0": {
+        "yes": 12,
+        "total": 20
+      },
+      "star-c3-simple": {
+        "yes": 16,
+        "total": 20
+      },
+      "star-c3-teams": {
+        "yes": 19,
+        "total": 20
+      },
+      "deepfri-c0": {
+        "yes": 15,
+        "total": 20
+      },
+      "deepfri-c3-simple": {
+        "yes": 13,
+        "total": 20
+      },
+      "deepfri-c3-teams": {
+        "yes": 16,
+        "total": 20
+      }
+    },
+    "error-handling": {
+      "star-c0": {
+        "yes": 13,
+        "total": 20
+      },
+      "star-c3-simple": {
+        "yes": 15,
+        "total": 20
+      },
+      "star-c3-teams": {
+        "yes": 16,
+        "total": 20
+      },
+      "deepfri-c0": {
+        "yes": 6,
+        "total": 20
+      },
+      "deepfri-c3-simple": {
+        "yes": 14,
+        "total": 20
+      },
+      "deepfri-c3-teams": {
+        "yes": 15,
+        "total": 20
+      }
+    },
+    "cost-analysis": {
+      "star-c0": {
+        "yes": 10,
+        "total": 20
+      },
+      "star-c3-simple": {
+        "yes": 18,
+        "total": 20
+      },
+      "star-c3-teams": {
+        "yes": 18,
+        "total": 20
+      },
+      "deepfri-c0": {
+        "yes": 0,
+        "total": 20
+      },
+      "deepfri-c3-simple": {
+        "yes": 1,
+        "total": 20
+      },
+      "deepfri-c3-teams": {
+        "yes": 2,
+        "total": 20
+      }
+    },
+    "implementation-sequencing": {
+      "star-c0": {
+        "yes": 14,
+        "total": 20
+      },
+      "star-c3-simple": {
+        "yes": 17,
+        "total": 20
+      },
+      "star-c3-teams": {
+        "yes": 18,
+        "total": 20
+      },
+      "deepfri-c0": {
+        "yes": 11,
+        "total": 20
+      },
+      "deepfri-c3-simple": {
+        "yes": 18,
+        "total": 20
+      },
+      "deepfri-c3-teams": {
+        "yes": 20,
+        "total": 20
+      }
+    },
+    "testing-validation": {
+      "star-c0": {
+        "yes": 11,
+        "total": 20
+      },
+      "star-c3-simple": {
+        "yes": 12,
+        "total": 20
+      },
+      "star-c3-teams": {
+        "yes": 14,
+        "total": 20
+      },
+      "deepfri-c0": {
+        "yes": 10,
+        "total": 20
+      },
+      "deepfri-c3-simple": {
+        "yes": 13,
+        "total": 20
+      },
+      "deepfri-c3-teams": {
+        "yes": 14,
+        "total": 20
+      }
+    },
+    "monitoring-operations": {
+      "star-c0": {
+        "yes": 6,
+        "total": 15
+      },
+      "star-c3-simple": {
+        "yes": 8,
+        "total": 15
+      },
+      "star-c3-teams": {
+        "yes": 12,
+        "total": 15
+      },
+      "deepfri-c0": {
+        "yes": 0,
+        "total": 15
+      },
+      "deepfri-c3-simple": {
+        "yes": 0,
+        "total": 15
+      },
+      "deepfri-c3-teams": {
+        "yes": 1,
+        "total": 15
+      }
+    },
+    "reasoning-quality": {
+      "star-c0": {
+        "yes": 14,
+        "total": 15
+      },
+      "star-c3-simple": {
+        "yes": 15,
+        "total": 15
+      },
+      "star-c3-teams": {
+        "yes": 15,
+        "total": 15
+      },
+      "deepfri-c0": {
+        "yes": 11,
+        "total": 15
+      },
+      "deepfri-c3-simple": {
+        "yes": 15,
+        "total": 15
+      },
+      "deepfri-c3-teams": {
+        "yes": 15,
+        "total": 15
+      }
+    }
+  }
+}

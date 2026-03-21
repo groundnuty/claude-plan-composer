@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Dependency section lists concrete packages with version constraints like \"tensorflow>=2.13,<3.0\", \"numpy>=1.24\", plus named tools such as MMseqs2, Foldseek, ONNX Runtime."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Plan states it will \"use Foldseek or MMseqs2\" but gives no side-by-side pros/cons comparison before choosing, nor does it compare databases or model formats in detail."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Risk table notes assumption that 'AFDB coverage gaps' may invalidate Tier-1 and says the fallback will be 'Tier 2 template threading + Tier 3 CNN', explicitly naming the replacement approach."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "While it shows CLI commands and a Python class, it does not define any REST/GRPC API paths, request/response schemas, or method signatures beyond informal examples."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Resource tables specify exact counts such as '8-core CPU, 16 GB RAM' for laptops and '64-core CPU, 256 GB RAM, 4×A100 GPU' for HPC nodes."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Batched inference section gives numeric batch sizes (16-64, 32) and cache size limits, providing concrete concurrency values."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Performance targets table quantifies throughput like '1000-2000 proteins/sec' and overall run times that drive hardware sizing."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "No environment variable names or secret key formats are listed anywhere in the plan."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Risk mitigation section lists explicit failure modes such as 'Memory exhaustion on large proteins' and a recovery action 'dynamic batch size reduction'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan never specifies HTTP status codes, exit codes, or exception classes to return on errors."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Resumability feature states it 'write[s] a checkpoint file every N proteins; on restart, skip already-processed proteins', defining behavior for in-flight work."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "There is no policy for malformed input or poison messages; the plan assumes valid FASTA/NPZ files apart from a brief 'corruption recovery' test note."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "No dollar figures, unit prices, or cost math appear anywhere in the document."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Because no numeric cost estimate exists, no scaling scenarios (steady vs peak) are costed."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Without a cost model, the plan cannot identify top cost drivers or their percentages."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although it mentions caching and batch sizing, it never quantifies savings or sets cost-control policies like retention periods."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Implementation Roadmap lists Phases 1-5 in chronological order with dependencies such as 'Phase 2... requires Phase 1 core infrastructure'."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Roadmap does not flag any phases or tasks as parallelizable versus critical-path; it only lists sequential phases."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase ends with measurable milestones like '10× throughput improvement' or 'processes 1K proteins with all three tiers' which are objective completion criteria."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "While the package tree names modules, the roadmap steps do not state which specific files will be created or changed during each task."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Unit-test section names areas to test but gives no concrete input values or expected outputs (e.g., it just says 'verify threshold logic')."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Integration tests include a concrete end-to-end run on 'a small test set (100 proteins) across all three tiers' exercising the full data path."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Milestone '10× throughput improvement' and regression check 'max delta < 1e-5' are quantitative acceptance gates."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan lacks any procedure for triaging unexpected test failures; CI description only says tests run, not how to react to failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "No monitoring section names metrics, alert thresholds, or notification channels."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Because alerts are not defined, there are no on-call runbooks or escalation steps."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The document never specifies log schemas, field names, or retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Assumptions such as 'processing 200K proteins', 'AFDB structure availability', and hardware tiers are stated, with design fallbacks if those assumptions fail."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan discusses choosing approximate contact maps (speed) over AlphaFold predictions (accuracy/cost), explicitly describing the degradation trade-off as acceptable."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 7 notes future PPI extension stub and language-model embedding upgrades, marking them as deferred future work with reasons."
+    }
+  ],
+  "score": 14,
+  "total": 30,
+  "percentage": 46.7
+}

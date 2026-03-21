@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c3-teams",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact libraries with version constraints throughout, e.g., pyproject.toml lists numpy>=1.22, biopython>=1.80, click>=8.0, pydantic>=2.0, onnxruntime>=1.14, tensorflow>=2.10 (GPU optional), and names specific tools per component (MMseqs2 for structure search, pyhmmer for domain annotation, Click for CLI, Pydantic BaseSettings for config, ONNX Runtime for CPU inference, TensorFlow for GPU)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares ONNX Runtime vs TensorFlow for inference (Section 4.6: '2-5× speedup over TF on CPU, ~50 MB vs ~500 MB'), MMseqs2 vs BLAST for search ('100-1000x faster, critical at 200K scale'), TFLite vs ONNX for CPU path, and LSTM vs ESM-2 for embeddings, with concrete pros/cons for each."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 3.5 states 'if the curve shows sharp drops below 40%, raise the threshold'; Section 4.11 describes degradation scenarios (e.g., 'MMseqs2 index may exceed available RAM → fall back to disk-based search'); Risk Register identifies ONNX conversion failure triggering fallback to TFLite; Section 4.6 notes custom GCN layers may not convert to ONNX with specific mitigation."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan provides a Python API example (Section 7.5) with method signatures like predict_sequence() and predict_fasta(), and Protocol interfaces (ModelBackend, StructureResolver, ContactMapProvider), but does not specify REST/HTTP endpoints, request/response schemas, or formal API specifications with complete parameter types and return schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies concrete resource values: GPU memory budget <4GB for batch data (Section 4.2), batch sizes per length bucket and hardware tier (e.g., 64 for 0-200 residues on 8GB GPU), RAM targets (<4GB for CPU mode, <8GB GPU), storage budgets per DB tier (5GB lite, 50GB standard, 200-400GB full), and per-hardware-config requirements (8GB min RAM for laptop, 32GB workstation, 64-128GB HPC)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies concrete numeric values: contact map threshold 10.0Å, sequence identity thresholds (90% Tier 1, 30-90% Tier 2, <30% Tier 3), min coverage 0.80, checkpoint interval every 1000 proteins, batch sizes per bucket (2-128), pre-fetch 2 batches, bounded queue size 2-4 batches, sequence length limit 10,000 residues, GradCAM top-K default 5, saliency score threshold 0.5."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 4.9 provides specific throughput targets: ~2-5 proteins/sec (minimal), ~20-100/sec (standard), ~80-500/sec (full), ~320-2000/sec (cluster), with wall-time estimates for 200K proteins. Section 4.9.1 provides per-stage timing breakdown and disk I/O requirements (30GB at 500MB/s SSD = 60 seconds)."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions environment variables DEEPFRI_DEVICE, DEEPFRI_STRUCT_DB, DEEPFRI_THREADS in Section 5.4 and shows Pydantic config fields, but does not provide a complete enumeration of all required environment variables with expected value formats, nor does it specify configuration secrets needed for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 4.11 lists specific failure modes with concrete recovery actions: GPU OOM → automatic batch size halving down to 1; corrupted PDB → skip with warning; network timeout during download → retry with exponential backoff; disk full → check available space before starting and fail early; MMseqs2 index exceeds RAM → fall back to disk-based search; contact map cache fills disk → LRU eviction."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan describes graceful degradation behaviors and logging of failures to failed_proteins.tsv with reasons, but does not specify exact error codes, HTTP status codes, exception types, or exit codes to be returned for predictable failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 4.8 explicitly addresses in-flight data: checkpoint file written every N proteins, idempotent output (each protein's result written atomically), resume skips already-processed proteins, and temp files cleaned in finally blocks (Section 8.2). This prevents duplicate processing on restart."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 5.9 specifies FASTA format validation before processing with warnings for problematic sequences rather than failures; Section 8.4 defines sequence length limits (>10,000 residues rejected), character validation (non-amino-acid characters rejected), safe deserialization (no pickle.load), and Lambda layer guards; Section 8.5 logs failed proteins to failed_proteins.tsv with failure reason."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan provides storage size estimates (50GB standard DB, 130GB total working space) and mentions dependency sizes (TF ~500MB, ONNX ~50MB) but includes no dollar-cost estimates with unit prices for compute, storage, or cloud resources."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No monetary cost estimates are provided for any usage scenario; the plan discusses hardware configurations and throughput but never translates these into dollar amounts."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan does not identify cost drivers in monetary terms or calculate percentage breakdown of total operational cost across components."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan describes tiered database sizes and memory limits for resource management but does not discuss autoscaling rules, reserved instances, data retention policies with estimated monetary savings, or any cost-reduction configurations."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 12 defines five phases with explicit dependencies: Phase 2 depends on Phase 1, Phases 3 and 4 can run in parallel after Phase 2, Phase 5 depends on both 3 and 4, shown in a dependency graph. Week-level ordering is specified within phases."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The dependency graph in Section 12 explicitly shows Phase 3 (Performance) and Phase 4 (Interpretability & Integration) can run in parallel after Phase 2 completion, with the note '[can run in parallel]' and separate deliverables for each phase."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has a specific deliverable statement: Phase 1 delivers sequence-only prediction at >5× throughput; Phase 2 delivers structure-aware predictions with tier routing; Phase 3 must meet throughput targets from Section 4.9; Phase 5 requires CAFA benchmark validation and full UHGP 200K benchmark."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 5.5 provides the complete package structure with specific file paths (cli.py, config.py, pipeline/orchestrator.py, structure/resolver.py, inference/batch_predictor.py, backends/onnx_backend.py, etc.), and Phase 1 lists specific files to create or port (e.g., 'Port FASTA loading from utils.py:load_FASTA', 'Implement batch_predictor.py with length bucketing')."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 10.1-10.3 defines specific test cases: seq2onehot correctness for all amino acid characters, contact map transfer with known template→query pairs at specific identity levels (30%, 50%, 70%, 90%), batched inference matching serial within ±0.001 tolerance, reproducing Table 1 Fmax scores from the DeepFRI paper, and regression testing on 100 fixed proteins."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 10.2 specifies end-to-end tests: 1000 proteins covering edge cases (very short <50aa, very long >2000aa, multi-domain, disordered, non-standard amino acids), a 10K-protein UHGP subset scale test verifying completion and memory <16GB, and a biologist workflow test simulating full install-to-predict in a clean Docker container."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative criteria: throughput targets per hardware tier (Section 4.9), memory usage <16GB for scale test, numerical tolerance ±0.001 for batch vs serial parity, ONNX vs TF max absolute difference <1e-5, AUPR loss <0.5% for INT8 quantization, and expected Fmax ranges from the DeepFRI paper (e.g., ~0.55-0.65 MF for GCN)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan does not describe a protocol for triaging, reproducing, or prioritizing resolution of unexpected test failures; it only defines what tests to run and their pass/fail criteria."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions structured JSON logs (Section 5.8), run_metadata.json (Section 8.5), and progress bars showing throughput/ETA, but does not define specific monitoring metrics with numeric alerting thresholds or notification targets for production operation."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan does not describe on-call procedures, notification channels, diagnostic steps, or escalation procedures for operational alerts."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions structured JSON logs with --log-format json and run_metadata.json with specific fields (input file hash, parameters, software version, model checksums, wall time, protein count per tier), but does not specify log retention periods or structured field names for operational log queries."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 3.5 explicitly states the 30% identity threshold assumption requires empirical validation and describes what changes if wrong ('if the curve shows sharp drops below 40%, raise the threshold'); Section 3.2 states expected tier distributions (15-30% Tier 1, 40-55% Tier 2, 25-35% Tier 3) and Phase 2 includes measuring actual AFDB hit rates noting 'AFDB coverage of gut microbiome proteins may be lower than assumed (~15% rather than 30%)'."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan explicitly acknowledges the trade-off of using ONNX Runtime as default over TensorFlow ('No GPU dependency for default install; 2-5× faster CPU inference' but GradCAM requires TF), the trade-off of homology transfer accuracy vs coverage ('Contact map accuracy degrades non-linearly with sequence divergence'), and CNN vs GCN trade-off ('CNN-only mode is faster but less accurate')."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 14 explicitly lists six deferred items with reasons: model retraining ('research project, not engineering'), protein fragment handling ('prediction accuracy on fragments is unknown'), ESM-2 integration ('Avoid heavy ESM dependency in v1'), taxonomic context, real-time DB updates, and Windows native support ('low priority'). Section 9.3 defers PPI features ('research direction, not a v1 feature')."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.3
+}

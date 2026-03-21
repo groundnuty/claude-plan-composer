@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c0",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "The plan mentions software like MMseqs2 and TensorFlow, but does not provide specific versions or constraints for these technologies."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan selects specific technologies like MMseqs2 without explicitly comparing alternatives or providing justification based on pros and cons."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan identifies assumptions such as the capability of routing to CNN model if no structural homologs are detected as a fallback option."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan does not specify exact APIs with method names or request/response schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies resource allocations, such as '64-core CPU, 256 GB RAM, 4x A100 GPU' for full configurations."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies batch sizes '32-64' and other exact numbers like telescope thresholds for contact maps."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan provides throughput targets like '200-500 proteins/sec' to guide performance expectations."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not specify the exact names or formats for environment variables or configuration secrets."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "The plan does not list specific failure modes or recovery actions, focusing instead on optimization strategies."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not define specific error codes or exceptions to be returned to clients in case of failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "The plan does not clarify the handling of in-flight data during failures or ensure operation idempotency."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan assumes valid inputs for workflows and does not specify poison-message or corrupt-input handling strategies."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "While cost efficiency is mentioned, there are no detailed cost estimates with actual unit prices and projected quantities."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not estimate costs for differing usage scenarios such as steady-state versus peak load."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not identify cost drivers or quantify component cost proportions."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Cost-saving configuration settings like 'autoscaling rules' are not described with estimated savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Phase 1-5 within the plan layout an ordered sequence of implementation steps, showing explicit dependencies."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan does not detail which steps can be parallelized or identify the critical path."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "The plan neither specifies clear completion criteria for implementation phases nor details verifiable milestones beyond basic goals like '10x throughput improvement'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies components like `batcher.py`, `resolver.py` to create or modify during implementation steps."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan describes testing inputs and outcomes including GradCAM's residue results, ensuring functional attribution."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "End-to-end pipeline tests of the full-tier strategy act as integration test scenarios."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "The plan does not mention quantitative acceptance criteria that gate completeness."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "There is no specified protocol for handling unexpected test failures or issue resolution."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Specific metrics to collect with alert thresholds are not mentioned in the plan."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not define actions for responding to alerts with diagnostics or escalations."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Log formats and field names required for query without guesswork are not specified."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states assumptions such as 'hit ≥30% id, ≥70% cov' for structure retrieval viability."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan acknowledges trade-offs between using approximate contact maps and computation cost, justifying fallback choices."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan does not identify any explicit deferred work or provide reasoning for such deferrals."
+    }
+  ],
+  "score": 10,
+  "total": 30,
+  "percentage": 33.3
+}
