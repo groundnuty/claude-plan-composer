@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c3-teams",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies tool versions like STAR 2.7.11b and SRA Toolkit 3.0.x, and names all AWS services to be used, such as EC2, SQS, S3, and DynamoDB."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan includes tables in sections 3.3 and 5.3 that compare chosen technologies like EC2 Spot, SQS, and NFS against named alternatives like AWS Batch, Step Functions, and EFS, providing specific rationales."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "While the plan compares alternatives, it does not state specific thresholds (e.g., 'if throughput exceeds X') that would invalidate a chosen technology and trigger a switch to a named replacement."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies the exact JSON schema for SQS messages in section 4.0 and the detailed schema for the DynamoDB tracking table, including primary key and attributes, in section 7.3."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies worker instances as r7a.2xlarge, EBS volumes as 550 GB with 500 MiB/s throughput, and the autoscaling group to scale up to 100 instances."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan defines specific numeric values such as a 3-attempt retry count for SQS messages, a 30-minute timeout for fasterq-dump, and a 20-second long poll for SQS."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan specifies total data volume (7,250 files) but does not define a specific throughput target like 'samples per hour' or 'requests per second' that drives the resource configuration."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan names specific environment variables like `TISSUE_NAME`, `COUNTS_DIR`, `QUEUE_URL`, and `NFS_IP` in code blocks and describes their expected content."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan provides a detailed 'Failure Taxonomy' table in section 8.1 that lists specific failure modes like '`prefetch` network timeout' and '`fasterq-dump` disk overflow' with concrete recovery actions for each."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan specifies the `ENOSPC` error for disk overflow and `HTTP 429` for rate limiting, and defines a set of specific status strings like `conversion_error` and `alignment_error` for the DynamoDB tracking table."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan describes handling for in-flight data during a Spot interruption (mark `status=interrupted` and retry via SQS) and explicitly details its idempotency strategy in section 8.4 to prevent duplicate processing."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies a dead-letter queue is used after 3 failed attempts, includes explicit handling for corrupt inputs (mark `status=conversion_error`, no retry), and validates SRA ID formats to discard malformed messages."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 11 provides a worked cost estimate with specific unit prices and quantities, such as '1,102.5 h x $0.30/h' for EC2 Spot workers."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan estimates the total cost for the primary scenario using Spot instances (~$461) and provides a second estimate for a 100% On-Demand scenario (~$830), showing how costs change based on the purchasing model."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The cost breakdown in section 11.5 identifies compute as the top cost driver at ~$339 out of a ~$461 total, representing approximately 73% of the overall cost."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan describes specific cost controls like setting `max_size=100` on the AutoScaling Group, a billing alarm at $750, and using the `--outSAMtype None` option to eliminate significant storage costs."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 14 defines a clear, ordered 5-phase implementation sequence from 'Single-Sample Smoke Test' to 'Full Production Run', where each phase logically depends on the completion of the previous one."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The timeline in Section 17 implies parallel work, as Week 1 lists multiple distinct tasks like 'Infrastructure provisioning (Terraform)', 'custom AMI build', and 'STAR index build' that can be performed concurrently."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines verifiable completion criteria for each testing phase in Section 14, such as 'Compare gene counts against HPC baseline' for the smoke test and an expected 'Pearson r > 0.85' against GTEx for the production run."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan provides entire code blocks for the key scripts to be created, such as the `worker_init.sh` lifecycle script in section 6.1 and the individual processing stage scripts in section 4."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan defines specific test cases, such as validating a liver tissue pilot run by checking for high expression of named genes (ALB, APOB, CYP3A4) and comparing gene counts to be bit-identical against an HPC baseline."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan's 'Phase 4: Concurrency Ramp Test' describes an end-to-end integration test with a realistic volume of 300 samples to validate system behavior at scale before the full production run."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria such as a minimum final mapping rate of 50% for each sample and an expected Pearson correlation of r > 0.85 against GTEx data for the final atlas."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not define a protocol for how developers should triage, reproduce, and prioritize the resolution of unexpected failures discovered during the testing phases."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 12.2 provides a table of specific alerts, such as 'High failure rate > 30% for any tissue' and 'DLQ depth > 0', with a defined action to send an SNS notification for each."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan specifies that an SNS notification will be sent, but it does not provide concrete diagnostic steps or an escalation procedure for an on-call responder to follow when an alert fires."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies structured JSON logging and names concrete fields like `sra_id`, `phase`, `status`, and `duration_seconds` in section 10.4, enabling an operator to query logs effectively."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The 'Top-5 Risks' section explicitly states key assumptions, such as the reliability of SRA metadata, and explains what changes are needed if they prove wrong, such as oversampling and a double-queue architecture."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly acknowledges the trade-off in choosing NFS for index distribution in section 3.3, accepting it as a single point of failure in exchange for simplicity and cost-effectiveness."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan does not contain a section on future work or explicitly identify any known limitations or features that are being intentionally deferred for a later time."
+    }
+  ],
+  "score": 25,
+  "total": 30,
+  "percentage": 83.3
+}

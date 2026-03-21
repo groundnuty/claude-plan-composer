@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c3-simple",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific services and versions throughout: STAR 2.7.10b, SRA Toolkit 3.0.x, R 4.3.x, DESeq2 Bioconductor 3.18, EC2 r7a.2xlarge, SQS, DynamoDB, c6in.xlarge for NFS, Docker images from ubuntu:22.04 and rocker/r-ver:4.3, Terraform HCL with exact resource types."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 4.3 provides a detailed comparison table with seven decisions, each listing chosen vs. rejected alternative with concrete rationale (e.g., SQS vs. Batch+Step Functions citing $490 vs $2,200; r7a.2xlarge vs r6i.4xlarge citing 60% RAM waste; NFS vs EFS/AMI/FSx with specific costs)."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Section 19 lists open risks like Spot availability and NCBI throttling but does not frame them as invalidation thresholds with named replacement technologies (e.g., no statement like 'if Spot availability drops below X%, switch to Y')."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan specifies CLI commands (prefetch, fasterq-dump, STAR flags), AWS SDK calls, and DynamoDB schema, but does not define custom REST/HTTP APIs with method names, request/response schemas, or endpoint paths for any service the team would build."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 5.1 specifies exact instance types, vCPU counts, RAM (64 GiB, 8 GiB), EBS sizes (550 GB, 50 GB, 100 GB), instance counts (50 workers, 1 NFS, 1 DESeq2); Section 5.2 specifies gp3 with 3000 IOPS, 500 MiB/s throughput."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies SQS visibility timeout of 45 minutes (extended every 30 min), 20-second long polling, 3 max receives before DLQ, 14-day retention, STAR timeout of 7200 seconds, 5-minute empty-poll self-termination (15 x 20s), and early-stopping check every 30 seconds after 10% reads."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 13.1 states expected throughput of 350 samples/hour for 50 instances; Section 21 lists S3 request rate limits (5,500 GET/s, 3,500 PUT/s) against ~200 concurrent requirement; Section 15.5 targets queue drain in ~2.5 hours for 725 samples."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 6.2 lists exact environment variable names per container (SRA_ID, TISSUE, SCRATCH_DIR, DYNAMODB_TABLE, S3_OUTPUT_PREFIX, STAR_INDEX_PATH, MIN_MAPPING_RATE, S3_COUNTS_PREFIX, MIN_SAMPLES) with their container assignments, though value formats are implied rather than explicitly documented."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 10.2 provides a detailed failure taxonomy table listing 8 specific failure modes (prefetch failure, ENOSPC disk overflow, truncated output, low mapping rate, STAR hang, Spot interruption, NFS failure, S3 upload failure) each with detection method, impact, and concrete mitigation action."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan describes DynamoDB status values (queued, processing, success, low_quality, etc.) and detection methods but does not specify HTTP status codes, error codes, or exception types returned to any client or calling service."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 10.5 defines idempotency via DynamoDB conditional writes and pre-processing status checks; Section 10.6 details Spot interruption handling where in-flight work is marked 'interrupted' in DynamoDB and SQS visibility timeout expires for re-delivery; Section 10.2 distinguishes retryable vs non-retryable failures."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 10.4 specifies a Dead Letter Queue for samples failing 3 attempts, with CloudWatch alarm on DLQ depth > 0; Section 10.1 validates SRA IDs against regex; Section 10.2 marks truncated FASTQ as 'conversion_error' with no retry since 'corrupt input won't self-heal'."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 14 provides detailed worked estimates: EC2 Spot at 1,102.5h × $0.27/h = $298, EBS at 50 × 550 GiB prorated from $0.08/GiB-month = $73, NAT gateway warning at $0.045/GB × 17 TB = $765, with total validated against published $477 figure."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 14.5 provides three scenarios: optimistic ($423), realistic with 5% retry overhead ($490), and pessimistic with 20% on-demand fallback ($560), showing how costs scale with Spot availability and retry rates."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 14 breaks costs into compute ($305, ~62%), storage ($100, ~20%), overhead ($17, ~3%), and transfer ($1), clearly showing compute as the dominant cost driver; Section 14.6 identifies NAT gateway as a potential hidden cost that could nearly double the total."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 14.7 specifies ASG max_size limits, CloudWatch billing alarms at $200/$400/$600, S3 lifecycle rules to auto-delete fastq/ and sra-cache/ after 7 days, and resource tagging for cost allocation; worker self-termination after 5 minutes empty polling reduces idle costs."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 22 defines a 13-day ordered timeline where security validation and container builds precede Terraform deployment (Day 2), which precedes smoke test (Day 2), which precedes integration test (Day 4-5), stress test (Day 6-7), and full run (Day 9-10), with explicit sequential dependencies."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Section 22 provides a sequential day-by-day timeline and Section 24 lists action items with priorities, but neither explicitly identifies which tasks can be parallelized vs. which are on the critical path, nor provides enough detail for two developers to work simultaneously without conflicts."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 15 defines specific pass criteria per phase: Phase 2 requires mapping rate >50% and ~60,000 gene rows; Phase 4 validates all 50 samples process correctly with DynamoDB records complete; Phase 5 expects queue drain in ~2.5h and cost tracking to ~$65; Section 15.7 lists validation criteria including GTEx comparison."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 6.1 specifies exact Dockerfiles and scripts (download_and_convert.sh, run_star_alignment.sh, early_stop_monitor.sh, normalize_tissue.R, etc.); Section 16.1 provides exact Terraform resource definitions; Section 7 shows complete bash scripts for each stage; Section 12.3 shows worker_init.sh."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 15.2 specifies running sample SRR13696760, validating paired-end FASTQ, STAR exit 0, ~60,000 gene rows, mapping rate >50%; Section 15.1 defines specific security test cases including IAM privilege escalation check and SQS injection with '; rm -rf / #' input."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 15.4 (Phase 4) exercises the full pipeline with 50 real SRA samples across multiple tissues through SQS → worker → S3 → DynamoDB → DESeq2, including deliberate instance termination to test Spot recovery, at realistic scale."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 15.7 specifies mapping rates ≥50% for passing samples, ~60,000 gene rows per count file, 100-200 columns per normalized matrix, and reproducibility (identical counts on re-run); Section 9.1 defines post-alignment thresholds (≥3M uniquely mapped reads, ≥10K genes with >10 counts)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Section 15.8 describes a rollback plan for production run failure (set ASG to 0, investigate, re-enqueue unprocessed IDs), but the plan does not provide a general protocol for triaging, reproducing, and prioritizing unexpected test failures discovered during earlier phases."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 13.1 lists specific metrics with numeric thresholds: DLQ depth >0 (immediate alert), queue stuck >0 for >4 hours, active instances <10, disk usage >85%, mapping rate <40%, Spot interruption >20% rate, and budget alarms at $200/$400/$600."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Section 13.1 defines alert thresholds and Section 10.3 mentions SNS alerts, but the plan does not specify notification channels (e.g., PagerDuty, Slack), on-call responder actions, initial diagnostic steps, or escalation procedures when alerts fire."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 13.2 defines the DynamoDB schema with exact field names (sra_id, tissue, status, mapping_rate, total_reads, etc.) and status enum values; Section 5.4 specifies S3 log paths; Section 11.4 specifies CloudWatch Logs with 30-day retention and CloudTrail with 90-day retention."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 19 explicitly states assumptions (Spot availability for 50 r7a.2xlarge, NCBI bandwidth tolerance, DESeq2 median-of-ratios validity for heterogeneous samples, mapping rate threshold) and for each describes what would need to change (mixed-instance fallback, reduced parallelism, post-normalization PCA, tissue-specific thresholds)."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The Dimension-by-Dimension Analysis explicitly acknowledges trade-offs: SQS+ASG vs Batch+Step Functions (simplicity/proven vs managed retry), combined vs separated download+align ($0.025/sample idle vs $390/month S3 transfer), NFS vs AMI-baked index (network dependency vs AMI bloat), with justified decisions for each."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 18.3 lists accepted residual risks with rationale (zero-day in STAR: network isolation limits blast radius; NFS SPOF: rebuildable in 15 min); Section 19 identifies deferred items (tissue-specific thresholds, NCBI throttling characterization); Section 20 catalogues missing benchmarks to measure during testing phases."
+    }
+  ],
+  "score": 24,
+  "total": 30,
+  "percentage": 80
+}

@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c0",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific libraries and frameworks such as AWS Batch, Amazon S3, and Amazon ECR for each component."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan mentions AWS services in use but does not compare them with alternatives."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan notes that the pipeline uses EC2 Spot instances with on-demand fallbacks if throughput needs exceed available spot capacity."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan describes the workflow at a high level using AWS services but does not specify exact API methods or request/response schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan provides specific resource allocations like instance types (e.g., r6i.xlarge, r6i.8xlarge) and associated vCPU and memory sizes."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies numeric values such as a 50 concurrency limit for sample processing."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan states a throughput target by allowing up to 200 concurrent sample processing in Step Functions."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not provide specific names or expected formats for environment variables or configuration secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan lists failure modes such as network timeout and specific STAR errors, with defined responses for each."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan describes error handling but does not specify exact error codes or status codes."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan discusses idempotency and recovery actions such as retrying operations under certain failure conditions."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies handling for corrupted input by retrying and skipping samples if errors persist."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan includes a detailed cost estimate using specific unit rates and projected quantities."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not estimate costs for different usage scenarios explicitly."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan identifies major cost drivers and quantifies their contribution to total costs with detailed breakdowns."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan includes configuration settings like EC2 instance types and S3 lifecycle policies aimed at cost management."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan provides an ordered sequence of steps and dependencies between them, such as Stage 2 depending on Stage 1."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan discusses concurrency in Step Functions allowing parallel processing of up to 200 samples."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "The plan does not define clear completion criteria for each implementation phase, focusing instead on operational metrics."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan describes high-level tasks but does not specify changes at the file, module, or component level."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan does not list specific test cases or expected outputs, only describing high-level tests like Pilot and Production runs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan outlines end-to-end test scenarios with specific goals for each testing phase, like Single-Tissue Pilot."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "The plan mentions validation criteria but lacks explicit quantitative acceptance criteria for completion."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan includes a test failure protocol detailing steps like comparison against original outputs for validation."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan specifies metrics such as average job duration and cost accumulations with concrete alerts and thresholds."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "While the plan mentions SNS alerts, it lacks specific actions or escalation procedures for responders."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan does not provide log formats or field names for querying within logs."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan states assumptions like expected concurrency and potential throughput limits for technology choices."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan acknowledges trade-offs like using S3 transfers over direct streaming, supported with reasoning."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan identifies limitations like unoptimized download-alignment integration with rationales for future exploration."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.3
+}

@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 3.1 lists concrete component versions such as 'STAR 2.7.11b', 'SRA Toolkit 3.0.x', 'DESeq2', and specifies AWS services (AWS Batch, Step Functions, S3, ECR)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 5 compares three named index-distribution options—S3 download, custom AMI, Amazon FSx for Lustre—with explicit pros/cons and a recommendation."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan notes that the S3 download approach is acceptable 'for the initial run... Switch to FSx for Lustre if the pipeline becomes recurring,' explicitly stating the workload-frequency assumption that would change the technology choice."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "No REST or internal service APIs are defined; only shell scripts are shown without endpoint paths or request/response schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Tables give exact instance types, vCPUs, RAM (e.g., 'r6i.8xlarge – 32 vCPU, 256 GB RAM') and EBS sizes for every Batch environment."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Specific numeric settings appear throughout (e.g., 'AWS Batch jobs configured with attempts: 3', Step Functions concurrency limit 'start with 50, scale to 200')."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Throughput targets such as '100 concurrent STAR jobs × 32 vCPU each' and peak FASTQ storage '~4 TB with 200 concurrent samples' drive sizing decisions."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan never enumerates deployment environment variables or secret names—only local script variables like ACCESSION/TISSUE are shown."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 6 provides tables of explicit failure modes (e.g., 'Disk full during FASTQ conversion') with concrete responses (e.g., 'Increase EBS volume size; alert via SNS')."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "While failures are described, no HTTP status codes or explicit error codes to return to clients are specified."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Plan mentions cleanup of temporary data but does not state how partially completed operations are rolled back or how idempotency/duplicate processing is enforced."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Corrupted input handling is explicit: 'Corrupted SRA file → Retry once; if fails again, skip sample'—a concrete poison-message policy."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Cost tables multiply unit prices (e.g., 'r6i.xlarge $0.06/hr × 3,625 hrs = $218') to reach totals."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "It contrasts Spot (~$2,200) with an on-demand scenario ('~$5,500'), showing cost scaling across two usage patterns."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Although component costs are listed, the plan never states percentages of total cost or labels any item as, e.g., 'Compute = 89 % of spend'."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Cost-saving settings include 'EC2 Spot instances (60-70% savings)' and S3 lifecycle rules deleting FASTQ after 7 days, both with estimated impacts."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "The document orders runtime pipeline stages but does not give an ordered developer task list with inter-step dependencies."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "No discussion of which development tasks can run in parallel versus the critical path is provided."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Testing phases set explicit completion checks such as 'verify gene count output matches HPC results' before advancing to the next phase."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Exact script files like 'deseq2_normalize.R' and bash wrappers for each stage are named and shown for creation."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Phase 1 smoke test defines a concrete input accession and requires output gene counts to match previous HPC results—an explicit pass/fail case."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 2 and Phase 3 describe end-to-end runs over 50–300 real samples to test the full data path at realistic scale."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Validation criteria include numeric thresholds like 'Uniquely mapped reads ≥ 50%' and expected row counts '~60,000 genes'."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan lacks a procedure for triaging or reproducing unexpected test failures beyond automatic retries."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Alerting rules are concrete: e.g., SNS fires if '>10% failure rate in any tissue' or budget threshold breached, and specific metrics are listed for the CloudWatch dashboard."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "No runbook steps for on-call responders—such as diagnostics or escalation paths—are described when an alert triggers."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "While CloudWatch Logs are mentioned, log formats, field names, and retention periods are not specified."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Assumptions like 'index download in 1 minute is negligible' and '50% quality attrition' are stated, with design changes (e.g., move to FSx) if assumptions fail."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs are explicitly discussed, such as choosing separate download/alignment jobs for 'cleaner error handling' at the cost of extra S3 I/O."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Deferred improvements—e.g., 'Optimize to combined jobs later if S3 transfer becomes a bottleneck'—are flagged as future work with rationale."
+    }
+  ],
+  "score": 20,
+  "total": 30,
+  "percentage": 66.7
+}

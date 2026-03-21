@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c3-simple",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 6 and 17 name STAR 2.7.10b, SRA-Toolkit 3.0.x, R 4.3, DESeq2 3.18, Docker, SQS, DynamoDB, etc., each with explicit version numbers or AWS service names."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Tables in 4.3 and D1 compare SQS+ASG vs AWS Batch, r7a.2xlarge vs r6i.4xlarge, NFS vs AMI-baked index, listing concrete pros, cons and costs."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "While risks like Spot shortages and NCBI throttling are noted, the plan never states a numeric breakpoint that would force a different technology choice."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan gives an exact SQS message JSON body, a full DynamoDB schema, and env-var interfaces for each container, satisfying request/response detail."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 5.1 fixes instance type, vCPU, RAM, EBS size and exact counts (e.g., 50 r7a.2xlarge workers with 550 GB gp3 volumes)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Numeric settings such as SQS visibility timeout 45 min, DLQ retry count 3, STAR 2-hour timeout, early-stop threshold 30% are explicitly defined."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Targets such as 350 samples/hour at 50 instances and throughput curves of 50/100/200/400 workers drive sizing decisions."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 6.2 lists exact environment variable names like SRA_ID, TISSUE and their expected values for each container."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The Failure Taxonomy table (10.2) enumerates concrete failure modes (e.g., ENOSPC, Spot interruption) with a specific mitigation for each."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan never specifies HTTP status codes or application-level error codes returned to clients."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 10.5 describes idempotent DynamoDB checks and SQS visibility resets that protect in-flight data on reprocessing."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The DLQ policy (10.4) sends poison messages to a dead-letter queue after three retries and triggers a CloudWatch alarm."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Cost tables multiply 1,102.5 node-hours × $0.27/h and gp3 GB-months × $0.08, showing detailed unit-price math."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 14.5 lists optimistic, realistic and pessimistic totals ($423, $490, $560) demonstrating scaling scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Although component subtotals are given, the plan never states percentages like 'compute = 72 % of total spend'."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Cost controls such as ASG max_size caps, 7-day S3 lifecycle rules, and avoiding NAT-gateway traffic ($765 savings) are explicitly quantified."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The Day-by-Day timeline and numbered Action Items present an explicit order (e.g., ‘build containers’ before ‘deploy Terraform’)."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Nowhere does the document flag tasks that can run in parallel versus ones on the critical path for two developers."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Testing phases list concrete pass criteria like 'queue drains in ~2.5 h, DLQ zero' before moving to the next phase."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Action Items call out files such as worker_init.sh, nfs_setup.sh, and specific Docker scripts to create or edit."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Phase-2 smoke test defines sample SRR13696760, expects mapping rate >50 % and ~60 k gene rows as pass/fail."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase-4 Integration Test runs SQS→50 samples→S3 end-to-end, constituting a full-pipeline integration scenario."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Acceptance checks like 'mapping rate ≥50 %' and 'disk usage never exceeds 90 %' are numeric performance gates."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "While a rollback plan exists, no procedure is given for triaging or prioritising unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Dashboard in 13.1 sets numeric alerts (e.g., DLQ depth >0, queue depth >0 for 4 h) and mentions SNS alerting."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan states that alarms fire but never outlines on-call steps or escalation chains for responders."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "It specifies log retention periods but does not prescribe structured log field names or formats for querying."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Sections 19 and 21 list assumptions like Spot capacity and NCBI bandwidth and discuss design changes if violated."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Multiple explicit trade-offs are discussed, e.g., choosing simple SQS+ASG over AWS Batch to trade features for cost."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Residual risks, missing benchmarks and a 'double-queue for large files' are flagged as future work with reasons for deferral."
+    }
+  ],
+  "score": 23,
+  "total": 30,
+  "percentage": 76.7
+}
