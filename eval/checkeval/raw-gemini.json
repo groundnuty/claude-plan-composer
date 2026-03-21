@@ -1,0 +1,152 @@
+[
+  {
+    "id": 1,
+    "category": "technology-decisions",
+    "question": "Does the plan name the specific libraries, frameworks, or managed services to be used for each major component, including version numbers where relevant?",
+    "source": "gemini"
+  },
+  {
+    "id": 2,
+    "category": "technology-decisions",
+    "question": "For each primary technology chosen (e.g., database, message queue), does the plan explicitly state the justification for its selection over at least one named alternative?",
+    "source": "gemini"
+  },
+  {
+    "id": 3,
+    "category": "technology-decisions",
+    "question": "Does the plan specify the exact APIs to be created or consumed, including method names, request/response schemas, and endpoint paths?",
+    "source": "gemini"
+  },
+  {
+    "id": 4,
+    "category": "configuration-values",
+    "question": "Does the plan specify concrete resource allocation values (e.g., CPU cores, memory size, disk space) for all new or modified infrastructure components?",
+    "source": "gemini"
+  },
+  {
+    "id": 5,
+    "category": "configuration-values",
+    "question": "Does the plan define specific, non-default values for critical configuration parameters, such as timeout durations, retry counts, or connection pool sizes?",
+    "source": "gemini"
+  },
+  {
+    "id": 6,
+    "category": "configuration-values",
+    "question": "Does the plan state the exact names and expected value formats for all new environment variables or configuration secrets required for deployment?",
+    "source": "gemini"
+  },
+  {
+    "id": 7,
+    "category": "error-handling",
+    "question": "Does the plan list specific, anticipated failure modes (e.g., 'API rate limit exceeded', 'database connection lost') and define a concrete recovery or fallback action for each?",
+    "source": "gemini"
+  },
+  {
+    "id": 8,
+    "category": "error-handling",
+    "question": "Does the plan specify the exact error codes, status codes, or exception types to be returned to clients for predictable failure scenarios?",
+    "source": "gemini"
+  },
+  {
+    "id": 9,
+    "category": "error-handling",
+    "question": "Does the plan detail the precise mechanism for logging critical failures, including the log level (e.g., ERROR) and the specific structured data fields (e.g., 'trace_id', 'user_id') to be included?",
+    "source": "gemini"
+  },
+  {
+    "id": 10,
+    "category": "cost-analysis",
+    "question": "Does the plan include a worked cost estimate that breaks down costs by service component and uses publicly available pricing for the chosen vendor?",
+    "source": "gemini"
+  },
+  {
+    "id": 11,
+    "category": "cost-analysis",
+    "question": "Does the cost analysis include specific numerical estimates for data volume, traffic, or transaction counts that are used to justify the final cost projection?",
+    "source": "gemini"
+  },
+  {
+    "id": 12,
+    "category": "cost-analysis",
+    "question": "Does the plan describe specific configuration settings or policies (e.g., autoscaling rules, data retention periods) intended to manage operational costs?",
+    "source": "gemini"
+  },
+  {
+    "id": 13,
+    "category": "implementation-sequencing",
+    "question": "Does the plan break down the work into a sequence of discrete, ordered steps or tasks?",
+    "source": "gemini"
+  },
+  {
+    "id": 14,
+    "category": "implementation-sequencing",
+    "question": "For each implementation step, does the plan explicitly state its dependencies on other steps (e.g., 'Step 3 cannot start until Step 1 is complete')?",
+    "source": "gemini"
+  },
+  {
+    "id": 15,
+    "category": "implementation-sequencing",
+    "question": "Does the plan define clear, verifiable completion criteria for each major implementation phase or milestone?",
+    "source": "gemini"
+  },
+  {
+    "id": 16,
+    "category": "testing-validation",
+    "question": "Does the plan define specific, verifiable acceptance criteria for the project as a whole?",
+    "source": "gemini"
+  },
+  {
+    "id": 17,
+    "category": "testing-validation",
+    "question": "Does the plan provide concrete examples of test cases, including specific input data and expected output, for the most critical business logic?",
+    "source": "gemini"
+  },
+  {
+    "id": 18,
+    "category": "testing-validation",
+    "question": "Does the plan specify non-functional requirements to be tested with concrete targets (e.g., 'API endpoint must respond in < 200ms at p95 under 1000 RPS')?",
+    "source": "gemini"
+  },
+  {
+    "id": 19,
+    "category": "monitoring-operations",
+    "question": "Does the plan name the specific metrics to be collected for monitoring the new system's health and performance (e.g., 'p99 latency', 'error rate', 'queue depth')?",
+    "source": "gemini"
+  },
+  {
+    "id": 20,
+    "category": "monitoring-operations",
+    "question": "For each key metric, does the plan define a specific, numerical threshold that will trigger an alert?",
+    "source": "gemini"
+  },
+  {
+    "id": 21,
+    "category": "monitoring-operations",
+    "question": "Does the plan specify the concrete actions for an on-call responder when an alert fires, including the notification channel and initial diagnostic steps?",
+    "source": "gemini"
+  },
+  {
+    "id": 22,
+    "category": "reasoning-quality",
+    "question": "Does the plan explicitly state the key assumptions being made (e.g., 'assume peak traffic will not exceed 10,000 requests per minute')?",
+    "source": "gemini"
+  },
+  {
+    "id": 23,
+    "category": "reasoning-quality",
+    "question": "Does the plan explicitly acknowledge at least one significant trade-off (e.g., 'choosing consistency over availability') and justify why it is acceptable?",
+    "source": "gemini"
+  },
+  {
+    "id": 24,
+    "category": "reasoning-quality",
+    "question": "Does the plan identify potential future work or known limitations that are being intentionally deferred, providing a brief reason for the deferral?",
+    "source": "gemini"
+  },
+  {
+    "id": 25,
+    "category": "implementation-sequencing",
+    "question": "Does the plan identify specific, pre-existing systems, permissions, or resources that are prerequisites for starting the work?",
+    "source": "gemini"
+  }
+]
