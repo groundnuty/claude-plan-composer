@@ -1,0 +1,21 @@
+model: opus
+work_dir: /tmp/DeepFRI
+max_turns: 200
+timeout_ms: 7200000
+prompt: eval/experiments/deepfri-opus-v5/prompt.md
+system_prompt: eval/experiments/deepfri-opus-v5/system-prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+blocklist:
+  - pattern: "Metagenomic-DeepFRI"
+    reason: "Existing solution — would bias planning"
+  - pattern: "mdeepfri"
+    reason: "Existing solution package name"
+  - pattern: "mDeepFRI"
+    reason: "Existing solution variant name"
+  - pattern: "bioinf-mcb"
+    reason: "Solution repository organization"
+
+variants:
+  - name: baseline
+    guidance: ""
