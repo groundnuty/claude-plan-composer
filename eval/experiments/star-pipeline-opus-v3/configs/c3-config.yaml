@@ -1,0 +1,31 @@
+model: opus
+work_dir: /tmp/cpc-star-pipeline-v3
+max_turns: 200
+timeout_ms: 7200000
+prompt: eval/experiments/star-pipeline-opus-v3/prompt.md
+system_prompt: eval/experiments/star-pipeline-opus-v3/system-prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+blocklist:
+  - pattern: "Kica"
+    reason: "Author of existing solution — would bias planning"
+  - pattern: "cpc-star-pipeline"
+    reason: "Solution repository name"
+  - pattern: "CCGrid"
+    reason: "Conference where solution was published"
+  - pattern: "piotrkica"
+    reason: "Author's GitHub username"
+  - pattern: "SanoScience"
+    reason: "Organization hosting solution repo"
+  - pattern: "NearData"
+    reason: "Project containing solution repo"
+  - pattern: "STAR pipeline cloud"
+    reason: "Search term leading to published solution"
+  - pattern: "STAR pipeline AWS"
+    reason: "Search term leading to published solution"
+
+variants:
+  - name: security
+  - name: maintainability
+  - name: performance
+  - name: critical-review
