@@ -97,13 +97,13 @@ Input FASTA (200K proteins)
 
 **Expected total GCN coverage: ~80%. Expected total annotation coverage: ~99%** (based on Maranga et al. 2023 results on similar gut microbiome data).
 
-**Important caveat [Source: critical-review]:** These coverage estimates are optimistic for UHGP specifically. Maranga et al. achieved 99% annotation coverage including CNN fallback. The actual GCN coverage depends on representation of UHGP organisms in structure databases. UHGP contains many proteins from uncultured organisms not represented in AFDB or SwissProt. **Recommendation: run the MMseqs2 search on a 10K UHGP subset first to empirically measure hit rates before committing to full database downloads.**
+**Important caveat:** These coverage estimates are optimistic for UHGP specifically. Maranga et al. achieved 99% annotation coverage including CNN fallback. The actual GCN coverage depends on representation of UHGP organisms in structure databases. UHGP contains many proteins from uncultured organisms not represented in AFDB or SwissProt. **Recommendation: run the MMseqs2 search on a 10K UHGP subset first to empirically measure hit rates before committing to full database downloads.**
 
 ### 1.4 Identity Threshold Justification
 
 The 50% identity threshold comes from Gligorijevic et al. (2021, Fig. 2a): the GCN outperforms CNN even at low TM-scores (0.4-0.6), but the alignment must be reliable enough for contact map transfer. Below 50% identity, PyOpal alignment quality degrades and transferred contact maps introduce more noise than signal. The 90% coverage threshold ensures near-complete structural coverage, preventing partial contact maps that mislead the GCN.
 
-**Risk assessment [Source: critical-review]:** The 50% identity threshold is empirically convenient but scientifically fragile. Contact map transfer quality degrades non-linearly with sequence divergence. At 50% identity, secondary structures are generally conserved but loop conformations and domain orientations can radically alter contact map topology. The paper's Fig. 2b shows GCN outperforming CNN at TM-score 0.4-0.6, but those were computationally predicted structures from Rosetta — not transferred contact maps with alignment artifacts. **These are different error distributions.** Transferred contact maps can have entire contiguous blocks of incorrect contacts if the alignment is wrong in a structurally critical region. Mitigation: empirically measure prediction accuracy as a function of template identity on proteins with known structures. If the curve shows a sharp drop below 70%, raise the threshold and accept more CNN fallback. Publish the calibration curve.
+**Risk assessment:** The 50% identity threshold is empirically convenient but scientifically fragile. Contact map transfer quality degrades non-linearly with sequence divergence. At 50% identity, secondary structures are generally conserved but loop conformations and domain orientations can radically alter contact map topology. The paper's Fig. 2b shows GCN outperforming CNN at TM-score 0.4-0.6, but those were computationally predicted structures from Rosetta — not transferred contact maps with alignment artifacts. **These are different error distributions.** Transferred contact maps can have entire contiguous blocks of incorrect contacts if the alignment is wrong in a structurally critical region. Mitigation: empirically measure prediction accuracy as a function of template identity on proteins with known structures. If the curve shows a sharp drop below 70%, raise the threshold and accept more CNN fallback. Publish the calibration curve.
 
 ### 1.5 Handling Edge Cases
 
@@ -124,7 +124,7 @@ The 50% identity threshold comes from Gligorijevic et al. (2021, Fig. 2a): the G
 
 Running AlphaFold2/ColabFold on 200K proteins requires ~2000 GPU-hours (at ~35 seconds/protein on A100). ESMFold is faster (~3 seconds/protein) but still requires 600 GPU-hours. Neither is practical for routine metagenomics annotation where the pipeline may be run repeatedly on new samples. The homolog search approach leverages ~200M+ pre-computed structures in public databases at a fraction of the cost.
 
-**Alternative considered [Source: performance]:** ESM-2 predicted contact maps as a Tier 2 fallback between homolog search and CNN-only. ESM-2 (esm2_t33_650M_UR50D, 650M parameters) can generate attention-derived contact maps from sequence alone. **Decision: excluded from the core pipeline.** Rationale: (1) ESM-2 adds a ~2.5 GB model dependency; (2) the quality of attention-derived contact maps vs. homolog-transferred contact maps is not well-characterized for this use case; (3) the CNN fallback already provides reasonable coverage. However, the modular architecture (Section 7) supports adding this as an optional provider without core changes. This should be benchmarked empirically: measure GCN accuracy using ESM-2 predicted contact maps vs. AlphaFold contact maps on 1000 proteins with known annotations before committing to integration.
+**Alternative considered:** ESM-2 predicted contact maps as a Tier 2 fallback between homolog search and CNN-only. ESM-2 (esm2_t33_650M_UR50D, 650M parameters) can generate attention-derived contact maps from sequence alone. **Decision: excluded from the core pipeline.** Rationale: (1) ESM-2 adds a ~2.5 GB model dependency; (2) the quality of attention-derived contact maps vs. homolog-transferred contact maps is not well-characterized for this use case; (3) the CNN fallback already provides reasonable coverage. However, the modular architecture (Section 7) supports adding this as an optional provider without core changes. This should be benchmarked empirically: measure GCN accuracy using ESM-2 predicted contact maps vs. AlphaFold contact maps on 1000 proteins with known annotations before committing to integration.
 
 ---
 
@@ -147,11 +147,11 @@ FoldComp achieves ~20x compression (0.08Å reconstruction error), making local s
 - **Standard setup**: Add afdb_rep_v4 (~49 GB). Covers ~60% with GCN.
 - **Full setup**: Add esmatlas_v2023_02 (~129 GB). Covers ~80% with GCN.
 
-**Laptop reality check [Source: critical-review]:** The 129 GB full setup is a dealbreaker for the "biologist's laptop" persona. Most biologist laptops have 256-512 GB SSDs. The minimal setup at 9 GB is realistic but provides only ~20% GCN coverage. **Mitigation:** (1) the `mdeepfri download-database` command (Section 4) makes setup trivial; (2) document the quality-storage tradeoff clearly; (3) consider a cloud-hosted structure search service for future versions.
+**Laptop reality check:** The 129 GB full setup is a dealbreaker for the "biologist's laptop" persona. Most biologist laptops have 256-512 GB SSDs. The minimal setup at 9 GB is realistic but provides only ~20% GCN coverage. **Mitigation:** (1) the `mdeepfri download-database` command (Section 4) makes setup trivial; (2) document the quality-storage tradeoff clearly; (3) consider a cloud-hosted structure search service for future versions.
 
-**Marginal coverage concern [Source: critical-review]:** The hierarchical search order assumes databases are independent, but they overlap substantially. A protein found in afdb_swissprot_v4 is likely also in afdb_rep_v4. The shrinking query mechanism avoids redundant searches, but the user still downloads and indexes both databases. The marginal coverage gain from each additional database decreases rapidly. For UHGP specifically, empirically test whether afdb_rep_v4 adds enough over afdb_swissprot_v4 to justify the extra 36 GB of disk.
+**Marginal coverage concern:** The hierarchical search order assumes databases are independent, but they overlap substantially. A protein found in afdb_swissprot_v4 is likely also in afdb_rep_v4. The shrinking query mechanism avoids redundant searches, but the user still downloads and indexes both databases. The marginal coverage gain from each additional database decreases rapidly. For UHGP specifically, empirically test whether afdb_rep_v4 adds enough over afdb_swissprot_v4 to justify the extra 36 GB of disk.
 
-### 2.3 Database Integrity [Source: security]
+### 2.3 Database Integrity
 
 | Concern | Mitigation |
 |---------|------------|
@@ -184,7 +184,7 @@ The original DeepFRI uses TensorFlow 2.x with custom layers: `MultiGraphConv`, `
 
 **Expected speedup: 2-12x** over TensorFlow inference.
 
-**Recommendation [Source: critical-review]:** The mDeepFRI team has already performed this conversion and validated it. Use their pre-converted ONNX models rather than reconverting from scratch. Verify output parity against original TF models on a diverse test set.
+**Recommendation:** The mDeepFRI team has already performed this conversion and validated it. Use their pre-converted ONNX models rather than reconverting from scratch. Verify output parity against original TF models on a diverse test set.
 
 **ONNX Runtime configuration:**
 ```python
@@ -197,7 +197,7 @@ session = ort.InferenceSession(model_path, session_options, providers=providers)
 
 GPU requires 2GB VRAM per model instance. CUDAExecutionProvider with `cudnn_conv_algo_search: "DEFAULT"`.
 
-**Model integrity [Source: security]:** Ship model files with SHA-256 checksums. Verify model integrity at load time: `hashlib.sha256(open(model_path, 'rb').read()).hexdigest()` against expected values stored in the package. Log loaded model hash in output metadata.
+**Model integrity:** Ship model files with SHA-256 checksums. Verify model integrity at load time: `hashlib.sha256(open(model_path, 'rb').read()).hexdigest()` against expected values stored in the package. Log loaded model hash in output metadata.
 
 ### 3.2 Batch Processing Optimizations
 
@@ -205,7 +205,7 @@ GPU requires 2GB VRAM per model instance. CUDAExecutionProvider with `cudnn_conv
 
 Sort proteins by sequence length before prediction. Group into bins (0-200, 200-500, 500-1000, 1000+ residues). Within each bin, pad to maximum length in batch. This avoids wasting 99% of compute padding a 100-residue protein to match a 1000-residue protein.
 
-**3.2.2 Dynamic Batch Sizing [Source: performance]**
+**3.2.2 Dynamic Batch Sizing**
 
 Optimal batch sizes by hardware:
 
@@ -216,13 +216,13 @@ Optimal batch sizes by hardware:
 | CPU (16 cores, AVX2) | 8 | ~8 | ~25 |
 | CPU (4 cores, laptop) | 4 | ~3 | ~10 |
 
-**Note [Source: critical-review]:** The current mDeepFRI architecture processes proteins one at a time through the ONNX model (`forward_pass` in predict.pyx). For GPU utilization, batching multiple proteins of similar length into a single inference call would dramatically improve throughput. Per-protein inference means GPU occupancy is near-zero most of the time. Implementing dynamic batching grouped by sequence length is the standard approach for variable-length graph neural network inference and is critical for GPU performance.
+**Note:** The current mDeepFRI architecture processes proteins one at a time through the ONNX model (`forward_pass` in predict.pyx). For GPU utilization, batching multiple proteins of similar length into a single inference call would dramatically improve throughput. Per-protein inference means GPU occupancy is near-zero most of the time. Implementing dynamic batching grouped by sequence length is the standard approach for variable-length graph neural network inference and is critical for GPU performance.
 
 **3.2.3 Shrinking Query Mechanism**
 
 After each database search, remove matched sequences from the query set for subsequent searches. For 200K proteins: if PDB100 covers 5% (10K) and afdb_swissprot covers 15% (28.5K), the afdb_rep_v4 search operates on 171.5K proteins instead of 200K. PDB100 is exempted because its structures have ~10% contact map failure rate.
 
-**Design rule [Source: maintainability]:** `HomologSearcher.search()` returns a **new** `QueryFile` alongside results, making data flow explicit. The original `QueryFile` is never mutated. This prevents the hidden side effect where the search stage mutates shared state that the orchestrator depends on.
+**Design rule:** `HomologSearcher.search()` returns a **new** `QueryFile` alongside results, making data flow explicit. The original `QueryFile` is never mutated. This prevents the hidden side effect where the search stage mutates shared state that the orchestrator depends on.
 
 **3.2.4 Model Memory Management**
 
@@ -237,7 +237,7 @@ del gcn  # Explicitly free memory
 
 For 200K proteins with ~500 GO terms per mode, prediction matrices are ~400MB per mode. Use `--skip-matrix` flag with in-memory StringIO buffers.
 
-### 3.3 Optional Quantization [Source: performance]
+### 3.3 Optional Quantization
 
 - **FP16 quantization** for GPU execution: halves memory, ~1.5x speedup with <1% accuracy loss on classification tasks.
 - **INT8 quantization** for CPU-only mode: requires calibration dataset of ~1000 proteins.
@@ -254,9 +254,9 @@ For 200K proteins with ~500 GO terms per mode, prediction matrices are ~400MB pe
 | ONNX inference | `intra_op_num_threads` + `inter_op_num_threads` | Diminishing returns above 4-8 threads |
 | Cython distance computation | `prange` with OpenMP (single-process mode only) | Linear to core count |
 
-**Thread contention warning [Source: critical-review, performance]:** Cython OpenMP `prange` and `multiprocessing.Pool` can conflict. If Cython code uses OpenMP with N threads inside a multiprocessing pool of M workers, the system spawns N*M threads. On a 4-core laptop, this causes thrashing. **Resolution:** Each component uses EITHER multiprocessing OR OpenMP, never both simultaneously. Contact map alignment uses `multiprocessing.Pool` with each worker setting `OMP_NUM_THREADS=1` to prevent nested parallelism. Cython distance computation uses OpenMP `prange` only when called from a single-process context. Set `OMP_NUM_THREADS` explicitly per worker to prevent oversubscription. For a 16-core system: MMseqs2 gets 12 threads, ONNX gets 4 threads. On GPU systems, ONNX uses GPU exclusively, MMseqs2 gets all CPU threads.
+**Thread contention warning:** Cython OpenMP `prange` and `multiprocessing.Pool` can conflict. If Cython code uses OpenMP with N threads inside a multiprocessing pool of M workers, the system spawns N*M threads. On a 4-core laptop, this causes thrashing. **Resolution:** Each component uses EITHER multiprocessing OR OpenMP, never both simultaneously. Contact map alignment uses `multiprocessing.Pool` with each worker setting `OMP_NUM_THREADS=1` to prevent nested parallelism. Cython distance computation uses OpenMP `prange` only when called from a single-process context. Set `OMP_NUM_THREADS` explicitly per worker to prevent oversubscription. For a 16-core system: MMseqs2 gets 12 threads, ONNX gets 4 threads. On GPU systems, ONNX uses GPU exclusively, MMseqs2 gets all CPU threads.
 
-### 3.5 Pipeline Parallelism [Source: performance]
+### 3.5 Pipeline Parallelism
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -301,7 +301,7 @@ At 200K proteins, a crash at 90% completion wastes hours:
 | Standard (CPU, 16 cores) | Workstation, 64GB RAM | 6-8 hours | Contact map alignment |
 | Full (GPU, 16 cores) | HPC node, A100 GPU, 128GB RAM | 1.5-4 hours | I/O + MMseqs2 search |
 
-**Per-stage breakdown (Full HPC, 200K proteins) [Source: performance]:**
+**Per-stage breakdown (Full HPC, 200K proteins):**
 
 | Step | Time Estimate |
 |------|--------------|
@@ -311,9 +311,9 @@ At 200K proteins, a crash at 90% completion wastes hours:
 | ONNX inference (GPU, 4 ontologies) | 10-30 min |
 | Output assembly | 5-10 min |
 
-**Important: GPU is NOT the bottleneck [Source: critical-review].** The GPU provides only marginal speedup over a CPU-only 16-core workstation (GPU saves 10-30 minutes out of a multi-hour pipeline). Users should not over-invest in GPU hardware for this workload. The bottleneck is MMseqs2 search + contact map alignment, both CPU-bound. Communicate this clearly so users allocate resources appropriately.
+**Important: GPU is NOT the bottleneck.** The GPU provides only marginal speedup over a CPU-only 16-core workstation (GPU saves 10-30 minutes out of a multi-hour pipeline). Users should not over-invest in GPU hardware for this workload. The bottleneck is MMseqs2 search + contact map alignment, both CPU-bound. Communicate this clearly so users allocate resources appropriately.
 
-**Scaling behavior [Source: performance]:**
+**Scaling behavior:**
 
 | Scale | Wall Time (Full HPC) | Bottleneck |
 |-------|---------------------|------------|
@@ -323,7 +323,7 @@ At 200K proteins, a crash at 90% completion wastes hours:
 | 1M proteins | 10-20 hours | All stages scale linearly |
 | 2M proteins | 20-40 hours | Consider splitting into chunks |
 
-**Scaling ceilings [Source: performance]:**
+**Scaling ceilings:**
 
 | Component | Ceiling | Bottleneck | Mitigation |
 |-----------|---------|-----------|------------|
@@ -332,7 +332,7 @@ At 200K proteins, a crash at 90% completion wastes hours:
 | ONNX inference | GPU VRAM | Batch size × L² | Dynamic batch sizing based on L |
 | Output files | ~50M predictions | Single-file I/O | Sharded output, one file per chunk |
 
-**Missing benchmarks that must be collected before production [Source: performance]:**
+**Missing benchmarks that must be collected before production:**
 1. ONNX vs. TensorFlow accuracy parity across all 4 ontology models
 2. FP16/INT8 quantization accuracy impact (Fmax degradation)
 3. Actual throughput on 10K UHGP proteins to validate timing estimates
@@ -347,7 +347,7 @@ At 200K proteins, a crash at 90% completion wastes hours:
 
 **Target: `pip install mdeepfri && mdeepfri predict-function`**
 
-### 4.2 Package Structure (Maintainability-Oriented) [Source: maintainability]
+### 4.2 Package Structure (Maintainability-Oriented)
 
 ```
 mdeepfri/
@@ -408,7 +408,7 @@ mdeepfri/
 pyproject.toml
 ```
 
-### 4.3 Maintainability Rationale for Package Structure [Source: maintainability]
+### 4.3 Maintainability Rationale for Package Structure
 
 **Why this decomposition matters:** The existing mDeepFRI codebase has tight couplings that create maintainability risks:
 
@@ -422,7 +422,7 @@ pyproject.toml
 
 5. **Logging is configured per-module with duplicate boilerplate.** Every module creates its own `logger`, `handler`, `formatter` with identical settings. **Fix:** configure logging once in `cli.py`; modules use `logging.getLogger(__name__)` only.
 
-### 4.4 Interface Contracts Between Modules [Source: maintainability]
+### 4.4 Interface Contracts Between Modules
 
 Each module boundary has an explicit, typed interface. This is the single most important maintainability decision — it determines whether a change to one module can silently break another.
 
@@ -550,7 +550,7 @@ class FunctionPredictor:
 
 **Critical design rule:** Modules communicate via dataclasses and typed returns, never via shared mutable state. The current mDeepFRI code has a problematic pattern where `QueryFile` is mutated in place during shrinking query (`query_file.remove_sequences(all_hits)`). This means the search stage has a hidden side effect that the orchestrator depends on. **Fix:** `HomologSearcher.search()` returns a new `QueryFile` alongside results, making the data flow explicit.
 
-### 4.5 Auto-Configuration [Source: performance]
+### 4.5 Auto-Configuration
 
 ```python
 # config.py — Hardware detection and auto-configuration
@@ -580,11 +580,11 @@ All auto-detected settings are overridable via CLI flags.
 # One-command model setup
 mdeepfri get-models -o ./weights -v 1.1
 
-# One-command database download [Source: critical-review]
+# One-command database download
 mdeepfri download-database --name afdb_swissprot_v4 --output ./databases
 mdeepfri download-database --preset minimal --output ./databases  # PDB100 + swissprot
 
-# Resource estimation before committing [Source: critical-review]
+# Resource estimation before committing
 mdeepfri estimate -i proteins.fasta -d /path/to/db -t 4
 # Output: "200K proteins, 4 cores, swissprot DB: ~24 hours, ~4 GB peak RAM, ~2 GB disk for results"
 
@@ -611,10 +611,10 @@ mdeepfri predict-function \
     --scoring-matrix VTML80 \
     --resume
 
-# Verify database integrity [Source: security]
+# Verify database integrity
 mdeepfri verify-databases -d /path/to/afdb_swissprot_v4 --check-checksums
 
-# Quick validation [Source: performance]
+# Quick validation
 mdeepfri test  # Runs built-in test on 10 example proteins
 ```
 
@@ -627,7 +627,7 @@ mdeepfri test  # Runs built-in test on 10 example proteins
 - `--propagate-go-terms` for GO DAG propagation (requires `go-basic.obo`; auto-downloads on first use if not in `--offline` mode; in `--offline` mode, requires `--obo-path` pointing to a pre-downloaded OBO file)
 - `--obo-path` for specifying a pre-downloaded `go-basic.obo` file (required when using `--propagate-go-terms` with `--offline`; the OBO file is cached alongside databases after first download)
 - `--tmpdir` for large searches that exceed /tmp capacity (uses restrictive permissions: `mode=0o700`)
-- `--offline` flag to prevent any network calls during prediction [Source: security]
+- `--offline` flag to prevent any network calls during prediction
 - `--resume` flag for checkpoint recovery
 - `--debug/--no-debug` for verbose logging (sanitized: no sequence content in production mode)
 - CLI is a thin layer: parses arguments, constructs domain objects, calls `pipeline.run()`. Zero business logic in `cli.py`
@@ -645,7 +645,7 @@ UHGP_002	cnn	Molecular Function	GO:0003824	0.3412	catalytic activity	False	nan	n
 
 **alignment_summary.tsv**: per-protein alignment status and metadata.
 
-**run_metadata.json** [Source: security] (for reproducibility and auditability):
+**run_metadata.json** (for reproducibility and auditability):
 ```json
 {
   "mdeepfri_version": "1.2.0",
@@ -663,7 +663,7 @@ UHGP_002	cnn	Molecular Function	GO:0003824	0.3412	catalytic activity	False	nan	n
 }
 ```
 
-**Optional GFF3 output** [Source: performance]: `--format tsv gff3` enables protein annotations as features for genome browser visualization.
+**Optional GFF3 output**: `--format tsv gff3` enables protein annotations as features for genome browser visualization.
 
 ### 4.8 pyproject.toml Dependencies
 
@@ -702,14 +702,14 @@ requires = ["setuptools>=80", "cython~=3.0", "archspec~=0.2.0"]
 **External binaries (bundled):**
 - MMseqs2 >= 14.7e284: installed at `{package_root}/../mmseqs/bin/mmseqs`
 - FoldComp >= 0.0.6: installed at `{package_root}/../foldcomp_bin`
-- Checksums verified at first invocation [Source: security]
+- Checksums verified at first invocation
 - Version compatibility validated at startup; warn if version mismatch detected
 
 **Distribution strategy:** Primary distribution via PyPI with pre-compiled wheels for common platforms (linux-x86_64, macos-arm64) via `cibuildwheel`. Secondary distribution via Bioconda to handle binary dependencies natively. Docker/Singularity for HPC. Users can also supply their own MMseqs2/FoldComp via `--external-mmseqs` and `--external-foldcomp` flags.
 
-**Python version note [Source: critical-review]:** The `>=3.11,<3.13` constraint should be tested against Python 3.13+ and widened if dependencies support it. If specific dependencies (e.g., onnxruntime) don't support newer Python versions, document this clearly.
+**Python version note:** The `>=3.11,<3.13` constraint should be tested against Python 3.13+ and widened if dependencies support it. If specific dependencies (e.g., onnxruntime) don't support newer Python versions, document this clearly.
 
-**Cython build concern [Source: critical-review]:** Cython compilation at install time requires a C compiler. Many biologists do not have build tools installed. **Mitigations:** (1) pre-compiled wheels for common platforms via `cibuildwheel`; (2) pure-Python fallbacks for all Cython modules with runtime warning about reduced performance; (3) on macOS, OpenMP requires `brew install libomp` — document this.
+**Cython build concern:** Cython compilation at install time requires a C compiler. Many biologists do not have build tools installed. **Mitigations:** (1) pre-compiled wheels for common platforms via `cibuildwheel`; (2) pure-Python fallbacks for all Cython modules with runtime warning about reduced performance; (3) on macOS, OpenMP requires `brew install libomp` — document this.
 
 ---
 
@@ -731,18 +731,18 @@ The original DeepFRI includes a GradCAM implementation (`Predictor.py`, lines 15
 ONNX Runtime does not natively support gradient computation. Recommended approach:
 - **Primary**: Keep a lightweight PyTorch model instance solely for GradCAM computation. Load only when `--saliency` flag is set. This adds PyTorch as an optional dependency (`[saliency]` extra).
 - **Lazy loading**: The `interpretability/gradcam.py` module imports `torch` only when called. Users who never request saliency never need PyTorch installed.
-- **Why PyTorch over TensorFlow [Source: maintainability]**: PyTorch's `torch.autograd` is simpler for GradCAM than TF's `GradientTape`, and avoids pulling in the full TensorFlow dependency.
+- **Why PyTorch over TensorFlow**: PyTorch's `torch.autograd` is simpler for GradCAM than TF's `GradientTape`, and avoids pulling in the full TensorFlow dependency.
 
-**Performance impact [Source: performance]:**
+**Performance impact:**
 - ~50ms per protein per GO term on GPU; ~200ms on CPU
 - For 200K proteins × 4 ontologies × avg 5 predictions = 4M GradCAM computations → ~55 hours GPU (prohibitive)
 - **Mitigation**: Only compute for high-confidence predictions (score ≥ 0.5), reducing to ~20% → ~11 hours GPU
 - Make `--saliency` opt-in, not default
 - Separate CLI command: `mdeepfri compute-saliency --results results.tsv --min-score 0.5 --top-n 1000`
 
-**Maintainability note [Source: maintainability]:** GradCAM is isolated in `interpretability/` and has zero coupling to the main prediction path. The predictor module produces scores; the interpretability module consumes models and inputs independently. This means GradCAM can be upgraded (e.g., to Integrated Gradients, SHAP) without touching prediction code.
+**Maintainability note:** GradCAM is isolated in `interpretability/` and has zero coupling to the main prediction path. The predictor module produces scores; the interpretability module consumes models and inputs independently. This means GradCAM can be upgraded (e.g., to Integrated Gradients, SHAP) without touching prediction code.
 
-### 5.2 Multi-Layer Interpretability Framework [Source: performance]
+### 5.2 Multi-Layer Interpretability Framework
 
 GradCAM alone is insufficient — research shows DeepFRI's GradCAM often highlights structurally stabilizing residues rather than functionally deterministic ones, and predictions can survive mutation of >60% of "important" residues. Combine multiple signals:
 
@@ -772,7 +772,7 @@ GradCAM alone is insufficient — research shows DeepFRI's GradCAM often highlig
 | **Low confidence** | Score ≥ 0.1, no supporting evidence | Use with caution |
 | **Flag for review** | Score ≥ 0.5 but contradictory evidence | Requires manual inspection |
 
-**Score threshold provenance [Source: critical-review]:** The thresholds (0.5, 0.3, 0.1) were derived from one dataset (DIABIMMUNE infant metagenomes) and one comparison method (eggNOG). These thresholds may not generalize to other environments (soil, ocean, adult gut) or comparison methods. Document provenance clearly and encourage users to validate on their specific dataset.
+**Score threshold provenance:** The thresholds (0.5, 0.3, 0.1) were derived from one dataset (DIABIMMUNE infant metagenomes) and one comparison method (eggNOG). These thresholds may not generalize to other environments (soil, ocean, adult gut) or comparison methods. Document provenance clearly and encourage users to validate on their specific dataset.
 
 ### 5.3 Biological Verification Output
 
@@ -802,7 +802,7 @@ GradCAM alone is insufficient — research shows DeepFRI's GradCAM often highlig
 }
 ```
 
-**Note on motif matching [Source: critical-review]:** Matching GradCAM peaks to known functional motifs is extremely difficult to implement correctly. It requires comprehensive motif databases, gap-aware matching algorithms, and handling that most peaks will NOT correspond to known motifs. If the system reports "no motif match" for 90% of predictions, it undermines rather than builds trust. **Decision:** Frame motif matching as best-effort only. Report Pfam domain overlap instead, which is more reliable and easier to implement. Do not present absence of a match as evidence against the prediction.
+**Note on motif matching:** Matching GradCAM peaks to known functional motifs is extremely difficult to implement correctly. It requires comprehensive motif databases, gap-aware matching algorithms, and handling that most peaks will NOT correspond to known motifs. If the system reports "no motif match" for 90% of predictions, it undermines rather than builds trust. **Decision:** Frame motif matching as best-effort only. Report Pfam domain overlap instead, which is more reliable and easier to implement. Do not present absence of a match as evidence against the prediction.
 
 ### 5.4 Cross-Validation Against Known Annotations
 
@@ -813,7 +813,7 @@ UHGP_001: DeepFRI predicts GO:0005524 (ATP binding, score=0.82)
           Pfam domain:   PF00069 (Protein kinase domain) - CONSISTENT
 ```
 
-**Validation caveat [Source: critical-review]:** Validating DeepFRI by comparing to eggNOG only measures agreement between two imperfect methods. 70% concordance could mean both methods are 70% correct or both are 85% correct with partially overlapping errors. Use experimentally validated GO annotations (GOA database) for the subset of proteins that have them. Be transparent about the absence of ground truth for most metagenomic proteins.
+**Validation caveat:** Validating DeepFRI by comparing to eggNOG only measures agreement between two imperfect methods. 70% concordance could mean both methods are 70% correct or both are 85% correct with partially overlapping errors. Use experimentally validated GO annotations (GOA database) for the subset of proteins that have them. Be transparent about the absence of ground truth for most metagenomic proteins.
 
 ### 5.5 Saliency Visualization
 
@@ -824,9 +824,9 @@ mdeepfri visualize-saliency \
     --output saliency_plot.html
 ```
 
-Generate interactive HTML plots (plotly) showing per-residue importance scores mapped onto the sequence, with known functional domain boundary highlighting. **Security note [Source: security]:** Sanitize all user-derived strings (protein IDs, GO names) before embedding in HTML to prevent XSS.
+Generate interactive HTML plots (plotly) showing per-residue importance scores mapped onto the sequence, with known functional domain boundary highlighting. **Security note:** Sanitize all user-derived strings (protein IDs, GO names) before embedding in HTML to prevent XSS.
 
-**Limitations documentation [Source: critical-review]:** Include in all saliency outputs:
+**Limitations documentation:** Include in all saliency outputs:
 - GradCAM shows *which residues influenced the prediction*, not necessarily *which residues are functionally important*
 - A residue might score high because it's a hub in the contact graph (high degree), not because it's part of a binding site
 - The DeepFRI paper shows compelling examples (Fig. 4) but does not report false positive rates for saliency maps
@@ -855,11 +855,11 @@ Raw reads -> Assembly (MegaHIT) -> Gene prediction (Prodigal/Pyrodigal)
 
 **Output formats:**
 - **TSV**: Compatible with Unix tools, pandas, R. Columns match eggNOG-mapper conventions where possible.
-- **GFF3** [Source: performance]: Protein annotations as features for genome browser visualization. Enabled via `--format tsv gff3`.
+- **GFF3**: Protein annotations as features for genome browser visualization. Enabled via `--format tsv gff3`.
 - **JSON**: Machine-readable structured output with full prediction metadata.
-- **stdout streaming** [Source: performance]: `--stream` flag outputs results line-by-line for pipe integration.
+- **stdout streaming**: `--stream` flag outputs results line-by-line for pipe integration.
 
-### 6.3 Annotation Merge Utility [Source: performance]
+### 6.3 Annotation Merge Utility
 
 ```bash
 mdeepfri merge \
@@ -920,7 +920,7 @@ rule mdeepfri_predict:
         "-w {input.weights} -d {input.db} -t {threads} --skip-matrix"
 ```
 
-**WDL task** [Source: security] (compatible with Maranga et al. 2023 workflow):
+**WDL task** (compatible with Maranga et al. 2023 workflow):
 ```wdl
 task mdeepfri_predict {
     input {
@@ -944,7 +944,7 @@ task mdeepfri_predict {
 }
 ```
 
-**Integration caveats [Source: critical-review]:** These templates show how to call the CLI, but do not address hard integration problems: (a) multi-hundred-GB databases must be pre-staged on shared storage, not passed as process inputs; (b) database versioning for reproducibility; (c) resume/retry behavior. Document shared storage requirements and volume mounting patterns prominently.
+**Integration caveats:** These templates show how to call the CLI, but do not address hard integration problems: (a) multi-hundred-GB databases must be pre-staged on shared storage, not passed as process inputs; (b) database versioning for reproducibility; (c) resume/retry behavior. Document shared storage requirements and volume mounting patterns prominently.
 
 ### 6.5 Container Support
 
@@ -963,9 +963,9 @@ ENTRYPOINT ["mdeepfri"]
 
 **Note:** This Dockerfile is a simplified template showing the multi-stage pattern. Production Dockerfiles should use a virtual environment in the builder stage for cleaner layer copies, include the Python interpreter explicitly, and be tested on the target platform. See the project's `docker/` directory for production-ready examples.
 
-GPU variant uses `nvidia/cuda:12.1-runtime-ubuntu22.04` base. **Security [Source: security]:** Run as non-root user (`USER 1000`), use multi-stage builds, scan with Trivy in CI, pin base image digests.
+GPU variant uses `nvidia/cuda:12.1-runtime-ubuntu22.04` base. **Security:** Run as non-root user (`USER 1000`), use multi-stage builds, scan with Trivy in CI, pin base image digests.
 
-**Database mounting:** Databases must be mounted as volumes: `docker run -v /data/dbs:/dbs:ro mdeepfri predict-function -d /dbs/afdb_swissprot_v4`. Use `:ro` (read-only) mounts for databases and models. Provide a `docker-compose.yml` showing correct volume mounting patterns [Source: critical-review].
+**Database mounting:** Databases must be mounted as volumes: `docker run -v /data/dbs:/dbs:ro mdeepfri predict-function -d /dbs/afdb_swissprot_v4`. Use `:ro` (read-only) mounts for databases and models. Provide a `docker-compose.yml` showing correct volume mounting patterns.
 
 ### 6.6 Programmatic API
 
@@ -981,7 +981,7 @@ pipeline = Pipeline(
 results = pipeline.run("proteins.fasta", output_dir="./results")
 ```
 
-**Maintainability note [Source: maintainability]:** The programmatic API is a thin wrapper over the same component graph that the CLI uses. There is exactly one code path for execution, reducing divergence risk. The high-level API hides the shrinking query mechanism — one call, no state management. The pipeline orchestrator reads like a recipe:
+**Maintainability note:** The programmatic API is a thin wrapper over the same component graph that the CLI uses. There is exactly one code path for execution, reducing divergence risk. The high-level API hides the shrinking query mechanism — one call, no state management. The pipeline orchestrator reads like a recipe:
 
 ```python
 def run(self, input_fasta, output_dir):
@@ -997,7 +997,7 @@ def run(self, input_fasta, output_dir):
 
 ## 7. Modularity: Architecture for Future Extension
 
-### 7.1 Module Dependency Graph [Source: maintainability]
+### 7.1 Module Dependency Graph
 
 ```
 cli.py
@@ -1036,17 +1036,17 @@ Adding a new feature type requires: (1) add a field to `ProteinFeatures`, (2) ad
 5. **PLM embeddings**: Add ESM-2/ProtTrans embeddings as optional features (requires model retraining)
 6. **Sequence-only mode**: `--mode sequence-only` skips search/align/structure steps entirely
 
-**PPI caveat [Source: critical-review]:** PPI extension is speculative. No trained model accepts PPI contact maps, no inter-protein contact map database exists at metagenomics scale, and identifying interacting pairs is an unsolved problem. Keep the `ProteinFeatures` dataclass but do not build PPI-specific code. The clean layer separation already provides extensibility. Document the extension point, don't implement it.
+**PPI caveat:** PPI extension is speculative. No trained model accepts PPI contact maps, no inter-protein contact map database exists at metagenomics scale, and identifying interacting pairs is an unsolved problem. Keep the `ProteinFeatures` dataclass but do not build PPI-specific code. The clean layer separation already provides extensibility. Document the extension point, don't implement it.
 
-### 7.4 Backend Swappability [Source: critical-review]
+### 7.4 Backend Swappability
 
 True modularity means being able to skip the structure pipeline entirely. If the prediction backend is replaced with an ESM-2-based model that only needs sequences, steps 2-5 become unnecessary. The orchestration layer supports two modes:
 - **Structure-aware mode** (current pipeline): search → align → extract → build contact map → GCN
 - **Sequence-only mode**: skip structure steps, go directly to CNN or PLM-based prediction
 
-**Newer methods consideration [Source: critical-review]:** DeepGOMeta (2024) and DPFunc (2024) use protein language model embeddings rather than GCN+contact maps. ESM C (2025) achieves dramatic function prediction improvements without structures. If a user can `pip install deepgometa` and get comparable results without structure databases, the multi-hundred-GB database requirement becomes a liability. Design the architecture to support swappable prediction backends. The contact map transfer pipeline is the current best approach, but the system should not be tightly coupled to it.
+**Newer methods consideration:** DeepGOMeta (2024) and DPFunc (2024) use protein language model embeddings rather than GCN+contact maps. ESM C (2025) achieves dramatic function prediction improvements without structures. If a user can `pip install deepgometa` and get comparable results without structure databases, the multi-hundred-GB database requirement becomes a liability. Design the architecture to support swappable prediction backends. The contact map transfer pipeline is the current best approach, but the system should not be tightly coupled to it.
 
-### 7.5 Model Registry [Source: performance]
+### 7.5 Model Registry
 
 Support multiple model versions and custom fine-tuned models:
 ```bash
@@ -1055,7 +1055,7 @@ mdeepfri get-models --model v1.1      # AlphaFold fine-tuned weights
 mdeepfri predict-function --model v1.1 # Select version at runtime
 ```
 
-### 7.6 Tightly Coupled Components (Maintenance Risks) [Source: maintainability]
+### 7.6 Tightly Coupled Components (Maintenance Risks)
 
 | Coupling | Risk | Mitigation |
 |----------|------|------------|
@@ -1069,9 +1069,9 @@ mdeepfri predict-function --model v1.1 # Select version at runtime
 
 The current one-hot encoding (26-dim) could be augmented with protein language model embeddings (ESM-2: 1280-dim, ProtTrans: 1024-dim). The original DeepFRI's mixing layer already supports this: `H_input = ReLU(H_LM * W_LM + X * W_X + b)`. Adding a new embedding source requires only a new weight matrix, but **would require model retraining** — a separate 3-6 month project outside the scope of this plan.
 
-**Maintainability consideration [Source: maintainability]:** Embedding computation is expensive and has its own dependency tree (transformers, GPU memory). It must remain an optional module imported lazily, never required by the core pipeline.
+**Maintainability consideration:** Embedding computation is expensive and has its own dependency tree (transformers, GPU memory). It must remain an optional module imported lazily, never required by the core pipeline.
 
-### 7.8 Unclear Boundaries to Resolve Early [Source: maintainability]
+### 7.8 Unclear Boundaries to Resolve Early
 
 1. **Where does "search result" end and "alignment" begin?** MMseqs2 produces alignments, but PyOpal re-aligns for contact map transfer quality. **Decision:** MMseqs2 results are treated as candidate lists only (identity/coverage for filtering), never used for contact map transfer. PyOpal alignment is the definitive alignment.
 
@@ -1083,7 +1083,7 @@ The current one-hot encoding (26-dim) could be augmented with protein language m
 
 ## 8. Testing and Validation Approach
 
-### 8.1 Testing Architecture [Source: maintainability]
+### 8.1 Testing Architecture
 
 The modular decomposition exists primarily to enable testing. Each module boundary is a testing seam.
 
@@ -1110,8 +1110,8 @@ The modular decomposition exists primarily to enable testing. Each module bounda
 | Non-standard AA mapping | Test all 193 entries | Correct substitution |
 | FoldComp suffix sniffing | Test both suffix types | Correct detection |
 | `QueryFile` immutability | After search, original query unchanged | No mutation side effects |
-| FASTA header sanitization | Test injection vectors | Correct rejection/sanitization [Source: security] |
-| Model checksum verification | Test with correct/tampered models | Correct pass/fail [Source: security] |
+| FASTA header sanitization | Test injection vectors | Correct rejection/sanitization |
+| Model checksum verification | Test with correct/tampered models | Correct pass/fail |
 
 ### 8.3 Integration Tests
 
@@ -1125,10 +1125,10 @@ The modular decomposition exists primarily to enable testing. Each module bounda
 | Selenoprotein handling | FASTA with U residues | Removed with info log |
 | Shrinking query correctness | 50 proteins, 2 databases | Second DB searches fewer proteins |
 | Resume from checkpoint | Partially completed run | Resumes from last stage |
-| Malicious FASTA headers | Headers with shell metacharacters | Rejected, no execution [Source: security] |
-| Oversized sequences | Sequence with 10K+ residues | Rejected with clear error [Source: security] |
+| Malicious FASTA headers | Headers with shell metacharacters | Rejected, no execution |
+| Oversized sequences | Sequence with 10K+ residues | Rejected with clear error |
 
-### 8.4 Negative Controls [Source: critical-review]
+### 8.4 Negative Controls
 
 The test plan must include negative controls to verify the model is learning meaningful patterns:
 - Shuffle the amino acid order of 100 test proteins, run predictions, verify that scores are uniformly low (< 0.2)
@@ -1136,7 +1136,7 @@ The test plan must include negative controls to verify the model is learning mea
 - If the model produces high-confidence predictions for shuffled proteins, the model is not learning sequence-function relationships
 - Test with known non-functional proteins if available
 
-### 8.5 Testability-Enabling Design Decisions [Source: maintainability]
+### 8.5 Testability-Enabling Design Decisions
 
 1. **External binaries are wrapped behind interfaces.** `mmseqs_bindings.py` wraps all MMseqs2 subprocess calls. In tests, mock this module — never spawn MMseqs2 in unit tests. Integration tests use real MMseqs2 with a tiny test database.
 2. **Network calls are isolated.** `pdb_fetcher.py` wraps RCSB API calls. In tests, provide fixture PDB files. This prevents flaky tests from network outages.
@@ -1152,7 +1152,7 @@ Test against CAFA benchmark proteins with known GO terms. Measure:
 - S-min (semantic distance minimum)
 - Per-ontology AUPR (area under precision-recall curve)
 
-**Expected baselines (from DeepFRI paper):** Fmax = 0.545 (MF), 0.417 (BP), 0.614 (CC) on PDB test set [Source: performance].
+**Expected baselines (from DeepFRI paper):** Fmax = 0.545 (MF), 0.417 (BP), 0.614 (CC) on PDB test set.
 
 **8.6.2 Cross-Method Concordance**
 For the UHGP 200K target, compare against:
@@ -1161,15 +1161,15 @@ For the UHGP 200K target, compare against:
 - KEGG ortholog assignments
 
 **8.6.3 Score Calibration**
-Verify confidence tiers hold on UHGP. Use the Swiss-Prot subset of UHGP proteins (those with experimental GO annotations) as a true validation set [Source: critical-review]. Report precision, recall, and F-max on this subset. The eggNOG concordance is descriptive, not validating — both methods could make the same systematic errors (e.g., both biased toward common GO terms).
+Verify confidence tiers hold on UHGP. Use the Swiss-Prot subset of UHGP proteins (those with experimental GO annotations) as a true validation set. Report precision, recall, and F-max on this subset. The eggNOG concordance is descriptive, not validating — both methods could make the same systematic errors (e.g., both biased toward common GO terms).
 
 ### 8.7 Regression Tests
 
-- **Golden test set [Source: performance]**: 50 proteins with expected outputs stored in version control. CI runs predictions for every code change. Alert if any prediction score changes by > 0.01 (catches model loading bugs, preprocessing changes).
-- **ONNX vs TensorFlow parity**: outputs match within 1e-5 tolerance on diverse proteins including very short (10 residues), very long (5000 residues), disconnected contact maps, and highly uneven degree distributions [Source: critical-review].
-- **Performance regression [Source: critical-review]**: CI benchmark processes 1K proteins on standardized machine; assert wall time < threshold. Track performance metrics over releases.
+- **Golden test set**: 50 proteins with expected outputs stored in version control. CI runs predictions for every code change. Alert if any prediction score changes by > 0.01 (catches model loading bugs, preprocessing changes).
+- **ONNX vs TensorFlow parity**: outputs match within 1e-5 tolerance on diverse proteins including very short (10 residues), very long (5000 residues), disconnected contact maps, and highly uneven degree distributions.
+- **Performance regression**: CI benchmark processes 1K proteins on standardized machine; assert wall time < threshold. Track performance metrics over releases.
 
-### 8.8 Security Testing [Source: security]
+### 8.8 Security Testing
 
 | Test Category | Scope | Tools/Approach |
 |---------------|-------|----------------|
@@ -1214,11 +1214,11 @@ Track: wall time, peak memory, disk I/O, per-stage timing breakdown.
 | Inference (4 ontologies, batch=4) | 20 hr | 3 GB |
 | **Total** | **~22 hr** | **4 GB peak** |
 
-**RAM caveat [Source: critical-review]:** The "8 GB minimum" claim must be validated empirically. During MMseqs2 search, the index alone may consume 4-8 GB depending on the database. Test actual peak memory on an 8 GB machine. If it exceeds 6 GB (leaving 2 GB for OS), raise the documented minimum to 16 GB. The `--low-memory` mode should process smaller batches and use disk-backed data structures for the contact map working set.
+**RAM caveat:** The "8 GB minimum" claim must be validated empirically. During MMseqs2 search, the index alone may consume 4-8 GB depending on the database. Test actual peak memory on an 8 GB machine. If it exceeds 6 GB (leaving 2 GB for OS), raise the documented minimum to 16 GB. The `--low-memory` mode should process smaller batches and use disk-backed data structures for the contact map working set.
 
-**macOS ARM64 [Source: critical-review]:** `onnxruntime-gpu` is Linux x86_64 only. Cython OpenMP (`prange`) requires an OpenMP-capable compiler not included with Apple Clang. Require `brew install libomp` on macOS and document this. If OpenMP fails, fall back to single-threaded Cython execution. Test the entire pipeline on macOS ARM64 as a first-class target.
+**macOS ARM64:** `onnxruntime-gpu` is Linux x86_64 only. Cython OpenMP (`prange`) requires an OpenMP-capable compiler not included with Apple Clang. Require `brew install libomp` on macOS and document this. If OpenMP fails, fall back to single-threaded Cython execution. Test the entire pipeline on macOS ARM64 as a first-class target.
 
-**Scalability ceiling on laptop [Source: performance]:** Beyond 500K proteins, the 20+ hour inference time becomes impractical. MMseqs2 memory limits preclude using large databases (AFDB Rep). No saliency computation feasible at scale.
+**Scalability ceiling on laptop:** Beyond 500K proteins, the 20+ hour inference time becomes impractical. MMseqs2 memory limits preclude using large databases (AFDB Rep). No saliency computation feasible at scale.
 
 ### 9.2 Full Configuration (HPC/Workstation)
 
@@ -1244,9 +1244,9 @@ Track: wall time, peak memory, disk I/O, per-stage timing breakdown.
 | ONNX inference (GPU, 4 ontologies) | 10-30 min |
 | Output assembly | 5-10 min |
 
-**HDD warning [Source: critical-review]:** Performance targets assume SSD storage. MMseqs2 index loading, FoldComp decompression, and ONNX model loading are I/O-intensive. On HDD, these operations are 5-10x slower. The "1.5-4 hours on HPC" target could become "10-20 hours on HPC with HDD." For HPC, recommend copying databases to local scratch (SSD) before running.
+**HDD warning:** Performance targets assume SSD storage. MMseqs2 index loading, FoldComp decompression, and ONNX model loading are I/O-intensive. On HDD, these operations are 5-10x slower. The "1.5-4 hours on HPC" target could become "10-20 hours on HPC with HDD." For HPC, recommend copying databases to local scratch (SSD) before running.
 
-### 9.3 HPC Configuration (Cluster) [Source: performance]
+### 9.3 HPC Configuration (Cluster)
 
 Multiple GPU nodes with shared filesystem and SLURM job scheduler.
 
@@ -1256,7 +1256,7 @@ Multiple GPU nodes with shared filesystem and SLURM job scheduler.
 | Inference | 10 min | 4 GPUs, data-parallel |
 | **Total** | **~30 min** | Array job across nodes |
 
-### 9.4 Network Requirements [Source: critical-review]
+### 9.4 Network Requirements
 
 First-run setup requires downloading: model weights (~100 MB), PDB100 FASTA (~4 GB), structure databases (3-80 GB per database), and go-basic.obo (~30 MB). On a slow or metered connection, initial setup could take hours and cost real money. **Mitigations:**
 - Pipeline is fully offline-capable after initial setup
@@ -1267,7 +1267,7 @@ First-run setup requires downloading: model weights (~100 MB), PDB100 FASTA (~4 
 
 ---
 
-## 10. Security Architecture [Source: security]
+## 10. Security Architecture
 
 ### 10.1 Threat Model
 
@@ -1512,5 +1512,5 @@ This plan explicitly does NOT address:
 3. **Real-time prediction**: Batch-oriented pipeline. Web service or API for single-protein prediction is not included.
 4. **Multi-organism comparison**: Annotates a single protein catalog. Comparative functional genomics across catalogs requires additional tooling.
 5. **Probability calibration**: Score thresholds are inherited from prior work. Proper calibration (Platt scaling, isotonic regression) is desirable but not included.
-6. **Training data bias [Source: critical-review]**: DeepFRI was trained primarily on eukaryotic proteins from PDB and SWISS-MODEL. Its predictions on novel microbial proteins may systematically underperform. DeepGOMeta (2024) specifically addresses this by training on microbial data, and should be considered as a complementary tool.
+6. **Training data bias**: DeepFRI was trained primarily on eukaryotic proteins from PDB and SWISS-MODEL. Its predictions on novel microbial proteins may systematically underperform. DeepGOMeta (2024) specifically addresses this by training on microbial data, and should be considered as a complementary tool.
 
