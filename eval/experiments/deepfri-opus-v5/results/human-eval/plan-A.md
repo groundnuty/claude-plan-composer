@@ -1,6 +1,4 @@
-# Plan
-
-## Scalability Plan for DeepFRI Protein Function Prediction at Metagenomics Scale
+# Scalability Plan for DeepFRI Protein Function Prediction at Metagenomics Scale
 
 ### Executive Summary
 
@@ -1064,31 +1062,3 @@ Phase 1 is the critical path. Phases 3 and 4 can proceed in parallel if two deve
 | `setup.py` | Pinned old dependency versions | Modern `pyproject.toml` with flexible ranges |
 | `predict.py` | Script-based CLI with argparse | Click-based CLI with subcommands |
 
-## Appendix B: Comparison Analysis Summary
-
-### Dimension Winners and Scoring
-
-| Dimension | Weight | Winner | Justification |
-|---|---|---|---|
-| Architecture and Scalability | 3 | performance | Most detailed bottleneck analysis with actual memory calculations per bucket |
-| Usability and Biologist Experience | 3 | critical-review | Most honest about UX barriers (50GB download) with concrete tiered mitigations |
-| ML Pipeline Optimization | 2 | performance | Significantly more detailed optimization strategy with mixed precision, TFLite, multi-stage pipeline |
-| Integration and Extensibility | 1 | maintainability | Best coupling analysis table and Protocol-based plugin architecture |
-| Testing and Validation | 1 | critical-review | Most comprehensive including biologist user journey test and accuracy calibration curve |
-
-**Weighted scores**: performance=5, critical-review=4, maintainability=1, security=0.
-
-### Unique Insights Incorporated
-
-- **From critical-review**: Devil's advocate critiques for every section, honest gaps section, calibration curve requirement, beta-testing in Week 1, ESM-2 upgrade path, Windows WSL2 warning, protein fragment gap acknowledgment
-- **From maintainability**: Typed dataclass interfaces (ResolvedProtein/Prediction), coupling analysis table, Pydantic BaseSettings, "decisions with disproportionate future cost" principle, ModelBackend Protocol
-- **From performance**: Memory budgets per bucket, producer-consumer pipeline, scalability ceiling table, degradation scenarios, detailed throughput breakdowns, GPU/CPU auto-detection code, disk I/O analysis, MMseqs2 timing targets
-- **From security**: Threat model, SHA256 on every load, --private flag, audit logging, safe deserialization, GDPR note, input validation limits, no-telemetry guarantee, failed proteins never silently dropped, --db-readonly, --no-cache, HTTPS cert validation, export control
-
-### Excluded Items with Rationale
-
-- **critical-review's `--remote` AFDB REST API mode**: Excluded as impractical at 200K scale (28 hours of API calls). Mentioned only briefly as small-batch option.
-- **maintainability's custom indexed binary format**: Replaced by LMDB which provides equivalent performance with less custom code.
-- **performance's `tf.distribute.MirroredStrategy` details**: Excluded as too implementation-specific for a plan. Multi-GPU support mentioned but not prescribed.
-- **security's EMBL output format**: Excluded as very niche. GFF3 + GAF cover the annotation submission use case.
-- **maintainability's trRosetta coevolution contact prediction**: Excluded as adding significant complexity for marginal benefit over CNN fallback; ESM-2 covers the GPU-available case.

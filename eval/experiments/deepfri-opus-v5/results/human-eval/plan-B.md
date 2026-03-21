@@ -1,6 +1,4 @@
-# Plan
-
-## Scalability Plan for DeepFRI Protein Function Prediction at Metagenomics Scale
+# Scalability Plan for DeepFRI Protein Function Prediction at Metagenomics Scale
 
 ### Executive Summary
 
