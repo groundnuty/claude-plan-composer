@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c3-teams",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific services (EC2 r7a.2xlarge, SQS, DynamoDB, S3, CloudWatch, CloudTrail, Terraform) and tools (STAR 2.7.11b, SRA Toolkit 3.0.x, R 4.3, DESeq2 1.40.x, pigz, AWS CLI v2) with version numbers or version constraints in Sections 3.1 and 13.1."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 3.3 provides a detailed comparison table with named alternatives and concrete pros/cons for compute (EC2 vs Batch vs Fargate with $127 vs $96 cost comparison), queue (SQS vs Step Functions vs Airflow), index distribution (NFS vs EFS vs AMI vs FSx vs S3), state tracking (DynamoDB vs RDS vs S3), and storage (gp3 vs instance store vs io2)."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "While Section 15.3 lists decisions expensive to change (e.g., STAR's 64GB RAM requirement), the plan does not define specific quantitative thresholds (e.g., 'if throughput exceeds X') that would invalidate technology choices or name concrete replacements triggered by those thresholds."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan shows AWS CLI commands and SQS message format but does not define custom APIs with method names, request/response schemas, or endpoint paths; it relies on existing AWS service APIs without specifying a custom API layer."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies r7a.2xlarge (8 vCPU/64GB RAM) for workers, c6in.xlarge for NFS, r6i.8xlarge (256GB) for index generation, 550GB gp3 EBS at 500 MiB/s throughput, ASG max=100 instances, and 1.5TB EBS for large-file workers."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies SQS visibility timeout of 45 minutes with 30-minute extension intervals, 20-second long polling, 3 max receives before DLQ, 30-minute fasterq-dump timeout, 2-hour STAR timeout, 5-minute empty-queue confirmation wait, and 30-second NFS retry backoff."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan states ~7,250 SRA files (~17TB compressed), 100-200 samples per tissue after filtering, 400 queued per tissue, 50 concurrent workers as optimal, and references 1,102.5 node-hours from published benchmarks driving the architecture choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan references environment variables like TISSUE_NAME, COUNTS_DIR, QUEUE_URL, NFS_IP in scripts but does not provide a comprehensive list of all required environment variables with expected value formats; variables appear ad hoc within code snippets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 8.1 provides a detailed failure taxonomy table listing 12 specific failure modes (prefetch timeout, SRA not found, disk overflow, fasterq-dump truncation, STAR OOM, Spot interruption, NFS failure, S3 upload failure, NCBI rate limiting) each with detection method, concrete response action, and max retry count."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan describes recovery actions for failure modes but does not specify exact error codes, HTTP status codes, or exception types to be returned to clients or upstream systems."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 8.4 explicitly addresses idempotency (DynamoDB check before processing, conditional writes to prevent races, S3 overwrite-safe uploads), and Section 6.4 defines Spot interruption handling where in-flight work is marked 'interrupted' in DynamoDB and SQS visibility timeout allows redelivery."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies a Dead Letter Queue after 3 failed attempts with CloudWatch alarm on DLQ depth > 0, SRA ID regex validation rejecting malformed inputs, fasterq-dump truncated output marked as conversion_error with 0 retries (corrupt input won't self-heal), and 30-minute timeout to catch hangs on corrupt files."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 11 provides worked cost estimates: EC2 Spot at 1,102.5h × $0.30/h = $331, NFS at 24h × $0.23/h = $6, EBS at 50 workers × 550GiB prorated = $73, with line-item totals summing to ~$461 Spot or ~$830 on-demand."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 11.5 provides two scenarios: Spot-based total of ~$461 versus 100% On-Demand total of ~$830, showing how the pricing model affects total cost."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 11 breaks down costs by category: compute $339 (73%), storage $100 (22%), other $22 (5%), clearly identifying compute as the dominant cost driver at nearly three-quarters of total spend."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 11.6 specifies ASG max_size=100 capping burn rate at ~$30/h, CloudWatch billing alarm at $750, per-tissue saturation check preventing processing beyond 200 samples, and Spot pricing providing ~50% savings over on-demand ($461 vs $830)."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 14 defines a 5-phase ordered sequence (smoke test → right-sizing → pilot → concurrency ramp → production) with implicit dependencies (each phase validates assumptions needed by the next), and Section 17 maps these to a 7-week timeline with explicit week-by-week ordering."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "While the plan defines sequential phases and Section 17 shows Week 1 activities that could be parallel (Terraform, AMI build, STAR index, Spot limit request), it does not explicitly identify which steps can be parallelized versus which are on the critical path or how to divide work between developers."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has specific completion criteria: Phase 1 requires verified gene count output compared to HPC baseline, Phase 2 requires confirmed resource utilization metrics, Phase 3 requires DynamoDB consistency and GTEx validation (liver genes ALB, APOB, CYP3A4), Phase 5 requires cross-tissue PCA with Pearson r > 0.85 against GTEx."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan describes conceptual stages and provides inline script snippets but does not specify exact file names, module structures, or which files to create/modify in each implementation step; scripts are shown inline without naming the files they belong to."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 13.3 specifies selecting 10 HPC-processed samples, running them through AWS, and requiring bit-identical gene count files; Section 14 Phase 3 specifies checking liver-specific genes (ALB, APOB, CYP3A4) at expected expression levels; and the reproducibility test requires bit-identical outputs from duplicate runs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 3 (single-tissue pilot with 50 samples) and Phase 4 (3 tissues, 300 samples) exercise the full data path from SQS through download, alignment, quality filtering, and DynamoDB tracking at realistic volumes with specific sample counts."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies mapping rate ≥ 50%, uniquely mapped reads ≥ 3M, genes with >10 counts ≥ 10,000, cross-tissue GTEx Pearson r > 0.85, and bit-identical reproducibility as quantitative acceptance criteria."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not define a protocol for triaging, reproducing, or prioritizing unexpected test failures; Phase 4 mentions 'fix issues, tune Spot strategy' but provides no structured failure investigation process."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 12.2 specifies alerts with concrete thresholds: >30% failure rate per tissue, DLQ depth > 0, download throughput < 20 MB/s for >10 min, Spot interruption >20% in 1-hour window, and 80% budget threshold, all triggering SNS notifications."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Section 12.2 lists alert conditions with generic actions like 'SNS notification; investigate' or 'manual review' but does not specify notification channels, initial diagnostic steps, or escalation procedures for on-call responders."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 10.4 specifies structured JSON logging with consistent fields (sra_id, phase, status, duration_seconds) in CloudWatch Logs with log group encryption and retention policies, and the DynamoDB schema defines specific field names for operational diagnosis."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states assumptions about dataset size (~7,250 files, ~17TB), 50% quality attrition rate, r7a.2xlarge as optimal instance (from published benchmarks), and NFS as SPOF with mitigation; Risk #3 notes SRA metadata unreliability requiring 2x oversampling; Section 15.3 explains what changes if STAR is replaced."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 3.3 explicitly acknowledges the NFS single-point-of-failure trade-off versus EFS's managed multi-AZ availability, justifying NFS as acceptable for a one-time run at $5.50 total; also the --outSAMtype None trade-off sacrificing BAM files for performance and OOM prevention."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 1 Risk #1 notes HPC scripts use wrong STAR mode requiring new wrapper scripts; Section 15.3 identifies migration to Step Functions/Nextflow as deferred; Section 4.3 notes post-normalization PCA verification as needed follow-up; and BAM generation is explicitly deferred to 'small QC subset if needed.'"
+    }
+  ],
+  "score": 22,
+  "total": 30,
+  "percentage": 73.3
+}

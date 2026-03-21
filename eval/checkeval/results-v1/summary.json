@@ -1,0 +1,216 @@
+{
+  "totalRuns": 15,
+  "judges": [
+    "claude-sonnet-4-20250514",
+    "claude-opus-4-6",
+    "gemini-2.5-pro",
+    "gpt-4o",
+    "o3"
+  ],
+  "plans": [
+    "star-v1-c0",
+    "star-v1-c3-simple",
+    "star-v1-c3-teams"
+  ],
+  "perPlanMajority": {
+    "star-v1-c0": {
+      "score": 20,
+      "total": 30,
+      "percentage": 66.7
+    },
+    "star-v1-c3-simple": {
+      "score": 24,
+      "total": 30,
+      "percentage": 80
+    },
+    "star-v1-c3-teams": {
+      "score": 21,
+      "total": 30,
+      "percentage": 70
+    }
+  },
+  "perPlanRaw": {
+    "star-v1-c0": {
+      "score": 19.6,
+      "total": 30,
+      "percentage": 65.33333333333334
+    },
+    "star-v1-c3-simple": {
+      "score": 23.4,
+      "total": 30,
+      "percentage": 77.99999999999999
+    },
+    "star-v1-c3-teams": {
+      "score": 20.4,
+      "total": 30,
+      "percentage": 68
+    }
+  },
+  "v3Comparison": {
+    "v1Scores": {
+      "star-v1-c0": 20,
+      "star-v1-c3-simple": 24,
+      "star-v1-c3-teams": 21
+    },
+    "v3Scores": {
+      "star-c0": 19,
+      "star-c3-simple": 25,
+      "star-c3-teams": 26
+    }
+  },
+  "agreement": {
+    "fiveOfFive": 45,
+    "fourOfFive": 28,
+    "threeOfFive": 17,
+    "twoOrLess": 0,
+    "total": 90
+  },
+  "discriminatingItems": [
+    {
+      "id": 8,
+      "question": "Does the plan state the exact names and expected value formats for all new envir...",
+      "category": "configuration-values",
+      "c0": "NO",
+      "c3simple": "YES",
+      "c3teams": "NO"
+    },
+    {
+      "id": 17,
+      "question": "Does the plan define an ordered sequence of implementation steps with explicit d...",
+      "category": "implementation-sequencing",
+      "c0": "NO",
+      "c3simple": "YES",
+      "c3teams": "YES"
+    },
+    {
+      "id": 20,
+      "question": "Does the plan specify the exact files, modules, or components to create or modif...",
+      "category": "implementation-sequencing",
+      "c0": "NO",
+      "c3simple": "YES",
+      "c3teams": "NO"
+    },
+    {
+      "id": 27,
+      "question": "Does the plan specify log formats, structured field names, and retention periods...",
+      "category": "monitoring-operations",
+      "c0": "NO",
+      "c3simple": "YES",
+      "c3teams": "YES"
+    }
+  ],
+  "perCategory": {
+    "technology-decisions": {
+      "star-v1-c0": {
+        "yes": 12,
+        "total": 20
+      },
+      "star-v1-c3-simple": {
+        "yes": 13,
+        "total": 20
+      },
+      "star-v1-c3-teams": {
+        "yes": 13,
+        "total": 20
+      }
+    },
+    "configuration-values": {
+      "star-v1-c0": {
+        "yes": 14,
+        "total": 20
+      },
+      "star-v1-c3-simple": {
+        "yes": 20,
+        "total": 20
+      },
+      "star-v1-c3-teams": {
+        "yes": 13,
+        "total": 20
+      }
+    },
+    "error-handling": {
+      "star-v1-c0": {
+        "yes": 13,
+        "total": 20
+      },
+      "star-v1-c3-simple": {
+        "yes": 16,
+        "total": 20
+      },
+      "star-v1-c3-teams": {
+        "yes": 16,
+        "total": 20
+      }
+    },
+    "cost-analysis": {
+      "star-v1-c0": {
+        "yes": 18,
+        "total": 20
+      },
+      "star-v1-c3-simple": {
+        "yes": 18,
+        "total": 20
+      },
+      "star-v1-c3-teams": {
+        "yes": 15,
+        "total": 20
+      }
+    },
+    "implementation-sequencing": {
+      "star-v1-c0": {
+        "yes": 9,
+        "total": 20
+      },
+      "star-v1-c3-simple": {
+        "yes": 13,
+        "total": 20
+      },
+      "star-v1-c3-teams": {
+        "yes": 12,
+        "total": 20
+      }
+    },
+    "testing-validation": {
+      "star-v1-c0": {
+        "yes": 14,
+        "total": 20
+      },
+      "star-v1-c3-simple": {
+        "yes": 16,
+        "total": 20
+      },
+      "star-v1-c3-teams": {
+        "yes": 12,
+        "total": 20
+      }
+    },
+    "monitoring-operations": {
+      "star-v1-c0": {
+        "yes": 4,
+        "total": 15
+      },
+      "star-v1-c3-simple": {
+        "yes": 9,
+        "total": 15
+      },
+      "star-v1-c3-teams": {
+        "yes": 10,
+        "total": 15
+      }
+    },
+    "reasoning-quality": {
+      "star-v1-c0": {
+        "yes": 14,
+        "total": 15
+      },
+      "star-v1-c3-simple": {
+        "yes": 12,
+        "total": 15
+      },
+      "star-v1-c3-teams": {
+        "yes": 11,
+        "total": 15
+      }
+    }
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c3-simple",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies exact versions for key tools like STAR (2.7.10b), SRA Toolkit (3.0.x), DESeq2 (Bioconductor 3.18), and the reference genome (Ensembl GRCh38 Release 111)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 4.3 provides a detailed table comparing chosen technologies (EC2+SQS, r7a.2xlarge, NFS) against named alternatives (AWS Batch, r6i.4xlarge, EFS) with concrete justifications."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan identifies key assumptions in Section 19 but suggests configuration changes (e.g., use on-demand instances) rather than naming alternative technologies that would be required if an assumption is invalidated."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies the exact JSON schema for SQS messages in Section 12.1 and the detailed schema for the DynamoDB state table in Section 13.2, which represent the primary data contracts in the system."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 5.1 provides a detailed table specifying instance types (r7a.2xlarge), vCPU/RAM counts (8/64), disk sizes (550 GB), and instance counts (50 workers) for all components."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies multiple concrete numeric values, including an SQS visibility timeout of 45 minutes, a retry count of 3 before sending to a DLQ, and a 2-hour timeout for STAR processes."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies a total workload of ~7,250 samples and a target completion rate of 350 samples per hour with 50 instances, which drives the choice of instance count and overall timeline."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 6.2 provides a table listing the exact environment variable names required for each container, such as `SRA_ID`, `TISSUE`, `SCRATCH_DIR`, and `DYNAMODB_TABLE`."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The table in Section 10.2 lists specific failure modes like \"`fasterq-dump` disk overflow\" and defines concrete recovery actions such as \"Route files >10 GB to large-file queue.\""
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan specifies the exact status strings to be recorded in DynamoDB for failure scenarios, such as `low_quality`, `download_failed`, and `alignment_error`, in Section 13.2."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 10.5 explains that operations are idempotent by having workers check DynamoDB for a `success` status before starting, and Section 10.6 describes that on Spot interruption, in-flight work is lost and the job is re-processed by another worker."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies that messages failing 3 times are sent to a Dead-Letter Queue (DLQ) which triggers a CloudWatch alarm, and corrupt inputs that fail validation are not retried."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 14 provides a detailed cost estimate with worked calculations, such as \"1,102.5 h x ~$0.27/h\" for EC2 Spot workers and \"24h x $0.2268/h\" for the NFS server."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 14.5 presents cost estimates for three scenarios: Optimistic ($423), Realistic ($490), and Pessimistic ($560), which account for variations in Spot pricing and potential on-demand fallback."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The cost summary in Section 14 shows that compute ($305) and storage ($100) are the top cost drivers, representing the vast majority of the total estimated cost of ~$490."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan details multiple cost-saving policies, such as using Spot instances for a ~55% saving over on-demand, and an early-stopping monitor that saves an estimated 20-25% of compute time on low-quality samples."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan defines an ordered 6-phase testing and deployment sequence in Section 15, progressing from security validation to a single-sample test and finally to the full production run."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "While the plan provides a prioritized list of action items in Section 24, it does not explicitly identify which tasks can be worked on in parallel or define a critical path for implementation."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 15 defines clear and verifiable completion criteria for each testing phase, such as \"STAR exits 0, ~60,000 gene rows, mapping rate >50%\" for the single-sample smoke test."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies the exact files to be created, including multiple Dockerfiles in Section 6.1, detailed shell and R scripts in Section 7, and Terraform HCL code blocks in Section 16."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan defines specific test cases, such as using a known-good GTEx sample as input and expecting a mapping rate >50% as a pass criterion in the smoke test (Section 15.2)."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan includes a 50-sample integration test (Phase 4) and a 725-sample stress test (Phase 5) that exercise the full SQS -> worker -> S3 -> DynamoDB data path at realistic scale."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria relevant to its domain, such as requiring mapping rates to be >= 50% for passing samples and a throughput of 725 samples in approximately 2.5 hours."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not provide a specific protocol for triaging, reproducing, and prioritizing unexpected test failures, although it does describe a rollback plan for production failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The table in Section 13.1 names specific metrics like \"DLQ depth\" and provides concrete alerting thresholds such as \">0 messages (immediate alert)\"."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not provide a runbook or specify concrete initial diagnostic steps or an escalation procedure for an on-call responder when an alert fires."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies a detailed DynamoDB schema in Section 13.2 with structured fields like `status`, `error_message`, and `instance_id` that serve as the primary structured diagnostic log."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 19 explicitly lists key assumptions and risks, such as Spot instance availability and NCBI download bandwidth, and details mitigation strategies if those assumptions prove false."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly identifies and analyzes several \"GENUINE TRADE-OFFS\", such as choosing a simpler, cheaper SQS+ASG orchestration over a more feature-rich AWS Batch+Step Functions solution because the workload is embarrassingly parallel."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan is comprehensive for its defined scope and does not include a section on future work or explicitly identify features that are being intentionally deferred."
+    }
+  ],
+  "score": 25,
+  "total": 30,
+  "percentage": 83.3
+}

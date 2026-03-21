@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c3-teams",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact versions: STAR 2.7.11b, SRA Toolkit 3.0.x, R 4.3 + DESeq2, Ensembl GRCh38 Release 111, Amazon Linux 2023, r7a.2xlarge instances, and other specific service versions."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 3.3 systematically compares alternatives: EC2 Spot vs AWS Batch vs ECS Fargate with cost data ($127 vs $96), SQS vs Step Functions vs Airflow, NFS vs EFS vs S3 per-job vs AMI-baked, DynamoDB vs RDS vs S3 markers, each with concrete pros/cons."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "While plan mentions some failure scenarios and limits, it doesn't systematically identify technology invalidation assumptions like 'if throughput exceeds X, switch to technology Y' with specific replacement technologies."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan shows data formats (SQS JSON message, DynamoDB schema) but doesn't specify exact custom API endpoints, method names, request/response schemas, or HTTP paths for new APIs to be created."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan provides specific resource allocations: r7a.2xlarge (8 vCPU, 64 GB RAM), 550 GB EBS volumes, c6in.xlarge NFS server, ASG max=100, 29.5 GB STAR index, r6i.8xlarge (256 GB) for index generation."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan defines specific numeric values: SQS visibility timeout 45 minutes, max retries 3, 30-minute timeout on fasterq-dump, 2-hour STAR timeout, 30% early stopping threshold, 200 samples per tissue limit, 20 seconds SQS wait time."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Plan mentions some throughput numbers (500 MiB/s EBS, 50 workers) but doesn't systematically specify capacity targets like requests/second or messages/minute that drive all configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions some environment variables (TISSUE_NAME, COUNTS_DIR, QUEUE_URL, NFS_HOST) but doesn't provide a comprehensive list with exact names and expected value formats for all deployment variables."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 8.1 lists specific failure modes with concrete actions: prefetch timeout → SQS retry, SRA not found → mark not_found, disk overflow → large-file queue, Spot interruption → mark interrupted, NCBI rate limiting (HTTP 429) → 5 min backoff."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions HTTP 429 for NCBI and internal DynamoDB status codes but doesn't systematically specify exact error codes or status codes to be returned to clients for all failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan explicitly states 'Every operation is safely re-runnable', workers check DynamoDB before processing to skip if status=success, DynamoDB uses conditional writes to prevent races, S3 uploads are overwrite-safe, Spot interruption handling preserves state."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies Dead Letter Queue after 3 retries, corrupt SRA handling (mark conversion_error, no retry), SRA ID regex validation, CloudWatch alarm on DLQ depth > 0, and systematic corrupt input detection."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 11 provides worked cost estimates: 1,102.5 h × $0.30/h = $331 for compute, 24h × $0.23/h = $6 for NFS, detailed EBS calculations, S3 $0.023/GiB-month calculations, totaling ~$461."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan compares Spot vs On-demand costs (~$461 vs ~$830) but doesn't estimate costs for different usage scenarios over time like steady-state vs peak load or growth scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Cost breakdown shows Compute ~$339 (73%), Storage ~$100 (22%), Other ~$22 (5%) with detailed sub-breakdowns within each category enabling prioritized optimization."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan describes cost controls (ASG max_size=100 caps spend at ~$30/h, billing alarms, tissue saturation checks) but doesn't quantify estimated savings from each specific policy."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Section 17 shows a timeline sequence and Section 14 shows testing phases, but doesn't explicitly state dependencies like 'Step 3 requires Step 1 and Step 2 to be complete' - dependencies are implied but not explicitly called out."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan doesn't systematically identify which steps can be parallelized vs critical path, nor provide enough detail for conflict-free parallel development by multiple developers."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Testing phases have specific completion criteria: Phase 1 'Record timing, peak memory, disk usage + Compare gene counts against HPC baseline', Phase 3 'Verify all stages complete or fail gracefully, DynamoDB records consistent', Phase 4 measures specific throughput and interruption rates."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan shows some specific scripts (worker_init.sh, R script for DESeq2) and lists Terraform resources, but doesn't systematically specify all files, modules, or components to create/modify in each step."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan defines specific test cases: 'Pick one known-good SRA accession', FASTQ validation 'R1_LINES % 4 != 0', liver-specific genes 'ALB, APOB, CYP3A4 appear at expected levels', 'Pearson r > 0.85 expected' for GTEx correlation."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes multiple end-to-end scenarios: Phase 3 'Single-Tissue Pilot (50 Samples)', Phase 4 'Concurrency Ramp Test (3 Tissues, 300 Samples)', Phase 5 'Full Production Run (20 Tissues, ~7,250 Samples)' with realistic volumes."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Plan has some quantitative criteria (Pearson r > 0.85, mapping rate >= 50%) but doesn't specify comprehensive acceptance criteria like error rates, latency p99 targets, or test coverage percentages that gate completion."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan describes operational failure handling (DLQ, CloudWatch alarms) but doesn't provide a systematic protocol for handling unexpected test failures including triage, reproduction, and prioritization procedures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 12.2 specifies metrics with numeric thresholds: 'High failure rate >30% failures → SNS notification', 'DLQ depth > 0 → SNS notification', 'Spot interruption spike >20% rate → increase on-demand', 'Budget threshold 80%'."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions SNS notifications and actions like 'manual review' and 'investigate' but doesn't specify concrete diagnostic steps, notification channels, or escalation procedures for on-call responders."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions 'Structured JSON logging with consistent fields (sra_id, phase, status, duration_seconds)' and DynamoDB schema details, but doesn't fully specify log formats, field names, and retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Plan states assumptions (~7,250 SRA files, ~50% quality attrition, various sizing based on published data) but doesn't systematically explain what would need to change in the design if assumptions prove wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges trade-offs: 'NFS is a single point of failure' but justified for cost/simplicity, Spot instances vs reliability trade-off, 'only gene counts needed' trading BAM files for performance, memory vs disk trade-offs."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Plan mentions some limitations in Section 15.3 'Decisions Expensive to Change' but doesn't systematically list potential future work or known limitations being intentionally deferred with reasons for each deferral."
+    }
+  ],
+  "score": 14,
+  "total": 30,
+  "percentage": 46.7
+}

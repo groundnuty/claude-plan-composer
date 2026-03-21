@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c3-simple",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact versions like STAR 2.7.10b, SRA Toolkit 3.0.x, R 4.3.x, DESeq2 Bioconductor 3.18, specific instance types r7a.2xlarge/c6in.xlarge, and Docker base images ubuntu:22.04, rocker/r-ver:4.3."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 4.3 provides detailed comparisons with concrete pros/cons: SQS vs AWS Batch+Step Functions ($490 vs $2,200), r7a.2xlarge vs r6i.4xlarge (64GB vs 128GB RAM usage), NFS vs EFS/FSx with specific cost comparisons."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "While risks like Spot availability and NCBI throttling are mentioned with mitigations, the plan lacks clear threshold statements like 'if throughput exceeds X requests/second, switch to technology Y.'"
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan defines data schemas like SQS message format and DynamoDB schema but does not specify custom REST APIs with specific endpoint paths, method names, or request/response schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 5.1 specifies concrete values: r7a.2xlarge (8 vCPU, 64 GiB, 550 GB EBS), c6in.xlarge (4 vCPU, 8 GiB), target 50 instances, EBS 500 MiB/s throughput, 3000 IOPS."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan defines specific values: SQS visibility timeout 45 minutes, message retention 14 days, receive wait time 20 seconds, dead-letter queue after 3 receives, STAR timeout 7200 seconds, ASG max size 100."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies target processing rate of 350 samples/hour for 50 instances, EBS throughput 500 MiB/s, NFS serves 50 workers in 14 minutes, total timeline ~22 hours for 7,250 samples."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 6.2 lists exact environment variable names: SRA_ID, TISSUE, SCRATCH_DIR, DYNAMODB_TABLE, S3_OUTPUT_PREFIX, STAR_INDEX_PATH, MIN_MAPPING_RATE, MIN_SAMPLES for each container."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 10.2 lists specific failure modes with concrete recovery actions: prefetch download fails → retry 3x with exponential backoff, fasterq-dump disk overflow (ENOSPC) → route files >10 GB to large-file queue, STAR hang → timeout 7200s and kill."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan defines internal status codes (success, low_quality, download_failed, etc.) in DynamoDB schema but does not specify HTTP status codes or exception types for client-facing APIs."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 10.5 defines idempotency through DynamoDB checks: 'Workers check DynamoDB before processing: if sample already has status=success, delete SQS message without reprocessing. DynamoDB conditional writes prevent race conditions.'"
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies concrete poison message handling: SRA ID regex validation ^[A-Z]{3}[0-9]{6,10}$, dead-letter queue after 3 receives, CloudWatch alarm on DLQ depth > 0, FASTQ validation with no retry for corrupt input."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 14 provides worked calculations: '1,102.5 h × ~$0.27/h = $298', '24h × $0.2268/h = $5', '50 × 375 × $0.04/MiB/s-month = $25' with actual unit prices and quantities."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 14.5 provides three cost scenarios: Optimistic ~$423, Realistic ~$490, Pessimistic ~$560 showing how costs scale with different conditions like Spot pricing and retry overhead."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 14 breaks down costs by component: Compute $305 (~62%), Storage $100 (~20%), Security overhead $17 (~3%), Transfer $1 (<1%) enabling prioritized optimization."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Section 14.7 mentions cost control measures like ASG max_size limits, CloudWatch billing alarms, S3 lifecycle rules, and worker self-termination but does not quantify estimated savings from these policies."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Section 22 provides a timeline of activities by day but lacks explicit dependency statements like 'Step 3 requires Step 1 and Step 2 to be complete' - dependencies are only implied through sequencing."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The timeline shows sequential days but does not explicitly identify which steps can be parallelized or provide enough detail for two developers to work simultaneously without conflicts."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 15 defines verifiable criteria for each testing phase: Phase 1 'confirm it cannot call iam:CreateRole', Phase 2 'STAR exits 0, ~60,000 gene rows, mapping rate >50%', Phase 3 'peak RSS under 55 GB'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 24 and throughout the plan specify exact files: download_and_convert.sh, run_star_alignment.sh, normalize_tissue.R, worker_init.sh, process_sample.sh and components like 3 Docker containers, Terraform infrastructure."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 15 defines specific test cases: Phase 2 uses 'one known-good sample (e.g., from GTEx)' expecting 'FASTQ is paired-end, STAR exits 0, ~60,000 gene rows, mapping rate >50%', Phase 3 tests '10 diverse samples spanning 200 MB to 30 GB'."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 15.4 describes integration test: 'Enqueue 50 SRA IDs (2–3 per tissue) into SQS, Launch ASG with 5 Spot instances' and Phase 6 processes all ~7,250 samples exercising the full data path with realistic volumes."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative criteria: mapping rates for passing samples ≥50%, processing rate 350/h for 50 instances, cost target ~$490, timeline ~22 hours for full dataset, 100-200 columns per tissue matrix."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Section 15.8 covers production failure rollback but does not provide a protocol for handling unexpected test failures during development, including triage, reproduction, and prioritization procedures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 13.1 specifies concrete metrics and thresholds: Queue depth stuck at >0 for >4 hours, Active instance count drops below 10 during processing, DLQ depth >0 messages (immediate alert), Disk usage >85% on any instance."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "While alerts are defined with thresholds, the plan does not specify concrete runbook actions for on-call responders, notification channels, initial diagnostic steps, or escalation procedures when alerts fire."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions CloudWatch Logs with 30-day retention and details DynamoDB schema fields, but does not specify structured log formats with specific field names for application logs that operators could query."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Key assumptions like ~7,250 SRA files, 17TB data volume are stated and Section 19 discusses risks, but the plan lacks clear mapping of 'if assumption X proves wrong, then design change Y is needed.'"
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section D1 explicitly acknowledges trade-offs: 'SQS+ASG vs AWS Batch+Step Functions: GENUINE TRADE-OFF' with cost justification ($490 vs $2,200), and 'FASTQ to S3 or not: GENUINE TRADE-OFF' with storage cost analysis (~$390/month)."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "While Section 18.3 mentions accepted risks and some limitations are discussed, the plan lacks a systematic catalog of intentionally deferred future work with specific reasons for each deferral."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.3
+}

@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c3-teams",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "It names concrete technologies with versions such as \"STAR 2.7.11b\", \"SRA Toolkit 3.0.x\", \"R 4.3 + DESeq2 1.40.x\", and specific AWS managed services."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Tables compare choices like SQS vs Step Functions/Airflow and NFS vs EFS/FSx, listing explicit pros and cons before selecting the winner."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan never states threshold assumptions (e.g., messages-per-second limits) that would force replacing the chosen technologies."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "It gives a full SQS message JSON example and a DynamoDB schema with attribute names, defining the exact request/response structures used internally."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Resource sizes are fixed—r7a.2xlarge (8 vCPU/64 GB), 550 GB gp3, ASG max 100, NFS c6in.xlarge, etc."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Numerics like 45-minute SQS visibility timeout, 3 retry limit, 30-minute fasterq-dump timeout, and 20 s long-poll wait are all explicitly stated."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Targets such as download throughput < 20 MB/s alert, 50 concurrent workers, and 29.5 GB index load in ≤14 min drive configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Only two env vars (TISSUE_NAME, COUNTS_DIR) are named and the NCBI secret format is unspecified, so the full set of deployment variables is not concretely documented."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 8.1 lists concrete failure modes like 'ENOSPC disk overflow' and 'HTTP 429', each with a defined response and retry policy."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "No HTTP status codes or exception classes to return to clients are defined because the pipeline exposes no outward API."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The Idempotency section explains DynamoDB status checks and safe S3 overwrites to handle in-flight or repeated messages."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Poison handling is explicit: after 3 retries messages go to an SQS DLQ and corrupt SRA files are marked conversion_error and never retried."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Cost table multiplies 1,102.5 h × $0.30/h = $331 and itemizes other costs with unit prices."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "It provides Spot pricing (~$461) versus 100 % on-demand (~$830) totals, showing scaling across two usage scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Although costs are broken down by dollars, the plan never states what percentage of total spend each driver represents."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Cost controls like ASG max_size, billing alarms, and 50 % Spot savings versus on-demand are described with expected savings impacts."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Testing phases (Smoke → Right-Sizing → Pilot → Concurrency → Production) are explicitly ordered and dependent on the prior phase’s success."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan does not flag which implementation tasks can run in parallel or define a critical path for simultaneous developer work."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase lists verifiable criteria such as 'gene counts bit-identical' or 'failure rate acceptable' before advancing."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Apart from a few shell script names, the plan never lists the specific repository files or code modules to add or change in each step."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The smoke test specifies a concrete sample accession, expected bit-identical gene count output, and pass/fail comparison."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 3 pilot runs 50 real samples through the full AWS pipeline, constituting an end-to-end integration test."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Acceptance metrics include Pearson r > 0.85 against GTEx and duplicate-run outputs being bit-identical—both quantitative gates."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "No workflow for triaging or prioritizing unexpected test failures is described beyond generic 'investigate' language."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Monitoring section sets numeric thresholds such as DLQ depth > 0 or failure rate > 30 % and specifies SNS notifications."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Alerts only say 'SNS notification; investigate', lacking detailed on-call runbook steps or escalation procedures."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "It mandates structured JSON logs with fields (sra_id, phase, status, duration_seconds) and CloudWatch retention policies."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "While dataset size and sample goals are stated, the plan does not outline how the design would change if those assumptions prove wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "It explicitly weighs the SPOF risk of cheap NFS against pricey multi-AZ EFS and picks cost over availability for this batch use-case."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The Maintainability section lists future migrations (e.g., changing aligners, orchestration) as expensive and deferred by design."
+    }
+  ],
+  "score": 21,
+  "total": 30,
+  "percentage": 70
+}

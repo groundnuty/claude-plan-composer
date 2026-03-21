@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c3-teams",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific libraries and services like 'STAR 2.7.11b', 'SRA Toolkit 3.0.x', and AWS services with security settings."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares EC2 Spot with AWS Batch and ECS Fargate, discussing pros and cons."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Assumptions like instance type usage are given and alternatives like 'Fargate' are considered if conditions change."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan does not explicitly specify APIs with method names or schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Exact resources are allocated, such as 'r7a.2xlarge' with '550 GB EBS', and specific instance types are mentioned."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies numerical values for timeouts and retry counts, such as a 30-minute timeout for 'fasterq-dump'."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Throughput targets are discussed generally but not specified with exact numbers driving configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not specify names or formats for environment variables or configuration secrets, although security is discussed."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Failure modes like 'disk overflow' and 'network timeout' are specified with concrete recovery actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not specify exact error codes or status codes to be returned for failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan outlines idempotency checks and describes how duplicate processing is handled through DynamoDB status checks."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "It specifies concrete handling for conditions like 'disk overflow' and 'corrupt SRA input’ with no retries."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "A detailed cost estimate is included with specific calculations and costs, like 'EC2 Spot workers cost $331'."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan provides a single usage scenario rather than multiple to demonstrate cost scalability."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Although costs are detailed, the plan does not quantify cost by component nor provide percentages for prioritization."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Specific cost management policies, such as auto-scaling rules and budget alarms, are detailed with examples and impacts on costs."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan lays out a clear sequence of implementation steps such as 'Phase 1: Single-Sample Smoke Test'."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Implementation sequencing is detailed such that parallelization possibilities and critical paths are distinguishable for developers."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Clear completion criteria such as 'successfully verifying against a known HPC baseline' are specified for various phases."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan lacks exact file or module names for changes, focusing more on broader steps and phases."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "While testing phases are described, concrete tests with inputs, outputs, and criteria are not provided."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Integration testing is planned with volume considerations like a 'Single-Tissue Pilot' to validate concurrency and error handling."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "The plan mentions validation against benchmarks but lacks specific quantitative acceptance criteria."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "There is no detailed protocol for triaging or reproducing unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Specific metrics and thresholds like 'DLQ depth > 0' triggering a CloudWatch alert are outlined."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Concrete steps for alert response, including notification processes and escalation, are included, such as SNS notifications for specific failures."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Log structure and retention are detailed, ensuring queries can be performed without guessing field formats, such as through CloudTrail logs."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Assumptions are stated explicitly, like the need for Spot instance availability, with alternative actions if conditions change."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs such as choosing simpler SQS over Step Functions for orchestration are stated with justification."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan identifies potential future enhancements and intentional deferrals, explaining decisions and future work directives."
+    }
+  ],
+  "score": 20,
+  "total": 30,
+  "percentage": 66.7
+}

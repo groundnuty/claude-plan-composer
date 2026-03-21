@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c0",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific tools with versions (STAR 2.7.11b, SRA Toolkit 3.0.x, rocker/r-ver:4.3, DESeq2, samtools), managed services (AWS Batch, Step Functions, S3, ECR, DynamoDB, SNS), instance types (r6i.xlarge/8xlarge/2xlarge), and base images (Ubuntu 22.04), though some packages like samtools lack version pins."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 5 compares three STAR index distribution strategies (S3 download, custom AMI, FSx for Lustre) with concrete pros/cons including cost ($0.145/GB-month for FSx) and latency; Section 10 compares separated vs. combined download+alignment architectures with specific trade-offs."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan does not identify explicit invalidation thresholds such as 'if sample count exceeds X' or 'if throughput exceeds Y' that would require switching technologies; the alternatives in Section 10 are presented as optimizations rather than contingency triggers."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan specifies S3 paths, DynamoDB schema, and CLI commands but does not define any REST/HTTP API endpoints, method names, or request/response schemas; the Step Functions state machine transitions are described conceptually without ASL definitions."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 3.2 specifies exact instance types with vCPUs (4/32/8), memory (32/256/64 GB), and EBS storage (500/500/100 GB gp3) for each compute environment, and Section 2.3 specifies max vCPU limits per queue (200/3,200/160)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies AWS Batch retry attempts: 3, Step Functions concurrency limits starting at 50 scaling to 200, quality thresholds of 50% and 10% mapping rate, S3 lifecycle deletion after 7 days for FASTQ and 3 days for SRA cache, and thread counts (4 for fasterq-dump, 12/32 for STAR)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan states 7,250 total samples, 20 tissue groups of ~362 samples, 100-200 concurrent alignment jobs, ~4 TB peak S3 FASTQ storage from 200 concurrent samples × 20 GB average, and target of 100-200 high-quality samples per tissue after ~50% attrition."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan names S3 bucket paths and DynamoDB attributes but does not enumerate specific environment variables (e.g., AWS_REGION, BATCH_QUEUE_NAME) or configuration secrets with their expected formats; container scripts use positional arguments rather than documented env vars."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 6 provides detailed tables for each stage listing specific failure modes (network timeout, SRA file not found, disk full, corrupted SRA, OOM, low mapping rate, too few samples) with detection methods and concrete recovery actions (retry counts, skip sample, escalate instance type, alert via SNS)."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan mentions non-zero exit codes and OOM signals generically but does not define specific error codes or status codes returned to clients; the Step Functions error handling uses 'Catch' blocks but no specific error type names or codes are enumerated."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 6.4 describes that persistent failures are logged to a DynamoDB dead letter table while Step Functions continues with remaining samples; Section 7 specifies cleanup rules including that FASTQ files are deleted only after successful alignment, and S3 lifecycle policies serve as a safety net for incomplete operations."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 6.1 handles corrupted SRA files (retry once, then skip), Section 6.2 flags samples with <10% mapping rate as 'likely non-human' for manual review, Section 8.2 defines thresholds to exclude samples with <1M reads or >40% multi-mapped reads, and the DynamoDB dead letter table captures persistent failures."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 9 provides worked cost estimates with unit prices and quantities: e.g., r6i.xlarge Spot at $0.06/hr × 3,625 hours = $218; S3 FASTQ at $0.023/GB-month × ~4 TB peak ≈ $8; Step Functions at $0.000025/transition × 7,250 × 3 ≈ $15; grand total ~$2,200."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 9.4 compares Spot pricing (~$2,200 total) against on-demand pricing (~$5,500, described as 2.5-3x higher), representing two distinct cost scenarios for the same workload."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 9 breaks down costs showing compute at ~$1,960 (89% of total), storage at ~$190 (9%), and other services at ~$45 (2%), clearly identifying STAR alignment compute ($1,740) as the dominant cost driver at ~79% of total."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 9.4 describes specific cost optimization levers: Graviton r7g instances for ~20% savings on download jobs, gzip compression for ~70% S3 storage reduction, combined download+alignment to eliminate S3 FASTQ transfer; Section 3.2 specifies Spot instances for 60-70% savings; S3 lifecycle policies auto-delete transient data after 7 and 3 days."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 2 defines explicit sequential dependencies (Stage 2 depends on Stage 1 per sample, Stage 3 depends on all Stage 2 jobs per tissue), Section 4.1 identifies Stage 0 (index build, manifest) as prerequisites, and testing phases 1-4 in Section 11 are explicitly ordered with increasing scope."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 2.2 explicitly states 'There are no cross-sample dependencies within Stages 1 and 2 — all samples can be processed in parallel,' Section 2.1 describes nested parallel maps (20 tissues in parallel, up to 400 samples per tissue in parallel), and Section 2.3 quantifies concurrency limits per queue."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 11.5 defines specific validation criteria: gene count files non-empty with ~60,000 rows, mapping rates ≥50% for passing samples, 100-200 columns per tissue matrix, biologically reasonable normalized values, and results matching original HPC output within floating-point tolerance."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 4 provides complete bash and R scripts for each stage with specific file paths (e.g., ReadsPerGene.out.tab, Log.final.out), S3 paths per component, Section 3.1 names three Docker images to create (sra-tools, star-aligner, deseq2), and Section 14 lists CDK infrastructure components to define."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 11.1 specifies picking a known-good SRA accession from the original HPC run and comparing gene count output against HPC results; Section 11.5 defines pass criteria including ~60,000 gene rows, ≥50% mapping rate, 100-200 sample columns, and matching original pipeline output within floating-point tolerance."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 11.2 describes a single-tissue pilot with 50 real SRA accessions running the full Step Functions workflow end-to-end at concurrency 10, and Section 11.3 describes a multi-tissue scale test with 3 tissues × 100 samples at concurrency 50, both with realistic data volumes."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 11.5 specifies quantitative acceptance criteria: gene count files with ~60,000 rows, mapping rates ≥50%, 100-200 columns per normalized matrix, and results matching HPC pipeline output within floating-point tolerance; Section 8.2 defines specific numeric thresholds for quality filtering."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan describes retry strategies and error handling for pipeline failures but does not specify a protocol for handling unexpected test failures during validation phases, such as triage procedures, reproduction steps, or prioritization criteria for discovered issues."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Section 12.1 lists dashboard metrics (active jobs, completed vs. failed samples, Spot interruptions, average duration, S3 usage) and Section 12.3 mentions SNS alerts for >10% failure rate and budget thresholds, but no specific numeric thresholds for most metrics, no p95/p99 latency thresholds, and no specification of who gets notified."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Section 12.3 mentions an SNS topic for alerts but does not specify notification channels (email/PagerDuty/Slack), on-call responder actions, initial diagnostic steps, or escalation procedures when alerts fire."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan mentions CloudWatch Logs and logging throughout but does not specify structured log formats, field names, or retention periods for CloudWatch log groups; the ~$20 CloudWatch estimate implies some volume expectation but no configuration details."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states assumptions including ~50% quality attrition rate, STAR index needing ~32 GB RAM, 7,250 total samples across 20 tissues, Spot pricing at 60-70% discount, and 1-minute S3 index download time; Section 10 discusses what would change if assumptions like S3 transfer bottleneck prove wrong (switch to combined jobs)."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 10.1 explicitly acknowledges the trade-off of separated vs. combined stages ('large instance sits idle during download' vs. 'cleaner error handling and observability'), Section 5 discusses the index distribution trade-off (simplicity vs. performance/cost with FSx), and Section 15 summarizes key decisions with rationale."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 9.4 identifies deferred optimizations (Graviton instances, FASTQ compression, combined download+alignment), Section 5 defers FSx for Lustre to 'if the pipeline becomes recurring,' and Section 10.2 defers Batch array jobs as a simplification for later; each includes brief reasoning for deferral."
+    }
+  ],
+  "score": 22,
+  "total": 30,
+  "percentage": 73.3
+}

@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c0",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific managed services (e.g., AWS Batch, Step Functions), containerized tools with versions (e.g., STAR 2.7.11b, SRA Toolkit 3.0.x), and R packages (e.g., DESeq2)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 5 compares three named alternatives for STAR index distribution (S3 download, custom AMI, FSx for Lustre) with concrete pros and cons before justifying the selection."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan discusses alternatives but does not state explicit assumptions (e.g., regarding scale or frequency) that would invalidate the primary choices and trigger a switch to a named replacement."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies the exact JSON schema for the input manifest in section 4.1, which serves as the primary API for triggering and configuring the pipeline."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 3.2 provides a table specifying exact instance types (e.g., r6i.8xlarge), vCPU counts (32), memory (256 GB), and EBS disk size (500 GB) for each compute environment."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies a concrete retry count for AWS Batch jobs (`attempts: 3`) and a numeric concurrency limit for the Step Functions map state (starting at 50)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies a total workload of ~7,250 samples and a target concurrency of 100 concurrent STAR jobs, which directly drives the vCPU limits configured for the AWS Batch queues."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan shows command-line arguments being passed to scripts but does not define any environment variables or configuration secrets with specific names or formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 6 contains tables detailing specific failure modes like \"Disk full during FASTQ conversion\" and \"Low mapping rate (< 50%)\" with concrete recovery actions for each."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan only mentions generic non-zero exit codes (e.g., `exit 1`) and does not define a system of specific error codes or exception types for different failure classes."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan's design of self-contained batch jobs that write final results to S3 at the end ensures that retries are idempotent, as a failed job leaves no partial state and a rerun simply overwrites any previous successful output."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 6.4 specifies a \"dead letter\" strategy using a DynamoDB table to log persistent failures after the configured 3 AWS Batch retries are exhausted."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 9 provides a detailed cost breakdown with specific unit prices (e.g., S3 at $0.023/GB-month) and quantities (e.g., ~4 TB peak) to arrive at a total estimate of ~$2,200."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan provides cost estimates for two scenarios by calculating the total project cost using EC2 Spot instances (~$2,200) and comparing it with the cost using on-demand instances (~$5,500)."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The cost breakdown in section 9 shows compute is the top cost driver at ~$1,960 out of a total ~$2,200, representing approximately 89% of the total expense."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan specifies using EC2 Spot instances for an estimated 60-70% savings and S3 lifecycle policies to delete intermediate FASTQ data after 7 days to manage storage costs."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "The plan details the ordered sequence of the pipeline's execution and testing, but it does not provide an ordered sequence of implementation steps for building the system itself."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan does not describe the implementation process and therefore does not identify which development tasks can be parallelized."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The testing plan in section 11 defines clear, verifiable completion criteria for each phase, such as \"verify gene count output matches HPC results\" for the smoke test."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan provides the full text for several scripts but does not break down the implementation into an ordered sequence of steps specifying which files to create when."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The smoke test in section 11.1 defines a specific test case using a known-good SRA accession as input and comparing the output against a baseline from the original HPC run as the pass/fail criterion."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The \"Single-Tissue Pilot\" described in section 11.2 is an end-to-end test scenario that runs 50 real samples through the entire Step Functions workflow."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria for data quality, such as requiring all passing samples to have a \"Uniquely mapped reads %\" of at least 50%."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan describes how the production system will handle runtime errors but does not define a protocol for developers to triage, reproduce, or prioritize issues discovered during testing."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 12.3 defines a concrete alert for when the \">10% failure rate in any tissue\" is breached, which notifies the named `atlas-pipeline-alerts` SNS topic."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan specifies the notification channel (an SNS topic) but does not provide initial diagnostic steps or an escalation procedure for an on-call responder."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan mentions logs are sent to CloudWatch but does not specify a structured log format (e.g., JSON) for application stdout or define log retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan states key assumptions, such as the ~32GB RAM requirement for the STAR index, and explains that the design would change (escalate to a larger instance type) if that assumption is wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 10.1 explicitly discusses the trade-off between a separated versus a combined download/alignment architecture, choosing cleaner error handling over performance and justifying this choice."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan identifies deferring a switch to FSx for Lustre, providing the reason that it should be considered only \"if the pipeline becomes recurring\" (Section 5)."
+    }
+  ],
+  "score": 21,
+  "total": 30,
+  "percentage": 70
+}

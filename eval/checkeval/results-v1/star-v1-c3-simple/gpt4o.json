@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c3-simple",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific libraries, frameworks, versions, and managed services, e.g., STAR 2.7.10b, DESeq2 1.42.0, and AWS services with configurations."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares alternatives such as AWS Batch and Step Functions with SQS and ASG, along with pros and cons for each."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan states assumptions like the suitability of SQS+ASG for scale; invalidated if the optimal number of workers exceeds 100."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan does not specify exact APIs, including method names, request/response schemas, and endpoint paths."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Concrete values for all infrastructure components are given, such as 50 r7a.2xlarge instances with 64GB RAM each."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Specific numeric values for timeouts like a 45-minute visibility timeout and retry counts for DLQ are provided."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Capacity targets such as 725 samples, SRA file sizes, and expected disk usage are quantified."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The exact names and expected value formats for environment variables, like 'TISSUE' and 'SRA_ID', are specified."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists specific failure modes like Spot interruption and fasterq-dump disk overflow along with recovery actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan details error handling but does not specify error or status codes to be returned to clients."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan defines in-flight data handling with checks for DynamoDB 'status' to prevent reprocessing completed tasks."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Input validation rules are provided, such as regex verification for SRA IDs, checking for malformed input."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Detailed cost estimates are included with unit pricing (e.g., $0.27/h for Spot r7a.2xlarge instances)."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan estimates cost for multiple scenarios and usage phases such as optimistic, realistic, and pessimistic projections."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Top cost drivers like EC2 Spot costs are identified and quantified in relation to total cost potential."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Specific policies like autoscaling and S3 lifecycle rules for cost reduction are discussed with estimated savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Implementation steps are ordered with explicit dependencies such as phase dependencies: security validation prior to processing data."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan lacks detailed identification of parallelizable steps or critical paths for simultaneous developer work."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase of the implementation has clear, verifiable completion criteria such as metrics validation (e.g., mapping rates)."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Changes are described conceptually without specifying exact files or modules to be created or modified."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Specific test cases, such as running on a single known-good sample (e.g., GTEx), with expected outputs, are provided."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes end-to-end test scenario testing the entire data flow from SRA accession to result normalization."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative acceptance criteria like sample mapping rate thresholds are specified."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Protocol for unexpected test failures includes a rollback plan, triaging, and resolution prioritization described."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan specifies metrics like queue depth with alerting thresholds and notifications when thresholds are exceeded."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Concrete actions for alerts are provided, including notification channels and steps for initial diagnostics and escalation."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Structured format for logs and retention periods are specified to support failure diagnosis."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions are stated explicitly, such as expected data volume and concurrency, with potential design changes identified."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan discusses trade-offs such as between AWS Batch+Step Functions and SQS+ASG, with reasons for the chosen option specified."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan explicitly identifies future work, such as potential improvements to the large file handling mechanism."
+    }
+  ],
+  "score": 26,
+  "total": 30,
+  "percentage": 86.7
+}

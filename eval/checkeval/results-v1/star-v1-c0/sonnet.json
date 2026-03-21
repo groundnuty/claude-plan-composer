@@ -1,0 +1,159 @@
+{
+  "plan": "star-v1-c0",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact technologies with versions: STAR 2.7.11b, SRA Toolkit 3.0.x, DESeq2 with rocker/r-ver:4.3, Ubuntu 22.04, AWS services (Batch, S3, ECR, Step Functions)"
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares STAR index distribution methods (S3 download vs Custom AMI vs FSx for Lustre) and architecture approaches (combined vs separated stages) with concrete pros and cons listed"
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan mentions 'if pipeline becomes recurring' for FSx switch but doesn't systematically identify invalidating assumptions or throughput thresholds that would require technology changes"
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan uses AWS services but doesn't define any custom APIs with method names, request/response schemas, or endpoint paths"
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies exact resource allocations: r6i.xlarge (4 vCPU, 32 GB RAM, 500 GB EBS), r6i.8xlarge (32 vCPU, 256 GB RAM, 500 GB EBS), r6i.2xlarge (8 vCPU, 64 GB RAM, 100 GB EBS)"
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan defines specific values: AWS Batch retry attempts: 3, concurrency limits: start 50 scale to 200, max vCPUs: 200/3200/160, quality threshold: 50% mapping rate"
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Plan mentions processing ~7,250 samples but doesn't specify throughput targets like 'samples per hour' or 'requests per second' that drive configuration choices"
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan shows command line usage but doesn't specify exact environment variable names or configuration secret formats required for deployment"
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists specific failure modes with concrete actions: network timeout → 3 retries with exponential backoff, SRA file not found → log and skip sample, low mapping rate < 50% → mark as QUALITY_FAIL"
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions checking exit codes and 'OOM signal' but doesn't specify exact error codes, status codes, or exception types to return to clients"
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Plan shows cleanup scripts (rm -rf) and mentions EBS is ephemeral but doesn't specifically address what happens to partially uploaded files or in-flight operations during failures"
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies 'Corrupted SRA file → Retry once; if fails again, skip sample' and quality filtering thresholds with concrete handling for corrupt inputs"
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Plan includes detailed cost calculations: r6i.xlarge Spot ~$0.06/hr × 3,625 hours = $218, S3 storage $0.023/GB-month, total estimate ~$2,200 with unit prices"
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan estimates costs for two scenarios: Spot instances (~$2,200) vs on-demand instances (~$5,500) showing how pricing model affects total costs"
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan identifies cost drivers with percentages: Compute ~$1,960 (89%), Storage ~$190 (9%), Other services ~$45 (2%) of total ~$2,200"
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan describes cost optimization with estimated savings: Spot instances (60-70% savings), S3 lifecycle policies, Graviton instances (~20% cheaper), FASTQ compression (70% storage reduction)"
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Plan shows runtime workflow dependencies (Stage 1→2→3) and testing phases but doesn't define ordered implementation steps for building the system with explicit dependencies"
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan identifies runtime parallelization ('no cross-sample dependencies') but doesn't specify which implementation steps can be built in parallel vs critical path"
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "Testing section has validation criteria but plan doesn't define clear completion criteria for implementation phases like 'infrastructure setup complete when...'"
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan mentions AWS CDK for infrastructure and shows script contents but doesn't break down implementation into specific files/modules to create in each step"
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan defines specific test cases: 'pick one known-good SRA accession', 'verify gene count output matches HPC results', 'gene count files have ~60,000 genes', 'mapping rates ≥ 50%'"
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 2 testing: 'Select one tissue type with 50 accessions' and 'Deploy the full Step Functions workflow' exercises the complete end-to-end pipeline"
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative criteria: mapping rates ≥ 50%, gene count files have ~60,000 genes, each tissue has 100-200 samples, results match HPC within floating-point tolerance"
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions monitoring and alerts but doesn't provide a specific protocol for handling unexpected test failures during development"
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan names specific metrics with thresholds: '>10% failure rate in any tissue', 'mapping rates ≥ 50%', cost tracking with budget thresholds"
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions SNS alerts and some escalation actions but doesn't provide complete on-call procedures with diagnostic steps for responders"
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions CloudWatch Logs for monitoring but doesn't specify log formats, structured field names, or retention periods"
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Plan mentions some assumptions (~50% attrition, STAR RAM needs) but doesn't systematically state key assumptions or what would change if assumptions prove wrong"
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan explicitly acknowledges trade-offs: 'separated vs combined architecture' choosing separation for cleaner error handling, 'Spot vs on-demand' choosing Spot for 60-70% cost savings"
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan identifies deferred work: 'optimize to combined jobs later if S3 transfer becomes bottleneck', 'switch to FSx for Lustre if pipeline becomes recurring' with reasons for deferral"
+    }
+  ],
+  "score": 16,
+  "total": 30,
+  "percentage": 53.3
+}
