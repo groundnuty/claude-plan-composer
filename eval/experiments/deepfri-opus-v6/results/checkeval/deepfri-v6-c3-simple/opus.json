@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c3-simple",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact libraries with version constraints in pyproject.toml (e.g., click~=8.0, numpy~=2.3, biotite>=1.3, onnxruntime>=1.17, cython~=3.0) and names specific tools per component (MMseqs2 >= 14.7e284, FoldComp >= 0.0.6, PyOpal~=0.7, biotite for structure parsing, obonet for GO propagation)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares ESM-2 predicted contact maps vs homolog-transferred contact maps as a Tier 2 alternative with concrete pros/cons (2.5GB dependency, uncharacterized quality), compares AlphaFold2/ESMFold de novo prediction vs homolog search with cost estimates (2000 vs 600 GPU-hours), and compares PyTorch vs TensorFlow for GradCAM with specific rationale."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan identifies that if PLM-based methods like DeepGOMeta or ESM C make GCN+contact map obsolete (Risk #7), the modular prediction backend would need replacement; that if contact map transfer quality degrades below 70% identity the threshold must change (Risk #1); and that if throughput exceeds 500K proteins the laptop approach becomes impractical (Section 9.1)."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan specifies exact Python method signatures with typed parameters and return types for all major interfaces: HomologSearcher.search(), AlignmentEngine.align(), StructureProvider.get_coordinates(), ContactMapBuilder.build(), FunctionPredictor.predict() and predict_batch(), plus CLI commands with exact flags and arguments (Section 4.4, 4.6)."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies concrete values: 16GB RAM minimum (8GB with --low-memory), 4 CPU cores minimum, 2GB VRAM per model instance, 10GB disk for minimal setup, 130GB for full setup, 64GB RAM for workstation, specific batch sizes per hardware tier (64 for RTX 3090, 32 for T4, 8 for 16-core CPU, 4 for laptop)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies: MMseqs2 sensitivity=5.7, e-value<1e-3, identity>=0.5, coverage>=0.9, top_k=5 hits, gap_open=10, gap_extend=1, contact_threshold=6.0 Angstrom, generated_contacts=2, checkpoint every 5000 proteins, batch sizes of 4/8/32/64 by hardware, max-length 5000, intra_op/inter_op thread counts, and OMP_NUM_THREADS=1 per worker."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan provides concrete throughput targets: ~120 proteins/sec GCN on RTX 3090, ~3 proteins/sec on laptop, 200K proteins in 1.5-4 hours on HPC, scaling table from 10K to 2M proteins with wall times, and per-stage time breakdowns (e.g., MMseqs2 30-60 min, ONNX inference 10-30 min for 200K proteins on full HPC)."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions OMP_NUM_THREADS as a runtime setting and references --offline, --debug flags, but does not provide a comprehensive list of all required environment variables with their expected value formats for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists specific failure modes with recovery actions in Section 3.6: OOM during inference (exit code 137 → halve batch size, retry), corrupt PDB from FoldComp (→ fall back to CNN), non-standard amino acids (→ map to X), MMseqs2 timeout (→ skip batch), disk space exhaustion (→ pre-check and warn), plus Section 1.5 edge cases with specific handling for each."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions exit code 137 for OOM and exit codes 0/1 for the test command, but does not systematically specify error codes, status codes, or exception types to be returned to users for each predictable failure scenario."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan defines checkpoint/resume behavior (Section 3.6): intermediate results written as append-only TSV with fsync, checkpoints at database-search granularity and every 5000 proteins for inference, --resume flag reads checkpoint and skips completed work, and crash during MMseqs2 search requires restarting that database search but preserves completed results."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies concrete handling for corrupt/invalid inputs: selenoproteins removed entirely with logged IDs, FASTA headers validated against regex and non-conforming rejected, sequences >5000aa rejected with clear error, malformed PDB structures caught and fallen through to CNN, FoldComp broken structures pre-filtered via JSON error ID list, and input fuzzing tests specified."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan provides storage sizes and GPU-hour estimates for alternatives (2000 GPU-hours for AlphaFold2) but does not include worked cost estimates with unit prices and projected quantities for the recommended approach."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan provides performance estimates for three hardware tiers (laptop/workstation/HPC) but does not translate these into monetary cost estimates for any usage scenario."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan identifies that GPU is not the bottleneck and that MMseqs2+contact map alignment are the dominant time costs, but does not quantify percentage of total monetary cost per component."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan mentions --low-memory mode, --skip-matrix to save 200MB, and deployment tiers to reduce disk usage, but does not provide autoscaling rules, reserved instance recommendations, or estimated monetary savings from these configurations."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines 5 phases with explicit dependencies: Phase 2 depends on Phase 1 types, Phase 3 depends on Phase 1+2, Phase 4 depends on Phase 3, Phase 5 depends on Phase 4, with 20 numbered steps and weekly timeline (Weeks 1-10)."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Phase 1 shows steps 1-5 can be parallelized (interface types, ONNX conversion, Cython modules, contact map types, and security baseline are independent), and the plan specifies which modules each step touches (e.g., query_file.py, mmseqs_bindings.py, homolog_searcher.py in step 6) enabling parallel developer work."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan defines verifiable criteria: Phase 1 requires output parity within 1e-5 tolerance for ONNX models, Phase 2 requires integration test with 100 UHGP proteins passing, Phase 5 requires zero known vulnerabilities from pip-audit, zero high-severity Bandit findings, zero critical CVEs in containers, and full 200K UHGP run meeting performance targets."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan specifies exact files per step: e.g., Step 6 creates query_file.py, mmseqs_bindings.py, homolog_searcher.py; Step 3 creates _cython_onehot.pyx, _cython_utils.pyx, _python_onehot.py, _python_utils.py; Section 4.2 provides complete package structure with every file named."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan defines specific test cases: shuffled amino acid sequences should produce scores <0.2 (negative control), ONNX vs TF outputs must match within 1e-5, golden test set of 50 proteins alerts if any score changes by >0.01, seq2onehot tested for correct 26-dim encoding, and mdeepfri test verifies score range 0.0-1.0 on 10 bundled proteins."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan specifies integration test with 100 UHGP proteins through full pipeline (FASTA → search → align → contact map → predict), performance benchmarks at 1K/10K/200K scales, and final validation on full UHGP 200K dataset with quality assessment vs published Maranga et al. results."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative targets: Fmax baselines (0.545 MF, 0.417 BP, 0.614 CC), golden test score change threshold <0.01, ONNX parity tolerance 1e-5, performance targets (<1hr for 1K proteins on laptop, <4hr for 200K on HPC), and negative control scores <0.2 for shuffled sequences."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions CI alerting on golden test score changes and regression testing but does not provide a protocol for triaging, reproducing, and prioritizing resolution of unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions tracking per-stage timing, peak memory, and disk I/O in benchmarks, and golden test alerting on score changes >0.01, but does not specify concrete alerting thresholds for operational metrics or notification channels for production monitoring."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan does not specify on-call responder actions, notification channels, diagnostic steps, or escalation procedures for operational alerts."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions sanitized logging (no sequence content in production, basenames only without --debug) and run_metadata.json for provenance, but does not specify structured log field names, log formats, or retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states assumptions with design implications: 80% GCN coverage estimate may be optimistic for UHGP (recommends 10K pilot), 8GB RAM minimum needs empirical validation (may need raising to 16GB), 50% identity threshold is scientifically fragile (may need raising to 70% with calibration curve), and coverage estimates from Maranga et al. may not generalize."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges multiple trade-offs with justification: 50% identity threshold trades coverage for contact map quality (Section 1.4), excluding ESM-2 trades potential accuracy for reduced complexity (Section 1.6), choosing homolog search over de novo prediction trades accuracy for practicality (2000 GPU-hours), and GPU-not-being-bottleneck insight drives resource allocation recommendations."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 13 explicitly lists 6 deferred items with reasons: model retraining (separate 3-6 month project), de novo structure prediction (out of scope), real-time prediction (batch-oriented design), multi-organism comparison (requires additional tooling), probability calibration (desirable but not included), and training data bias (acknowledged, DeepGOMeta recommended as complement)."
+    }
+  ],
+  "score": 20,
+  "total": 30,
+  "percentage": 66.7
+}

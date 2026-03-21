@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c3-teams",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact libraries with version constraints in pyproject.toml (e.g., click~=8.0, numpy~=2.3, biotite>=1.3, pysam>=0.18, pyopal~=0.7, onnxruntime-gpu, setuptools>=80, cython~=3.0) and names specific tools for each component (MMseqs2 for search, PyOpal for alignment, biotite for structure parsing, ONNX Runtime for inference, obonet for GO propagation, Click for CLI)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares homolog search vs. AlphaFold2 (~2000 GPU-hours) vs. ESMFold (~600 GPU-hours) with concrete pros/cons in §1.2; compares BLOSUM62 vs. VTML80 scoring matrices in §1.3; compares BioPython vs. biotite for structure loading; and evaluates ESM-2 Tier 2 vs. CNN fallback with quantified accuracy tradeoffs."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan identifies invalidating assumptions: 'if throughput exceeds 500K proteins, laptop inference becomes impractical' (§9.1), 'if >2% Fmax drop from quantization, keep FP32' (§3.5), 'if PLM methods render architecture obsolete → --mode sequence-only' (§13), and 'if coverage estimates overly optimistic → 10K pilot run' with specific fallback actions."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan shows Python class method signatures (e.g., HomologSearcher.search(), ContactMapBuilder.build(), FunctionPredictor.predict()) and CLI commands, but does not specify REST/HTTP API endpoints, request/response schemas, or a web API specification — the web API is deferred to Phase 6 with no detail."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies concrete resource values: laptop (4 cores, 16GB RAM, 10GB disk), workstation (16 cores, 64GB RAM, 200GB SSD, RTX 3090 24GB VRAM), HPC (64 cores, 256GB RAM, 4 GPUs); Nextflow process requests 8 CPUs and 32GB memory; GPU requires 2GB VRAM per model instance; ONNX model ~200MB per ontology model."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies batch sizes per hardware tier (GPU: 64, T4: 32, CPU-16core: 8, laptop: 4), MMseqs2 sensitivity=5.7, e-value<1e-3, identity>=0.5, coverage>=0.9, top_k=5, gap_open=10, gap_extend=1, contact threshold 6Å, generated_contacts=2, checkpoint every 5000 proteins, OMP_NUM_THREADS split (12 for MMseqs2, 4 for ONNX on 16-core system)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies throughput targets: GPU RTX 3090 ~120 proteins/sec GCN and ~300 proteins/sec CNN, CPU 16-core ~8/~25, laptop ~3/~10; end-to-end targets of <1hr for 1K proteins on laptop, <2hr for 10K on workstation, <4hr for 200K on HPC; and 200K protein pipeline totals of ~22hr laptop, ~1.5hr workstation, ~30min HPC."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions OMP_NUM_THREADS and --offline mode but does not provide a comprehensive list of all required environment variables with their expected value formats; configuration is handled through CLI flags and auto-detection rather than documented environment variables or secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 3.6 lists specific failure modes with concrete recovery actions: OOM (exit code 137 → halve batch size and retry), corrupt PDB from FoldComp (→ log warning, fall back to CNN), non-standard amino acids (→ map to X), MMseqs2 timeout (→ skip batch, mark unmatched); §1.5 lists 10+ edge cases with specific handling strategies."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan describes internal recovery actions (fall back to CNN, halve batch size) but does not specify exact error codes, HTTP status codes, or exception types to be returned to API clients or CLI users for predictable failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan specifies checkpoint/resume with append-only TSV and fsync for crash safety (§3.6), the shrinking query immutability design prevents duplicate processing, and checkpoint contains 'last processed protein index, completed database searches, partial results file offsets' enabling recovery of in-flight data."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies handling for corrupt/poison inputs: selenoproteins removed with logging, sequences >5000 residues rejected with clear error, malicious FASTA headers validated against regex and rejected, FoldComp broken structures pre-filtered via JSON error ID list, non-standard amino acids mapped via 193-entry table, and binary/null-byte FASTA handled via input fuzzing tests."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan provides database storage sizes (e.g., 5GB, 40GB, 80GB) and compute time estimates but never includes unit prices, dollar amounts, or worked cost calculations for cloud compute, storage, or GPU hours."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan describes three hardware tiers (laptop, workstation, HPC) with performance estimates but provides no cost estimates in monetary terms for any scenario, let alone comparative cost scaling analysis."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan identifies that MMseqs2 search and contact map alignment dominate wall-clock time (§9.2 notes GPU saves only 10-20 minutes), but does not quantify cost drivers in monetary terms or percentages of total cost."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan mentions auto-configuration, --low-memory mode, and --skip-matrix to reduce resource usage, but does not quantify estimated savings in dollar terms or describe autoscaling rules, reserved instances, or data retention policies with cost implications."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 11 defines 6 phases with explicit dependencies: 'Phase 2 Dependencies: Phase 1 types', 'Phase 3 Dependencies: Phase 1 + Phase 2', 'Phase 4 Dependencies: Phase 3', 'Phase 5 Dependencies: Phase 4', 'Phase 6 Dependencies: Phase 5 complete', with ordered steps within each phase."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Phase 1 identifies parallelizable work: steps 1-2 (types and ONNX setup) in Week 1 can proceed independently, steps 3-4 (Cython and contact map types) in Week 2; Phase 2 steps 5-7 (MMseqs2, FoldComp, PyOpal) can be developed in parallel as they depend only on Phase 1 types; the critical path runs through search→alignment→pipeline→CLI."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan defines verifiable criteria: Phase 1 requires 'output parity tolerance 1e-5 for all 4 modes and both branches'; Phase 2 requires 'end-to-end test with 100 UHGP proteins'; Phase 4 requires 'CAFA benchmark evaluation' and 'negative control tests'; Phase 5 requires 'pip-audit zero known vulnerabilities, Bandit zero high-severity, container scan zero critical CVEs'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan specifies exact files in §4.1: search/homolog_searcher.py, search/mmseqs_bindings.py, search/query_file.py, alignment/engine.py, structure/provider.py, contact_map/builder.py, prediction/predictor.py, _cython_onehot.pyx, _cython_utils.pyx, cli.py, pipeline.py, etc., with each step mapped to specific modules."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan defines concrete test cases: shuffled sequences must produce scores <0.2 (§8.4), ONNX vs TF outputs must match within 1e-5 tolerance, golden test set of 50 proteins with expected outputs where CI alerts if score changes >0.01 (§8.7), sequences >10K residues must be rejected with clear error (§8.3), and selenoprotein FASTA must result in removal with info log."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 8.3 specifies integration tests including 'Small batch (100 proteins)' with mixed sizes producing results.tsv, and §8.8 defines performance benchmarks at 1K, 10K, and 200K proteins; the 10K pilot run on UHGP proteins serves as realistic-volume end-to-end validation."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative acceptance criteria: ONNX parity within 1e-5 tolerance, golden set score drift <0.01, quantization gate of <2% Fmax drop, performance targets (<1hr for 1K proteins, <2hr for 10K, <4hr for 200K), cold start <5 minutes, and high-confidence predictions showing ~73% concordance with eggNOG."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions checkpoint/resume for crash recovery and CI regression testing, but does not define a triage protocol for unexpected test failures including how to prioritize, reproduce, or escalate discovered issues."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan tracks per-stage timing and peak memory in run_metadata.json and mentions CI alerts for golden-set score drift >0.01, but does not define operational metrics with numeric alerting thresholds, notification channels, or on-call recipients for production monitoring."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan does not specify on-call procedures, notification channels, diagnostic runbooks, or escalation procedures for operational alerts; the incident response section (§10.4) covers only security vulnerability disclosure, not operational incident response."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions run_metadata.json with specific fields and debug logging, but does not specify structured log formats, field naming conventions, or log retention periods for operational diagnostics."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states key assumptions and what changes if wrong: coverage estimates may be optimistic for UHGP (mitigation: 10K pilot), 50% identity threshold is 'scientifically fragile' (mitigation: calibration curve, raise to 70% if needed), 8GB RAM may be insufficient (mitigation: --low-memory mode), performance targets assume SSD (5-10x slower on HDD)."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan explicitly acknowledges multiple trade-offs: deferring ESM-2 Tier 2 accepts '5-15% lower AUPR' for ~20% of proteins (§1.6); choosing homolog search over de novo prediction trades accuracy for practicality; the 50% identity threshold trades coverage for alignment quality; and GradCAM is opt-in because it adds ~14 GPU-hours for full runs."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan identifies deferred work with reasons: ESM-2 Tier 2 deferred to Phase 6 pending empirical quality benchmarks (§1.7), PPI extension documented but not implemented because 'no trained model exists' (§7.2), quantization deferred pending calibration benchmarks (§3.5), web API deferred to post-launch Phase 6, and GFF3 output listed as extension."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.3
+}

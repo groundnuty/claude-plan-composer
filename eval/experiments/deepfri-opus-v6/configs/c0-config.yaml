@@ -1,0 +1,11 @@
+model: opus
+work_dir: /tmp/deepfri-v6-workdir
+max_turns: 200
+timeout_ms: 7200000
+prompt: eval/experiments/deepfri-opus-v6/prompt.md
+system_prompt: eval/experiments/deepfri-opus-v6/system-prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+variants:
+  - name: baseline
+    guidance: ""

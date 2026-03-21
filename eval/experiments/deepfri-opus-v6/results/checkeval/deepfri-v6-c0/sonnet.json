@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c0",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact libraries with versions like 'TensorFlow 2.3', 'PyOpal~=0.7', 'biotite>=1.3', 'pysam>=0.18', 'numpy~=2.3', 'Python 3.11 or 3.12' throughout the pyproject.toml dependencies section."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While the plan mentions some comparisons ('AlphaFold2/ColabFold requires ~2000 GPU-hours vs ESMFold ~600 GPU-hours'), it lacks systematic comparisons with pros/cons for major technology choices like ONNX vs alternatives or database storage approaches."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan identifies some threshold conditions ('Below 50% identity, PyOpal alignment quality degrades') but doesn't systematically identify what would invalidate major architectural choices like ONNX over TensorFlow or the homolog search approach."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan mentions some method names ('_load_cmap()', 'hierarchical_database_search') and CLI commands but doesn't specify complete API schemas with request/response structures, endpoint paths, or full method signatures."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan provides specific resource allocations: '4+ cores', '8 GB minimum, 16 GB recommended', '64 GB recommended', 'GPU requires 2GB VRAM per model instance', and concrete database sizes like 'PDB100 ~80 GB'."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies numeric values like 'e-value<1e-3', 'sensitivity=5.7', 'top-k=5 hits per query', 'Gap open=10, gap extend=1', 'threshold: 6 Angstrom', and various thread counts."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan defines specific targets: '200K+ proteins', performance targets like '24-48 hours for 200K proteins', '2-4 hours for full HPC config', and database coverage percentages."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions configuration concepts but doesn't specify exact environment variable names or configuration secret formats required for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists specific failure modes with recovery actions: 'Selenoproteins (U residues)' removal, 'PDB formatting failures (~10%)', 'FoldComp broken structures', 'ESM database header inconsistency', each with concrete handling strategies."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions error handling strategies but doesn't specify exact error codes, HTTP status codes, or exception types to be returned to clients."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "While plan mentions 'idempotent checks' and 'Resume capability', it doesn't detail what happens to in-flight data during failures or how duplicate processing is prevented in the prediction pipeline."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan handles malformed inputs (selenoproteins, non-standard AA) but doesn't specify concrete poison message handling like quarantine destinations, max retry counts, or alerting mechanisms."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan mentions computational costs ('~2000 GPU-hours', '600 GPU-hours') but doesn't provide actual cost estimates with unit prices like '$X per hour × Y hours = $Z'."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan mentions different performance scenarios but doesn't provide multiple cost scenarios showing how costs scale with different usage patterns."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan doesn't identify what percentage of total cost each component represents or quantify cost drivers for prioritized optimization."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan doesn't describe specific cost management policies like autoscaling rules, reserved instances, or data retention periods with estimated savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan provides detailed sequencing with explicit dependencies: 'Phase 1: Core Pipeline (Weeks 1-3) Dependencies: None', 'Phase 2: Dependencies: Phase 1', 'Phase 3: Dependencies: Phase 1 + Phase 2'."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "While plan identifies component-level parallelization ('PyOpal alignment: multiprocessing.Pool'), it doesn't clearly identify which development steps can be parallelized between developers or the critical path through development phases."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "Plan has some verifiable criteria ('Validate output parity tolerance 1e-5') but many completion criteria are feature-based rather than objectively measurable (e.g., 'Unit test suite', 'Tests for all core components')."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan specifies exact files and modules to create: 'predict.pyx', 'alignment.py', 'contact_map.pyx', 'bio_utils.py', 'mmseqs.py', 'database.py', 'pipeline.py' and classes like 'ContactMap', 'QueryFile'."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan defines specific test cases: 'Test known sequences → Correct 26-dim encoding', 'Test symmetry, value range → Symmetric matrix, values in {0, 1}', '1 PDB file → GO terms with scores > 0.1'."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes end-to-end scenarios: 'End-to-end test: FASTA → search → align → contact map → predict', 'Test with 100 UHGP proteins', 'Small batch (100 proteins): FASTA with mixed sizes → results.tsv'."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Plan has some quantitative criteria ('tolerance 1e-5', '< 1 hour for 1K proteins') but lacks comprehensive acceptance criteria like test coverage percentages, error rates, or latency percentiles that gate release."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan doesn't specify a protocol for handling unexpected test failures, including triage procedures, reproduction steps, or prioritization of issue resolution."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions logging conceptually but doesn't specify concrete metrics to collect, numeric alerting thresholds, or notification targets for operational monitoring."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan doesn't specify on-call response procedures, notification channels, initial diagnostic steps, or escalation procedures when alerts fire."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions logging but doesn't specify log formats, structured field names, or retention periods that operators could use to diagnose failures."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states key assumptions: '200K+ proteins from the UHGP catalog', '>95% of gut microbiome proteins lack experimental structures', 'Expected total GCN coverage: ~80%', and hardware performance assumptions."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges trade-offs: 'Below 50% identity, alignment quality degrades vs signal', speed vs accuracy in structure prediction methods, storage vs compute with database compression, coverage vs speed in database selection."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan identifies deferred work: 'modular architecture for future PPI extensions', 'Embedding Layer Extension' section, and notes 'This would require model retraining' as a deferral reason."
+    }
+  ],
+  "score": 12,
+  "total": 30,
+  "percentage": 40
+}
