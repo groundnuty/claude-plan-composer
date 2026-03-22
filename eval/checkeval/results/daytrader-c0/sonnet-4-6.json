@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0",
+  "judge": "claude-sonnet-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The technology stack summary and inline text name specific versions: Java 17, Spring Boot 3, Apache Kafka 3.x, PostgreSQL 15, Redis 7, Kubernetes 1.28+, Istio 1.20+, Debezium, Spring Batch, Apache Camel, JUnit 5, Testcontainers, Gatling, Chaos Mesh, etc."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan selects every technology (Kafka, PostgreSQL, Redis, Istio, Keycloak, etc.) without naming or comparing any alternative, offering no pros/cons analysis for any primary choice."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "No explicit invalidating assumptions are stated for any technology choice; Risk R1 acknowledges potential latency issues with Kafka MirrorMaker 2 but names no replacement technology if that choice fails."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Endpoint paths and HTTP methods are listed for all services, but full request/response body schemas (field names, types, validation rules) are absent from both the REST API sections and the event catalog entries."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan provides a concrete Kubernetes resource spec for Quote Service (requests: 500m CPU / 512Mi memory; limits: 2000m CPU / 1Gi memory) and an HPA table with explicit min/max replica counts for all six services."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The Istio DestinationRule YAML specifies maxConnections: 100, http1MaxPendingRequests: 100, http2MaxRequests: 1000, consecutive5xxErrors: 5, baseEjectionTime: 60s, and the settlement adapter specifies a dead-letter threshold of 3 consecutive failures."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan defines latency targets (e.g., <100ms streaming, <50ms DB reads) but never specifies throughput targets such as requests per second, messages per minute, or records per batch that would drive sizing decisions."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not list any environment variable names, secret names, or expected value formats required for deployment of any service."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The risk register names eight specific failure modes (e.g., 'Cross-region streaming latency exceeds 100ms', 'Saga failures leave orders in inconsistent state', 'COBOL settlement adapter produces malformed files') each with a concrete mitigation or recovery action."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan never specifies which HTTP status codes, error codes, or exception types will be returned to clients for any predictable failure scenario across any of the five services."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "While the saga section describes compensating transactions, the plan does not explicitly address whether individual operations are idempotent or how duplicate Kafka message delivery (e.g., at-least-once semantics) is prevented from causing duplicate order processing."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The settlement adapter explicitly defines poison-message handling: failed records are retried each batch cycle, moved to a dead-letter queue after 3 consecutive failures, and an alert is sent via PagerDuty/Slack integration."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan contains no cost estimates whatsoever — no unit prices, no projected quantities, and no dollar figures for any infrastructure component."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost scenarios are described; the plan does not address cost at steady state, peak load, or any growth projection."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan identifies no cost drivers and performs no cost breakdown; cost is not mentioned as a consideration anywhere in the document."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "No autoscaling cost policies, data retention periods, reserved instance commitments, or other cost-management configurations with estimated savings are described."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan defines four explicitly ordered phases (Phase 0 → 1 → 2 → 3 → 4) with stated dependencies: Phase 1 requires Phase 0 infrastructure; Phase 2 rationale notes Account Service must precede Order/Portfolio to establish the GDPR residency pattern they follow; Phase 3 extracts Order and Portfolio together because of their tight coupling."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan defines five parallel teams but does not identify which specific tasks within any phase can be executed in parallel vs. are on the critical path, making it insufficient for two developers to divide work without conflicts."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase concludes with a named 'Exit Criteria' section containing specific, measurable conditions — e.g., Phase 1 requires 'Quote read latency <10ms (cached), <50ms (DB)' and 'Streaming latency <100ms cross-region' — that allow objective assessment before proceeding."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Implementation steps describe activities at a conceptual level (e.g., 'Implement Quote Service', 'Migrate QuoteDataBean table') without specifying the actual files, Java classes, configuration files, or modules to be created or modified."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The testing section names tools and levels (JUnit 5, Testcontainers, Cucumber) but defines no specific test cases with concrete inputs, expected outputs, or pass/fail criteria for any business logic operation."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan specifies an end-to-end scenario covering the 'full trading workflow (buy/sell/settle)' using Cucumber and REST Assured, and references reuse of existing DayTrader benchmark scenarios in JMeter/Gatling for performance testing with realistic workloads."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The success metrics table provides quantitative acceptance criteria including Quote API p99 < 50ms, streaming latency < 100ms, Order p99 < 500ms, availability > 99.9%, and the rollback policy defines gates of error rate > 1% or p99 > 2× baseline for > 5 minutes."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan mentions shadow traffic comparison with a 0.1% divergence alert threshold but defines no protocol for triaging, reproducing, or prioritizing resolution of unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The observability stack names specific metrics (Kafka consumer lag, p99 latency histograms via Prometheus), numeric thresholds (e.g., error rate > 1%, p99 > 2× baseline, divergence > 0.1%), and names PagerDuty as the alerting target for SLO breaches and settlement failures."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan names PagerDuty and Slack as notification channels but specifies no initial diagnostic steps, runbook references, or escalation procedures for an on-call responder when any alert fires."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan adopts EFK (Fluentd + Elasticsearch + Kibana) for structured logging but specifies no log field names, log format schema, or retention periods that would allow an operator to query logs without guessing."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan never explicitly enumerates its key assumptions (e.g., expected concurrent users, data volumes, network bandwidth between regions) nor states what design changes would be required if any assumption proved incorrect."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly adopts eventual consistency for cross-service operations over strong consistency, justifying it through the saga/choreography pattern, and acknowledges the Kafka `acks=1` setting for quote updates as a deliberate durability-vs-latency trade-off to meet the <100ms budget."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan does not include a section on known limitations or intentionally deferred future work; the risk register addresses mitigation of current risks rather than identifying capabilities or concerns being consciously postponed."
+    }
+  ],
+  "score": 11,
+  "total": 30,
+  "percentage": 36.7
+}

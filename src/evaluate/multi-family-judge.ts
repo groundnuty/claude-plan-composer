@@ -76,7 +76,7 @@ export function buildSummary(
 
 // ── Claude judge via Agent SDK ─────────────────────────────────────────────
 
-const DEFAULT_CLAUDE_MODEL = "claude-sonnet-4-20250514";
+const DEFAULT_CLAUDE_MODEL = "claude-sonnet-4-6";
 
 async function runClaudeJudge(
   planA: string,

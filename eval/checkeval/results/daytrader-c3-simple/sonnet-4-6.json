@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-simple",
+  "judge": "claude-sonnet-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "The plan names many technologies (Kafka, Redis, PostgreSQL, Istio, HashiCorp Vault, argon2id, Avro, OpenTelemetry, Pact, Gatling, Strimzi, etc.) but specifies version numbers or version constraints for none of them."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While the plan compares Istio vs. Linkerd and choreography vs. Temporal.io, the primary technology choices of PostgreSQL (database) and Kafka (message queue) have no named alternatives with concrete pros and cons before selection."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Decision gates identify when to stop decomposing architecturally (e.g., 'if saga latency >100ms p95, keep Order in Trading Core'), but the plan does not identify assumptions that would invalidate a specific chosen technology (e.g., Kafka, PostgreSQL) and name a replacement technology."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan mentions endpoint path prefixes (e.g., '/api/orders/buy', '/api/quotes/**') and the JWT token structure, but provides no complete API specifications with method names, full request/response schemas, or all endpoint paths."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 8.6 provides a detailed table with min/max replicas, CPU request/limit (e.g., '500m/2000m'), and memory request/limit for every service; Section 8.8 specifies DB instance types (e.g., 'db.r6g.xlarge'), storage sizes, and IOPS for all databases."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies concrete numeric values including rate limits (100 req/min quotes, 10 req/min orders), circuit breaker config (5 consecutive 5xx, 10s interval, 30s ejection time, 50% max ejection), JWT expiry (15 min), connection pool sizes (100), and HPA triggers (CPU >60%)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 8.9 specifies capacity targets at three scenarios: normal (5,000 req/sec, 200 orders/sec), peak (20,000 req/sec, 2,000 orders/sec), and 1-year growth (40,000 req/sec, 5,000 orders/sec), and Section 8.4 defines explicit scalability ceilings."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan prescribes Vault with the Kubernetes CSI driver and states 'no secrets in env vars or ConfigMaps,' but never lists the exact names or expected value formats for any required environment variables or configuration secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan names specific failure modes—Quote Service unavailable during buy (use cached price), saga step failure (route to 'order-commands-dlq' with manual dashboard), adapter pod crash (leader-election with standby), settlement file re-processing (idempotency via order ID)—each with a concrete recovery action."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan never specifies HTTP status codes, exception types, or error payload structures to be returned to clients for any predictable failure scenario (e.g., insufficient funds, invalid symbol, unauthorized access)."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan explicitly mandates idempotency keys on all mutating operations, defines saga compensation state machines (PENDING→RESERVED→CANCELLED), routes failed saga steps to a DLQ, and uses the transactional outbox pattern for GDPR erasure events to prevent duplicate processing."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan names a dead letter topic ('order-commands-dlq') and alerts on DLQ depth >0 via PagerDuty, but never specifies a maximum retry count before a message is discarded or quarantined permanently."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Section 8.10 lists monthly cost totals per component (e.g., 'Kafka 3 regions: $3,000') but does not show any worked calculation with unit prices multiplied by projected quantities to arrive at those figures."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan compares microservices (~$17,800/month) against the monolith (~$3,000–5,000/month) as a single data point, but does not model costs under at least two distinct usage scenarios such as steady-state versus peak load or month-1 versus month-12."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "While per-component costs are listed, the plan does not calculate what percentage of total cost each component represents (e.g., PostgreSQL at $5,000 of $17,800 ≈ 28% is never stated), making prioritized cost optimization impossible from the plan alone."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan references HPA for autoscaling and mentions Istio ambient mesh as a sidecar-memory optimization, but provides no specific autoscaling rules (e.g., scale-up threshold, cooldown period, scale-down trigger) or estimated savings from any cost management policy."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan defines six explicitly ordered phases (0→1→2→Decision Gate→3→4/5→6) with stated inter-phase dependencies, such as 'Account Service required before Order Service because JWT auth must be in place' and Phase 5 explicitly parallelizable only with Phases 3–4."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan identifies only one parallelization opportunity (Phase 5 Settlement Adapter with Phases 3–4) but does not break down intra-phase tasks with sufficient granularity for two developers to work simultaneously without conflicts."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase ends with verifiable completion criteria, e.g., Phase 1 requires 'getQuote() ≤ 5ms p95, market summary ≤ 20ms p95, no error rate increase'; the Decision Gate specifies kill criteria ('saga latency >100ms p95 or error rate >0.1% → STOP'); Section 12.5 lists ten quantitative go/no-go criteria."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan describes changes conceptually (e.g., 'modify TradeAction.getQuote() to call Market Data Service REST,' 'create Order Service with PostgreSQL') without specifying exact file paths, class names, Maven module structures, or Kubernetes manifest files to create or modify."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Section 12.2 lists test scenarios with services involved and high-level validation goals (e.g., 'Buy with insufficient funds → saga compensates, order cancelled'), but provides no concrete inputs (specific user IDs, quantities, prices) or expected output values (specific balance debits, HTTP response bodies)."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 12.4 specifies a baseline regression test using Gatling with 15,000 users, standard scenario mix, run for 30 minutes on every deployment, which exercises the full data path at realistic load."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 12.5 lists ten quantitative go/no-go criteria gating phase completion, including p95 latency ≤ 120% of monolith baseline, p99 ≤ 150%, error rate <0.1% under normal load, <1% at 2× peak, and rollback completing in <5 minutes."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan identifies kill criteria and rollback procedures but provides no protocol for handling unexpected test failures, including how to triage, reliably reproduce, or prioritize resolution of newly discovered issues."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 9.5 names specific KPIs with numeric alerting thresholds—p99 latency >200ms (reads)/>500ms (writes), error rate >0.1% over 5 minutes, Kafka consumer lag >5,000, DB pool >80%, Redis cache hit <90%, DLQ depth >0 (immediate PagerDuty alert)."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan names PagerDuty as the notification channel for DLQ alerts and provides a manual intervention dashboard, but specifies no initial diagnostic steps, triage procedure, or escalation path for an on-call responder when any alert fires."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan specifies 'Structured JSON → Loki/ELK' and 'trace ID in every log line,' but does not define specific structured field names (e.g., 'service_name', 'account_id', 'order_status'), log retention periods for operational logs, or query examples an operator would use to diagnose a failure."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states key assumptions (10,000 quotes, 15,000 users for baseline, 40% quote traffic from TradeConfig, intra-region <100ms achievable but APAC physically impossible) and explains design changes if assumptions are wrong (regional independent quote computation, decision gate kill criteria for saga latency)."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly acknowledges multiple trade-offs with justifications, including choosing eventual consistency over 2PC ('2PC doesn't scale, couples availability'), 2–3 services over immediate 5-service decomposition to avoid saga complexity for transactionally coupled entities, and Linkerd over Istio initially because 'Istio is overkill for 2–3 services.'"
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 15 explicitly lists deferred alternatives with reasons: serverless rejected for cold-start latency incompatibility with <100ms target; CQRS deferred until BFF latency proves unacceptable; extended decomposition deferred pending decision gate results; and Section 4.6 acknowledges hard unsolved problems (Kafka log immutability for erasure, COBOL system out of control) with reasons for non-resolution."
+    }
+  ],
+  "score": 13,
+  "total": 30,
+  "percentage": 43.3
+}

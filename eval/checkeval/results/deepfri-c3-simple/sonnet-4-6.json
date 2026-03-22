@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-c3-simple",
+  "judge": "claude-sonnet-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 5.5 provides a pyproject.toml with pinned version constraints for every dependency (e.g., 'numpy>=1.24', 'tensorflow>=2.15', 'onnxruntime>=1.15', 'pydantic>=2.0'), and the body names LMDB, MMseqs2, pyhmmer, scipy, Click, and rich for specific roles."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "MMseqs2 vs BLAST is compared with a concrete speedup claim ('100-1000x faster'), and ONNX vs TFLite vs TF-native are compared, but primary technologies such as LMDB (vs SQLite or HDF5) and multiprocessing.Queue (vs alternatives) receive rationale without a named-alternative comparison."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan explicitly names replacement technologies for multiple failure assumptions: ONNX conversion fails → TFLite → TF-CPU (Section 4.5), MMseqs2 unavailable → '--no-structure' CNN-only mode (Section 5.3), and GPU OOM → automatic batch-size halving (Section 4.8)."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 9.4 provides Python API method signatures (predict_sequence, predict_fasta with typed parameters), Section 7 specifies Protocol method signatures (get_contact_map, predict_batch, augment) with full type annotations, and the CLI interface is exhaustively specified with all flags."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 13 gives concrete values for both configurations: 4+ cores / 8 GB RAM / 10-60 GB disk for laptops and 32+ cores / 64-128 GB RAM / 100 GB+ SSD / 1+ GPU (8+ GB VRAM) for HPC; the batch-size table also specifies per-bucket batch sizes (2–64)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Batch sizes are given per length bucket (64, 32, 16, 8, 4, 2), checkpoint interval is set to N=1000 proteins, prefetch is 2 batches, data-loading workers are 2-4, and GPU OOM retry halves batch size down to a minimum of 1."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 4.6 provides throughput targets in proteins/sec (5/sec laptop, 50-100/sec workstation, 200-800/sec HPC) with total 200K wall-time estimates, and Section 4.7 gives MMseqs2 ceiling as ~10M queries/hour on 32 cores."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "While the Pydantic BaseSettings class fields are listed (model_dir, structure_db, min_identity, etc.), the plan never states the corresponding environment variable names (e.g., DEEPFRI_MODEL_DIR) or their expected value formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 4.8 lists specific failure modes with concrete recovery actions (GPU OOM → halve batch size and retry; corrupted PDB → skip with warning; disk full → fail early with actionable message), and Section 5.6 adds GPU unavailable → CPU fallback and MMseqs2 missing → CNN-only mode."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan references structured logging levels and failed_proteins.tsv with 'failure reason,' but never specifies exact Python exception types, CLI exit codes, or error code enumerations to be returned for predictable failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 4.2 states: 'Write a checkpoint file after every N proteins (default: 1000). On restart with --resume, skip already-processed proteins. Each protein's result is written atomically,' directly addressing in-flight data safety and duplicate-processing prevention."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 5.6 specifies rejecting sequences >10,000 residues, warning on non-standard amino acids, logging all failed proteins to 'failed_proteins.tsv' with failure reason (never silently dropped), and Section 4.8 specifies skipping corrupted PDB files with a warning."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan contains no monetary cost estimates whatsoever; it quantifies storage sizes (e.g., ~50 GB for standard DB) and compute time but never uses dollar amounts or unit prices."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "There is no financial cost analysis for any usage scenario; the plan discusses compute time and storage in bytes/hours but not in currency."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "No dollar cost drivers or percentage breakdowns are provided anywhere in the plan."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "No autoscaling policies, reserved-instance strategies, or estimated dollar savings are described; the plan mentions tiered DB sizes to reduce download burden but frames this in terms of gigabytes, not cost."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 14 defines five phases with a numbered week-by-week breakdown and an explicit dependency graph stating, for example, 'Phase 2 (structure resolution)' depends on 'Phase 1 (batch inference + CLI),' with Phase 1 named as the critical path."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The dependency graph in Section 14 explicitly states 'Phase 1 is the critical path' and 'Phases 3 and 4 can proceed in parallel if two developers are available,' with the graph showing which branches are concurrent."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has a stated Goal and Deliverable; Phase 1's deliverable is a specific, runnable command ('pip install && deepfri predict -i proteins.fasta -o results/ works for sequence-only prediction at batch speed'), providing an objectively verifiable criterion."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 6 lists every file and module to be created (e.g., batch_predictor.py, length_bucketing.py, contact_transfer.py, onnx_backend.py), and Appendix A maps each original file and line range to the specific change required."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 12 specifies concrete pass/fail criteria for critical tests: ONNX vs TF backend 'must match within 1e-5 absolute difference,' batched vs sequential results 'must match within tolerance,' and regression predictions must reproduce within ±0.001."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 12 includes an end-to-end 'user journey test' in a clean Docker container simulating the full biologist workflow, a 10K nightly scale test, a UHGP 200K validation run, and integration tests exercising the full Tier 1→2→3 fallback chain."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative acceptance criteria include: ONNX vs TF difference <1e-5, regression tolerance ±0.001, 'no OOM on 8 GB machines' for memory profiling, and throughput targets (e.g., linear scaling verified at 1K/10K/100K proteins)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan provides no protocol for triaging, reproducing, or prioritizing resolution of unexpected test failures; Section 12.2 mentions regression triggering but not what to do when the regression is unexplained."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan specifies no monitoring metrics (e.g., queue depth, error rate), no numeric alerting thresholds, and no notification targets; it describes logging levels and run_metadata.json but not a metrics/alerting system."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "No on-call runbook, alert-to-action mapping, or escalation procedure is described anywhere in the plan."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan mentions 'structured logging via the logging module' and four verbosity levels, and lists fields in run_metadata.json, but does not specify the structured log format (e.g., JSON with named fields), field names within log entries, or log retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly calls out key assumptions and their consequences: the 30% identity threshold 'must be empirically validated' with a defined fallback if accuracy drops (Section 2.4), AFDB gut-microbiome coverage may be <20% (Section 2.6), and ONNX speedup assumptions are flagged as 'critical caveat' requiring Week 1 validation (Section 4.6)."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan acknowledges multiple concrete trade-offs: ONNX as the default backend sacrifices GradCAM capability (requiring lazy TF loading), the tiered DB approach trades completeness for accessibility, and Tier 3 CNN trades ~5-15% AUPR for zero structure dependency—each with stated justification."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 16 ('Honest Gaps') explicitly defers model retraining, protein-level confidence calibration, protein-fragment handling, taxonomic context, and cross-hardware numerical reproducibility, each with a brief rationale for deferral; Phase 5 also lists ESM-2, PPI, and Galaxy as intentionally post-release."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.3
+}
