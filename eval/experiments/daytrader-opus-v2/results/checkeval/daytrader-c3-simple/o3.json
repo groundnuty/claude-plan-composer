@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-simple",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "The plan names tools like Istio, Kafka, PostgreSQL, Redis, etc. but gives no version numbers or version constraints for any of them."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While it occasionally contrasts Istio vs. Linkerd or choreography vs. Temporal.io, it does not systematically compare alternatives for every primary technology such as the database or message bus."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Aside from isolated notes like 'if order throughput exceeds 5,000 /sec split the service', the plan rarely states explicit break-points that would force replacing a chosen technology."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Endpoint paths like '/api/orders/buy' are shown, but no full request/response bodies, field types, or method contracts are provided."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Tables give exact CPU/memory limits for each Kubernetes deployment and specify DB instance types such as 'db.r6g.xlarge, 4 vCPU, 32 GB'."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Concrete values are supplied for rate limits (100 req/min quotes), circuit-breaker thresholds (5 consecutive 5xx, 10 s interval), sample rates (1-5 %), etc."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Capacity targets like 'orders/sec 10 000', 'quote reads/sec 500 000', and 'WebSocket connections 50 000' explicitly drive sizing tables."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan states that secrets are mounted via Vault volumes but never lists actual environment variable names or formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "It enumerates failures such as saga step errors routing to 'order-commands-dlq' with manual retry and reconciliation conflict between COBOL and Order Service."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "No HTTP status codes or application-level error codes to be returned to clients are listed anywhere."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The saga description explains compensating actions, idempotency keys on buy/sell, and DLQ handling for partially completed orders."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "A dedicated dead-letter Kafka topic ('order-commands-dlq') with alerting and a manual intervention dashboard is specified for poison messages."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Cost section only shows lump-sum monthly totals (~$17,800) without unit prices like $/GB or $/vCPU × quantity calculations."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Only a single steady-state monthly cost is given; there is no separate estimate for peak load, growth, or other scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan lists total cost but never quantifies what percentage is driven by Kafka, databases, or compute to enable prioritization."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although it mentions Istio might be overkill, it does not quantify savings or name concrete cost-control configurations like specific retention periods or RI purchases."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Phases 0-6 are ordered and dependencies are explicit, e.g., 'Phase 1 requires Phase 0 baseline benchmarks before extraction'."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "It notes that the Settlement Adapter work can run in parallel with Phases 3–4, distinguishing parallelizable tasks from the critical path."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase lists measurable gates such as 'getQuote() ≤ 5 ms p95' or 'zero lost orders during failover test' before declaring completion."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The steps talk about 'modify TradeAction.getQuote()' but never specify concrete file paths or module names to change in the repositories."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Test scenarios are described descriptively (e.g., 'Buy order happy path') without concrete input values or expected JSON outputs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "An end-to-end saga flow test ('Buy order happy path' across four services) is explicitly listed in the critical test scenarios table."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative gates like 'error rate < 0.1%' and 'p95 latency within 120 % of baseline' are enumerated in the Go/No-Go criteria."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "There is no stated triage or reproduction protocol for unexpected test failures beyond normal testing descriptions."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Metrics such as 'Kafka consumer lag > 5000' or 'p99 latency > 200 ms' are paired with alert thresholds and notification via PagerDuty."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan says PagerDuty is alerted but gives no step-by-step on-call runbook or escalation chain once an alert fires."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "It mandates structured JSON logs with a trace-ID field and specifies 30-day retention in Loki, enabling predictable queries."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Assumptions such as 10 000 quotes, 100 000 concurrent users, and <100 ms regional latency are stated and linked to design choices."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs like 'eventual consistency & saga vs. 2-phase commit' and 'Istio complexity vs. Linkerd simplicity' are explicitly discussed and justified."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Deferred items like moving to a 5-service split and adopting CQRS only if latency is unacceptable are listed under 'Extended decomposition' and 'future work'."
+    }
+  ],
+  "score": 16,
+  "total": 30,
+  "percentage": 53.3
+}

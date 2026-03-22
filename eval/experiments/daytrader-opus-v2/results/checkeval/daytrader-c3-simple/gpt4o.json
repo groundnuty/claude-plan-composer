@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-simple",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "The plan mentions libraries like Istio and Kubernetes but does not provide specific versions or constraints for each major component."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan names alternatives in discussions but lacks concrete pros and cons comparisons for primary technologies such as databases or message queues."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan identifies assumptions such as throughput limits and conditions when the decomposition approach should stop, suggesting alternatives."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan outlines services and roles but does not provide detailed API method names or request/response schemas."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "While the plan describes architectural choices, it defers specific resource allocation details to implementation time."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "The plan mentions configuration settings but does not provide concrete numeric values for timeouts or concurrency limits."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies throughput targets like 5,000 orders/sec as triggers for further service decomposition."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not provide the exact names and value formats for new environment variables or configuration secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan identifies specific failure modes such as missed saga compensation and defines detailed recovery actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan discusses error handling but does not specify exact error codes or status codes for client responses."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "It details saga compensation mechanisms for handling in-flight data during failure, ensuring operations are idempotent."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Concrete poison-message handling mechanisms like quarantine destinations or max retry counts are not specified."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan provides a rough cost projection but lacks detailed worked cost estimates with unit prices."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not provide cost estimates for different usage scenarios to show scaling with growth."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "While cost considerations are mentioned, the plan does not quantify the top cost drivers or their percentage contribution to total cost."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan mentions the use of autoscaling but does not include estimated savings or specific policies to reduce costs."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan structures the implementation into ordered phases with dependencies, such as completing security remediation before migration."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "It clearly states parallelizable steps like settling adapter deployment can run alongside portfolio service extraction."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines completion criteria for each phase, such as performance validation targets to objectively assess progress."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan describes tasks conceptually without specifying exact files or modules, such as modifying monolith for API integration."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan outlines end goals for testing but does not define detailed test cases with specific inputs and outputs."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "While end-to-end scenarios are important, the plan does not clearly map out a full data path integration test."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "It defines quantitative criteria like latency and error rate thresholds that gate phase completion."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan describes handling test failures with detailed steps like retry mechanisms for failed compensation in sags."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Specific metrics are mentioned, but numeric alert thresholds and notification specifics are absent."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan outlines alerts but does not detail on-call responder actions, notification channels, or diagnostic steps."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Log formats or field names for diagnostics are not concretely detailed in the plan."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions like expected data volume and effects of incorrect throughput predictions are discussed with design implications."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan acknowledges trade-offs such as choosing event-driven sagas over 2PC for scalability and provides a justification."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Potential future work such as complete service decomposition and reasons for their deferral are identified."
+    }
+  ],
+  "score": 12,
+  "total": 30,
+  "percentage": 40
+}

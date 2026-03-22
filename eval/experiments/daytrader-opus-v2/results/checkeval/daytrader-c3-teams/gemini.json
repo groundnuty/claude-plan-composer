@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-teams",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific technologies for each component, including Kubernetes, Istio, Apache Kafka, PostgreSQL, Redis, Debezium, OpenTelemetry, Jaeger, Prometheus, and HashiCorp Vault."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares the chosen 5-service decomposition against named alternatives like a 2-service model and a modular monolith, discussing the trade-offs of saga complexity versus independent scaling in section 3.3."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan states that if the saga prototype's latency exceeds 100ms or its error rate exceeds 0.1%, the team should reconsider the decomposition and pivot to the 2-service alternative."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan defines high-level API routing paths like `/api/quotes/**` but does not specify the complete request/response schemas or method names for the new APIs."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 10.4 provides a detailed table specifying concrete values for min/max replicas, CPU requests/limits, and memory requests/limits for each new microservice."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan defines specific numeric values such as a rate limit of \"100 req/min\" for quotes (Section 5.3) and a connection pool size of \"100/instance\" for the Quote DB (Section 10.5)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 14.1 provides specific capacity targets for peak load, such as 20,000 requests/sec and 2,000 orders/sec, which drive the configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "While the plan specifies using HashiCorp Vault for secrets, it does not list the exact names or expected value formats for any new configuration secrets or environment variables."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan lists specific failure modes, such as the Quote Service being down during a buy operation, and defines the concrete recovery action of the Order Service executing against its locally cached price."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not specify any exact error codes, HTTP status codes, or exception types that will be returned to clients for different failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan specifies that duplicate processing will be prevented by using \"Idempotency keys on all mutating operations\" and that compensating actions in the saga must have idempotency guarantees."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan mentions a \"dead letter topic\" in passing for saga failures but provides no concrete details on retry counts, quarantine procedures, or alerting for poison messages."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 14.3 provides a worked cost estimate with specific monthly dollar amounts for each major component, such as \"$3,000\" for Kafka and a total of \"~$17,800/month\"."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan provides a single monthly cost projection and does not estimate costs for different usage scenarios like steady-state versus peak load or initial versus future growth."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The cost table in Section 14.3 quantifies the cost of each component, identifying PostgreSQL ($5,000/month) and Kafka ($3,000/month) as the top cost drivers."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While the plan specifies using autoscaling and data retention periods, it does not provide any estimated savings associated with these cost management policies."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 12 defines a clear, ordered sequence of 7 implementation phases and explains the dependencies, such as the Portfolio Service extraction (Phase 4) being dependent on Order events from Phase 3."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan explicitly identifies that Phase 5 (Settlement Adapter) \"can parallelize with Phase 4\" (Portfolio Service), allowing two developers to work simultaneously."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 12.2 defines clear, verifiable completion criteria for each phase, including quantitative gates like \"p95 latency for migrated operations within 120% of monolith baseline.\""
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan describes changes at a conceptual or component level (e.g., \"Create Quote Service\") rather than specifying the exact files, modules, or classes to be created or modified in each step."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 13.2 defines specific test cases, such as \"Buy with insufficient funds,\" and describes the expected outcome, \"Saga compensates, order cancelled,\" which serves as the pass criterion."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan includes a specific end-to-end test scenario called \"Buy order happy path\" which exercises the full data path across the Order, Account, Portfolio, and Quote services."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan's decision gates in Section 12.2 specify quantitative acceptance criteria, including \"p99 latency within 150% of baseline\" and \"Error rate < 0.1% under normal load.\""
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan specifies what to test but does not provide a protocol for how to triage, reproduce, or prioritize the resolution of unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan names specific metrics and numeric alerting thresholds, such as \"Kafka consumer lag > 5000\", but it does not specify who or what gets notified when a threshold is breached."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not specify any concrete actions, initial diagnostic steps, or escalation procedures for an on-call responder when an alert fires."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies using \"Structured JSON\" for log formats, including a \"trace ID\" field in every line, and defines a retention period of \"7 years\" for financial audit logs."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states its assumption about saga performance and explains that if latency exceeds 100ms, the design must change to the 2-service fallback architecture."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly acknowledges and justifies multiple trade-offs, such as choosing choreography-based sagas for independent deployability at the cost of harder visualization (Section 4.7)."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan identifies that implementing a CQRS read model is being intentionally deferred, stating the team will \"Start with BFF (Backend-for-Frontend)... Move to CQRS read model only if latency is unacceptable.\""
+    }
+  ],
+  "score": 20,
+  "total": 30,
+  "percentage": 66.7
+}

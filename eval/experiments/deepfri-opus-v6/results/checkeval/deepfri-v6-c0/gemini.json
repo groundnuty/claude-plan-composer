@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c0",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan's pyproject.toml in Section 4.1 specifies exact library versions or constraints, such as `click~=8.0`, `numpy~=2.3`, `cython~=3.0`, and `pyopal~=0.7`."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 2.1 compares the chosen homolog search approach against the alternative of de novo structure prediction (naming AlphaFold2/ESMFold) with concrete cons for the alternative (2000 vs 600 GPU-hours required)."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan states key assumptions, like the 80% expected GCN coverage, but does not name what technology would replace the current approach if this assumption proved to be wrong."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan provides CLI commands and a programmatic API example in Section 6.5, but it does not specify exact request/response schemas or the full signatures of the API functions."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 9 specifies concrete resource allocations for different configurations, such as the 'Full Configuration' requiring '16+ cores', '64 GB recommended' RAM, and '130 GB' of disk space."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 1.2 specifies numerous numeric values, including `sensitivity=5.7`, `e-value<1e-3`, `identity >= 0.5`, `coverage >= 0.9`, `gap open=10`, and a contact map threshold of `6 Angstrom`."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 3.4 and 9.2 provide concrete throughput targets, such as processing '200K proteins' in '2-4 hours' on an HPC node, which drives the hardware configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan details numerous CLI arguments for configuration but does not mention any new environment variables or secrets that need to be set for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 1.5 lists specific failure modes like 'PDB formatting failures (~10%)' and defines a concrete recovery action: 'Catch IndexError during contact map alignment; fall through to next DB or CNN'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan mentions catching a specific exception type (`IndexError`) in one case, but it does not define a systematic set of error codes, status codes, or exception types to be returned to clients."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "The plan mentions 'idempotent checks' for database building but does not define what happens to in-flight predictions during a failure or how duplicate processing would be prevented if the main pipeline is restarted."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 1.5 defines concrete handling for corrupt or unexpected inputs, such as removing 'Selenoproteins (U residues)' and pre-filtering 'FoldComp broken structures' using a pickled ID list."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan provides detailed resource requirements but does not include any monetary cost estimates with unit prices or projected quantities."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "As the plan does not provide any cost estimates, it does not provide them for multiple usage scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not include a cost analysis, and therefore does not identify or quantify the top monetary cost drivers."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan describes policies to reduce resource consumption, like the `--skip-matrix` flag saving ~200MB, but it does not provide estimated savings in monetary terms."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 10 defines a clear sequence of implementation phases with explicit dependencies, such as 'Phase 2: Dependencies: Phase 1'."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The implementation plan in Section 10 is presented as a single linear sequence and does not identify which steps can be parallelized by multiple developers."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines verifiable completion criteria, such as validating ONNX model parity to a 'tolerance 1e-5' (Step 1) and achieving '~73% concordance with eggNOG' (Section 8.3.3)."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 10 specifies the exact components to be created or modified in each step, referencing modules named in the package structure, such as implementing the `Predictor` class (Step 1) and Cython modules like `align_contact_map` (Step 2)."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Section 8.1 outlines a testing strategy with key assertions but does not provide specific test cases with concrete inputs and their expected outputs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan includes end-to-end test scenarios, such as the performance benchmark on a realistic volume of '200K proteins' in Section 8.5."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 8 specifies multiple quantitative acceptance criteria, including performance targets ('< 4 hours' for 200K proteins) and scientific validation metrics ('~73% concordance with eggNOG')."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan's testing section does not provide a protocol for how to triage, reproduce, or prioritize the resolution of unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan does not name any specific operational metrics to be collected, nor does it define any numeric alerting thresholds or notification recipients."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "As the plan does not define any alerts, it also does not specify any concrete actions for an on-call responder."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan mentions logging but does not specify log formats, structured field names, or retention periods to facilitate operational diagnosis."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan states its assumptions but does not explain what would need to change in the design if a key assumption, like the expected database coverage, proves to be wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 2.1 explicitly acknowledges the trade-off between the higher potential accuracy of de novo structure prediction and the practical throughput of the chosen homolog search method."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 7, 'Modularity: Architecture for Future PPI Extension', explicitly identifies protein-protein interaction features and new embeddings as known limitations being intentionally deferred."
+    }
+  ],
+  "score": 14,
+  "total": 30,
+  "percentage": 46.7
+}

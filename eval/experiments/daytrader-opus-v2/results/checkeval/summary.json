@@ -1,8 +1,11 @@
 {
-  "totalRuns": 6,
+  "totalRuns": 15,
   "judges": [
     "claude-sonnet-4-20250514",
-    "claude-opus-4-6"
+    "claude-opus-4-6",
+    "gemini-2.5-pro",
+    "gpt-4o",
+    "o3"
   ],
   "plans": [
     "daytrader-c0",
@@ -11,19 +14,19 @@
   ],
   "perPlanMajority": {
     "daytrader-c0": {
-      "score": 15,
+      "score": 12,
       "total": 30,
-      "percentage": 50
+      "percentage": 40
     },
     "daytrader-c3-simple": {
-      "score": 22,
+      "score": 16,
       "total": 30,
-      "percentage": 73.3
+      "percentage": 53.3
     },
     "daytrader-c3-teams": {
-      "score": 24,
+      "score": 18,
       "total": 30,
-      "percentage": 80
+      "percentage": 60
     }
   },
   "perPlanRaw": {
@@ -37,6 +40,21 @@
         "score": 15,
         "total": 30,
         "percentage": 50
+      },
+      "gemini-2.5-pro": {
+        "score": 16,
+        "total": 30,
+        "percentage": 53.3
+      },
+      "gpt-4o": {
+        "score": 18,
+        "total": 30,
+        "percentage": 60
+      },
+      "o3": {
+        "score": 10,
+        "total": 30,
+        "percentage": 33.3
       }
     },
     "daytrader-c3-simple": {
@@ -49,6 +67,21 @@
         "score": 22,
         "total": 30,
         "percentage": 73.3
+      },
+      "gemini-2.5-pro": {
+        "score": 19,
+        "total": 30,
+        "percentage": 63.3
+      },
+      "gpt-4o": {
+        "score": 12,
+        "total": 30,
+        "percentage": 40
+      },
+      "o3": {
+        "score": 16,
+        "total": 30,
+        "percentage": 53.3
       }
     },
     "daytrader-c3-teams": {
@@ -61,7 +94,29 @@
         "score": 24,
         "total": 30,
         "percentage": 80
+      },
+      "gemini-2.5-pro": {
+        "score": 20,
+        "total": 30,
+        "percentage": 66.7
+      },
+      "gpt-4o": {
+        "score": 17,
+        "total": 30,
+        "percentage": 56.7
+      },
+      "o3": {
+        "score": 20,
+        "total": 30,
+        "percentage": 66.7
       }
     }
+  },
+  "agreement": {
+    "fiveOfFive": 43,
+    "fourOfFive": 25,
+    "threeOfFive": 22,
+    "twoOrLess": 0,
+    "total": 90
   }
 }

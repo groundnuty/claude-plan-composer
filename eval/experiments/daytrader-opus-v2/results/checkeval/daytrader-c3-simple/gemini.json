@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-simple",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific technologies for each component, including Kubernetes, Istio, HashiCorp Vault, PostgreSQL, Kafka, Redis, and argon2id for hashing."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares choreography vs orchestration (Temporal.io) for the saga pattern and Istio vs the lighter-weight Linkerd for the service mesh."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan suggests changing the decomposition strategy if a saga is too slow but does not name a replacement for a chosen technology that proves invalid."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan specifies endpoint paths and a sample JWT, but lacks specific request/response schemas for the new REST APIs."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 8.6 specifies CPU/Memory requests and replica counts for all services, and Section 8.8 specifies database instance types like `db.r6g.xlarge`."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies a per-user rate limit of '100 req/min quotes' and an Istio `maxConnections` value of 100 for the connection pool."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies throughput targets like 'Peak order rate ~5,000/sec' and HPA triggers based on 'Req/sec >5000/pod'."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan explicitly advises against using environment variables for secrets and does not list names or formats for any other configuration variables."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan lists the failure mode 'Quote Service down during buy' and defines the concrete fallback action as 'Order executes against cached price'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan mentions using 5xx status codes for circuit breaking but does not specify the exact codes to be returned for business logic failures like 'insufficient funds'."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan details saga compensation for partially completed orders and specifies using 'Idempotency keys on all mutating operations' to prevent duplicate processing."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies routing failed saga steps to a dead letter topic named `order-commands-dlq` and alerting on its depth via PagerDuty."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan provides total cost estimates like '$5,000' for PostgreSQL but does not show a worked calculation with unit prices and quantities."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan provides a single monthly cost estimate and does not show how costs scale with the provided 1-year growth projections for traffic."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan lists component costs from which top drivers can be inferred but does not explicitly identify or quantify what percentage of the total cost they represent."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan specifies autoscaling rules and a Kafka data retention period of 7 days but provides no estimate of the associated cost savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 11 defines an ordered, multi-phase sequence with explicit dependencies, justifying the order with statements like 'Why first: Cleanest boundary'."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan explicitly identifies that Phase 5, the Settlement Adapter deployment, is 'parallelizable with Phase 3-4'."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines verifiable completion criteria, such as the decision gate condition 'If saga latency >100ms p95 or error rate >0.1%: STOP'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies modifying the `TradeAction.getQuote()` method in the monolith and creating a new shared library repository named `daytrader-events`."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Section 12.2 describes test scenarios like 'Buy with insufficient funds' conceptually but does not provide concrete inputs or expected outputs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan's performance testing section specifies a 'Soak test' that runs with '50K users, 24 hours' to exercise the system with a realistic volume."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 12.5 specifies quantitative acceptance criteria such as 'Error rate <0.1% under normal load' as a go/no-go gate for each phase."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan defines test cases and pass/fail criteria but does not include a protocol for how to triage, reproduce, or prioritize unexpected failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan specifies alerting on 'Dead letter queue depth >0 (alert immediately)' and names PagerDuty as the notification recipient."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan suggests a manual action for one specific alert but lacks general initial diagnostic steps or an escalation procedure for on-call responders."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies 'Structured JSON' logs with fields like 'trace ID' and defines a retention period of '7 years' for the audit log."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan states the assumption that cross-region latency makes a <100ms SLA impossible and suggests a design change to 'Deploy independent quote computation per region'."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly weighs the trade-off of moving from strongly consistent JTA transactions to eventually consistent sagas, noting that '2PC doesn't scale; couples availability'."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan identifies a 'Serverless for Market Data' approach as deferred work, providing the reason 'cold-start latency incompatible with <100ms target'."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.3
+}
