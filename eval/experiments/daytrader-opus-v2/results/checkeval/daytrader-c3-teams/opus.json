@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-teams",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific technologies per component with some versions: PostgreSQL, Redis, Apache Kafka (Strimzi operator), Istio, HashiCorp Vault, OpenTelemetry, Jaeger/Tempo, Prometheus, Grafana, Debezium CDC, Flyway/Liquibase, Resilience4j, PgBouncer, Pact, Gatling, Trivy, OPA Gatekeeper, cert-manager, Avro + Schema Registry, though most lack version numbers or constraints."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares choreography vs orchestration (Temporal.io) for sagas, 5-service vs 2-service vs modular monolith decomposition, eventual consistency vs distributed 2PC, Debezium CDC vs shared DB vs application dual-write, BFF vs CQRS for cross-service queries, and serverless vs keep-the-monolith alternatives — each with concrete pros/cons in Section 17."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan states 'if saga latency exceeds 100ms or error rates exceed 0.1%, reconsider decomposition boundaries' and 'if total cost exceeds 2x projection: evaluate 2-service fallback,' with the 2-service and modular-monolith alternatives named as replacements."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan specifies endpoint paths (/api/quotes/**, /api/accounts/**, /api/orders/buy, /api/orders/sell, /api/orders/completed/*, /health/ready, /health/live, /health/started), method names (getQuote, getAllQuotes, buy, sell, login, etc.), and Istio AuthorizationPolicy with HTTP methods and paths, though full request/response schemas are not detailed."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 10.4 specifies per-service CPU req/limits (e.g., Quote Service 500m/2000m), memory (512Mi/1Gi), min/max replicas (3-15), and Section 10.5 specifies database instance types (db.r6g.xlarge 4 vCPU 32GB), storage (100GB-500GB SSD with specific IOPS), and connection pools per instance."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies rate limits (100 req/min quotes, 10 req/min orders), JWT expiry (15 min access, 7 days refresh), secret rotation intervals (DB creds 24h, JWT keys 7d, mTLS certs 24h), connection pool sizes (100, 50, 30 per instance), Kafka retention (7 days), cache TTL (1-second for Portfolio quote cache, 20-second market summary), HPA triggers (CPU >60%, Kafka lag >1000), and canary percentages (5%→25%→50%→100%)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 14.1 provides concrete load targets: 5,000 req/sec normal, 20,000 peak; 200 orders/sec normal, 2,000 peak; 10,000 Kafka messages/sec peak; 80,000 WebSocket connections peak; and Section 14.2 lists scalability ceilings like 500,000 quote reads/sec from Redis."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan explicitly states secrets should be injected via Vault CSI volumes and never as environment variables, but does not enumerate the specific secret names, environment variable names, or expected value formats needed for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists specific failure modes with recovery actions: Quote Service down during buy → Order Service uses cached prices; Kafka partition → services buffer and recover; adapter pod crash before file write → re-read from Kafka consumer offsets; settlement reconciliation conflict → COBOL authoritative for completed settlements; insufficient funds → saga compensates and cancels order; thundering herd on cache miss → single-flight pattern."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan does not specify HTTP status codes, error codes, or exception types to return for specific failure scenarios; it describes saga states and compensation flows but not the client-facing error contract."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan defines explicit saga state machine (PENDING→RESERVED→EXECUTED→SETTLED with CANCELLED compensation path), requires idempotency keys on all mutating operations, specifies that settlement adapter uses Kafka consumer offset management for crash recovery, and addresses race conditions in GDPR erasure with idempotent handlers."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan mentions Kafka dead letter topics for order failures and corrupt settlement file rejection with alerting, but does not specify max retry counts before discard, quarantine destinations, or a systematic poison-message handling policy across services."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Section 14.3 provides monthly cost estimates per component ($2,000 for Quote Service, $5,000 for PostgreSQL, etc. totaling ~$17,800/month) but does not show worked calculations with unit prices and quantities (e.g., instance type × hours × price)."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 14.1 defines normal vs peak load profiles (5,000 vs 20,000 req/sec) and 1-year growth projections (40,000 req/sec), and Section 14.3 compares microservices cost (~$17,800/month) against monolith baseline (~$3,000-5,000/month), showing cost scaling context."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 14.3 itemizes costs showing PostgreSQL ($5,000) is 28% of total, Kafka ($3,000) is 17%, and compute pods combined are ~38%, enabling identification of top cost drivers, though explicit percentage labels are not stated."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan specifies HPA autoscaling rules with specific triggers per service (CPU >60%, Kafka lag >1000, connections >8000/pod), Kafka retention of 7 days, Order DB monthly partitioning with archival after settlement, and audit log retention of 7 years, though estimated savings are not quantified for each policy."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 12 defines an ordered 8-phase sequence (Phase 0 through 7) with explicit dependencies: Quote first (cleanest boundary), Account second (required for auth of other services), Order third (depends on Quote and Account), Portfolio fourth (depends on Order events), Settlement parallel with Phase 4, multi-region after all services extracted."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan explicitly states Phase 5 (Settlement Adapter) 'can parallelize with Phase 4' (Portfolio Service) at Weeks 37-42, and identifies Phase 3 (Order Service) as the critical path with doubled time allocation (10-14 weeks) due to saga complexity."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 12.2 defines detailed go/no-go decision gates after every phase with specific criteria: p95 latency within 120% of baseline, error rate <0.1%, zero data loss under pod failure, rollback in <5 minutes, plus security gates (mTLS enabled, no CRITICAL CVEs) and strategic gates (measurable deployment frequency improvement)."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan names specific source files to modify (AccountProfileDataBean.passwd, AccountDataBean.login(), TradeSLSBBean.login(), TradeAction.getQuote(), quoteForUpdate native SQL), specific entities per service (QuoteDataBean, OrderDataBean, etc.), Kafka topics to create (quote-price-changes, order-commands, order-events), and Kubernetes resources (AuthorizationPolicy YAML, PeerAuthentication)."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 13.2 defines specific test scenarios with concrete conditions and expected outcomes: 'Buy with insufficient funds' validates saga compensates and order cancelled; 'Quote Service down during buy' validates order executes against cached price; 'IDOR attempts on holdings/orders' validates ownership validation blocks access; 'Concurrent buy/sell on same account' validates no double-debit."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 13.4 specifies load testing with Gatling at 15K users, 10K quotes, standard scenario mix for 30 minutes as baseline regression, stress tests ramping to 100K users, and 24-hour soak tests at 50K users — all exercising the full data path with realistic volumes."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative acceptance criteria: getQuote() ≤5ms p95, order completion ≤100ms p95, error rate <0.1% normal/<1% at 2x peak, p95 latency within 120% of monolith baseline, p99 within 150%, Redis cache hit ratio >90%, rollback <5 minutes, and zero data loss under pod failure."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan does not define a triage protocol for unexpected test failures; it specifies decision gates and kill criteria but lacks a procedure for diagnosing, reproducing, and prioritizing resolution of discovered issues during testing."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 11.2 names specific metrics with numeric thresholds: p99 latency >200ms reads/>500ms writes, error rate >0.1% over 5 min, Kafka consumer lag >5000, DB connection pool >80% for 2 min, Redis cache hit ratio <90%, pod restart rate >2 in 5 min, cross-region replication lag >200ms sustained."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan specifies alert thresholds and mentions incident response runbooks per service as a post-migration deliverable, but does not define notification channels, initial diagnostic steps, or escalation procedures for on-call responders."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan specifies structured JSON logging with correlation IDs (trace ID) in every line via Loki/ELK, audit events with defined fields (timestamp, actor, action, resource, outcome, trace ID, source IP), retention of 7 years for financial transactions, and 30 days for trace data, though not all field names are enumerated."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states assumptions with invalidation conditions: 'if saga latency exceeds 100ms or error rate exceeds 0.1%, reconsider decomposition boundaries'; 'if total cost exceeds 2x projection, evaluate 2-service fallback'; DayTrader is a benchmark with 5 entities where microservices overhead may exceed benefit; and specific scalability ceilings with limiting factors per dimension."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan explicitly acknowledges choosing eventual consistency over strong consistency ('2PC doesn't scale and couples service availability'), choreography over orchestration ('no god-service; better independent deployability' at cost of 'harder visualization'), and the 3-5x cost increase justified by '10x scalability headroom, fault isolation, and independent deployment velocity.'"
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan defers CQRS read models ('Start simple with BFF; avoid premature optimization'), gRPC for internal paths ('optional'), Istio ambient mesh ('consider if available'), and regional Quote Service writers for APAC latency; the modular monolith is documented as an intentionally deferred alternative if decision gates fail."
+    }
+  ],
+  "score": 24,
+  "total": 30,
+  "percentage": 80
+}

@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-simple",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "Plan names many technologies (PostgreSQL, Kafka, Istio, etc.) but lacks version numbers or version constraints for most components."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares alternatives with concrete reasoning: Kafka vs WebSocket fan-out, choreography vs orchestration, Istio vs Linkerd, argon2id vs bcrypt, with specific pros/cons."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan mentions some thresholds like 'if saga latency >100ms p95' but doesn't comprehensively identify invalidating assumptions for all major technology choices."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan lists endpoint paths (/api/quotes/**, /api/orders/buy) but doesn't provide detailed request/response schemas or comprehensive method specifications."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan provides detailed resource allocation in section 8.6: Market Data service '3 replicas, 500m/2000m CPU, 512Mi/1Gi memory', database sizing 'db.r6g.xlarge (4 vCPU, 32GB)'."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies concrete values: JWT tokens '15 min access, 7 days refresh', rate limiting '100 req/min quotes', connection pools '100 per service instance', circuit breaker 'consecutive5xxErrors: 5'."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan provides specific throughput targets: 'Peak order rate ~500/sec vs ~5,000/sec', '100 trades/sec: ~100 WebSocket messages/sec', 'Orders/sec: 200 normal, 2,000 peak'."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions Vault for secrets and some Kafka header formats but doesn't provide comprehensive environment variable names and expected value formats."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Plan discusses some failure modes like 'Quote Service down during buy → cached price execution' but doesn't provide exhaustive list of anticipated failure modes with recovery actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions general error handling approaches but doesn't specify exact HTTP status codes or error response schemas for predictable failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan extensively covers in-flight data handling: 'Idempotency keys on all mutating operations', saga compensation logic, dead letter topics for failed steps, and order state transitions."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies concrete poison message handling: 'Dead letter topic (order-commands-dlq)', 'Alert on DLQ depth >0 via PagerDuty', strict field-length validation for file parsing."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan provides cost estimates totaling '~$17,800/month vs monolith ~$3,000-5,000/month' but these are estimates, not worked calculations showing unit prices × quantities."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan shows growth projections but doesn't translate multiple usage scenarios (steady-state vs peak) into different cost estimates."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan provides cost breakdown by component but doesn't explicitly identify top cost drivers or quantify percentage of total cost each represents."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan mentions autoscaling, retention periods, and HPA settings but doesn't provide estimated cost savings from these configurations."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines clear sequenced phases with dependencies: 'Phase 0: Security Remediation (Weeks 1-6)', 'Why first/second' explanations, explicit dependency relationships."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan mentions some parallelization like 'Phase 5 parallelizable with Phase 3-4' but lacks comprehensive guidance for developer coordination and parallel work."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan defines verifiable completion criteria: 'Performance gate: All baseline metrics documented', performance validation sections with specific thresholds, Go/No-Go criteria."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan mentions specific components like 'AccountDataBean', 'TradeAction.getQuote()', database tables, but doesn't comprehensively specify all files/modules to create or modify."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan defines specific test scenarios in section 12.2: 'Buy order happy path', 'Buy with insufficient funds', each specifying services involved and validation criteria."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes end-to-end scenarios: 'Buy order happy path' involving multiple services, '15K users, 30 min' load tests, 'GDPR erasure across services'."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative criteria: 'p95 latency within 120% of baseline', 'Error rate <0.1% under normal load', specific latency targets '<5ms p95', '<100ms p95'."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions rollback procedures and kill criteria but doesn't provide detailed protocol for triaging, reproducing, and prioritizing unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan provides specific metrics and thresholds: 'p99 latency >200ms reads, >500ms writes', 'Error rate (5xx) >0.1% over 5 min', 'Alert on DLQ depth >0 via PagerDuty'."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions 'PagerDuty' alerting and 'manual intervention dashboard' but doesn't provide detailed diagnostic steps or escalation procedures for on-call responders."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions 'Structured JSON → Loki/ELK' and 'trace ID in every log line' but doesn't specify detailed structured field names for log queries."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states assumptions: 'DayTrader 7 has 5 JPA entities and modest codebase', capacity assumptions '100,000 concurrent users', and discusses design changes if assumptions prove wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges multiple trade-offs: 'Cost increase of 3-5x, justified by 10x scalability headroom', saga complexity vs transaction guarantees, 'quotes may briefly diverge between regions'."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan identifies deferred work with reasons: 'Serverless for Market Data: Deferred: cold-start latency incompatible with <100ms target', 'CQRS read models only if BFF latency unacceptable'."
+    }
+  ],
+  "score": 15,
+  "total": 30,
+  "percentage": 50
+}

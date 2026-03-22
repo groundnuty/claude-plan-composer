@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-teams",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "While many specific technologies are named (PostgreSQL, Redis, Apache Kafka, Istio, HashiCorp Vault, argon2id, OAuth 2.0, OpenAPI 3.0), version numbers or constraints are not consistently provided across all major components."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While some alternatives are mentioned (e.g., choreography vs orchestration for sagas, 2-service vs 5-service decomposition), there is not systematic comparison with concrete pros and cons for each primary technology choice like database or message queue."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "While some scalability ceilings are mentioned (e.g., 'Orders/sec: 10,000 - Order DB writes + Kafka partitions'), the plan doesn't consistently identify assumptions that would invalidate each chosen technology and what would replace it."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Method names are specified (getQuote, buy, sell, login, etc.) and some endpoint paths (/api/quotes/**, /api/accounts/**), but detailed request/response schemas are not provided."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 10.4 specifies concrete resource allocation: Quote Service (3-15 replicas, 500m/2000m CPU, 512Mi/1Gi memory) and Section 10.5 provides database sizing (db.r6g.xlarge with 4 vCPU, 32GB)."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "While some values are provided (JWT 15 min expiry, rate limits 100 req/min quotes, connection pools 100/instance), comprehensive timeout, retry count, and other configuration values are not consistently specified."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 14.1 specifies concrete throughput targets: 5,000-20,000 requests/sec, 200-2,000 orders/sec, 2,000-10,000 quote reads/sec, and 10,000-40,000 WebSocket connections."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan mentions using HashiCorp Vault for secrets management and avoiding environment variables for secrets, but doesn't provide exact names and expected value formats for configuration variables."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "While some failure scenarios are mentioned (saga complexity, network partition, thundering herd), the plan doesn't provide a comprehensive list of specific failure modes with concrete recovery actions for each."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan doesn't specify exact error codes, status codes, or exception types for predictable failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "While idempotency is mentioned ('Implement idempotency keys on all mutating operations') and saga compensation is described, the plan doesn't comprehensively define what happens to in-flight data during failures."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "While input validation is mentioned (symbol regex, schema validation at gateway), the plan doesn't specify concrete poison-message handling with quarantine destinations, max retry counts, or specific alerting mechanisms."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Section 14.3 provides cost estimates ($17,800/month total), but doesn't show worked calculations with actual unit prices and projected quantities in the format like '$0.023/GB × 500 GB = $11.50/month'."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "While load profiles show Normal vs Peak vs Growth scenarios, cost estimates are not broken down for multiple usage scenarios to show how costs scale."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "While cost breakdown is provided, the plan doesn't explicitly identify top cost drivers and quantify what percentage of total cost each component represents."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While some cost-affecting configurations are mentioned (HPA rules, retention periods), the plan doesn't describe specific policies intended to manage costs with estimated savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 12 defines ordered phases with explicit dependencies: Phase 0 (Security), Phase 1 (Quote Service), Phase 2 (Account Service), etc., with clear sequence and rationale like 'Portfolio is dependent on Order events'."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "While high-level parallelization is mentioned (Phase 4 and 5 can be parallel), the plan doesn't provide enough detail about which steps within phases can be parallelized for developers to work simultaneously without conflicts."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 12.2 defines clear decision gates with verifiable criteria: 'p95 latency within 120% of baseline', 'Error rate < 0.1% under normal load', 'Zero data loss under pod failure scenarios'."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "While some specific classes are mentioned ('TradeAction.getQuote()', 'AccountDataBean.login()'), most implementation steps are described conceptually rather than specifying exact files, modules, or components to modify."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Section 13.2 outlines test scenarios like 'Buy order happy path' and 'Buy with insufficient funds', but doesn't include concrete inputs, expected outputs, and specific pass/fail criteria."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 13.4 includes end-to-end load testing with realistic volumes: '15K users, standard mix, 30 min' and 'Ramp to 100K users', plus scenarios exercising full data paths across multiple services."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Decision gates specify quantitative criteria: 'p95 latency ≤ 120% of baseline', 'p99 latency ≤ 150% of baseline', 'Error rate < 0.1% under normal load', and specific performance targets like 'getQuote() ≤ 5ms p95'."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan doesn't provide a specific protocol for handling unexpected test failures, including triage, reproduction, and prioritization procedures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Section 11.2 specifies metrics and thresholds (p99 latency >200ms, error rate >0.1%, consumer lag >5000), but doesn't specify who or what gets notified when thresholds are breached."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan doesn't specify concrete actions for on-call responders when alerts fire, including notification channels, diagnostic steps, or escalation procedures."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "While structured logging is mentioned ('Structured JSON', 'Correlation IDs', 'timestamp, actor, action, resource'), specific log formats and comprehensive field names are not detailed enough for operators to query without guessing."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states key assumptions: load profile (20,000-80,000 users), timeline (18-24 months based on industry data), and provides invalidation conditions like 'if benchmarks show latency > 100ms, reassess decomposition boundaries'."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Multiple trade-offs are acknowledged: operational overhead increase vs. scalability benefits, 3-5x cost increase vs. 10x scalability headroom, eventual consistency vs. strong consistency, and 20-50ms latency regression for distributed transactions."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "While some staged approaches are mentioned (modular monolith first, CQRS 'only if needed'), the plan doesn't systematically identify potential future work or limitations being intentionally deferred with specific reasons for each deferral."
+    }
+  ],
+  "score": 8,
+  "total": 30,
+  "percentage": 26.7
+}

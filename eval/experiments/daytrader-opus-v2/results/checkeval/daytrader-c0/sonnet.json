@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact technologies with versions: Spring Boot 3, PostgreSQL 15, Redis 7 Cluster, Apache Kafka 3.x, Kubernetes 1.28+, Istio 1.20+, Java 17, and specific frameworks for each service."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Plan states technology choices but does not compare alternatives with pros/cons (e.g., PostgreSQL vs MySQL, Kafka vs RabbitMQ)."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan does not identify assumption invalidation criteria such as 'if throughput exceeds X requests/sec, switch to different technology'."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan provides endpoint paths like 'POST /api/v1/accounts' but does not specify detailed request/response schemas or method signatures."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies concrete resource values: CPU 500m-2000m, memory 512Mi-1Gi, replica counts 3-20 per service in section 7.2 and 7.5."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan defines specific numeric values: circuit breaker consecutive5xxErrors: 5, interval: 30s, maxConnections: 100, settlement cron '0 0 17 * * *', retry count 3 cycles."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Plan provides latency targets (p99 < 50ms) but does not specify throughput/capacity targets like requests per second that drive configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions configuration but does not specify exact environment variable names or value formats required for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Plan mentions some error scenarios like settlement failures and circuit breakers but does not provide comprehensive list of specific failure modes with concrete recovery actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan does not specify HTTP status codes or error codes to be returned for different failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Plan mentions saga pattern with compensating transactions but does not specifically address idempotency or duplicate processing prevention mechanisms."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies dead-letter queue for records that fail 3 consecutive cycles in settlement adapter, providing concrete poison-message handling."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan contains no cost estimates or calculations with unit prices and projected quantities."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan does not estimate costs for different usage scenarios to show cost scaling with growth."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan does not identify cost drivers or quantify cost percentages for different components."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan mentions autoscaling rules but does not frame them in terms of cost management or provide estimated savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines ordered phases (Phase 0-4) with explicit dependencies: Quote Service extraction before Account Service, foundation before all extractions."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan mentions Order and Portfolio services extracted 'together' but does not provide detailed parallel work breakdown for developers."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan defines clear exit criteria for each phase: 'All quote traffic served by Quote Service', 'Real-time streaming operational across 3 regions', etc."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan mentions Java classes like AccountDataBean and Kubernetes yamls but does not specify exact files to modify in each implementation step."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan mentions testing approaches like shadow traffic but does not define specific test cases with concrete inputs, expected outputs, and pass/fail criteria."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan mentions 'E2E Full trading workflow (buy/sell/settle)' but does not specify realistic volumes or detailed end-to-end scenarios."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative acceptance criteria: Quote API latency p99 < 50ms, service availability > 99.9%, error rate > 1% triggers rollback."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions rollback strategy but does not provide protocol for triaging, reproducing, and prioritizing test failure resolution."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan names specific metrics (Kafka consumer lag, error rate > 1%, p99 latency > 2x baseline for >5 minutes) with PagerDuty/Slack notification channels."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions PagerDuty/Slack notification channels but does not specify concrete diagnostic steps or escalation procedures for on-call responders."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions 'centralized structured logging' but does not specify log formats, field names, or retention periods for operational queries."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Plan mentions assumptions like '<100ms latency budget' but does not explicitly list key assumptions and explain design changes if assumptions prove wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan explicitly acknowledges eventual consistency trade-off for cross-service operations versus strong consistency, justified by saga pattern requirements."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Plan does not identify potential future work or known limitations being intentionally deferred with reasons for each deferral."
+    }
+  ],
+  "score": 9,
+  "total": 30,
+  "percentage": 30
+}

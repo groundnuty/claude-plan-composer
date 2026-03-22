@@ -1,0 +1,11 @@
+model: opus
+work_dir: /tmp/daytrader-v2-workdir
+max_turns: 200
+timeout_ms: 7200000
+prompt: eval/experiments/daytrader-opus-v2/prompt.md
+system_prompt: eval/experiments/daytrader-opus-v2/system-prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+variants:
+  - name: baseline
+    guidance: ""
