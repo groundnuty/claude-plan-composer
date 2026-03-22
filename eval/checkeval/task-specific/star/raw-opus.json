@@ -1,0 +1,320 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan define how per-sample processing (download, alignment) is parallelized across independent workers?",
+    "source": "opus"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan explain how the three sequential stages (download/convert, alignment, normalization) are orchestrated with explicit dependency management?",
+    "source": "opus"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the plan address that normalization is a cross-sample operation (per tissue) and therefore cannot run until all samples for a tissue complete alignment?",
+    "source": "opus"
+  },
+  {
+    "id": 4,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify how the pipeline tracks per-sample state so that individual failures do not block unrelated samples?",
+    "source": "opus"
+  },
+  {
+    "id": 5,
+    "category": "architecture-decisions",
+    "question": "Does the plan justify the choice of compute resource type (e.g., instance families, container vs. VM) based on the distinct resource profiles of each stage?",
+    "source": "opus"
+  },
+  {
+    "id": 6,
+    "category": "architecture-decisions",
+    "question": "Does the plan address co-locating compute in us-east-1 to avoid cross-region data transfer costs from the SRA archive?",
+    "source": "opus"
+  },
+  {
+    "id": 7,
+    "category": "architecture-decisions",
+    "question": "Does the plan describe a workflow orchestration mechanism that can manage thousands of concurrent jobs with dependencies?",
+    "source": "opus"
+  },
+  {
+    "id": 8,
+    "category": "data-management",
+    "question": "Does the plan address how the STAR genome index (~30 GB in RAM) is distributed to or shared among alignment workers?",
+    "source": "opus"
+  },
+  {
+    "id": 9,
+    "category": "data-management",
+    "question": "Does the plan specify a strategy for managing intermediate files (FASTQ, BAM) including when they are created, where they are stored, and when they are deleted?",
+    "source": "opus"
+  },
+  {
+    "id": 10,
+    "category": "data-management",
+    "question": "Does the plan estimate the peak storage requirements considering concurrent intermediate files from parallel sample processing?",
+    "source": "opus"
+  },
+  {
+    "id": 11,
+    "category": "data-management",
+    "question": "Does the plan describe how per-sample gene count outputs are collected and organized per tissue type for the normalization stage?",
+    "source": "opus"
+  },
+  {
+    "id": 12,
+    "category": "data-management",
+    "question": "Does the plan address the size expansion from compressed SRA to FASTQ format and its impact on storage provisioning?",
+    "source": "opus"
+  },
+  {
+    "id": 13,
+    "category": "data-management",
+    "question": "Does the plan specify how the final normalized expression matrices and processing logs are persisted as durable outputs?",
+    "source": "opus"
+  },
+  {
+    "id": 14,
+    "category": "data-management",
+    "question": "Does the plan address how the reference genome FASTA and GTF annotation files are provisioned to workers?",
+    "source": "opus"
+  },
+  {
+    "id": 15,
+    "category": "error-handling",
+    "question": "Does the plan address how to handle SRA download failures (network interruptions, throttling, unavailable accessions)?",
+    "source": "opus"
+  },
+  {
+    "id": 16,
+    "category": "error-handling",
+    "question": "Does the plan define a retry strategy with limits to avoid infinite loops on persistently failing samples?",
+    "source": "opus"
+  },
+  {
+    "id": 17,
+    "category": "error-handling",
+    "question": "Does the plan address how to detect and handle non-human or corrupted data that passes SRA metadata filtering but fails alignment?",
+    "source": "opus"
+  },
+  {
+    "id": 18,
+    "category": "error-handling",
+    "question": "Does the plan specify what constitutes a low mapping rate and how such samples are flagged or excluded before normalization?",
+    "source": "opus"
+  },
+  {
+    "id": 19,
+    "category": "error-handling",
+    "question": "Does the plan address how to handle the scenario where too many samples for a tissue are filtered out, leaving insufficient data for normalization?",
+    "source": "opus"
+  },
+  {
+    "id": 20,
+    "category": "error-handling",
+    "question": "Does the plan account for worker or node failures mid-processing and describe how partial work is recovered or restarted?",
+    "source": "opus"
+  },
+  {
+    "id": 21,
+    "category": "error-handling",
+    "question": "Does the plan address STAR alignment failures due to insufficient memory on the worker?",
+    "source": "opus"
+  },
+  {
+    "id": 22,
+    "category": "cost-and-resources",
+    "question": "Does the plan provide a cost estimate broken down by compute, storage, and data transfer for processing the full ~17 TB dataset?",
+    "source": "opus"
+  },
+  {
+    "id": 23,
+    "category": "cost-and-resources",
+    "question": "Does the plan specify memory requirements for alignment workers, given that STAR requires its entire genome index loaded in RAM (30+ GB)?",
+    "source": "opus"
+  },
+  {
+    "id": 24,
+    "category": "cost-and-resources",
+    "question": "Does the plan address using preemptible/spot capacity for fault-tolerant stages and the cost savings this provides?",
+    "source": "opus"
+  },
+  {
+    "id": 25,
+    "category": "cost-and-resources",
+    "question": "Does the plan distinguish resource sizing for each stage, given that download is I/O-bound, alignment is CPU/memory-intensive, and normalization is a single aggregation per tissue?",
+    "source": "opus"
+  },
+  {
+    "id": 26,
+    "category": "cost-and-resources",
+    "question": "Does the plan address storage cost optimization by using appropriate storage tiers for intermediate vs. final data?",
+    "source": "opus"
+  },
+  {
+    "id": 27,
+    "category": "cost-and-resources",
+    "question": "Does the plan estimate the total compute hours needed, accounting for the variable processing time of samples ranging from 200 MB to 30 GB?",
+    "source": "opus"
+  },
+  {
+    "id": 28,
+    "category": "cost-and-resources",
+    "question": "Does the plan address the tradeoff between parallelism level (number of concurrent workers) and cost/time?",
+    "source": "opus"
+  },
+  {
+    "id": 29,
+    "category": "implementation-sequencing",
+    "question": "Does the plan describe a small-scale validation phase before committing to full-scale processing of all 7,250 samples?",
+    "source": "opus"
+  },
+  {
+    "id": 30,
+    "category": "implementation-sequencing",
+    "question": "Does the plan specify the order of infrastructure setup (genome index building, storage provisioning, workflow deployment) before data processing begins?",
+    "source": "opus"
+  },
+  {
+    "id": 31,
+    "category": "implementation-sequencing",
+    "question": "Does the plan describe building the STAR genome index as a prerequisite step and how its output is stored for reuse?",
+    "source": "opus"
+  },
+  {
+    "id": 32,
+    "category": "implementation-sequencing",
+    "question": "Does the plan address whether tissues are processed independently or in a specific order, and whether normalization can proceed incrementally per tissue?",
+    "source": "opus"
+  },
+  {
+    "id": 33,
+    "category": "implementation-sequencing",
+    "question": "Does the plan include a ramp-up strategy to identify issues at small scale before processing thousands of samples?",
+    "source": "opus"
+  },
+  {
+    "id": 34,
+    "category": "implementation-sequencing",
+    "question": "Does the plan describe how to handle the transition from the existing SLURM scripts to the new pipeline (adaptation of tool invocations and parameters)?",
+    "source": "opus"
+  },
+  {
+    "id": 35,
+    "category": "testing-and-validation",
+    "question": "Does the plan describe how to validate alignment quality metrics (mapping rates, gene counts) against expected baselines?",
+    "source": "opus"
+  },
+  {
+    "id": 36,
+    "category": "testing-and-validation",
+    "question": "Does the plan specify how to verify that the AWS pipeline produces results consistent with the existing SLURM-based pipeline on the same input samples?",
+    "source": "opus"
+  },
+  {
+    "id": 37,
+    "category": "testing-and-validation",
+    "question": "Does the plan include validation of the final normalized expression matrices for biological plausibility (e.g., tissue-specific marker gene expression)?",
+    "source": "opus"
+  },
+  {
+    "id": 38,
+    "category": "testing-and-validation",
+    "question": "Does the plan describe end-to-end testing with a representative subset spanning multiple tissue types before full execution?",
+    "source": "opus"
+  },
+  {
+    "id": 39,
+    "category": "testing-and-validation",
+    "question": "Does the plan address how to verify that the sample selection and metadata filtering correctly identifies valid human RNA-seq paired-end data?",
+    "source": "opus"
+  },
+  {
+    "id": 40,
+    "category": "testing-and-validation",
+    "question": "Does the plan include validation that the DESeq2 normalization step receives the correct and complete set of count files per tissue?",
+    "source": "opus"
+  },
+  {
+    "id": 41,
+    "category": "operational-concerns",
+    "question": "Does the plan describe monitoring and alerting for pipeline progress, failures, and resource utilization across thousands of parallel jobs?",
+    "source": "opus"
+  },
+  {
+    "id": 42,
+    "category": "operational-concerns",
+    "question": "Does the plan address how processing logs (download status, alignment metrics, mapping rates) are aggregated for operational visibility?",
+    "source": "opus"
+  },
+  {
+    "id": 43,
+    "category": "operational-concerns",
+    "question": "Does the plan describe how to resume the pipeline from where it left off after a system-wide interruption?",
+    "source": "opus"
+  },
+  {
+    "id": 44,
+    "category": "operational-concerns",
+    "question": "Does the plan address cleanup of intermediate data and compute resources after pipeline completion to avoid ongoing costs?",
+    "source": "opus"
+  },
+  {
+    "id": 45,
+    "category": "operational-concerns",
+    "question": "Does the plan estimate total wall-clock time for processing the full dataset at the proposed parallelism level?",
+    "source": "opus"
+  },
+  {
+    "id": 46,
+    "category": "operational-concerns",
+    "question": "Does the plan address AWS service quotas or limits that could constrain the number of concurrent workers?",
+    "source": "opus"
+  },
+  {
+    "id": 47,
+    "category": "domain-specific",
+    "question": "Does the plan specify STAR alignment parameters appropriate for human RNA-seq (splice-aware alignment with quantMode GeneCounts)?",
+    "source": "opus"
+  },
+  {
+    "id": 48,
+    "category": "domain-specific",
+    "question": "Does the plan address paired-end read handling throughout the pipeline (download, alignment, counting)?",
+    "source": "opus"
+  },
+  {
+    "id": 49,
+    "category": "domain-specific",
+    "question": "Does the plan account for the oversampling strategy (up to 400 samples per tissue) to ensure 100–200 pass quality filtering?",
+    "source": "opus"
+  },
+  {
+    "id": 50,
+    "category": "domain-specific",
+    "question": "Does the plan address which mapping rate threshold or quality criteria determine whether a sample is included in normalization?",
+    "source": "opus"
+  },
+  {
+    "id": 51,
+    "category": "domain-specific",
+    "question": "Does the plan describe how DESeq2 size factor normalization is applied per tissue type to produce the final expression matrices?",
+    "source": "opus"
+  },
+  {
+    "id": 52,
+    "category": "domain-specific",
+    "question": "Does the plan address potential batch effects from processing samples under different conditions and whether any correction is needed?",
+    "source": "opus"
+  },
+  {
+    "id": 53,
+    "category": "domain-specific",
+    "question": "Does the plan specify the versions or sources of the reference genome (GRCh38) and GTF annotations to ensure reproducibility?",
+    "source": "opus"
+  }
+]

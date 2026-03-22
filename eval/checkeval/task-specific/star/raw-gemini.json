@@ -1,0 +1,188 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan describe a mechanism to manage the state (e.g., pending, running, failed, complete) for each of the 7,250 individual samples throughout the multi-step pipeline?",
+    "source": "gemini"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan explicitly decouple the highly parallel, per-sample processing stages (download, alignment) from the per-tissue aggregation stage (normalization)?",
+    "source": "gemini"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the plan's architecture ensure that compute resources for the alignment stage are provisioned with sufficient memory (>30GB) to load the STAR genome index?",
+    "source": "gemini"
+  },
+  {
+    "id": 4,
+    "category": "architecture-decisions",
+    "question": "Does the plan define how the system will manage dependencies, ensuring the normalization step for a given tissue only begins after all its constituent samples have successfully completed alignment?",
+    "source": "gemini"
+  },
+  {
+    "id": 5,
+    "category": "data-management",
+    "question": "Does the plan specify a strategy for managing the lifecycle (creation, temporary storage, and automated deletion) of the large intermediate FASTQ files?",
+    "source": "gemini"
+  },
+  {
+    "id": 6,
+    "category": "data-management",
+    "question": "Does the plan describe an efficient method for making the large, static STAR genome index available to thousands of alignment workers without copying it for each job?",
+    "source": "gemini"
+  },
+  {
+    "id": 7,
+    "category": "data-management",
+    "question": "Does the plan's storage design account for the significant data expansion (potentially 5-10x) when converting compressed SRA files to uncompressed FASTQ format?",
+    "source": "gemini"
+  },
+  {
+    "id": 8,
+    "category": "data-management",
+    "question": "Does the plan ensure that compute and storage resources are co-located in the same region (us-east-1) as the NCBI SRA data to minimize data transfer costs?",
+    "source": "gemini"
+  },
+  {
+    "id": 9,
+    "category": "data-management",
+    "question": "Does the plan define the final storage format and organization for the per-tissue normalized matrices and the associated per-sample processing logs?",
+    "source": "gemini"
+  },
+  {
+    "id": 10,
+    "category": "error-handling",
+    "question": "Does the plan include an automated retry mechanism for transient failures, such as network interruptions during SRA file downloads?",
+    "source": "gemini"
+  },
+  {
+    "id": 11,
+    "category": "error-handling",
+    "question": "Does the plan define how to handle and isolate a sample that repeatedly fails a processing step (e.g., alignment) to prevent it from blocking pipeline progress?",
+    "source": "gemini"
+  },
+  {
+    "id": 12,
+    "category": "error-handling",
+    "question": "Does the plan specify how the system will proceed with a per-tissue normalization if a subset of that tissue's samples fail quality control or processing?",
+    "source": "gemini"
+  },
+  {
+    "id": 13,
+    "category": "error-handling",
+    "question": "Does the plan describe how a failed job's state and logs are captured to facilitate debugging and prevent wasted re-computation on known bad inputs?",
+    "source": "gemini"
+  },
+  {
+    "id": 14,
+    "category": "cost-and-resources",
+    "question": "Does the plan's cost estimation model specifically address the primary cost drivers: high-memory compute instances for alignment and the peak storage required for intermediate FASTQ data?",
+    "source": "gemini"
+  },
+  {
+    "id": 15,
+    "category": "cost-and-resources",
+    "question": "Does the plan justify its choice of compute resources based on the trade-offs between instance cost, memory requirements, and the desired overall pipeline throughput?",
+    "source": "gemini"
+  },
+  {
+    "id": 16,
+    "category": "cost-and-resources",
+    "question": "Does the plan include a mechanism to control the maximum number of concurrent jobs to manage costs and stay within service limits?",
+    "source": "gemini"
+  },
+  {
+    "id": 17,
+    "category": "cost-and-resources",
+    "question": "Does the plan ensure that all temporary resources (compute instances, storage volumes) are automatically de-provisioned upon job completion or failure to avoid cost overruns?",
+    "source": "gemini"
+  },
+  {
+    "id": 18,
+    "category": "implementation-sequencing",
+    "question": "Does the plan identify the creation of the STAR genome index as a distinct, prerequisite step to be completed before any sample processing can begin?",
+    "source": "gemini"
+  },
+  {
+    "id": 19,
+    "category": "implementation-sequencing",
+    "question": "Does the plan include a milestone for processing a small, representative subset of the data (e.g., all samples for one tissue) to validate the end-to-end process before launching the full-scale run?",
+    "source": "gemini"
+  },
+  {
+    "id": 20,
+    "category": "implementation-sequencing",
+    "question": "Does the plan break down the work into logical phases, such as infrastructure setup, tool packaging, small-scale testing, and full-scale execution?",
+    "source": "gemini"
+  },
+  {
+    "id": 21,
+    "category": "testing-and-validation",
+    "question": "Does the plan include a method to verify the correctness of the cloud pipeline by comparing its outputs (e.g., gene counts) for a test set against results from the original HPC implementation?",
+    "source": "gemini"
+  },
+  {
+    "id": 22,
+    "category": "testing-and-validation",
+    "question": "Does the plan define the automated criteria (e.g., a specific mapping rate threshold) for accepting or rejecting a sample after the alignment stage?",
+    "source": "gemini"
+  },
+  {
+    "id": 23,
+    "category": "testing-and-validation",
+    "question": "Does the testing strategy include processing samples that represent edge cases, such as the largest expected SRA files or those with known low-quality data?",
+    "source": "gemini"
+  },
+  {
+    "id": 24,
+    "category": "testing-and-validation",
+    "question": "Does the plan describe how to validate that the final, per-tissue normalized matrices have been generated correctly from their constituent sample count files?",
+    "source": "gemini"
+  },
+  {
+    "id": 25,
+    "category": "operational-concerns",
+    "question": "Does the plan describe a centralized mechanism for monitoring the real-time progress of the entire 7,250-sample workload?",
+    "source": "gemini"
+  },
+  {
+    "id": 26,
+    "category": "operational-concerns",
+    "question": "Does the plan specify how logs and standard error/output from thousands of concurrent, distributed jobs will be aggregated for analysis?",
+    "source": "gemini"
+  },
+  {
+    "id": 27,
+    "category": "operational-concerns",
+    "question": "Does the plan define a process for packaging the specified bioinformatics tools and their dependencies into a consistent, deployable artifact (e.g., a container image)?",
+    "source": "gemini"
+  },
+  {
+    "id": 28,
+    "category": "operational-concerns",
+    "question": "Does the plan describe how an operator can safely stop and resume the entire batch processing job if necessary?",
+    "source": "gemini"
+  },
+  {
+    "id": 29,
+    "category": "domain-specific",
+    "question": "Does the plan ensure that the exact versions of all bioinformatics tools (SRA Toolkit, STAR, DESeq2) and reference genomes/annotations will be containerized or otherwise fixed to ensure scientific reproducibility?",
+    "source": "gemini"
+  },
+  {
+    "id": 30,
+    "category": "domain-specific",
+    "question": "Does the plan confirm that critical, science-specific tool parameters from the reference HPC scripts are correctly translated into the new pipeline's configuration?",
+    "source": "gemini"
+  },
+  {
+    "id": 31,
+    "category": "domain-specific",
+    "question": "Does the plan account for the one-time, potentially long-running compute task of generating the STAR genome index from the source FASTA and GTF files?",
+    "source": "gemini"
+  }
+]

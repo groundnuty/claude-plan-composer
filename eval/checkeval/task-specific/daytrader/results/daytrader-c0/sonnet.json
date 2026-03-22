@@ -1,0 +1,299 @@
+{
+  "plan": "daytrader-c0",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan clearly defines 5 microservices mapped to business domains: Account Service (account management), Quote Service (quote retrieval), Order Service (order processing), Portfolio Service (portfolio tracking), and Market Simulation Service (market simulation)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan specifies saga pattern for buy/sell operations with synchronous API calls (Order Service calls Quote Service API) and asynchronous event-driven communication via Kafka for order completion and holding creation."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 4.5 explicitly addresses transition from EJB/JTA to eventual consistency model and saga pattern with compensating transactions: 'Each local transaction updates data within a single service using an ACID transaction and then publishes a message or event to trigger the next local transaction.'"
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 5.2 provides specific latency budget breakdown: Quote Service → Kafka (~5ms), Kafka replication (~60-80ms), Regional Kafka → WebSocket Gateway (~5ms), WebSocket → Client (~5ms), Total: ~75-95ms."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 6 is dedicated to Settlement Adapter Service that bridges event-driven microservices and batch file-exchange COBOL system, with specific implementation details including fixed-width file format and batch processing schedule."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 8.1 describes Strangler Fig pattern with Istio Ingress Gateway as single entry point, progressive traffic routing, and Appendix B shows specific routing table during coexistence."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 7.3 provides specific Istio DestinationRule configuration: maxConnections: 100, consecutive5xxErrors: 5, interval: 30s, baseEjectionTime: 60s, maxEjectionPercent: 50."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Plan maps JMS TradeStreamerTopic to Kafka quotes.price-updates and JMS TradeBrokerQueue to Kafka orders.pending topic, with specific mention in Section 8.5: 'Replace JMS TradeBrokerQueue with Kafka orders.pending topic.'"
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 7.4 specifies observability stack (OpenTelemetry + Jaeger for tracing, Prometheus + Grafana for metrics), Section 3.3 mentions Keycloak for centralized identity, and Istio provides mTLS for security."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 4.4 specifies 'Istio routes requests to the correct regional deployment based on a X-User-Region header derived from the user's registration region' to ensure EU traffic stays in EU-West."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 4.1 shows database-per-service decomposition with specific databases and tables, and Section 4.2 describes CDC-based migration strategy using Debezium streaming changes to Kafka."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 4.5 describes saga pattern coordinating Order → Quote → Account → Portfolio services with compensating transactions for data consistency across separate databases."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 4.4 provides detailed GDPR erasure flow: Account Service publishes accounts.erasure event, other services consume and delete records, publish confirmation on accounts.erasure.ack, Account Service tracks completion."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 4.2 specifies CDC using Debezium: 'Debezium connectors on the monolith database publish row-level changes to Kafka topics. New services consume and apply them' with dual-write strategy during transition."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 4.4 specifies 'EU users' data resides exclusively in EU-West' with region-partitioned databases and Istio routing based on X-User-Region header."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 4.3 addresses cross-service data access: Order Service calls Quote Service API and snapshots price, User ID as foreign reference with cached validation, holdings created via events."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Plan mentions Schema Registry for Kafka events but does not address database schema versioning or migration tooling for independent service database evolution."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 4.4 specifies 'Quotes: Primary in EU-West, read replicas in US-East and APAC' and Section 5.1 shows Kafka MirrorMaker 2 topology for cross-region replication."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 4.5 describes saga pattern with compensating transactions: 'If any step fails, compensating events roll back previous steps' and Section 8.5 mentions dead-letter queue for unresolvable failures."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan mentions circuit breakers in Istio configuration but does not specifically describe fault isolation mechanisms to prevent cascade failures between services beyond basic circuit breaking."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 6.2 Error Handling specifies: 'Failed settlements are retried on the next batch cycle, Dead-letter queue for records that fail 3 consecutive cycles, Alert via PagerDuty/Slack integration.'"
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan does not address regional streaming failure scenarios or fallback mechanisms when real-time market data stream to a specific region fails."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 9.2 describes rollback strategy: 'Reset VirtualService weights to route 100% traffic to monolith' with specific decision criteria: 'error rate > 1% or p99 latency > 2x baseline for >5 minutes.'"
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions eventual consistency and saga pattern but does not specifically address how inconsistent intermediate states are handled or made visible to users during the consistency window."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan does not address infrastructure cost implications of running both monolith and microservices simultaneously during migration period."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan does not identify cross-region data transfer costs as a concern or propose cost management strategies for the market data streaming."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Section 7.5 shows HPA configuration but does not provide methodology for sizing resources based on peak trading volumes - only shows scaling metrics."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Plan does not consider operational overhead of managing multiple databases instead of a single shared database."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Plan lists observability tools but does not address their resource requirements across all services."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Plan does not provide resource estimations that account for overhead of maintaining geographically distributed and redundant data stores for GDPR compliance."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 8.1 explicitly describes Strangler Fig pattern and Section 8 provides 4 concrete phases with specific tasks and exit criteria for each phase."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Section 8.3 justifies Quote Service first: 'Quote Service has the lowest coupling to other domains (read-heavy, no PII, no transactional dependencies). It is the highest-traffic component and the best candidate for independent scaling.'"
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 4.2 describes CDC-based database migration per service, and each phase in Section 8 includes specific database migration tasks relative to service extraction."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Each phase in Section 8 has specific 'Exit Criteria' that define completion requirements before progressing to the next phase."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 8.5 (Phase 3) specifically mentions 'Implement Settlement Adapter Service for COBOL integration' alongside Order Service extraction."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Section 8.2 (Phase 0) is dedicated to infrastructure setup: 'Deploy Kubernetes clusters, Install Istio service mesh, Deploy Kafka clusters, Set up OpenTelemetry collector' before any service extraction."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "Section 8.4 (Phase 2) addresses Account Service extraction which 'establishes the GDPR-compliant data residency pattern that Order and Portfolio services will follow.'"
+    },
+    {
+      "id": 38,
+      "answer": "NO",
+      "justification": "Anti-corruption layer is only mentioned once in Section 8.4 for account service auth, not as a general pattern for mediating between services and monolith."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "Section 10.1 includes 'E2E Full trading workflow (buy/sell/settle)' testing using Cucumber and REST Assured for hybrid topology testing."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Section 10.2 describes shadow traffic testing: 'Mirror production traffic to new service (Istio traffic mirroring), Compare responses between monolith and microservice, Alert on divergence > 0.1%.'"
+    },
+    {
+      "id": 41,
+      "answer": "NO",
+      "justification": "Plan mentions performance testing tools (JMeter, Gatling) and specifies latency requirement but does not define specific methodology to verify the sub-100ms requirement under load."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "Section 10.3 includes 'Data residency verification: query all regional databases, confirm EU user data absent from non-EU regions.'"
+    },
+    {
+      "id": 43,
+      "answer": "NO",
+      "justification": "Plan mentions performance testing with existing DayTrader scenarios but does not specifically describe testing for peak trading load throughput validation."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Section 9.1 (Risk R2) mentions 'reconciliation jobs running daily to detect drift; automated alerts on divergence' during CDC period for data consistency verification."
+    },
+    {
+      "id": 45,
+      "answer": "NO",
+      "justification": "Plan does not specifically address how COBOL integration testing will be conducted without impacting production mainframe."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Section 10.1 includes 'Chaos Engineering: Failure injection (pod kill, network partition)' using Chaos Mesh for resilience testing."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Section 7.4 mentions 'End-to-end request tracing across services' and 'Custom spans for Kafka produce/consume and COBOL file operations' using OpenTelemetry and Jaeger."
+    },
+    {
+      "id": 48,
+      "answer": "NO",
+      "justification": "Section 12 lists Quote API latency and Order processing latency metrics but does not specifically mention quote freshness or failed trade ratio as trading-domain SLIs."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "Section 7.5 specifies HPA scaling metrics: 'CPU > 60%, request rate' for Quote Service and 'CPU > 70%, Kafka consumer lag' for Order Service."
+    },
+    {
+      "id": 50,
+      "answer": "NO",
+      "justification": "Section 7.2 shows basic liveness/readiness probe configuration but does not address probe semantics for services with external dependencies like databases or settlement system."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "Section 7.3 shows Istio VirtualService canary deployment configuration, and each phase mentions 'canary rollout: 5% → 25% → 50% → 100% traffic shift.'"
+    },
+    {
+      "id": 52,
+      "answer": "NO",
+      "justification": "Plan does not describe how region-specific configuration (e.g., database endpoints) will be managed and deployed safely across regions."
+    },
+    {
+      "id": 53,
+      "answer": "NO",
+      "justification": "Plan describes saga pattern and dead-letter queues but does not specifically address preventing lost, duplicated, or reordered trades in distributed architecture."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "Section 6.2 describes settlement reconciliation: 'Publishes settlements.confirmed events to Kafka; Order Service consumes these to update order status to SETTLED.'"
+    },
+    {
+      "id": 55,
+      "answer": "NO",
+      "justification": "Plan does not address handling stale data or propagation delays in quote retrieval when market data is replicated across regions."
+    },
+    {
+      "id": 56,
+      "answer": "NO",
+      "justification": "Section 3.2.5 mentions Market Simulation Service orchestrates 'calls to other services' but does not specifically address how distributed benchmarking functionality will work."
+    },
+    {
+      "id": 57,
+      "answer": "NO",
+      "justification": "Plan does not address the tension between data locality (placing compute near users) and maintaining a consistent global order book."
+    },
+    {
+      "id": 58,
+      "answer": "NO",
+      "justification": "Plan shows Quote Service as producer in streaming topology but does not describe how initial raw market data feed is ingested and processed."
+    }
+  ],
+  "score": 36,
+  "total": 58,
+  "percentage": 62.1
+}

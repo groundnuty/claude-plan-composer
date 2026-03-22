@@ -1,0 +1,294 @@
+{
+  "plan": "star-c3-teams",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies using AWS Step Functions and Batch for per-sample parallelism, allowing up to 50 samples concurrently per tissue type."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan describes orchestration using AWS Step Functions to manage sequential dependencies across download, alignment, and normalization stages."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Normalization is described as a per-tissue aggregation task that waits for all Stage 2 jobs to complete, enabling cross-sample operations."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan maps sample status across stages using DynamoDB with states like PENDING, SUCCESS, and FAILED to ensure failures impact only related samples."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Specific instance types are justified per stage, e.g., r6i.4xlarge for alignment due to STAR's RAM needs."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan notes all resources are deployed in us-east-1 to co-locate with SRA data."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan uses AWS Step Functions, which is explicitly designed to handle thousands of concurrent jobs with dependencies."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "An EBS Snapshot-Backed AMI strategy is described for efficient STAR index distribution, avoiding download for each job."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan specifies using S3 with lifecycle rules to manage intermediate files and automatic deletion post-alignment."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan estimates ~50 TB peak storage for gzipped FASTQs based on a raw dataset of ~17 TB."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Gene count outputs per sample are stored in S3, organized per tissue type for input to DESeq2 normalization."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Final outputs are stored as normalized expression matrices in S3 with permanence and S3 versioning for durability."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Provisioning details mention downloading reference FASTA and GTF during the STAR index build phase."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No schema design is specified for datasets to ensure output usability, focusing instead on file-based data management."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan describes handling SRA download failures with retries on network timeouts and other errors."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "A retry strategy is defined, with limits to re-attempt download failures and STAR memory errors after configuring for larger instances."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Low mapping rates are used as a proxy for non-human/corrupted data, flagging such samples for exclusion pre-normalization."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan specifies using uniquely mapped reads percentages to flag samples  for low mapping rates before normalization."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Procedures are in place to alert if too many samples are filtered out and withhold normalization until sufficient sample numbers are available."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan accounts for worker failures with automatic retries and state recovery in Step Functions and DynamoDB."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Alignment failures from insufficient memory trigger retries with larger instance types like r6i.8xlarge."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Error messages are logged in DynamoDB entries alongside states for debugging and skip processing on already completed samples."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "While error detection stages exist, the plan lacks specific recovery procedures for failures in normalization."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan mentions cost but lacks a detailed breakdown covering compute, storage, and data transfer for processing the dataset."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Memory requirements for STAR alignment are detailed, noting that 128 GB instances are employed to accommodate STAR index runtime needs."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The use of spot capacity is discussed with estimated savings and effectiveness in chosen stages like download and alignment."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Stage-specific resource profiles are acknowledged, e.g., download is I/O-bound, and alignment is CPU/memory intensive."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan uses S3 storage tiers and lifecycle rules for cost-effective data retention of intermediate vs final data."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "While tacit indications of variability in processing time are present, there is no concrete compute hour estimation."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Tradeoffs between concurrent workers and costs are considered in the concurrency limits and capacity planning section."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Max concurrency limits are specified in the Batch configuration and state machine design to manage costs."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "EBS and instance resources are automatically deprovisioned upon job completion to manage overruns."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Building and storing the STAR index is discussed as a distinct, prerequisite step with detailed instructions."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "The plan includes Phase 2 integration tests to validate the end-to-end functionality, commencing before scaling up."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Logical phases breaking down stages are described including infrastructure setup, testing, and execution."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Specific STAR corrections are outlined, including parameter changes necessary for transitioning from SLURM scripts."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "It addresses the independence of tissue samples and states that normalization requires all samples to complete alignment first."
+    },
+    {
+      "id": 38,
+      "answer": "NO",
+      "justification": "There is no direct mention or strategy for result verification against the existing SLURM-based pipeline."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "Validation employs comparison to historical performance metrics, ensuring alignment quality is within expected baselines."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "There are checks for known biological plausibility in normalized expression outputs using tissue-specific markers."
+    },
+    {
+      "id": 41,
+      "answer": "NO",
+      "justification": "The mechanism for ensuring accurate sample selection and metadata filtering from SRA is not clearly defined or specified."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "DESeq2 receives inputs through a specifically orchestrated Lambda task that filters samples to ensure complete data sets."
+    },
+    {
+      "id": 43,
+      "answer": "NO",
+      "justification": "The strategy for handling large and low-quality data scenarios specifically is not described in testing."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "CloudWatch is used for monitoring progress, failures, and utilization across the pipeline as per operational concerns."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Logs are captured and made available in multiple places, including structured formats for analysis in CloudWatch."
+    },
+    {
+      "id": 46,
+      "answer": "NO",
+      "justification": "The capability for operators to safely stop and resume batch jobs is not covered explicitly in the plan."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Post-process cleanup procedures are incorporated to avoid ongoing costs from unused data and resources."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "Wall-clock estimates are tabulated in performance estimations, predicting total processing completion based on concurrency."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "Service limits and quotas are addressed, with proactive actions like requesting an EC2 vCPU Spot quota increase."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Tools are structured into containers with Docker definitions ensuring they are deployable and consistent across environments."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "The plan specifies using STAR's quantMode GeneCounts for alignment appropriate for RNA-seq."
+    },
+    {
+      "id": 52,
+      "answer": "YES",
+      "justification": "Handling paired-end reads is covered throughout the plan in download, alignment, and counting stages."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "Oversampling and filtering strategies are detailed to achieve desired tissue-specific sample counts post-filtering."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "Size factor normalization by DESeq2 per tissue type is detailed as a procedure."
+    },
+    {
+      "id": 55,
+      "answer": "YES",
+      "justification": "Batch effects are acknowledged, with potential post-processing via ComBat-seq discussed."
+    },
+    {
+      "id": 56,
+      "answer": "YES",
+      "justification": "Tool and reference version details are provided in the pipeline manifest ensuring reproducibility is maintained."
+    },
+    {
+      "id": 57,
+      "answer": "YES",
+      "justification": "Tool parameters are affirmed as being adequately adapted from SLURM scripts into the new pipeline."
+    }
+  ],
+  "score": 49,
+  "total": 57,
+  "percentage": 86
+}

@@ -1,0 +1,259 @@
+{
+  "plan": "deepfri-c0",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "The plan mentions a tiered architecture but lacks explicit criteria for decision-making on model structure."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan details the separation of structure lookup and contact map generation from model inference stages."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan describes a modular architecture with a placeholder for future protein-protein interaction features."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan mentions different hardware configurations but lacks explicit details on graceful functionality degradation."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan references model files for different GO branches but does not specify whether separate instances are used."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan supports parallel processing through batching and multi-GPU strategies."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "While the plan describes alternatives for input types, it does not address maintaining prediction quality specifically."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies strategies for storing contact maps using sparse matrix formats, caching, and pre-building indexes."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan addresses the trade-offs between pre-computing maps and generating them as needed during inference runs."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan uses sequence clusters to reduce redundant lookups and indicates a clustering approach."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan specifies output format standards, including CSV, JSON, TSV, GFF3, and integration capabilities."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The interpretability pipeline in the plan includes methods to link outputs to predictions and manage storage efficiently."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Expected storage for protein target data, including model weights, databases, and outputs, are detailed."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not describe specific error handling for batch processing failures caused by single protein issues."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan describes the handling of structure failures through a tiered fallback strategy distinctly."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The CLI interface design includes checkpointing and resumability features for long batch jobs."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Handling malformed input sequences is not specifically covered in the error-handling section."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Handling resource exhaustion cases is not discussed in the plan."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "The plan does not provide specific processes for recovering from unexpected TensorFlow inference errors."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Performance targets including throughput and wall-clock times are estimated for different hardware configurations."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan contains specific resource estimates for processing 200K protein workloads."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan quantifies time and GPU requirements for structure acquisition versus sequence-only inference."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Concrete guidance on choosing between prediction modes for accuracy vs. throughput is not given."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan details storage needs for pre-built structural databases and processing caches."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "A phased implementation order along with milestones and component dependencies is defined."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The plan identifies batched inference and tiered structure resolution as elements to develop early."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Integration with existing prediction functionality is not specifically outlined regarding non-breaking development."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Prioritization is given to the core processing capabilities before user-facing features are developed."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan outlines an end-to-end prototype pipeline that can process real data before optimizations."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "It mentions risk mitigation related to external data sources and availability."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "A strategy to benchmark new predictions against the original DeepFRI system is included."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan mentions fallback mechanisms but lacks validation procedures against structure-based predictions."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Quantitative accuracy targets for GO branches are not specified in the validation section."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Benchmarks against established annotation tools on the same set are not outlined."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan specifies performance tests for throughput and resource usage at target scales."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "The plan includes a method for validating the biological relevance of interpretability outputs."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "Validation against a protein set with known GO annotations is part of the testing plan."
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "Progress monitoring and ETAs for long batch jobs are mentioned as CLI features."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "A pip-based installation method with dependency management is included in the packaging plan."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Model weights and databases are made available as downloadable assets for users."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "The plan addresses deep learning framework dependencies and GPU/CPU variants."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "Key performance indicators for operational health monitoring are detailed."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Use of GradCAM for highlighting features important for GO prediction is described."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "The plan details translating raw interpretability outputs into residue-level annotations for biologists."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Confidence levels and prediction reliability indicators are implemented in the output."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Integration with workflow managers like Nextflow or Snakemake is addressed in the plan."
+    },
+    {
+      "id": 47,
+      "answer": "NO",
+      "justification": "Criteria for structural homology and proxy selection are not defined in the plan."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "The implications of using predicted versus experimental structures are discussed."
+    },
+    {
+      "id": 49,
+      "answer": "NO",
+      "justification": "Handling of hierarchical GO terms (parent-child consistency) is not discussed."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "The CLI design follows familiar conventions in established bioinformatics tools."
+    }
+  ],
+  "score": 35,
+  "total": 50,
+  "percentage": 70
+}

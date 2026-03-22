@@ -1,0 +1,259 @@
+{
+  "plan": "deepfri-c3-teams",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan defines a three-tier strategy using explicit MMseqs2 identity thresholds: ≥90% for direct lookup, 30-90% for homology transfer, and <30% for the sequence-only CNN fallback."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 4.4 describes an explicit three-stage asynchronous pipeline (Data Loading, Inference, Output) using a producer-consumer pattern with a `multiprocessing.Queue` to decouple the stages."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan outlines a modular design in Section 9.1 with a `FeatureAugmenter` protocol and specifically describes a \"PPI Feature Extension Path\" (Section 9.3) that would add inter-protein edges without redesigning the core pipeline."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan details specific graceful degradation paths, such as falling back to CPU mode if a GPU is unavailable and skipping structural tiers if MMseqs2 is missing (Section 5.9)."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies it handles MF, BP, CC, and EC ontologies via CLI examples, and the resource budget in Section 11.4 notes \"4 ontologies × 2 model types,\" indicating separate model instances."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan describes both intra-node parallelism using a `multiprocessing.Queue` (Section 4.4) and a multi-node strategy of splitting the input FASTA into chunks for independent jobs on a cluster (Section 4.7)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies that instead of adapting the GCN, it uses a completely separate, existing CNN model (`DeepCNN.py`) as the sequence-only fallback (Section 3.2, Tier 3)."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies storing contact maps as sparse binary matrices and using an index file mapping database IDs to offsets and lengths in a flat binary file for fast retrieval (Section 3.6)."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan's three-tier structure resolution is itself a concrete strategy addressing this trade-off: it uses a pre-computed database for direct hits (Tier 1) and generates contact maps on-the-fly for homology transfers (Tier 2)."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan mentions clustering the structural database using MMseqs2 (Section 3.6), but it does not describe a strategy for deduplicating or clustering the input protein sequences to reduce redundant lookups."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 7.1 provides a detailed table specifying multiple output formats, including standard bioinformatics formats like TSV, GFF3, and GAF, with descriptions of their use cases."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan estimates the storage size and suggests not storing it by default, but does not specify a concrete storage format or a linking mechanism between predictions and their saliency data."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 11.4 provides a detailed table itemizing the storage budget for the 200K UHGP run, estimating a total of ~130 GB, and Section 4.3 targets a working memory footprint of under 4 GB."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan explicitly states that a failure like a corrupted PDB file will result in skipping that protein with a warning and continuing the run (Section 4.11), with failures logged to `failed_proteins.tsv` (Section 8.5)."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan's core three-tier architecture is the specific, detailed mechanism for handling proteins that fail structure lookup by routing them to the sequence-only CNN."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 4.8 explicitly describes a checkpoint/resume capability, including writing a checkpoint file with completed protein IDs every 1000 proteins and a `--resume` flag to restart an interrupted job."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan specifies concrete actions like rejecting sequences over 10,000 residues and those with non-standard characters, and flagging short fragments."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan specifies concrete reactions to resource exhaustion, such as automatic batch size reduction on GPU OOM and failing early with a check for available disk space (Section 4.11)."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "While the plan has a general policy of skipping failed proteins, it does not provide any specific details on how to handle or recover from unexpected TensorFlow inference errors that might occur during batch processing."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 4.9 contains a detailed \"Performance Targets\" table that explicitly estimates throughput in proteins/sec and total wall-clock time for the 200K protein set across four distinct hardware configurations from laptop to HPC cluster."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 11 provides detailed tables specifying requirements for different hardware configurations, such as \"8 GB minimum\" RAM for a laptop and \"8+ GB VRAM\" for a workstation GPU."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan quantifies the prohibitive cost of de novo structure prediction as \"280-700 GPU-hours\" (Section 3.1) and provides per-stage timing estimates in Section 4.9.1 that compare the cost of contact map transfer versus sequence-only CNN inference."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan quantifies the accuracy difference (Fmax scores in Section 10.3) and throughput difference (proteins/sec in Section 4.9) and provides a `--no-structures` flag for users to make the choice."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 3.6 provides a detailed table with specific storage estimates for tiered databases, such as \"~5 GB\" for Lite, \"~50 GB\" for Standard, and \"~200-400 GB\" for Full."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 12 presents a detailed, multi-phase implementation roadmap with weekly timelines, clear goals and deliverables for each phase, and a visual dependency graph."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The plan identifies ONNX conversion as a \"Critical risk\" and explicitly schedules a prototype to test its feasibility as a \"Week 1 priority\" in the implementation roadmap to de-risk the project early."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan details a complete rewrite of the inference pipeline, aiming to match the original's output for validation, but does not describe a strategy for integration or ensuring the existing single-protein code remains functional during development."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The implementation roadmap (Section 12) prioritizes building the core `predict` CLI and batch processing engine in Phase 1, while deferring more advanced user-facing features like the `explain` and `report` subcommands until Phase 4."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly defines the deliverable for Phase 1 as a minimum viable product (MVP), which is a working, end-to-end pipeline for sequence-only prediction (Section 12)."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan identifies dependencies on AFDB and PDB and mitigates availability risk by creating a local, pre-built database (Section 3.6), making the prediction step independent of external network access."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan specifies an integration test to run the new pipeline on 1000 proteins and \"Verify output matches original DeepFRI within tolerance (±0.001 score)\" to detect regressions (Section 10.2)."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The plan provides concrete Fmax score targets for both the GCN (structure-based) and CNN (sequence-only fallback) models in Section 10.3, allowing for quantitative validation of the fallback mechanism's accuracy."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 10.3 defines quantitative accuracy targets by providing specific expected Fmax score ranges for the MF, BP, and CC GO branches for both the GCN and CNN models."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "The testing plan in Section 10.3 explicitly includes a \"Cross-tool comparison\" against EggNOG-mapper and InterProScan on the same protein set."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan defines specific throughput and memory profiling tests on datasets up to 100K proteins and a final benchmark on the full 200K set."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "The plan proposes validating interpretability outputs via a concrete method, perturbation analysis, which involves masking salient residues and measuring the drop in prediction score (Section 6.5)."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "The plan explicitly states it will compute accuracy metrics \"on CAFA3/CAFA4 targets,\" which are well-established benchmarks consisting of proteins with experimentally verified annotations (Section 10.3)."
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "Section 5.8 specifies using `rich` progress bars that will display concrete metrics including proteins processed, current throughput, and estimated time of arrival (ETA)."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "The plan explicitly details packaging for PyPI (`pip install`), Bioconda, Docker, and Singularity to ensure easy installation for biologists on different systems (Section 5.6)."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "The plan specifies that models and databases are downloaded via a `deepfri setup` command on first use and stored in a local directory."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "The plan uses a `pyproject.toml` with `[project.optional-dependencies]` to explicitly separate the GPU dependencies (like `tensorflow` and `onnxruntime-gpu`) from the default CPU-only installation (Section 5.6)."
+    },
+    {
+      "id": 42,
+      "answer": "NO",
+      "justification": "While the plan mentions displaying throughput in a progress bar, it does not outline a set of key performance indicators like live GPU utilization or memory usage to be actively monitored for operational health."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "The plan describes using GradCAM to produce a per-residue saliency score and then explicitly mapping these scores to Pfam domains to highlight which features drive predictions (Section 6.2)."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "The plan details translating raw saliency maps into biologist-friendly formats, including mapping them to Pfam domains, generating PyMOL scripts for 3D visualization, and producing a human-readable \"Biological Narrative Report\" (Sections 6.2 and 6.3)."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "The plan describes a multi-layer system for communicating reliability, including confidence calibration with Platt scaling, explicit \"High/Medium/Low\" confidence tiers, and adjusting scores based on evidence like homology identity (Section 6.2)."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Section 7.3 provides concrete, copy-pasteable code examples for integrating the tool as a rule in Snakemake and as a process in a Nextflow DSL2 module."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "The plan defines specific, numerical criteria for determining homology, such as using MMseqs2 with a 30-90% identity threshold for homology transfer and a ≥80% coverage threshold for direct lookups (Section 3.2)."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "The plan addresses the reliability implications by tracking the structure source (e.g., \"experimental\", \"homology_transfer\") and proposing a specific \"Tier-aware confidence adjustment\" that penalizes scores from less reliable, homology-transferred structures (Section 6.2)."
+    },
+    {
+      "id": 49,
+      "answer": "NO",
+      "justification": "While an example report notes a consistent parent-child prediction (Section 6.3), the plan does not describe any specific algorithm or process for enforcing or ensuring hierarchical GO term consistency across all batch predictions."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "The plan's design philosophy explicitly states the goal is to \"work like EggNOG-mapper or Prokka,\" and the proposed CLI in Section 5.2 follows familiar bioinformatics conventions like `-i` for input, `-o` for output, and a subcommand structure."
+    }
+  ],
+  "score": 44,
+  "total": 50,
+  "percentage": 88
+}

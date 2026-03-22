@@ -1,0 +1,299 @@
+{
+  "plan": "daytrader-c3-teams",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 3.1 lists five concrete services (Quote, Account, Order, Portfolio, Settlement Adapter) each mapped to a specific business domain boundary."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 4.7 and 7.2 state that trade-placement uses a choreography-based saga over Kafka topics, i.e. asynchronous events rather than synchronous calls."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 4.7 explicitly replaces the monolith’s single JTA transaction with an event-driven saga and compensation logic for eventual consistency."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Table in 7.3 breaks down hop-by-hop latency (≈30 ms intra-region) and proposes MirrorMaker 2 plus regional Quote writers to stay below 100 ms."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 8 defines a ‘Settlement Adapter’ microservice that converts Kafka order events into fixed-width files for the COBOL batch system."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 9.2 shows Istio ingress routes that send /api/* to microservices while legacy /TradeApp/* continues to hit the monolith during transition."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 10.3 lists Istio DestinationRule circuit breakers, retries and timeout configuration for every critical service."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 4.3 and 7.2 describe replacing the JMS queue and topic with Kafka topics such as ‘order-commands’ and ‘quote-stream’."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Dedicated sections on Security (5) and Observability (11) spell out JWT auth, mTLS, OpenTelemetry tracing, Prometheus metrics and structured logging."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 6.1 fixes Account DB primary in EU-West and 12.9 routes EU user orders to the EU-West Order Service, enforced by Istio NetworkPolicy."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Table in 4.1 assigns each service its own PostgreSQL instance and lists which legacy tables migrate to which schema."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Saga description in 4.7 and coupling analysis explain how Account fund reservation and Order execution stay consistent across separate DBs."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 6.2 gives a five-step event-driven flow (‘UserDataErasureRequested’, … ‘Completed’) executed by every service."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 4.6 chooses Debezium CDC to replicate changes from the monolith DB to new service DBs during coexistence."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Data-residency controls in 6.1 keep EU PII in EU-West databases and block cross-region egress via Istio policies."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Risk table 3.4 and 4.3 explain removing JPA joins and replacing them with cached lookups or REST calls."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Table 4.1 states ‘Flyway or Liquibase’ per service for independent schema evolution."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 7.2/7.3 details Kafka MirrorMaker 2 partitions and replication lag figures for three regions."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 4.7 outlines compensation flow (PENDING→RESERVED→CANCELLED) if any saga step like stock purchase fails after funds are reserved."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Circuit breakers in 10.3 plus local quote cache described in 3.4 prevent Order failures from bringing down Quote or Account paths."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 8.4 lists malformed files, duplicate processing, and reconciliation mismatches with corresponding idempotency and validation safeguards."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 6 sets ‘Regional failover ≤ 30 s’ and chaos tests simulate regional outage of the quote stream to ensure continued service."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 12.11 defines per-phase rollback via gateway re-routing, feature flags and data reconciliation within minutes."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Saga compensation logic and explicit tests (13.2) deal with states like ‘order placed but balance not yet decremented’."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Cost table prices the target microservices stack but never adds the extra cost of keeping the monolith running in parallel during migration."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Although cross-region replication latency is analysed, there is no mention of the associated data-transfer cost or mitigation strategy."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Tables 10.4 and 14.1 give replica counts, CPU/memory limits and HPA triggers tied to peak quote/order volumes."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Executive summary warns that ‘operational overhead of 5+ services, Kafka, Istio … will significantly exceed the monolith’s complexity,’ explicitly recognising DB proliferation."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Cost projection allocates $500/month for ‘Istio/monitoring’ and Section 11 names specific components (OTel collectors, Jaeger, Prometheus, Grafana)."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "PostgreSQL table (10.5) shows multi-region primaries/replicas and the cost section rolls those extra instances into the monthly total."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 12 lays out a seven-phase strangler fig timeline with durations, gates, and fallback kill criteria."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Phase 1 is Quote Service because it handles 40 % of traffic and has ‘no foreign keys,’ giving clear business-value and low-risk rationale."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 4.6 and 12.4 explain that each entity cut-over removes its tables from the shared DB, eliminating the monolith’s access phase-by-phase."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Decision-gate checklist in 12.2 defines quantitative success criteria (latency, error-rate, security checks) gating each phase."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Timeline puts Settlement Adapter in Phase 5, ‘parallel with Phase 4’, after Order Service is extracted in Phase 3."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Phase 0 provisions Kubernetes, Istio, Kafka, Vault and the observability stack before any service extraction occurs."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "GDPR features (Account Service, erasure flow, EU residency) are scheduled in Phase 2, well before later phases."
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "The Settlement Adapter is explicitly called an anti-corruption layer that prevents COBOL file formats from leaking into services (8.1)."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "Test scenario table 13.2 includes ‘Buy order happy path’ and ‘Settlement file generation’ spanning all services including the adapter."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Shadow-testing for two weeks (12.4 step 6) compares monolith vs microservice outputs before cut-over."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Load-testing plan (14.2, 13.4) plus Gatling benchmarks target quote latency and specify <100 ms P95 thresholds."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "Chaos test list (13.5) simulates EU data-centre failover to verify GDPR data residency is still honoured."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Section 13.4 defines stress, soak and baseline Gatling tests at up to 100 K users to validate throughput."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Reconciliation jobs and ‘shadow traffic comparison’ during each entity cut-over (4.6) ensure data consistency."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Section 8.5 plans staging tests with the COBOL system and parallel settlement for two weeks before production switch."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Chaos engineering section (13.5) kills Quote Service, partitions Kafka and checks circuit-breaker recovery."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Observability section (11.1) mandates OpenTelemetry traces and a ‘saga visualization dashboard’ for end-to-end trades."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "KPI table in 11.2 monitors order latency, quote cache hit ratio, error rates and triggers alerts."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "Resource table 10.4 defines HPA metrics such as CPU > 60 % or Kafka lag > 1000 to auto-scale services."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Section 10.2 specifies liveness, readiness and startup probes that check DB and Kafka connectivity."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "Istio VirtualService traffic shifting and per-phase canary percentages (12.11) outline canary and blue-green rollouts."
+    },
+    {
+      "id": 52,
+      "answer": "NO",
+      "justification": "While multi-region clusters are described, the plan does not state how region-specific config (e.g., DB endpoints) is version-controlled or promoted safely."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "Idempotency keys, ordered Kafka partitions and saga state machine (4.7, 8.4) explicitly target no lost or duplicated trades."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "Section 8.4 reconciliation step compares COBOL response files with sent files and publishes ‘OrderSettled’ events."
+    },
+    {
+      "id": 55,
+      "answer": "YES",
+      "justification": "Portfolio Service caches quote prices with 1 s TTL and latency impacts of replication delays are analysed in 7.3."
+    },
+    {
+      "id": 56,
+      "answer": "YES",
+      "justification": "Risk table 3.4 notes Market Simulation’s weak boundary and mandates each service expose /admin/reset for benchmark orchestration."
+    },
+    {
+      "id": 57,
+      "answer": "YES",
+      "justification": "Section 7.3 discusses APAC latency vs computation-near-user trade-off and proposes local quote writers versus global consistency."
+    },
+    {
+      "id": 58,
+      "answer": "NO",
+      "justification": "The plan begins with Order Service–generated price events and never explains how an external raw market feed is ingested or normalised before streaming."
+    }
+  ],
+  "score": 54,
+  "total": 58,
+  "percentage": 93.1
+}

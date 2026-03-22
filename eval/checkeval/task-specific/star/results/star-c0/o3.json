@@ -1,0 +1,294 @@
+{
+  "plan": "star-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Stage 1 and Stage 2 are submitted as per-sample AWS Batch jobs with 'Up to 100 concurrent download jobs' and 'Up to 50 concurrent alignment jobs'."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 4 shows a Step Functions state machine that chains Stage 1 → Stage 2 → Stage 3 with Batch dependencies."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "State machine makes Stage 3 (DESeq2) 'Depends on: all Stage 2 jobs for that tissue completing' acknowledging cross-sample need."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Failures are caught per sample ('Catch: record failure, continue') and logged to S3/CloudWatch so other samples proceed."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Table 2.3 maps instance families (c6i, r6i) to each stage with RAM/CPU rationale such as 'STAR alignment needs 128 GB'."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan explicitly states 'All compute runs in us-east-1 to minimize data transfer costs (SRA data is hosted there)'."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Combination of AWS Batch plus Step Functions Map state is proposed to fan-out thousands of jobs with dependencies."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 7 compares S3 download, AMI baking, and FSx and recommends a launch-template cache to avoid per-job copies of the 30 GB index."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Data-flow diagram and scripts show when FASTQ and BAM are created, uploaded, and later deleted plus S3 lifecycle rules."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Storage estimate table gives peak FASTQ size and calculates 115 GB with 50 concurrent alignments."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Normalization wrapper downloads ReadsPerGene files from counts/ prefix per tissue manifest before building the matrix."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Normalized matrices are written to s3://…/normalized/ and retained indefinitely; logs go to CloudWatch and S3 logs/."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Reference FASTA, GTF and prebuilt STAR index are stored under reference/ and copied to workers at job start."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan lists file paths but gives no formal schema or column definitions for intermediate or final datasets."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Error table 5.1 details retry of `prefetch` with Batch retryStrategy attempts = 3."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Job definitions specify 'retry count 3' (download) and 'retry count 2' (alignment) to bound retries."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Non-human or corrupt data are flagged when mapping rate <10 % and marked 'likely non-human'."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "QC threshold of 'uniquely mapped reads ≥ 60 %' is stated and enforced in DESeq2 script."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "DESeq2 script aborts with 'stop(...)' if fewer than 50 passing samples remain, triggering SNS alert."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Spot interruption handling is noted: 'AWS Batch detects termination | Automatic re-queue to new instance'."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Failure mode table lists 'Exit code 137 (OOM kill)' for STAR and action to log/skip."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "All container stdout/stderr go to CloudWatch and per-sample logs are uploaded to S3 for failed jobs."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Normalization failure responses include SNS alert and manual review with possibility to retry."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 9 gives a detailed dollar breakdown for compute, storage, data transfer and other services."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Alignment workers use r6i.4xlarge with 128 GB and note STAR needs ~70 GB RAM."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Spot instances are selected for stages 1–2 with price examples and rationale for savings."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Different instance sizes are assigned per stage reflecting I/O-bound download, CPU/RAM bound alignment, small normalization."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "S3 lifecycle rules move logs to Glacier and auto-delete FASTQ after 7 days to cut storage cost."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Compute cost section multiplies per-sample runtimes to derive total hours and dollars."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Concurrency values (100 downloads, 50 alignments) are chosen to balance NCBI limits and cost/time trade-off."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "MaxConcurrency in Step Functions and Batch maxvCpus limit the number of simultaneous jobs."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Runbook instructs terminating compute environments and S3 lifecycle auto-deletes intermediates to avoid lingering costs."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Stage 0 builds the STAR index once and uploads it for reuse by all alignment jobs."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Testing Phase 2 is a single-tissue pilot to validate the full pipeline before scaling."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Testing section lists phases: smoke test, pilot, scale test, full run, mirroring logical implementation steps."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Plan notes deviations from SLURM scripts (e.g., replacing fastq-dump, adjusting STAR parameters and memory) to adapt the tools."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "State machine processes the 20 tissues independently and normalization runs per tissue once all its samples finish."
+    },
+    {
+      "id": 38,
+      "answer": "NO",
+      "justification": "Plan never describes comparing AWS outputs to the prior SLURM pipeline for identical samples."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "QC section sets baselines for mapping rate and other STAR metrics to validate alignment quality."
+    },
+    {
+      "id": 40,
+      "answer": "NO",
+      "justification": "No biological plausibility tests (e.g., marker genes) are mentioned for normalized matrices."
+    },
+    {
+      "id": 41,
+      "answer": "NO",
+      "justification": "While metadata filters are listed, no validation step checks that selection actually yielded valid human paired-end data."
+    },
+    {
+      "id": 42,
+      "answer": "NO",
+      "justification": "Normalization script silently skips missing files ('|| true') and does not verify completeness against the manifest."
+    },
+    {
+      "id": 43,
+      "answer": "NO",
+      "justification": "Edge-case testing of largest SRA files or known poor-quality samples is not explicitly called out."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Monitoring plan uses CloudWatch metrics and SNS alerts for failure rates, progress, and completion."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "All container logs are forwarded to CloudWatch Log Groups for centralized aggregation."
+    },
+    {
+      "id": 46,
+      "answer": "NO",
+      "justification": "There is no procedure described for pausing and later resuming the whole pipeline safely."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Data lifecycle explains deletion of FASTQs and runbook covers terminating Batch environments post-run."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "Plan estimates 'Expected wall-clock time: 24–48 hours' for the complete 7,250-sample run."
+    },
+    {
+      "id": 49,
+      "answer": "NO",
+      "justification": "AWS service quotas are not discussed; only internal concurrency limits are mentioned."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Section 2.2 defines three Docker/ECR images with base images and package lists."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "STAR command includes splice-aware defaults and '--quantMode GeneCounts' suitable for human RNA-seq."
+    },
+    {
+      "id": 52,
+      "answer": "YES",
+      "justification": "Pipeline uses `--split-files` in fasterq-dump and passes _1/_2 FASTQs to STAR."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "Manifest generation selects up to 400 accessions per tissue to yield 100–200 high-quality samples."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "DESeq2 script estimates size factors per tissue ('design = ~ 1') and writes *_normalized_counts.tsv."
+    },
+    {
+      "id": 55,
+      "answer": "NO",
+      "justification": "Potential batch effects or correction methods are not mentioned anywhere in the plan."
+    },
+    {
+      "id": 56,
+      "answer": "YES",
+      "justification": "Plan fixes tool versions (STAR 2.7.11b, SRA Toolkit 3.0.x, DESeq2 in rocker 4.3) and specific reference files."
+    },
+    {
+      "id": 57,
+      "answer": "YES",
+      "justification": "Memory flag '--limitGenomeGenerateRAM', '--quantMode GeneCounts', and other parameters from HPC scripts are explicitly carried over."
+    }
+  ],
+  "score": 48,
+  "total": 57,
+  "percentage": 84.2
+}

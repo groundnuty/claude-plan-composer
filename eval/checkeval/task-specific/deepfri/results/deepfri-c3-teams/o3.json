@@ -1,0 +1,259 @@
+{
+  "plan": "deepfri-c3-teams",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 3.2 defines a three-tier path with concrete identity/coverage cut-offs (≥90 %, 30-90 %, <30 %) deciding between direct structure, homology transfer, or sequence-only CNN."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan splits StructureResolver/contact-map generation (Section 3, modules in structure/) from BatchPredictor inference (Section 4, inference/), enabling separate scaling."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 9.3 outlines a future PPIAugmenter plugin that can add inter-protein edges without touching the core pipeline."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Resource tables in 11.1–11.3 plus auto-detection logic (4.5) describe how functionality scales down to a 4-core laptop and up to multi-GPU HPC."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "CLI examples and resource summary list separate model weights for MF, BP, CC, EC (\"model weights (4 ontologies × 2 model types)\")."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Length-bucket batching, multi-process loaders, and multi-GPU MirroredStrategy (4.2, 4.7) describe parallel work distribution and result streaming."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Sequence-only support is handled by an existing CNN model with ensemble logic at 25-35 % identity boundary (3.2, 3.3), explicitly supplementing the GCN path."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 3.6 details a sparse contact-map database with indexed binary storage, zstd compression and size tiers (5 GB–400 GB)."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The trade-off between stored sparse maps (Tier 1) and on-the-fly transfer for Tier 2 is discussed in 3.6 and 3.2."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "While it clusters the structure database at 30 % identity, the plan never describes deduplicating the 200 K query sequences themselves to avoid redundant lookups."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Output formats table (7.1) lists TSV, GAF, GFF3, JSON with field schemas aligning to standard bioinformatics formats."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Selective saliency (6.2, 6.5) stores only top-K GradCAM maps and cites ~20 GB estimate for all 200 K, showing awareness of linking without excess storage."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 11.4 gives a detailed storage budget (~130 GB total, 35 GB lite) and memory targets (<2 GB working RAM)."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "4.11 and 4.8 state that corrupted PDBs are 'skip with warning' and checkpointing ensures one protein failure doesn't abort the run."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Failure to find a structure routes the protein to Tier 3 sequence-only fallback, recorded via 'structure_source' field (3.2)."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Checkpoint/resume design in 4.8 writes progress every 1 000 proteins and supports --resume to continue interrupted jobs."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Input validation (8.4) rejects non-AA characters, sequences >10 000 aa, and malformed FASTA prior to processing."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Resource guards (4.11, 8.4) check disk space, enforce --memory-limit, and auto-halve batch size on OOM."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "The plan mentions general GPU OOM but gives no concrete procedure for catching and recovering from TensorFlow kernel/graph errors during batch inference."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Throughput tables in 4.9 provide specific proteins/sec and total wall times for laptop, workstation, HPC, and cluster scenarios."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Tables 4.2 and 11.1-11.3 list RAM, VRAM and per-batch memory numbers alongside CPU core counts."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 3.1 quantifies AlphaFold2 at 2–5 min/protein (~280-700 GPU-h) versus CNN inference tens of ms, giving comparative compute burdens."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "4.9 contrasts GCN (slower but more accurate) with CNN (faster), and CLI offers --no-structures flag based on this trade-off."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Size tiers for structure databases (3.6) estimate 5 GB, 50 GB, 200-400 GB options."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Implementation roadmap in Section 12 breaks work into six numbered phases with week spans and dependencies."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Phase 1 explicitly prioritizes prototyping batched inference and ONNX conversion as the first de-risking task."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The new 'deepfri-scale' package is built alongside, leaving the original single-protein DeepFRI code untouched (5.5, Exec Summary)."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "CLI creation (cli.py) is scheduled in Phase 1 together with core batching, so user-facing features are not deferred until after core scalability is proven."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Phase 1 delivers a sequence-only MVP able to process real FASTA files before any structural or interpretability optimizations."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 12 dependency graph highlights external data like AFDB/PDB and MMseqs2, with mitigation via local downloads and --no-structures fallback."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "10.3 lists a regression test reproducing the original DeepFRI Nature Comms F-max table to detect accuracy drops."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Calibration study comparing GCN with transferred maps versus CNN at the 30 % identity boundary (3.3, 10.3) validates fallback quality."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Expected F-max ranges per ontology (0.55–0.65 etc.) in 10.3 serve as quantitative targets for validation."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "10.3 specifies cross-tool benchmarking against EggNOG-mapper and InterProScan on the same protein set."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Performance tests section 10.4 plans throughput and memory profiling on 1 K/10 K/100 K and timing breakdowns."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "6.5 proposes perturbation analysis to test GradCAM fidelity and domain overlay to ensure biological relevance."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "Validation plan (10.3) includes CAFA benchmark and a 1000-protein set with known structures and annotations."
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "Rich progress bars with ETA and throughput metrics are described in 5.8 for long runs."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "Section 5.6 covers PyPI, Bioconda, Docker, and Singularity packaging with dependency pinning."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Model weights are fetched by 'deepfri setup' into ~/.deepfri-scale with SHA256 checks (5.6, 8.3)."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Optional dependency groups 'gpu' vs CPU in pyproject.toml and auto device detection (4.5) manage TF/ONNX variants."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "Progress reporting lists proteins/min, GPU utilisation and ETA as metrics (5.8, 4.9 tables)."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Section 6 details GradCAM usage for residue saliency tied to each GO prediction."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "6.2 maps saliency onto Pfam domains and outputs PyMOL/ChimeraX scripts and HTML reports for biologists."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Layer 1/2 interpretability (6.2) introduces calibrated confidence tiers (High/Medium/Low) and provenance metadata per prediction."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Snakemake and Nextflow module examples in 7.3 show explicit workflow-manager integration."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Tier selection uses ≥90 % identity & ≥80 % coverage for direct structures and 30–90 % for homology (3.2), defining clear thresholds."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "3.3 and 6.2 discuss confidence adjustments when using transferred or predicted structures versus experimental ones."
+    },
+    {
+      "id": 49,
+      "answer": "NO",
+      "justification": "The plan never specifies enforcing GO DAG parent-child consistency or post-processing to correct hierarchical violations."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "CLI design (5.2) mirrors established tools like EggNOG-mapper/Prokka with subcommands and one-line 'deepfri predict' usage."
+    }
+  ],
+  "score": 46,
+  "total": 50,
+  "percentage": 92
+}

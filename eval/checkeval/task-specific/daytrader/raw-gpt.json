@@ -1,0 +1,110 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan identify clear service boundaries for each business domain, ensuring that microservices can be developed and deployed independently?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan consider how to handle cross-cutting concerns, such as security, logging, and tracing, within a microservices architecture?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the plan account for dependencies and interactions between services, particularly those with high-traffic components like quote retrieval and order processing?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 4,
+    "category": "data-management",
+    "question": "Does the plan outline a strategy to maintain data consistency across microservices given the need for real-time data streaming and regional data centers?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 5,
+    "category": "data-management",
+    "question": "Does the plan address compliance with GDPR, ensuring that data residency and erasure requirements are met across all relevant services?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 6,
+    "category": "data-management",
+    "question": "Does the plan propose a data migration strategy that accommodates zero-downtime and incremental transition from the monolith to microservices?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 7,
+    "category": "error-handling",
+    "question": "Does the plan describe fault isolation strategies between critical services to prevent cascading failures?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 8,
+    "category": "error-handling",
+    "question": "Does the plan include strategies for implementing health checks, circuit breakers, and fallbacks, particularly for integration with the legacy COBOL system?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 9,
+    "category": "cost-and-resources",
+    "question": "Does the plan estimate resource usage and costs for running the new microservices architecture, particularly within a Kubernetes environment?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 10,
+    "category": "cost-and-resources",
+    "question": "Does the plan consider the potential cost implications of real-time data streaming to multiple regional data centers?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 11,
+    "category": "implementation-sequencing",
+    "question": "Does the plan propose a clear sequencing of the decomposition tasks that allows for an incremental migration with no downtime?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 12,
+    "category": "implementation-sequencing",
+    "question": "Does the plan define critical dependencies and milestones for achieving the migration goals and constraints?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 13,
+    "category": "testing-and-validation",
+    "question": "Does the plan include a comprehensive testing strategy to validate functionality, performance, and compliance of the new microservices architecture?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 14,
+    "category": "testing-and-validation",
+    "question": "Does the plan address the need for a simulated trading environment to benchmark and load-test the new microservices architecture during and after the migration?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 15,
+    "category": "operational-concerns",
+    "question": "Does the plan outline monitoring and observability practices for the new microservices, leveraging distributed tracing and other tools?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 16,
+    "category": "operational-concerns",
+    "question": "Does the plan include a strategy for scaling microservices dynamically based on traffic patterns, particularly for high-traffic services?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 17,
+    "category": "domain-specific",
+    "question": "Does the plan address the integration of the new microservices with the legacy COBOL-based settlement system, ensuring accurate and timely settlement processing?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 18,
+    "category": "domain-specific",
+    "question": "Does the plan consider latency requirements and performance optimization necessary for real-time stock quote retrieval across multiple regions?",
+    "source": "gpt-4o"
+  }
+]

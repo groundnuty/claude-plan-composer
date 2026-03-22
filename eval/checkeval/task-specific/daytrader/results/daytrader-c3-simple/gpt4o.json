@@ -1,0 +1,299 @@
+{
+  "plan": "daytrader-c3-simple",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan defines service boundaries like Trading Core Service, Market Data Service, and others derived from business domains."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan describes synchronous REST API and asynchronous event-driven APIs for cross-service communication."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan discusses transitioning the 'buy()' method into a distributed saga, detailing how it will achieve eventual consistency."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan includes latency analysis in section 6.3, detailing how the intra-region latency budget of <100ms is achieved."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies a Settlement Adapter in section 3.1 that isolates real-time services from the legacy system."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "API Gateway routing strategy is detailed using Istio ingress in section 10.3 for monolith and microservices."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan defines service mesh concerns like circuit breaking and retries in section 9.2, using Istio's outlier detection and DestinationRule."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not mention explicitly how JMS-based messaging will map to inter-service communication."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan handles cross-cutting concerns such as security (e.g., JWT validation, secrets management) and logging in various sections."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Plan specifies GDPR-compliance and EU-user traffic handling explicitly in sections 4.6 and 9.4."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "While section 4.1 addresses creating per-service databases, it does not provide specific strategies or steps for decomposing the shared database schema."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan addresses data consistency challenges with detailed proposals like event-driven consistency and saga pattern in section 4.4."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Plan defines a process for 'right to erasure' requests across services and regions in section 4.6."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan outlines transition strategies like dual-write and synchronous cutover, especially in section 4.5."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "It specifies data residency for EU users in section 4.6, ensuring compliance with GDPR requirements."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan details how JPA relationships will be managed post-decomposition, primarily using saga patterns for decoupling (section 3.3)."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan addresses schema versioning using Avro and Schema Registry for backward compatibility in section 4.4."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Discussion about market data streaming and replication across regions with Kafka is provided in section 6.3."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan describes recovery strategies for partial failures using a dead letter queue and manual intervention for saga in section 3.3."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan explains fault isolation using service-to-service authentication and circuit breakers in sections 5.1 and 9.2."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan discusses handling settlement adapter failures such as idempotency and reconciliation in section 7.3."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan addresses behavior under real-time data stream failures with mitigation strategies in section 6.3."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan describes rolling back procedures using canary deployments and specific feature flags in sections 13.3 and 13.4."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Plan discusses handling inconsistent states arising from eventual consistency, specifically using saga compensation in section 3.3."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "It acknowledges and addresses infrastructure cost implications during migration in the performance and operational planning sections."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Market data transfer costs and strategies like Kafka MirrorMaker are outlined in section 6.2."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Resource sizing methodology for services handling peak trading is discussed in section 8.8."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Operational overhead of multiple databases is considered as a challenge, with strategies detailed throughout the plan."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan examines resource requirements for observability, specifying tools and metrics in section 9.5."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "GDPR compliance costs are integrated into the strategy with emphasis on redundant data stores, section 4.6 considers these costs."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Plan describes a strangler-fig migration pattern with criteria for each phase in section 11."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Choice for first service extraction is justified based on isolation and traffic profile skills in section 11, phase 1."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Plan discusses database synchronization and split strategy during the migration phases, initially in sections 4.5 and 11."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Milestones and success criteria for transitions between phases are well documented in sections discussing each migration phase."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Placement of the Settlement Adapter in the phase sequence is explicitly covered in phase descriptions and outlined in section 3.1."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Order of infrastructure setup relative to service extraction is outlined in phase sequences in section 11."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "GDPR compliance enforcement is discussed with strategic timelines, detailed in phases across section 11."
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "Creation of an anti-corruption layer for the Settlement Adapter is mentioned as a specific design step in section 3.1."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "Plan addresses end-to-end trading workflows testing in sections 12 and 14."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Plan describes how to verify functional parity, primarily via shadow testing in phase 1 discussed in section 11."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Plan details performance testing methods to verify sub-100ms latency requirement in section 12.4."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "EU user data tests ensuring compliance are included in the testing strategy of section 12.8."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Plan discusses load testing strategies for services to handle peak loads effectively in section 12.4."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Verification procedures for data consistency during database decomposition are covered in section 12.5."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Testing integration with the COBOL system is outlined in section 7.4."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "The plan includes resilience testing strategies, such as chaos engineering, in section 12."
+    },
+    {
+      "id": 47,
+      "answer": "NO",
+      "justification": "The plan does not explicitly describe distributed tracing for full lifecycle visibility of trades."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "Plan specifies monitoring and alerting, with details in section 9.5."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "Auto-scaling strategy is described, including metrics like Kafka consumer lag, in section 8.6."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Design of health checks for services with dependencies is discussed in section 9.2."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "Deployment strategies that ensure zero downtime, such as canary and blue-green, are discussed in section 11."
+    },
+    {
+      "id": 52,
+      "answer": "YES",
+      "justification": "Managing and deploying regional configuration is addressed through network policies and other strategies in section 4.6."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "Order execution integrity in a distributed setup is discussed, with mitigations, in section 3.3."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "Reconciliation process between microservices and the COBOL system is described in section 7.3."
+    },
+    {
+      "id": 55,
+      "answer": "YES",
+      "justification": "Handling propagation delays for quotes across regions is considered in section 6.3 and mitigated with strategies."
+    },
+    {
+      "id": 56,
+      "answer": "YES",
+      "justification": "Market simulation and benchmarking strategies in a distributed trade execution setup are described in section 3.3."
+    },
+    {
+      "id": 57,
+      "answer": "YES",
+      "justification": "Data locality and consistent order book challenges are addressed in section 6.3."
+    },
+    {
+      "id": 58,
+      "answer": "NO",
+      "justification": "Initial raw market data feed ingestion and processing strategy before streaming to other regions is not explicitly addressed."
+    }
+  ],
+  "score": 54,
+  "total": 58,
+  "percentage": 93.1
+}

@@ -1,0 +1,321 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "category": "architecture-decisions",
+      "question": "Does the plan define a clear decision-making process for when to use a structure-based GCN model versus a fallback approach (e.g., experimental structure → predicted structure → sequence-only) with explicit criteria for each path?",
+      "source": "merged"
+    },
+    {
+      "id": 2,
+      "category": "architecture-decisions",
+      "question": "Does the plan clearly separate the data preprocessing stage (structure lookup, contact map generation) from the model inference stage to allow independent scaling and optimization?",
+      "source": "merged"
+    },
+    {
+      "id": 3,
+      "category": "architecture-decisions",
+      "question": "Does the plan describe a modular architecture that could accommodate future protein-protein interaction features without redesigning the core pipeline?",
+      "source": "merged"
+    },
+    {
+      "id": 4,
+      "category": "architecture-decisions",
+      "question": "Does the plan describe how the system architecture will gracefully degrade in functionality and performance when running on minimal hardware (e.g., a laptop without a GPU) versus a full HPC node?",
+      "source": "merged"
+    },
+    {
+      "id": 5,
+      "category": "architecture-decisions",
+      "question": "Does the plan address which GO ontology branches (MF, BP, CC) are handled and whether they require separate model instances or a unified approach?",
+      "source": "opus"
+    },
+    {
+      "id": 6,
+      "category": "architecture-decisions",
+      "question": "Does the architecture support parallel processing of a large batch of proteins, addressing how work is distributed and results are aggregated?",
+      "source": "gemini"
+    },
+    {
+      "id": 7,
+      "category": "architecture-decisions",
+      "question": "Does the plan address how the GCN architecture is adapted or supplemented to handle sequence-only inputs without degrading prediction quality?",
+      "source": "opus"
+    },
+    {
+      "id": 8,
+      "category": "data-management",
+      "question": "Does the plan describe a strategy for efficiently storing, querying, and retrieving protein structural data (contact maps, structures) at scale for hundreds of thousands of proteins?",
+      "source": "merged"
+    },
+    {
+      "id": 9,
+      "category": "data-management",
+      "question": "Does the plan address the trade-offs between pre-computing and caching all contact maps versus generating them on-the-fly during a large-scale run?",
+      "source": "merged"
+    },
+    {
+      "id": 10,
+      "category": "data-management",
+      "question": "Does the plan specify how protein sequence deduplication or clustering is used to reduce redundant structure lookups and inference?",
+      "source": "opus"
+    },
+    {
+      "id": 11,
+      "category": "data-management",
+      "question": "Does the plan specify the output format for functional annotations and whether it aligns with standard bioinformatics formats (e.g., GAF, tabular)?",
+      "source": "merged"
+    },
+    {
+      "id": 12,
+      "category": "data-management",
+      "question": "Does the plan specify how interpretability data (e.g., GradCAM outputs) will be stored and linked to their corresponding predictions without creating an excessive storage burden?",
+      "source": "gemini"
+    },
+    {
+      "id": 13,
+      "category": "data-management",
+      "question": "Does the plan describe the expected disk and memory footprint for the 200K UHGP protein target dataset?",
+      "source": "opus"
+    },
+    {
+      "id": 14,
+      "category": "error-handling",
+      "question": "Does the plan ensure that the failure of a single protein within a large batch (e.g., due to malformed data or inference error) does not terminate the entire analysis run?",
+      "source": "merged"
+    },
+    {
+      "id": 15,
+      "category": "error-handling",
+      "question": "Does the plan describe how the pipeline handles proteins that fail structure lookup (no homolog found, no structure available) distinctly from the architectural fallback strategy?",
+      "source": "merged"
+    },
+    {
+      "id": 16,
+      "category": "error-handling",
+      "question": "Does the plan address checkpoint/resume capability for long-running batch jobs that may be interrupted, including tracking the processing state of each protein?",
+      "source": "merged"
+    },
+    {
+      "id": 17,
+      "category": "error-handling",
+      "question": "Does the plan describe how to handle malformed or ambiguous input sequences (non-standard amino acids, sequence fragments, out-of-range lengths)?",
+      "source": "merged"
+    },
+    {
+      "id": 18,
+      "category": "error-handling",
+      "question": "Does the plan address how the system will react to resource exhaustion (e.g., out-of-memory, out-of-disk-space) during the processing of the 200K protein catalog?",
+      "source": "gemini"
+    },
+    {
+      "id": 19,
+      "category": "error-handling",
+      "question": "Does the plan detail a process for recovering from unexpected TensorFlow inference errors specific to batch processing?",
+      "source": "gpt"
+    },
+    {
+      "id": 20,
+      "category": "cost-and-resources",
+      "question": "Does the plan estimate wall-clock time and throughput (e.g., proteins per hour) for processing 200K proteins under both minimal (CPU laptop) and full (GPU workstation/HPC) hardware configurations?",
+      "source": "merged"
+    },
+    {
+      "id": 21,
+      "category": "cost-and-resources",
+      "question": "Does the plan provide data-driven estimates for CPU, memory, and GPU VRAM requirements to process the target 200K protein workload?",
+      "source": "merged"
+    },
+    {
+      "id": 22,
+      "category": "cost-and-resources",
+      "question": "Does the plan quantify the cost or compute burden of obtaining structures for proteins lacking them, compared to running sequence-only inference?",
+      "source": "merged"
+    },
+    {
+      "id": 23,
+      "category": "cost-and-resources",
+      "question": "Does the plan address the trade-off between prediction accuracy (using structures) and throughput (sequence-only) with concrete guidance on when each mode is appropriate?",
+      "source": "merged"
+    },
+    {
+      "id": 24,
+      "category": "cost-and-resources",
+      "question": "Does the plan estimate storage requirements for pre-built structural databases or indexes needed by the pipeline?",
+      "source": "opus"
+    },
+    {
+      "id": 25,
+      "category": "implementation-sequencing",
+      "question": "Does the plan define a phased implementation order with clear milestones and dependencies between components?",
+      "source": "merged"
+    },
+    {
+      "id": 26,
+      "category": "implementation-sequencing",
+      "question": "Does the plan identify which component should be built and validated first to de-risk the highest-uncertainty element (e.g., structure-free inference quality)?",
+      "source": "opus"
+    },
+    {
+      "id": 27,
+      "category": "implementation-sequencing",
+      "question": "Does the plan describe how the new scalable system will be developed and integrated without breaking the functionality of the existing single-protein prediction code?",
+      "source": "merged"
+    },
+    {
+      "id": 28,
+      "category": "implementation-sequencing",
+      "question": "Does the plan present a phased rollout that prioritizes core batch processing capabilities before implementing user-facing features like the simplified CLI?",
+      "source": "merged"
+    },
+    {
+      "id": 29,
+      "category": "implementation-sequencing",
+      "question": "Does the plan identify a minimum viable pipeline that can process real metagenomics data end-to-end before all optimizations are complete?",
+      "source": "opus"
+    },
+    {
+      "id": 30,
+      "category": "implementation-sequencing",
+      "question": "Does the plan identify dependencies on external data sources (e.g., protein structure databases) and outline a strategy for mitigating risks associated with their availability or performance?",
+      "source": "gemini"
+    },
+    {
+      "id": 31,
+      "category": "testing-and-validation",
+      "question": "Does the plan include a strategy for benchmarking the predictive accuracy of the high-throughput batch system against the original single-protein DeepFRI implementation to detect regressions?",
+      "source": "merged"
+    },
+    {
+      "id": 32,
+      "category": "testing-and-validation",
+      "question": "Does the plan describe how to validate that the fallback mechanism for proteins without structures provides scientifically valid results compared to structure-based predictions?",
+      "source": "merged"
+    },
+    {
+      "id": 33,
+      "category": "testing-and-validation",
+      "question": "Does the plan define quantitative accuracy targets (e.g., F-max, AUPR) for the different GO branches?",
+      "source": "opus"
+    },
+    {
+      "id": 34,
+      "category": "testing-and-validation",
+      "question": "Does the plan specify benchmarks against established function annotation tools (e.g., EggNOG-mapper, InterProScan) on the same protein set?",
+      "source": "opus"
+    },
+    {
+      "id": 35,
+      "category": "testing-and-validation",
+      "question": "Does the plan define specific performance tests to measure throughput and resource utilization at the target scale of 200K proteins?",
+      "source": "merged"
+    },
+    {
+      "id": 36,
+      "category": "testing-and-validation",
+      "question": "Does the plan outline a method for validating the biological relevance of the interpretability outputs, ensuring they highlight meaningful protein features?",
+      "source": "merged"
+    },
+    {
+      "id": 37,
+      "category": "testing-and-validation",
+      "question": "Does the plan describe validation on a known protein set with experimentally verified GO annotations to measure real-world accuracy?",
+      "source": "opus"
+    },
+    {
+      "id": 38,
+      "category": "operational-concerns",
+      "question": "Does the plan describe how to monitor progress and provide estimated time-to-completion for long-running batch jobs involving hundreds of thousands of proteins?",
+      "source": "merged"
+    },
+    {
+      "id": 39,
+      "category": "operational-concerns",
+      "question": "Does the plan describe how the tool is packaged for easy installation by biologists (e.g., pip, conda, container) with reliable dependency management across different systems?",
+      "source": "merged"
+    },
+    {
+      "id": 40,
+      "category": "operational-concerns",
+      "question": "Does the plan describe how model weights and pre-built databases are distributed to end users?",
+      "source": "opus"
+    },
+    {
+      "id": 41,
+      "category": "operational-concerns",
+      "question": "Does the plan address dependency management for the deep learning framework and its GPU/CPU variants?",
+      "source": "opus"
+    },
+    {
+      "id": 42,
+      "category": "operational-concerns",
+      "question": "Does the plan outline key performance indicators (e.g., proteins processed per minute, GPU utilization) to be monitored for operational health?",
+      "source": "gemini"
+    },
+    {
+      "id": 43,
+      "category": "domain-specific",
+      "question": "Does the plan describe how GradCAM or equivalent attribution is used to highlight which residues or structural features drive each GO term prediction?",
+      "source": "merged"
+    },
+    {
+      "id": 44,
+      "category": "domain-specific",
+      "question": "Does the plan detail how interpretability outputs are translated from raw numerical maps into a format directly usable by biologists, such as residue-level annotations mapped to known domains?",
+      "source": "merged"
+    },
+    {
+      "id": 45,
+      "category": "domain-specific",
+      "question": "Does the plan describe how confidence scores or prediction reliability indicators are communicated to help biologists triage results?",
+      "source": "opus"
+    },
+    {
+      "id": 46,
+      "category": "domain-specific",
+      "question": "Does the plan address integration with standard bioinformatics workflow managers (e.g., Nextflow, Snakemake) or as a step in existing annotation pipelines?",
+      "source": "merged"
+    },
+    {
+      "id": 47,
+      "category": "domain-specific",
+      "question": "Does the plan define the specific criteria and thresholds for determining structural homology when selecting a proxy structure for a target protein?",
+      "source": "merged"
+    },
+    {
+      "id": 48,
+      "category": "domain-specific",
+      "question": "Does the plan address the biological implications of using predicted versus experimental structures on annotation reliability?",
+      "source": "opus"
+    },
+    {
+      "id": 49,
+      "category": "domain-specific",
+      "question": "Does the plan address how to handle the hierarchical nature of GO terms (parent-child consistency) in batch predictions?",
+      "source": "opus"
+    },
+    {
+      "id": 50,
+      "category": "domain-specific",
+      "question": "Does the plan incorporate a CLI design familiar to biologists, following conventions of established bioinformatics tools?",
+      "source": "gpt"
+    }
+  ],
+  "generatedBy": [
+    "opus",
+    "gpt",
+    "gemini"
+  ],
+  "mergedBy": "opus",
+  "totalItems": 50,
+  "categories": [
+    "architecture-decisions",
+    "cost-and-resources",
+    "data-management",
+    "domain-specific",
+    "error-handling",
+    "implementation-sequencing",
+    "operational-concerns",
+    "testing-and-validation"
+  ]
+}

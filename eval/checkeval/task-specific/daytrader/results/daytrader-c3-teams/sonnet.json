@@ -1,0 +1,299 @@
+{
+  "plan": "daytrader-c3-teams",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan defines 5 core services (Quote, Account, Order, Portfolio, Settlement Adapter) with clear business domain justifications: market data, identity & account management, trade execution, holdings management, and legacy integration."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan specifies choreography-based sagas with explicit event flows: Order Service publishes OrderCreated → Account Service reserves funds → Order Service confirms → Portfolio/Quote services update."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan addresses transition from JTA to saga pattern with explicit state machines (PENDING → RESERVED → EXECUTED → SETTLED) and compensating transaction details."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan provides detailed latency budget analysis showing ~30ms intra-region total with specific hop-by-hop timing: Order Service → Kafka (2-5ms), Kafka → Quote Service (5-15ms), etc."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Settlement Adapter is explicitly described as an anti-corruption layer that transforms orders to fixed-width files for COBOL system and handles reconciliation."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies API Gateway routing: /api/quotes/** → Quote Service, /api/accounts/** → Account Service, with legacy endpoints /TradeApp/* continuing during migration."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Plan mentions circuit breakers and Istio configuration but doesn't provide specific timeout values, retry policies, or circuit breaker thresholds."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Plan explicitly maps JMS TradeBrokerQueue → Kafka order-commands (partitioned by accountID) and TradeStreamerTopic → Kafka quote-stream."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan provides detailed sections on security (mTLS, JWT, Vault), logging (OpenTelemetry with trace IDs), and tracing (distributed tracing across saga flows)."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Plan specifies EU user traffic routing: Account Service primary in EU-West for EU users, Order/Portfolio data co-located in EU-West, with Istio NetworkPolicy enforcement."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan provides detailed database-per-service table specifying PostgreSQL instances for each service and specific schema migrations from original tables (quoteejb, accountejb, etc.)."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan addresses data consistency through choreography-based saga pattern with explicit compensation flows when Account and Order services must agree on balances."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Plan defines detailed erasure flow: Account Service publishes UserDataErasureRequested event, each service processes and publishes completion events, with 30-day GDPR tracking."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan specifies Debezium CDC from monolith database to stream changes to service databases during coexistence, plus synchronous cutover per entity."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan specifies Account Service primary in EU-West for EU users, Order/Portfolio data co-located in EU-West, with Istio NetworkPolicy preventing cross-region PII flows."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan addresses JPA relationship decoupling in coupling risk analysis: Order → Quote price coupling mitigated by local price cache, Order → Account balance via saga events."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan states each service owns migration scripts using Flyway or Liquibase with independent schema evolution per service."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan describes Kafka MirrorMaker 2 for cross-region replication with specific latency targets: 40-80ms US→EU, 60-100ms US→APAC."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan describes saga compensation with explicit state machines and compensating actions: if step 4 fails, services must reverse steps 1-3 with idempotency guarantees."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan describes fault isolation through independent service deployment, circuit breakers, and specific example: Quote Service failure doesn't affect Order Service which uses cached prices."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan lists specific COBOL adapter failure scenarios: malformed files, missed batch windows, reconciliation mismatches, with HMAC validation and conflict resolution rules."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan addresses regional failures: APAC cross-region replication may exceed 100ms, with mitigations including local Quote Service writers and eventual consistency acceptance."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan describes per-phase rollback procedures: API Gateway routing reverted to monolith, Debezium CDC ensures monolith DB sync, feature flags control backends, canary deployments."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Plan addresses eventual consistency through saga state machines with explicit handling of intermediate states and compensation flows for partial failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan provides specific infrastructure cost projection: ~$17,800/month for microservices vs. $3,000-5,000/month for monolith, noting 3-5x increase during migration."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Plan identifies cross-region data transfer as cost driver and proposes mitigation strategies: local quote computation per region, AWS Direct Connect for low-latency links."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan defines detailed resource sizing with HPA metrics: Quote Service 3-15 replicas triggered by CPU >60% or p95 >10ms, Order Service scaled by Kafka lag >1000."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly discusses operational overhead: PostgreSQL max_connections scaling (1,000+ with 10 pods), PgBouncer for connection pooling, per-service migration complexity."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan includes observability stack in cost projections (~$500/month) and specifies OpenTelemetry, Jaeger/Tempo, Prometheus resources in dedicated namespace."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan accounts for GDPR overhead: EU-primary databases with replication costs, cross-region data flow restrictions, and compliance validation infrastructure."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Plan describes detailed 7-phase strangler-fig pattern with specific timelines (18-24 months total) and criteria for progressing between phases."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Plan justifies Quote Service first: highest traffic (40%), read-heavy (99:1), cleanest boundary with no foreign keys, no saga complexity required."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Plan addresses database split timing: Debezium CDC during coexistence, synchronous cutover per entity by phase end, time-boxed shared database access elimination."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Plan defines comprehensive decision gates with specific criteria: p95 latency within 120% of baseline, error rate <0.1%, measurable improvement in deployment frequency."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Plan specifies Settlement Adapter introduction in Phase 5 (weeks 37-42), parallel with Phase 4, after Order Service extraction in Phase 3."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Plan addresses infrastructure ordering in Phase 0: deploy Kubernetes, Istio, Kafka, monitoring stack before any service extractions begin."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "Plan specifies GDPR compliance timing: Account Service (Phase 2, weeks 15-22) establishes PII ownership and erasure capabilities before other extractions."
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "Plan explicitly identifies Settlement Adapter as anti-corruption layer and includes monolith modification to delegate to services as specific transition steps."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "Plan lists specific end-to-end test scenarios: buy order happy path across Order/Account/Portfolio/Quote services, saga compensation testing, settlement file generation."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Plan describes shadow testing for 2 weeks running both paths in parallel, plus performance gates requiring latency within 120% of monolith baseline."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Plan defines specific performance testing: getQuote() ≤5ms p95, load testing with Gatling at 2x baseline, quote streaming latency ≤100ms p95 validation."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "Plan includes specific GDPR test scenarios: EU user data never processed outside designated EU region, cross-region data flow audit enabled."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Plan describes detailed load testing strategy: Gatling for 15K users at baseline, stress testing to 100K users, specific HPA scaling validation under peak load."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Plan addresses data consistency verification through reconciliation batch jobs, shadow traffic comparison during transitions, and Debezium CDC monitoring."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Plan describes parallel settlement testing: legacy + new adapter running simultaneously for 2 weeks without impacting production mainframe."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Plan includes specific chaos testing scenarios: kill pods, partition network, corrupt settlement files, simulate regional failures to verify circuit breakers."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Plan describes OpenTelemetry distributed tracing with W3C Trace Context headers and saga visualization dashboard for end-to-end trade lifecycle visibility."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "Plan specifies trading-domain KPIs with alert thresholds: order latency >500ms, error rate >0.1%, Kafka consumer lag >5000, quote cache hit ratio <90%."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "Plan specifies auto-scaling metrics: Quote Service scales on CPU >60% or p95 >10ms, Order Service on Kafka lag >1000, API Gateway on req/sec >5000/pod."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Plan describes specific health check endpoints: /health/live (liveness), /health/ready (DB/Kafka connectivity), /health/started (slow JVM warmup)."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "Plan describes canary deployments (5% → 25% → 50% → 100%) with Istio traffic shifting and PodDisruptionBudget for rolling updates."
+    },
+    {
+      "id": 52,
+      "answer": "YES",
+      "justification": "Plan discusses regional configuration differences: database endpoints per region, EU-West vs US-East configurations, though deployment mechanics could be more detailed."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "Plan addresses order integrity through saga state machines, idempotency keys on all mutating operations, and explicit state tracking (PENDING → EXECUTED → SETTLED)."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "Plan defines Settlement Adapter reconciliation process: compare response file against sent file, conflict resolution rules (COBOL authoritative for completed settlements)."
+    },
+    {
+      "id": 55,
+      "answer": "YES",
+      "justification": "Plan addresses stale quote data through local price caching (event-sourced from Quote Service), fallback mechanisms, and regional cache strategies with TTL."
+    },
+    {
+      "id": 56,
+      "answer": "NO",
+      "justification": "Plan only briefly mentions market simulation with each service exposing /admin/reset endpoints, but doesn't detail how benchmarking functionality works across distributed services."
+    },
+    {
+      "id": 57,
+      "answer": "NO",
+      "justification": "Plan discusses regional deployment but doesn't explicitly address the tension between placing compute near users and maintaining a consistent global order book."
+    },
+    {
+      "id": 58,
+      "answer": "NO",
+      "justification": "Plan describes how quote updates flow through the system but doesn't address how the initial raw market data feed is ingested and processed before regional distribution."
+    }
+  ],
+  "score": 54,
+  "total": 58,
+  "percentage": 93.1
+}
