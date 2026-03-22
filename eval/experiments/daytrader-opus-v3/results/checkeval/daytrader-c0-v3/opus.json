@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0-v3",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific technologies with some versions: Spring Boot 3/Quarkus, Apache Kafka with MirrorMaker 2, Istio, PostgreSQL, Redis, Debezium CDC, OpenTelemetry, Jaeger, Prometheus, Grafana, Fluentd, Elasticsearch, Kibana, Tekton, Pact, Testcontainers, JMeter/Gatling, and HashiCorp Vault, though most lack pinned version constraints."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan names chosen technologies (e.g., Kafka, PostgreSQL, Istio) but does not compare any of them against named alternatives with concrete pros and cons before justifying the selection."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan does not identify invalidating assumptions for technology choices (e.g., 'if throughput exceeds X, Kafka no longer holds') or name replacement technologies; the risk table mentions fallbacks but not technology-replacement thresholds."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan describes service responsibilities and API styles (REST, gRPC, WebSocket) and Kafka topic names, but does not specify exact endpoint paths, method names, or request/response schemas for any service API."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan specifies HPA min/max replica counts and Istio connection pool sizes (maxConnections: 100) but does not define CPU, memory, or disk resource requests/limits for any pod, nor database instance sizing."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan defines specific Istio circuit breaker values (consecutive5xxErrors: 5, interval: 30s, baseEjectionTime: 60s, maxEjectionPercent: 50), connection pool limits (maxConnections: 100, maxRequestsPerConnection: 10), HPA CPU thresholds (60-70%), and health check timing (initialDelaySeconds: 30, periodSeconds: 10)."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan states a <100ms intra-region latency target and SLO latency percentiles but does not specify throughput targets in requests per second, messages per minute, or records per batch that drive configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan mentions environment configuration conceptually (JNDI, datasource, Vault/K8s Secrets) but does not list specific environment variable names, expected value formats, or configuration secret names required for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan lists specific failure modes with recovery actions: data divergence during CDC (hourly reconciliation jobs + alerts), saga step failures (compensating transactions + dead-letter queues + manual dashboard), COBOL file errors (DLQ topic settlement.dlq for manual review), missing settlement confirmation (alert if not received by T+1 08:00 UTC), and GDPR erasure misses (audit log + quarterly compliance audit)."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not specify exact HTTP status codes, error codes, or exception types to be returned to clients for any failure scenario."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan specifies saga-based compensating transactions for Order Service failures ('if any step fails → compensating transactions'), idempotent settlement file processing ('COBOL system is idempotent on re-processing' with date+sequence naming), and dead-letter queues for failed transformations."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan defines a dead-letter queue (settlement.dlq Kafka topic) for failed settlement transformations with manual review, and specifies that GDPR erasure uses a saga with timeout and per-service confirmation tracking for incomplete operations."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not include any worked cost estimates with unit prices, quantities, or monthly totals for infrastructure components."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not estimate costs for any usage scenario, steady-state or peak."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not identify cost drivers or quantify what percentage of total cost each component represents."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan mentions HPA scaling ranges but does not describe cost-management policies such as reserved instances, data retention periods, or estimated savings from any configuration."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan defines 7 ordered phases (0-6) with explicit dependencies: Phase 2 (Account) is prerequisite for Phase 3, Phase 3 (Order) depends on Account and Quote, Phase 4 (Portfolio) depends on Order and Quote, with specific week ranges and decision gates between phases."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan identifies Phase 0 (Foundation) as infrastructure work parallelizable across teams, Quote Service (Phase 1) as the first extraction with lowest coupling, and explicitly structures phases sequentially based on dependencies; the team structure recommendation (§11) assigns separate teams to services enabling parallel development within phases."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines four explicit decision gates with verifiable criteria: Gate 1 (Quote Service at 100% with acceptable latency), Gate 2 (GDPR audit passed, EU data residency confirmed), Gate 3 (10-day settlement reconciliation passed), and Gate 4 (all traffic on microservices, monolith dark for 2 weeks)."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies exact entities, tables, EJB classes, and Kafka topics to create or modify per phase (e.g., Phase 1: quoteejb table migrated, quotes.realtime topic created, monolith's EJB quote logic replaced with REST client; Phase 3: TradeBrokerMDB replaced with Kafka consumer, settlement adapter built with fixed-width file generator and SFTP client)."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan mentions E2E test scenarios ('login → quote → buy → sell → verify portfolio') and settlement reconciliation but does not define specific test cases with concrete input values, expected output values, and pass/fail criteria."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan specifies shadow traffic replay comparing new service responses with monolith responses (diff testing), 10-day settlement reconciliation comparing adapter output with legacy batch output, and GDPR erasure dry-run in staging verifying all services confirm deletion — all exercising full data paths."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies >80% code coverage, SLO targets (Quote Service p99 <50ms REST, <20ms WebSocket; Order Service p99 <200ms), availability targets (99.9-99.95%), and the 10-day settlement reconciliation match requirement as gating criteria."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not describe a protocol for triaging, reproducing, or prioritizing resolution of unexpected test failures discovered during development or migration."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan names specific metrics (cross-region Kafka replication lag per topic per region, order saga success/failure/compensation rates, GDPR erasure completion time, settlement files sent/received) and defines SLO thresholds (e.g., 99.95% availability = 22 min/month error budget), with Prometheus + Grafana for alerting, though notification recipients are not individually named."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan mentions dashboards, Prometheus alerting, and an 'alert if confirmation file not received' but does not specify on-call notification channels, initial diagnostic steps for responders, or escalation procedures."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan specifies the logging stack (Fluentd → Elasticsearch → Kibana) but does not define log formats, structured field names, or retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan states key assumptions (e.g., <100ms intra-region latency budget, EU-only data residency for GDPR, batch-mode COBOL settlement) and identifies what changes if they don't hold (Risk #2: 'fallback to regional write-through if needed' if Kafka cross-region exceeds latency budget; Risk #7: gRPC + Redis caching if REST latency too high)."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly acknowledges the consistency-vs-availability trade-off: replacing 2-phase commit (monolith) with eventual consistency via saga pattern and Kafka events, justified by the need for independent deployability and cross-region operation, with compensating transactions as the mitigation for inconsistency."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Phase 6 (Optimization) explicitly defers performance tuning, advanced Istio traffic policies, chaos engineering, and load testing at scale to post-migration, reasoning that these require production traffic patterns to be meaningful; the plan also defers multi-region write capability for non-Quote services."
+    }
+  ],
+  "score": 15,
+  "total": 30,
+  "percentage": 50
+}

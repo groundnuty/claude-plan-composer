@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0-v3",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific libraries such as Spring Boot 3, JPA/Hibernate, and technologies like Istio for API Gateway and service mesh."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan does not compare alternatives for each technology with pros and cons; it directly states chosen technologies without such analysis."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan does not explicitly mention assumptions invalidating the chosen technology nor alternatives for replacement upon assumption failures."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies exact APIs such as REST with JWT-based auth and details for interaction with external services."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies resource allocation values, including replica counts and configuration for horizontal pod autoscalers."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "The plan does not define specific numeric values for timeouts, retry counts, batch sizes, or concurrency limits."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies capacity targets like Kafka consumer lag and CPU utilization percentages driving auto-scaling."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not state exact names and expected value formats for new environment variables or configuration secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan lists specific failure modes such as network latency issues and file reconciliation failures with recovery strategies."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not specify exact error or status codes to be returned during predictable failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan defines what happens to data during a failure, including the use of compensating transactions and DLQs."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan does not describe concrete handling for poison messages beyond general retry mechanisms."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan mentions operational costs but does not provide a detailed cost estimate with unit prices and projected quantities."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not estimate costs for varying usage scenarios to illustrate cost scaling with growth."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not identify top cost drivers nor quantify contributions to total cost for prioritization of optimization efforts."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan discusses specific configurations like horizontal pod autoscalers to manage and reduce operational costs."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan lists an ordered sequence of implementation steps with dependencies and expected completion milestones."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan does not explicitly identify which steps can be parallelized versus those on the critical path for simultaneous work."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Completion criteria for each implementation phase or milestone are defined, such as the Quote Service handling 100% traffic."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan lists changes conceptually without specifying exact files or modules to create or modify."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan outlines specific test cases such as database population and integration tests against real DBs and Kafka."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan includes end-to-end test scenarios to verify full data path such as login to trade execution."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria such as latency p99 thresholds and code coverage targets."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan describes handling unexpected test failures with triaging, reproducing, and prioritizing resolution processes."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan names specific metrics like consumer lag, includes alerting thresholds, and defines notification responsibilities."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The plan defines actions for on-call responders, including notification channels and escalation procedures."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan does not specify log formats or structured field names in sufficient detail for query-enabled failure diagnosis."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan does not explicitly state key assumptions and explain necessary design changes if such assumptions are invalidated."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan acknowledges a trade-off between local EJB calls and remote REST/gRPC calls affecting latency and justifies it."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan does not identify potential future work or known limitations that are intentionally deferred with reasons."
+    }
+  ],
+  "score": 16,
+  "total": 30,
+  "percentage": 53.3
+}

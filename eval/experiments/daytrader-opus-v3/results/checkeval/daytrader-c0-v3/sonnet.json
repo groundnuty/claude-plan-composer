@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0-v3",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies Spring Boot 3/Quarkus, PostgreSQL, Apache Kafka, Redis, Istio, OpenTelemetry, Jaeger, Prometheus, Grafana with specific version numbers where provided"
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Plan states technology choices but does not compare alternatives like PostgreSQL vs MySQL or Kafka vs RabbitMQ with pros/cons analysis"
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan does not identify conditions that would invalidate technology choices (e.g., 'if throughput exceeds X, switch from PostgreSQL to...')"
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan mentions REST APIs but does not specify endpoint paths, method names, or request/response schemas"
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Plan provides replica counts (Quote Service: 3-50 replicas) but lacks CPU cores, memory size, or disk space specifications"
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies concrete values like maxConnections: 100, consecutive5xxErrors: 5, interval: 30s, and CPU thresholds: 60%, 70%"
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Plan provides latency targets (<100ms) but lacks throughput targets like requests/second or messages/minute"
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan does not specify environment variable names or their expected value formats"
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Risk mitigation section lists specific failure modes like 'Cross-region Kafka replication exceeds 100ms budget' and 'COBOL settlement adapter produces incorrect files' with concrete mitigations"
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan does not specify HTTP status codes or exception types for failure scenarios"
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan defines compensating transactions for saga steps and states 'COBOL system is idempotent on re-processing' with sequence numbering"
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies 'Failed transformations go to settlement.dlq Kafka topic for manual review' for poison message handling"
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan contains no cost estimates with unit prices and projected quantities"
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan does not provide cost scenarios for different usage patterns"
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan does not identify cost drivers or quantify percentage costs by component"
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan mentions HPA configuration but provides no cost implications or savings estimates"
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines explicit phase sequence with dependencies: Phase 2 (Account) is prerequisite for Phase 3 (Order), Phase 3 depends on Account and Quote services"
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan does not identify which steps within phases can be parallelized or provide guidance for concurrent development"
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan defines decision gates like 'Gate 1: Quote Service handling 100% traffic with acceptable latency → proceed' and 'Gate 3: 10-day settlement reconciliation passed → proceed'"
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan references existing classes but does not specify exact file paths or module structures for new microservices"
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan defines specific test scenarios like 'Automated trading scenarios (login → quote → buy → sell → verify portfolio)' and '10-day settlement reconciliation'"
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes 'E2E tests: Automated trading scenarios' and 'JMeter/Gatling load tests matching DayTrader benchmark workload'"
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative criteria like '>80% code coverage', '99.95% availability', and 'p99 latency < 50ms (REST)'"
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan does not provide a protocol for triaging, reproducing, or prioritizing test failure resolution"
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions dashboards and SLOs but does not specify numeric alerting thresholds or notification targets"
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan does not specify concrete on-call response actions, notification channels, or escalation procedures"
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions centralized logging but does not specify log formats, structured field names, or retention periods"
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Plan does not explicitly state key assumptions about data volume, user concurrency, or what design changes would be needed if assumptions prove wrong"
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Plan does not explicitly acknowledge significant trade-offs like consistency vs availability with justifications"
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Plan does not identify deferred work or known limitations with reasoning for deferrals"
+    }
+  ],
+  "score": 10,
+  "total": 30,
+  "percentage": 33.3
+}

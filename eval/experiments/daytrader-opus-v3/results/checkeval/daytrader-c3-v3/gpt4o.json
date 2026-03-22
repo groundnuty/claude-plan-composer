@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-v3",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies the usage of specific technologies such as Kafka for event bus, PostgreSQL for databases, Redis for caching, and gRPC for internal communications."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares a 3-service versus a 5-service decomposition, discussing complexity, team autonomy, and deployment risk."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Assumptions about scaling needs are mentioned with alternatives like using Citus or partitioned tables for PostgreSQL ceilings."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies APIs for services like Account Service, Trading Service, and Market Data Service, detailing operations and methods."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Resource allocations such as CPU and memory sizes for each service are explicitly defined under performance and scalability."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Timeouts, retry counts, and connection pool sizes with specific values are provided in the circuit breaker configuration section."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Capacity targets like 10,000 messages per second for Kafka are specified to drive configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan discusses security and configuration strategies but does not list exact environment variable names or value formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Specific failure modes such as Kafka topic poisoning and data loss in the COBOL adapter are noted with mitigation strategies."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan describes error handling strategies but does not specify exact error codes or status codes returned to clients."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "In-flight data during a failure is addressed with strategies like using the transactional outbox for order submissions."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan includes poison-message handling with Kafka ACLs and event integrity measures like SASL authentication and event signing."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Cost estimates are detailed, comparing monolith vs. microservices with actual monthly cost values per configuration."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Cost analyses for steady-state and peak scenarios are explored, showing how costs scale across 3 regional deployments."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "While cost drivers are discussed, there is no specific breakdown quantifying the percentage each component represents."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Specific policies and settings for autoscaling and resource management are suggested to reduce operational costs."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The migration phases are ordered and detailed with specific dependencies and gates like pen tests and performance tests for progression."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Parallelization and critical path tasks are identified within migration phases to ensure simultaneous developer work without conflict."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Completion criteria are detailed for each migration phase with specific performance gates and security gates required for progression."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "While tasks and changes are described, specific files and modules to modify or create per step are not explicitly specified."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan suggests testing strategies but lacks specific test cases with concrete inputs and outputs for business logic."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "End-to-end test scenarios are outlined, such as WebSocket storm tests for connections, within the load testing section."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative criteria like p99 latency targets and error thresholds are specified for performance and stability validation."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "A protocol for handling test failures is described with debugging, reproduction, and prioritization tactics detailed, such as chaos testing."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Specific metrics and alerting thresholds are named, like quote update latency and Kafka consumer lag for monitoring."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Concrete actions for alerts, including notification channels and diagnostic steps, are specified for on-call responders."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies log formats and retention policies to aid in failure diagnostics."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions about scaling, latency budgets, and SLA requirements are explicitly stated with potential impacts on design."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs like choosing a 3-service over a 5-service decomposition are discussed in terms of complexity vs. team autonomy."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Limitations such as the inability to reach sub-100ms latency inter-regionally are recognized, proposing alternative deployments."
+    }
+  ],
+  "score": 25,
+  "total": 30,
+  "percentage": 83.3
+}

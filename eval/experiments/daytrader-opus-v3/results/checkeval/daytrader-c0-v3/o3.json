@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0-v3",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "Plan names tools like Spring Boot, Quarkus, Istio, Kafka, PostgreSQL but gives versions only for a few (e.g., “Spring Boot 3”, “Java EE 7”) and omits version constraints for the rest, so details are not comprehensive."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "No section contrasts chosen tech with specific named alternatives; e.g., PostgreSQL and Kafka are adopted without any pros/cons comparison to MySQL or RabbitMQ."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan lacks quantified break-points (e.g., throughput X) that would trigger a different technology; risks are listed but no replacement technologies are named."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "APIs are described only generically (REST, gRPC, WebSocket); no endpoint paths, method names, or JSON schemas are provided."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Only replica counts are given in the HPA table; CPU, memory, disk or DB sizing for the new infrastructure is not specified."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Istio DestinationRule shows concrete numbers such as maxConnections = 100, consecutive5xxErrors = 5, baseEjectionTime = 60s, etc."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Latency targets (<100 ms, p99 50 ms, 200 ms, etc.) and availability percentages are explicitly listed in the SLO table, providing numeric throughput/latency goals that drive design."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Secret management is mentioned (Vault/K8s Secrets) but no environment-variable names or value formats are enumerated."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Risk table lists concrete failure modes (e.g., ‘Data inconsistency during dual-write’, ‘Kafka replication exceeds 100 ms’) with specific mitigations like CDC reconciliation jobs or tuning MirrorMaker."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "There is no mention of HTTP status codes or custom error codes to be returned to clients."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Order Service saga describes compensating transactions and idempotent settlement file naming, detailing handling of partial failures and duplicate processing."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Failed settlement transformations are routed to a `settlement.dlq` Kafka topic for manual review, showing explicit poison-message handling."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The document has no dollar figures or cost calculations anywhere."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost projections for different usage or time horizons are provided."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Top cost drivers are not identified or quantified."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan does not describe cost-reducing settings like retention periods or reserved instances with estimated savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Phases 0-6 are ordered chronologically with prerequisites (e.g., Order extraction depends on Account & Quote being complete)."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan never calls out which tasks can run in parallel versus those on the critical path."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has explicit gates or milestones (e.g., ‘Quote Service handling 100% traffic with acceptable latency → proceed’)."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Steps talk about ‘remove quote logic from monolith EJB layer’ but do not list concrete file paths or module names to edit."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Testing section names test types but gives no concrete input/output pairs or expected values for specific cases."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "An end-to-end test scenario is described: ‘login → quote → buy → sell → verify portfolio’ covering the full data path."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative criteria like ‘>80% code coverage’ and latency p99 targets are stated as acceptance gates."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "No protocol is defined for how to triage or escalate unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Specific alert thresholds (e.g., T+1 08:00 UTC) are mentioned but the plan does not list the metric name/threshold pairings for all services nor who gets notified."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "There is no runbook or on-call action list for responders when an alert fires."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Logging stack is named but no log schema, field names, or retention periods are defined."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "While latency and GDPR are cited, the plan does not explicitly enumerate its key assumptions nor state what design changes follow if they fail."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan explicitly accepts eventual consistency by ‘dropping cross-context foreign keys’ and justifies this to enable microservice autonomy."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Phase 6 lists optimizations but does not mark them as deferred limitations; no explicit future work/known limitations section exists."
+    }
+  ],
+  "score": 10,
+  "total": 30,
+  "percentage": 33.3
+}
