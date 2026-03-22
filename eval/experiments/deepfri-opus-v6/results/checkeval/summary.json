@@ -1,5 +1,5 @@
 {
-  "totalRuns": 6,
+  "totalRuns": 15,
   "judges": [
     "claude-sonnet-4-20250514",
     "claude-opus-4-6",
@@ -14,157 +14,109 @@
   ],
   "perPlanMajority": {
     "deepfri-v6-c0": {
-      "score": 17,
+      "score": 16,
       "total": 30,
-      "percentage": 56.7
+      "percentage": 53.3
     },
     "deepfri-v6-c3-simple": {
-      "score": 20,
+      "score": 19,
       "total": 30,
-      "percentage": 66.7
+      "percentage": 63.3
     },
     "deepfri-v6-c3-teams": {
-      "score": 20,
+      "score": 19,
       "total": 30,
-      "percentage": 66.7
+      "percentage": 63.3
     }
   },
   "perPlanRaw": {
     "deepfri-v6-c0": {
-      "score": 14.5,
-      "total": 30,
-      "percentage": 48.333333333333336
+      "claude-sonnet-4-20250514": {
+        "score": 12,
+        "total": 30,
+        "percentage": 40
+      },
+      "claude-opus-4-6": {
+        "score": 17,
+        "total": 30,
+        "percentage": 56.7
+      },
+      "gemini-2.5-pro": {
+        "score": 14,
+        "total": 30,
+        "percentage": 46.7
+      },
+      "gpt-4o": {
+        "score": 17,
+        "total": 30,
+        "percentage": 56.7
+      },
+      "o3": {
+        "score": 15,
+        "total": 30,
+        "percentage": 50
+      }
     },
     "deepfri-v6-c3-simple": {
-      "score": 18.5,
-      "total": 30,
-      "percentage": 61.66666666666667
+      "claude-sonnet-4-20250514": {
+        "score": 17,
+        "total": 30,
+        "percentage": 56.7
+      },
+      "claude-opus-4-6": {
+        "score": 20,
+        "total": 30,
+        "percentage": 66.7
+      },
+      "gemini-2.5-pro": {
+        "score": 21,
+        "total": 30,
+        "percentage": 70
+      },
+      "gpt-4o": {
+        "score": 13,
+        "total": 30,
+        "percentage": 43.3
+      },
+      "o3": {
+        "score": 19,
+        "total": 30,
+        "percentage": 63.3
+      }
     },
     "deepfri-v6-c3-teams": {
-      "score": 18.5,
-      "total": 30,
-      "percentage": 61.66666666666667
+      "claude-sonnet-4-20250514": {
+        "score": 18,
+        "total": 30,
+        "percentage": 60
+      },
+      "claude-opus-4-6": {
+        "score": 19,
+        "total": 30,
+        "percentage": 63.3
+      },
+      "gemini-2.5-pro": {
+        "score": 19,
+        "total": 30,
+        "percentage": 63.3
+      },
+      "gpt-4o": {
+        "score": 14,
+        "total": 30,
+        "percentage": 46.7
+      },
+      "o3": {
+        "score": 19,
+        "total": 30,
+        "percentage": 63.3
+      }
     }
   },
   "agreement": {
-    "fiveOfFive": 0,
-    "fourOfFive": 0,
-    "threeOfFive": 0,
-    "twoOrLess": 90,
+    "fiveOfFive": 55,
+    "fourOfFive": 26,
+    "threeOfFive": 9,
+    "twoOrLess": 0,
     "total": 90
-  },
-  "perCategory": {
-    "technology-decisions": {
-      "deepfri-v6-c0": {
-        "yes": 3,
-        "total": 8
-      },
-      "deepfri-v6-c3-simple": {
-        "yes": 8,
-        "total": 8
-      },
-      "deepfri-v6-c3-teams": {
-        "yes": 7,
-        "total": 8
-      }
-    },
-    "configuration-values": {
-      "deepfri-v6-c0": {
-        "yes": 6,
-        "total": 8
-      },
-      "deepfri-v6-c3-simple": {
-        "yes": 6,
-        "total": 8
-      },
-      "deepfri-v6-c3-teams": {
-        "yes": 6,
-        "total": 8
-      }
-    },
-    "error-handling": {
-      "deepfri-v6-c0": {
-        "yes": 3,
-        "total": 8
-      },
-      "deepfri-v6-c3-simple": {
-        "yes": 5,
-        "total": 8
-      },
-      "deepfri-v6-c3-teams": {
-        "yes": 5,
-        "total": 8
-      }
-    },
-    "cost-analysis": {
-      "deepfri-v6-c0": {
-        "yes": 0,
-        "total": 8
-      },
-      "deepfri-v6-c3-simple": {
-        "yes": 0,
-        "total": 8
-      },
-      "deepfri-v6-c3-teams": {
-        "yes": 0,
-        "total": 8
-      }
-    },
-    "implementation-sequencing": {
-      "deepfri-v6-c0": {
-        "yes": 6,
-        "total": 8
-      },
-      "deepfri-v6-c3-simple": {
-        "yes": 6,
-        "total": 8
-      },
-      "deepfri-v6-c3-teams": {
-        "yes": 7,
-        "total": 8
-      }
-    },
-    "testing-validation": {
-      "deepfri-v6-c0": {
-        "yes": 5,
-        "total": 8
-      },
-      "deepfri-v6-c3-simple": {
-        "yes": 6,
-        "total": 8
-      },
-      "deepfri-v6-c3-teams": {
-        "yes": 6,
-        "total": 8
-      }
-    },
-    "monitoring-operations": {
-      "deepfri-v6-c0": {
-        "yes": 0,
-        "total": 6
-      },
-      "deepfri-v6-c3-simple": {
-        "yes": 0,
-        "total": 6
-      },
-      "deepfri-v6-c3-teams": {
-        "yes": 0,
-        "total": 6
-      }
-    },
-    "reasoning-quality": {
-      "deepfri-v6-c0": {
-        "yes": 6,
-        "total": 6
-      },
-      "deepfri-v6-c3-simple": {
-        "yes": 6,
-        "total": 6
-      },
-      "deepfri-v6-c3-teams": {
-        "yes": 6,
-        "total": 6
-      }
-    }
   }
 }

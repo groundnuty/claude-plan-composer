@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c0",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific libraries and versions like 'pysam>=0.18', 'biotite>=1.3', and 'onnxruntime-gpu'."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan does not compare alternatives for each primary technology, only justifies selected databases and tools."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan states assumptions like CPU and RAM requirements and suggests changes like splitting tasks for scalability issues."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan does not specify exact APIs, method names, or schemas in detail."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan provides specific resource allocations like '16GB RAM minimum, 64GB RAM recommended'."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Concrete connection pool sizes and `threads` values are specified, such as 'session_options.intra_op_num_threads = threads'."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Performance targets like '200K Proteins Target: 24-48 hours' are stated, driving configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not list exact environment variables or configuration secrets needed for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan lists failure modes like 'Selenoproteins (U residues)' and provides strategies to handle them."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not specify error or status codes to return for predictable failures."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan details that operations fall through to the next DB or CNN branch, defining idempotency and duplicate prevention."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan mentions concrete handling of errors like 'FoldComp suffix sniffing' and 'Pre-filter using pickled error ID list'."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not provide a worked cost estimate with unit prices and projected quantities."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "There is no cost estimate for different usage scenarios or scaling details."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not quantify cost drivers or their percentage of total cost."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan does not describe configuration settings or policies intended to manage costs with estimated savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan outlines a detailed ordered sequence with dependencies, such as Cython modules requiring Phase 1 completion."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Steps are identified as parallelizable, like MMseqs2 and PyOpal alignment in 'Parallelism Strategy'."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Completion criteria are defined, such as 'Validate output parity (tolerance 1e-5)' for model conversion."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies exact files to create like 'results.tsv' and 'alignment_summary.tsv'."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Test cases are mentioned in a broad sense, without concrete inputs and outputs specified."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "An end-to-end integration test is planned with sample proteins and failure recovery paths."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Quantitative acceptance criteria, such as specific error rates or latency, are not provided."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The validation suite handles test failures through benchmarks like CAFA and cross-method concordance analysis."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan does not specify specific metrics for collection or alerting thresholds and notifications."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Concrete actions for on-call responders or alerting procedures are not specified."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "There are no specifications on log formats, structured field names, or retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions such as the hardware requirements and performance targets are stated and planned for scalability."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan acknowledges the trade-off of leveraging pre-computed structures versus de novo predictions."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Future work such as PPI extensions and potential embedding layer extensions is identified and reasons for deferral are provided."
+    }
+  ],
+  "score": 17,
+  "total": 30,
+  "percentage": 56.7
+}

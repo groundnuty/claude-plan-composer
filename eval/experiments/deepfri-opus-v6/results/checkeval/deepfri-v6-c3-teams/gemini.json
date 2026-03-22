@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c3-teams",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan's pyproject.toml in section 4.7 specifies libraries with version constraints, such as `click~=8.0`, `numpy~=2.3`, and `pyopal~=0.7`."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares its core homolog search strategy against named alternatives like AlphaFold2 and ESMFold, providing concrete pros and cons in terms of GPU-hours (2000 vs. 600 vs. minutes)."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan assumes GCNs are superior to current PLMs but states if PLMs become better, the architecture would use `--mode sequence-only` to bypass the structure-based pipeline."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies exact CLI commands like `mdeepfri predict-function`, internal Python method signatures in section 4.4, and detailed schemas for output files like `results.tsv` and `run_metadata.json`."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan provides concrete resource allocations for three tiers, such as the 'Minimal Configuration' needing '16 GB RAM' and '10 GB' disk, and the 'Recommended Configuration' needing '64 GB' RAM and '200 GB SSD'."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies a table of optimal batch sizes (e.g., 64 for RTX 3090), alignment parameters like `Gap open=10` and `gap extend=1`, and search filters like `identity >= 0.5`."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies throughput targets in a table in section 3.2.1 (e.g., '~120 proteins/sec' for GCN on GPU) and overall processing targets like processing 200K proteins in under 4 hours on HPC."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan only mentions `OMP_NUM_THREADS` as a mitigation for thread contention but does not define any application-specific environment variables for configuration."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan contains two detailed tables (sections 1.5 and 3.6) listing specific failure modes like 'PDB formatting failures' or 'OOM during inference' and defines concrete recovery actions like 'fall through to next DB or CNN' or 'Halve batch size, retry'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan only specifies one process exit code (137 for OOM) but does not provide a systematic specification of error codes or exception types for other failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan specifies a checkpoint/resume mechanism where progress is saved to `.checkpoint.json` every 5000 proteins, and a `--resume` flag reads the checkpoint to skip completed work and prevent duplicate processing."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies concrete handling for corrupt inputs, such as rejecting oversized sequences, validating FASTA headers against the regex `^>[A-Za-z0-9_|.\\- ]+$`, and falling back to CNN mode for corrupt PDB files."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not contain any monetary cost analysis, worked estimates, or mentions of unit prices like dollars per GB."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan contains no monetary cost analysis, so it does not estimate costs for different usage scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not perform a monetary cost analysis, so it does not identify top cost drivers or their percentage of total cost."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan does not discuss monetary cost, so it does not describe specific configurations intended to manage or reduce operational costs in monetary terms."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan defines a detailed, six-phase implementation sequence where each phase has explicit dependencies on the previous one, such as 'Phase 2... Dependencies: Phase 1 types'."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "While the plan's modular design enables parallel work, it does not explicitly state which steps can be parallelized or identify the critical path."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines verifiable completion criteria, such as passing a security scan with 'zero high-severity findings' for the security hardening phase or completing the 'Missing benchmarks checklist' for the final validation phase."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies the exact files to be created in many steps, such as `_cython_onehot.pyx` in Phase 1 and `query_file.py` and `mmseqs_bindings.py` in Phase 2."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan provides tables of specific test cases, including negative controls like running on 'Shuffled sequences' with an expected output of 'scores < 0.2'."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan specifies several end-to-end test scenarios with realistic volumes, including performance benchmarks on 1K, 10K, and 200K proteins."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria, such as a performance target of '< 4 hours' for 200K proteins on HPC and an accuracy gate that quantization must not cause a '>2% Fmax drop'."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan specifies what to test in detail but does not provide a protocol for how to triage, reproduce, or prioritize the resolution of unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan is for a batch CLI tool and specifies logging via a metadata file but does not define a system for collecting metrics, setting numeric alerting thresholds, or notifying responders."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not include an alerting system, so it does not specify any actions, diagnostic steps, or escalation procedures for an on-call responder."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan specifies the schema for a final `run_metadata.json` file but does not specify a structured format or field names for general console logging during a run."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states the assumption that the '50% identity threshold is empirically convenient but scientifically fragile' and defines a change (raising the threshold) if an empirical test proves the assumption wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly identifies deferring ESM-2 contact maps as a tradeoff, accepting '5-15% lower AUPR' for some proteins in exchange for avoiding a feature that is not yet empirically validated."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan explicitly defers 'ESM-2 Predicted Contact Maps' to Phase 6, providing the reasons that it 'requires validation' and has a high 'resource cost'."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.3
+}

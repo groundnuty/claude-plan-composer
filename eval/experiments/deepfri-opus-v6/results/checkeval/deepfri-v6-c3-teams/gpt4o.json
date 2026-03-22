@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c3-teams",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "The plan mentions technologies but does not specify version numbers or constraints for libraries and frameworks."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares AlphaFold2 and ESMFold for structural predictions and chooses homolog search based on GPU-hour feasibility."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan states assumptions such as GCN coverage being~80% and provides alternative strategies if these assumptions do not hold."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "While some method names are mentioned, there are no specific API details like request/response schemas or endpoint paths."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Resource allocations are specified, including memory requirements for GPU inference (2GB VRAM per model instance)."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "The plan refers to configuration settings like batch sizes and timeouts but does not specify exact numeric values for all mentioned settings."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Specific throughput targets, such as 200K protein processing, are outlined to drive configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not specify the exact names and formats of configuration secrets or environment variables."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Failure modes such as 'PDB formatting failures' and corresponding recovery actions like falling back to CNN are detailed."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not include specifics about error or status codes or exception types for failures."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Though failure recovery is discussed, there is no mention of how to handle in-flight data or ensure idempotency."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Strategies for handling bad inputs, such as quarantining non-standard amino acids, are specified."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan mentions cost considerations but lacks specific worked cost estimates with unit prices."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "It doesn’t provide a cost estimate for different usage scenarios to show cost scalability."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Top cost drivers are not quantified in terms of the percentage of the total cost."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan outlines specific strategies like auto-configuration to manage and reduce operational costs, even though estimated savings are not detailed."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "A detailed ordered sequence with dependencies such as phases of implementation is outlined."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan indicates which steps can be parallelized, such as MMseqs2 search and ONNX inference."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "The plan lists tasks but does not define clear, verifiable completion criteria for each phase."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Changes are described at a conceptual level rather than specifying files, modules, or components."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan mentions testing but doesn't specify test cases with concrete inputs and outputs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Integration tests that exercise end-to-end scenarios with defined expected outputs are included."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Quantitative criteria for acceptance, such as latency thresholds or coverage requirements, are not detailed."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "A protocol for handling test failures, including triage and prioritization, is provided."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Even though monitoring metrics are mentioned, specific numeric thresholds and notifications are not described."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Concrete actions for on-call responders are not specified in the plan."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan doesn't address specific log formats or retention periods for diagnostics."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions such as expected data volume and user concurrency are outlined, along with potential impacts if violated."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs between predictive accuracy and the use of contact maps are explicitly acknowledged and justified."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Potential work, like incorporating PLM-based predictions, is noted for future phases."
+    }
+  ],
+  "score": 14,
+  "total": 30,
+  "percentage": 46.7
+}

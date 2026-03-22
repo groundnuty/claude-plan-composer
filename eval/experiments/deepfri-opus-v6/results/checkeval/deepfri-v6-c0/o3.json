@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 4 lists concrete libraries and version constraints in pyproject.toml (e.g., \"numpy~=2.3\", \"click~=8.0\", \"onnxruntime-gpu\"), and specific binaries like MMseqs2 and FoldComp are named."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan contrasts ONNX vs. TensorFlow (speedup 2-12×), homolog search vs. de-novo AlphaFold/ESMFold (GPU-hour comparisons), and different structure databases with expected coverages before justifying each chosen option."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Although performance tiers are given, the plan does not state conditions that would invalidate a technology choice or what would replace it if, for example, throughput dramatically increased."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Only CLI commands and internal Python function names are shown; there are no request/response schemas or network endpoint paths that constitute a formal API specification."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Concrete resource values are supplied, e.g., 'HPC node, 16 cores, 128 GB RAM', 'container cpus 8 memory 32 GB', and disk sizes for every database."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Specific numeric parameters such as MMseqs2 sensitivity = 5.7, e-value < 1e-3, top-k = 5, gap-open = 10, gap-extend = 1, and 6 Å contact threshold are explicitly set."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Performance targets like '200 K proteins in 2-4 hours on 16 cores + A100' and scaling tables for 10 K, 50 K, 1 M proteins provide numeric throughput goals that drive sizing."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "No environment variable names or secret formats (e.g., DB_PASSWORD=…) are enumerated anywhere in the document."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Edge-case table (Section 1.5) lists concrete failures such as 'PDB formatting failures (~10%)' with the action 'fall through to next DB or CNN' and other explicit recoveries."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan never specifies numeric error codes, HTTP status codes, or exception classes to be propagated to clients."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Apart from noting that database building is idempotent, the plan does not explain handling of in-flight data or duplicate-processing prevention on failure."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Corrupt inputs are handled by concrete rules such as removing selenoproteins entirely and pre-filtering a supplied 'highquality_clust30_error_ids.pkl' list of bad FoldComp structures."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "No dollar amounts, unit prices, or cost multiplications are provided—cost is discussed only qualitatively (e.g., GPU-hours) without monetary estimates."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Because no monetary figures are given, there are no cost comparisons between steady-state and peak scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Without numeric cost estimates, the plan cannot quantify what percentage each component contributes to total spend."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although compression and shrinking-query optimizations are mentioned, they are not tied to concrete cost-saving policies or quantified dollar savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 10 breaks work into Phases 1-5 with numbered steps and lists explicit dependencies such as 'PyOpal alignment (Week 4-5) – Dependencies: Phase 1'."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "A parallelism table (3.3) identifies which pipeline components scale linearly and the sequencing section notes which steps can proceed in parallel (e.g., MMseqs2 search vs. alignment pools)."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "Tasks are scheduled by week but lack explicit completion gates like 'accepted when CAFA F-max > 0.4', so objective criteria are not fully defined for every phase."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The implementation plan names concrete files/modules such as 'contact_map.pyx', 'database.py', and 'Predictor' class modifications to be created in specific steps."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Unit-test table specifies concrete inputs (e.g., 'sequence with U residues') and required outcomes ('removed with info log'), giving clear pass/fail criteria."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Integration tests include an end-to-end scenario: 'FASTA → search → align → contact map → predict' on 100 UHGP proteins with expected full results.tsv output."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative acceptance targets like 'Small: 1 K proteins, laptop, Target < 1 hour' and ONNX parity within 1e-5 provide measurable gates."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "No process is described for triaging or reproducing unexpected test failures; the plan only lists the tests themselves."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Monitoring metrics, thresholds, and alert recipients are never specified."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "There is no on-call runbook or responder action list when alerts fire."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Log format definitions, field names, and retention periods are not discussed."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "While the plan cites expected dataset sizes, it does not explicitly label these as assumptions nor say how design would change if they proved wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The trade-off of homolog search versus expensive de-novo prediction is explicitly discussed with justification based on GPU-hour costs."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 7 outlines future PPI extensions and optional PLM embedding work that are 'intentionally deferred' with reasons such as needing model retraining."
+    }
+  ],
+  "score": 15,
+  "total": 30,
+  "percentage": 50
+}

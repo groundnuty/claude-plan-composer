@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c3-teams",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan lists concrete libraries and version constraints such as \"click~=8.0\", \"numpy~=2.3\", \"onnxruntime-gpu\", and external tools like MMseqs2 and FoldComp for every module."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "It compares homolog-search vs. de-novo structure prediction (AlphaFold2, ESMFold) with GPU-hour numbers and explains why the chosen approach wins."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan states assumptions (e.g., if PLM methods become superior or GCN coverage drops) and notes a fallback 'sequence-only' mode to replace the current technology."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Exact internal APIs are defined with method signatures such as HomologSearcher.search(), ContactMapBuilder.build(), and FunctionPredictor.predict()."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Specific resource values like 'GPU requires 2 GB VRAM', 'batch size 64 on RTX 3090', 'RAM 64 GB', and disk sizes for each database are detailed."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Numeric config like sensitivity = 5.7, e-value < 1e-3, gap_open = 10, checkpoint every 5000 proteins, etc., are explicitly set."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Throughput targets such as '~120 proteins/sec' and total run times (e.g., 1.5 h on workstation) drive hardware sizing."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "No environment variable names or formats (e.g., MDEEPFRI_DB_PATH) are spelled out anywhere."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Failure table lists OOM, corrupt PDB, MMseqs2 timeout with specific recovery actions like 'halve batch size and retry'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan never specifies concrete HTTP status codes or numeric error codes returned to callers."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Checkpointing strategy describes append-only TSV plus .checkpoint.json so partial results survive crashes."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Corrupt inputs are handled via pre-filter lists, regex header validation, and fall-through to CNN, constituting concrete poison-input handling."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "There is no dollar-based cost table or unit price calculation anywhere in the document."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost scaling scenarios (e.g., month-12 vs month-1) are estimated."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Top cost drivers are not quantified as percentages of total spend."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While it mentions compression and minimal database sets, no numeric savings or policies like reserved instances are provided."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 11 gives a week-by-week ordered phase plan where later steps depend on earlier phases."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The sequencing does not flag tasks that can proceed in parallel for two developers; everything is serialized by phase."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Examples like 'validate output parity within 1e-5' and 'Bandit scan with zero high-severity findings' define measurable completion criteria per phase."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Modules/files such as '_cython_onehot.pyx', 'query_file.py', and 'cli.py' are explicitly named for creation in each step."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Unit-test list specifies concrete inputs (e.g., selenoprotein sequence with 'U') and required outputs (correct removal and logging)."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "An end-to-end test on 10-100 proteins from FASTA through prediction is called out under 'Integration test suite'."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Acceptance gates like 'Fmax degradation must be <2%' and 'ONNX parity tolerance 1e-5' give numeric pass/fail criteria."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan lacks a stated protocol for triaging or reproducing unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "No monitoring section specifies metrics, thresholds, or alert routing."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Because metrics and alerts are undefined, no on-call action plan is described."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "While output TSV/JSON formats are given, structured log schema or retention periods are never defined."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions like 'coverage estimates are optimistic' and what to change if they fail (pilot run, raise identity threshold) are explicitly stated."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs such as deferring ESM-2 Tier 2 for speed vs. accuracy are discussed and justified."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Future work list includes FP16/INT8 quantization, multi-GPU support, and PLM backends which are explicitly deferred to Phase 6."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.3
+}

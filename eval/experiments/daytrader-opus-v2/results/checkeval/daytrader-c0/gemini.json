@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan's 'Technology Stack Summary' in Section 13 names specific technologies and their versions, such as Java 17, Spring Boot 3, PostgreSQL 15, and Istio 1.20+."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan names the chosen technologies like Kafka and PostgreSQL but does not compare them against any named alternatives with pros and cons."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan does not identify invalidating assumptions for its technology choices, such as throughput limits that would require replacing a chosen component like Kafka or PostgreSQL."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies API endpoints with HTTP methods and paths for each service in Section 3.2, and provides concrete event schemas in Appendix A, such as `{symbol, price, volume, timestamp}` for `quotes.price-updates`."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies concrete resource allocations in Section 7.2, such as CPU requests of `500m` and memory limits of `1Gi`, and defines replica counts in Section 7.5, like 3 to 20 replicas for the Quote Service."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan defines specific numeric values for configurations, such as `maxConnections: 100` and `consecutive5xxErrors: 5` in the Istio DestinationRule in Section 7.3."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative performance targets that drive configuration, such as the <100ms end-to-end latency budget for market data streaming in Section 5.2 and a p99 API latency target of <50ms for quotes in Section 12."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not list any specific environment variables or configuration secret names needed for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan lists specific failure modes and their handling, such as in Section 6.2 where failed settlements are retried and then sent to a dead-letter queue after 3 cycles."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan describes error handling mechanisms but does not specify the exact HTTP status codes, error codes, or exception types to be returned to clients for specific failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan defines handling for partially completed operations in Section 4.5, specifying that the Saga pattern with compensating events will be used to roll back failed transactions."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies concrete poison-message handling in Section 6.2, stating that records failing for 3 consecutive cycles are moved to a dead-letter queue and an alert is sent via PagerDuty."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not contain any cost estimates, unit prices, or worked calculations for infrastructure or operational expenses."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan lacks any cost analysis, so it does not provide cost estimates for different usage scenarios or show how costs scale."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not include a cost breakdown, so it does not identify or quantify the top cost drivers."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While the plan specifies autoscaling rules in Section 7.5, it does not present them as a cost management strategy or provide any estimated cost savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 8 defines a clear, ordered 4-phase migration sequence, with justifications for the ordering based on dependencies, such as extracting the Account Service before the Order Service which depends on it for identity."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan implicitly defines parallel workstreams by assigning different services to different teams in Section 11 and by grouping the extraction of the coupled Order and Portfolio services in Phase 3, allowing them to be developed concurrently."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase in the migration plan in Section 8 concludes with a specific 'Exit Criteria' list, such as 'Streaming latency <100ms cross-region' for Phase 1, which is objectively verifiable."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies which components to modify in each step by listing the exact JPA entities and service methods to be extracted from the monolith for each new microservice, as detailed in Section 3.2."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan outlines a testing strategy and names categories of tests in Section 10, but it does not define any specific test cases with concrete inputs or expected outputs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan defines a specific end-to-end test scenario in Section 10.1, described as the 'Full trading workflow (buy/sell/settle),' which exercises the complete data path."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies multiple quantitative acceptance criteria in Section 12, such as 'Quote API latency (p99) < 50ms' and 'Service availability > 99.9% per service'."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not describe a protocol for handling test failures, such as how to triage, prioritize, or track discovered issues."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan names specific metrics like 'Kafka consumer lag' and defines concrete alerting thresholds, such as an error rate greater than 1% (Section 9.2), with notifications sent to PagerDuty (Section 7.4)."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan specifies the notification channel (PagerDuty) but does not define initial diagnostic steps or an escalation procedure for an on-call responder."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan mentions using 'structured logging' but does not specify the log format, any structured field names, or the data retention period."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan does not have a dedicated section on assumptions and does not explicitly state the key assumptions (like expected data volume or user concurrency) that underpin the design."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly states the trade-off of using 'Eventual consistency for cross-service operations' in Section 4.5 and justifies it by adopting the Saga pattern to manage distributed transactions."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan does not include a section on future work, known limitations, or any features that are being intentionally deferred."
+    }
+  ],
+  "score": 16,
+  "total": 30,
+  "percentage": 53.3
+}

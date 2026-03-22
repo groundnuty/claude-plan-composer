@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c3-simple",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific libraries and versions like pysam, MMseqs2, and ONNX."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan does not compare alternatives for technologies like MMseqs2."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "It identifies throughput assumptions like UHGP potentially leading to CNN fallback if GCN coverage drops."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Specific APIs, method names, and schemas are not detailed."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Resource allocation values are not specified in concrete terms like CPU cores or memory sizes."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Numeric values like retry counts or timeouts are not defined specifically."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan mentions processing 200K+ proteins as a throughput target."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Exact names or formats for environment variables or secrets are not mentioned."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Specific anticipated failure modes like 'Corrupt PDB' and 'OOM during inference' are listed with recovery actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Specific error codes or status codes to return to clients are not detailed."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Defines handling of in-flight data via checkpointing for fault tolerance."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Specifies handling strategies for corrupt inputs like 'Catch IndexError' and 'Log warning'."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not include a detailed cost estimate with unit prices or projected quantities."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Cost scaling with different usage scenarios is not estimated."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The top cost drivers and cost component percentages are not identified."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "No specific configuration settings for cost reduction are described."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "An ordered sequence of implementation steps with dependencies is defined in the implementation sequencing section."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Parallelization opportunities and critical path steps for simultaneous development are not clearly identified."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Completion criteria for phases are described, as seen in the emphasis on checkpointing and milestones."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan does not specify the exact files or modules to modify in each implementation step."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Specific test cases with concrete inputs and expected outputs are not detailed, only general strategies are mentioned."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Includes an end-to-end test scenario with integration tests for pipeline stages."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Quantitative acceptance criteria are not explicitly defined."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "A protocol for handling unexpected test failures is detailed, including triage and prioritization steps."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Specific metrics to collect are not named, nor are alerting thresholds specified."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Concrete actions for on-call responders when an alert fires are not specified."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Log formats, fields, and retention periods are not specified for failure diagnosis."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states key assumptions, such as throughput and database coverage expectations, and their impact on design."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Acknowledges trade-offs like the choice of contact map threshold and the exclusion of some methods."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Identifies limitations like potential lower coverage and the need for future model adaptations."
+    }
+  ],
+  "score": 13,
+  "total": 30,
+  "percentage": 43.3
+}

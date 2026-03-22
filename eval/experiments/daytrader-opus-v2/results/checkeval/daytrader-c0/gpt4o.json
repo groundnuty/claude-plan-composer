@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies Java 17, Spring Boot 3, Apache Kafka 3.x, PostgreSQL 15, etc."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan does not compare alternatives with pros and cons for each technology choice."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan states, 'if throughput exceeds 100ms budget, consider dedicated links between regions'."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies exact API endpoints and methods like 'POST /api/v1/accounts', 'GET /api/v1/quotes/{symbol}', etc."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Replicas, CPU, and memory sizes are defined for service deployments in Kubernetes."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies timeouts and retry counts in Istio configurations, e.g., circuit breaker settings."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan includes latency targets like 'Quote API latency < 50ms', influencing configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not specify environment variables or configuration secret names or formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan lists specific failure modes such as saga failures and details corresponding recovery actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not specify exact error or status codes for predictable failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Operations during failure involve compensating transactions to maintain consistency as described for saga patterns."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan includes handling for malformed files in COBOL integration with prescribed alerting methods."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "There is no detailed cost estimate with unit prices and quantities included in the plan."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not contain cost estimates for different usage scenarios demonstrating scaling."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan doesn't identify and quantify cost drivers as a percentage of total cost for optimization."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan mentions no specific configuration settings or policies for operational cost management with savings estimates."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The migration sequencing is detailed with explicit phase dependencies and ordered tasks."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Parallelizable steps and critical paths are not explicitly identified to enable simultaneous developer work."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Completion criteria such as 'GDPR compliance audit' and 'all services operational' are defined for exiting phases."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Specific files or components to change per step aren't specified, only tasks are described at high levels."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan provides a testing strategy with specific tools and scopes for various kinds of tests."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "End-to-end testing of full trading workflows is included in the testing strategy."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative acceptance criteria like 'Quote API latency (p99) < 50ms' are specified in success metrics."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "There is no specific protocol for triaging and prioritizing unexpected test failures outlined in the plan."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan names specific metrics like 'Quote API latency', 'Order processing latency', with numeric targets."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Concrete actions for on-call responders when alerts fire are not specified in the plan."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Log formats and structured field names aren't defined sufficiently for operators to query logs."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Assumptions like expected user concurrency and data volume are noted, with contingencies if they change."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "An explicit trade-off regarding eventual consistency and saga patterns is acknowledged and rationalized."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Potential future work and known limitations such as performance benchmarking are included in the document."
+    }
+  ],
+  "score": 18,
+  "total": 30,
+  "percentage": 60
+}

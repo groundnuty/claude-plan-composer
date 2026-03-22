@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-teams",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies using Kubernetes, Istio, Kafka, OpenTelemetry, Jaeger, Tempo, Prometheus, and Grafana with details like Istio for traffic management and Kafka for inter-service events, though without version numbers."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While some alternatives such as serverless functions and a modular monolith are mentioned, there is no detailed comparison of pros and cons for each major technology choice."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan identifies assumptions and replacement actions such as if Kafka's operational overhead exceeds the monolith's, there'd be a fallback."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies exact APIs to be created with paths like '/api/quotes/**' and key operations for each service."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies resource allocations like 'Quote Service with 500m/2000m CPU and 512Mi/1Gi memory'."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Specific values for timeouts, retries, etc., are not provided beyond mentions of configurations needing to be appropriate without precise figures."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Targets are specified such as 'Peak order rate at ~5000 orders/sec' and 'Quote reads/sec at 40,000' driving configuration."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "While environment configurations and secret management are discussed, exact names and value formats for environment variables or secrets are not explicitly detailed."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Specific anticipated failure modes are mentioned but without concrete recovery actions, e.g., 'Kafka consumer lag' with no detailed recovery plan."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Exact error or status codes for failure scenarios aren't defined; general security and fallback policies are discussed instead."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Idempotency in order processing via keys and compensation actions for sagas are covered, addressing what happens to in-flight data in failures."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan does not specify handling for corrupt input or poison messages, assuming validations and security practices."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan lists infrastructure costs at ~$17,800/month but doesn't provide detailed unit price calculations for components."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Cost projections for normal and peak scenarios are provided, indicating how costs scale e.g., increasing WebSocket connections from 10,000 to 80,000 for growth."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "While drivers like Kafka and PostgreSQL are mentioned, the percentage they represent of total cost is not provided for optimization."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "There are details on autoscaling and resource configurations to manage costs, though without numerical savings estimates."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "An ordered sequence is defined, each phase having specific prerequisites and a timeline, e.g., Phase 1 relies on Phase 0 completion."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan identifies phases and tasks parallelizable, with enough detail for two developers to work concurrently, like Phase 5 parallel with Phase 4."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Completion criteria such as performance gates (latency, error rates) must be verified at each phase before moving forward."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Steps describe components at a conceptual level; precise files or modules are not explicitly listed for creation/modification."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Test cases are mentioned generally but specific cases with inputs, outcomes, and pass/fail criteria for business logic are not fully detailed."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "End-to-end integration scenarios are outlined, such as Buy order sagas, covering critical paths across multiple services."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative criteria like 'latency p95 target < 5ms for getQuote' are specified, acting as a gating mechanism for completion."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "While testing failures and feedback loops are discussed, there isn't a detailed protocol for handling unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Specific metrics and alert thresholds such as 'p99 latency' and 'Kafka consumer lag' with concrete numbers are laid out."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan lacks detailed responder actions or escalation steps for alerts; it focuses on monitoring and validation metrics configurations instead."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Log formats, field names, and query instructions for operators aren't specified in the plan."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions, such as expected load profiles and data volumes with potential impacts on design, are stated clearly."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs like choosing eventual consistency over 2PC are acknowledged with reasons, e.g., scalability concerns."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Potential future works and deferred limitations are identified with justifications, e.g., service count and migration faallback options."
+    }
+  ],
+  "score": 17,
+  "total": 30,
+  "percentage": 56.7
+}

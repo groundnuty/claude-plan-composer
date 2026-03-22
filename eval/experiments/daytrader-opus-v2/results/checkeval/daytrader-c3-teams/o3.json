@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-teams",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names concrete technologies like 'OpenAPI 3.0', 'AsyncAPI 2.0', 'Java EE 7', Istio service mesh, PostgreSQL, Redis, Kafka, HashiCorp Vault, etc., giving explicit version numbers where applicable (e.g., Java EE 7, OpenAPI 3.0)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "For major choices it contrasts choreography vs. orchestration (Temporal.io), 5-service vs. 2-service vs. modular monolith, serverless Lambda vs. always-on pods, 2PC vs. saga, with pros/cons before picking the selected approach."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "It states kill/rollback gates such as 'If latency exceeds 100 ms or error rate > 0.1 %, collapse to the 2-service alternative' and 'If total cost exceeds 2× projection, evaluate fallback,' thereby documenting assumption breaks and replacements."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Although endpoint paths like '/api/quotes/**' and method names such as getQuote() are listed, no concrete request/response schema or field definitions are provided."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Tables give exact CPU/memory req/limits per service (e.g., Quote Service 500 m/2 CPU, 512 Mi/1 Gi) and DB instance types (db.r6g.xlarge, 100 GB SSD)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Specific numeric settings appear such as JWT expiry 15 min, refresh 7 days, rate limits 100 req/min quotes, 10 req/min orders, PostgreSQL connection pools of 100, and HPA thresholds like CPU > 60 %."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Capacity targets are spelled out (e.g., 'Peak order rate 2 000 /sec', 'Concurrent users 80 000', 'Kafka 10 000 msg/sec')."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Secrets are injected via Vault volumes and the plan explicitly forbids environment variables, so no variable names or formats are listed."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Enumerates failures such as Quote Service down, Kafka partition, corrupt settlement file, network partition, with concrete mitigations like cached price fallback, circuit breakers, and adapter rejection & alert."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The document never specifies HTTP status codes or custom error codes to return to clients."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "It explains saga compensation paths, idempotency keys on all mutating operations, and how the adapter avoids double processing on batch re-runs."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "States 'Saga compensation + dead letter topic' for failed messages and quarantine of corrupt settlement files, including max-retry discard logic for adapter re-processing."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Cost table gives monthly lump sums but no unit-price math like '$0.023/GB × 500 GB' calculations."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "While load growth scenarios are shown, no separate cost projections for alternate usage levels (e.g., peak vs. steady-state) are computed."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Costs per component are listed but the plan never states what percentage of total each represents or labels them as top cost drivers."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "It mentions autoscaling and suggests ambient mesh to save memory but provides no quantified savings or specific cost-control policies like reserved-instance commitments."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Seven numbered phases are ordered with prerequisites (e.g., Phase 3 saga prototype depends on completion of Phases 1-2)."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The schedule notes that Phase 5 (Settlement Adapter) runs in parallel with Phase 4 while earlier phases are on the critical path, enabling parallel developer work."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has go/no-go gates such as 'p95 latency within 120 % of baseline' and security checklist items that must be met before moving on."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Concrete code locations are cited, e.g., 'modify TradeAction.getQuote()', 'add argon2id hashing to AccountProfileDataBean', indicating exact files/classes to touch."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Test scenarios are listed descriptively but lack explicit input values and expected output payloads or SQL rows for pass/fail checks."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "End-to-end tests like 'Buy order happy path — Order, Account, Portfolio, Quote — full saga completes' exercise the entire data path."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative acceptance gates include 'error rate < 0.1 %', 'p95 < 120 % of baseline', and 'p99 < 150 % of baseline'."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "No procedure is given for triaging or prioritizing unexpected test failures; only the tests themselves are outlined."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Monitoring section lists metrics like 'Kafka consumer lag > 5 000' or 'p99 latency > 200 ms' with alert thresholds."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not spell out on-call runbooks or escalation steps after an alert fires."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Specifies 'Structured JSON → Loki/ELK' logging with traceID field and a 30-day retention policy so operators know the format and duration."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Assumptions like expected user load, latency budgets, and 18-24 month timeline are explicitly stated with notes on design changes if violated."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-off of eventual consistency via saga vs. strong consistency with 2PC is discussed and justified as acceptable for scalability."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Deferred items such as switching to Istio ambient mesh and possible reversion to a 2-service model are listed with reasons for postponement."
+    }
+  ],
+  "score": 20,
+  "total": 30,
+  "percentage": 66.7
+}

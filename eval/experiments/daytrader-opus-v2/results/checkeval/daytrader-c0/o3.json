@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 13 lists concrete technologies with version constraints such as 'PostgreSQL 15', 'Apache Kafka 3.x', 'Istio 1.20+', and 'Spring Boot 3' for every microservice and shared component."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan states choices (e.g., Kafka, PostgreSQL, Spring) but nowhere compares them to named alternatives with pros/cons."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "No section describes thresholds that would nullify a technology choice or names a replacement if assumptions fail."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Each service definition enumerates exact REST paths and verbs (e.g., 'GET /api/v1/quotes/{symbol}') and Appendix A supplies event schemas."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Kubernetes resources are given only for Quote Service and HPA replica counts, but Kafka, Redis, PostgreSQL clusters, etc. have no CPU/memory/disk sizing."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Concrete numeric settings appear—e.g., Istio outlierDetection 'consecutive5xxErrors: 5', cron '0 0 17 * * *', and TCP pool 'maxConnections: 100'."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Latency targets are provided, but no throughput or capacity numbers like requests-per-second or messages-per-minute that drive sizing."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The document never lists environment variable names or secret keys to be set at deploy time."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Risk register and adapter section cite explicit failure modes such as 'cross-region latency exceeds 100 ms', 'data inconsistency during dual-write', and prescribe mitigations like 'Kafka broker tuning' or 'daily reconciliation jobs'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "No HTTP status codes or exception types to return to callers are specified."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Saga description details compensating steps and mentions exactly-once CDC to avoid duplicates, explaining how partial operations are rolled back."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Settlement Adapter defines a dead-letter queue after three retries and alerts via PagerDuty/Slack for corrupt records."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Costs are discussed only qualitatively; there are no dollar figures or unit-price calculations."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No alternate usage scenarios or scaling cost projections are provided."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan never quantifies which components dominate cost or gives percentage breakdowns."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although HPA and caching are mentioned, no cost-saving settings (e.g., reserved instances, retention policies with savings estimates) are included."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Phases 0-4 lay out tasks in sequence and clearly state that later phases depend on completing earlier ones (e.g., Quote extraction after infrastructure in Phase 0)."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan does not mark any tasks as parallelisable or identify a critical path that would allow two developers to work safely in parallel."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase ends with explicit 'Exit Criteria' such as 'Quote read latency <10 ms' and 'all quote traffic served by Quote Service'."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Tasks talk about 'implement service' or 'remove logic from monolith' but never name specific source files or modules to edit."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Testing section outlines levels and tools but gives no concrete input/output pairs or pass-fail data for individual test cases."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "An end-to-end workflow is mentioned, yet no payload sizes, user counts, or concrete data values are provided."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Success Metrics specify quantitative gates like 'Quote API latency (p99) < 50 ms' and 'Service availability > 99.9% per service'."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "There is no protocol for triaging or reproducing unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Metrics such as 'error rate > 1%' and 'p99 latency > 2x baseline for 5 min' trigger rollback, and notifications are via 'Prometheus Alertmanager + PagerDuty'."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "While alerts and PagerDuty are named, no step-by-step on-call runbook or escalation path is described."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Logging stack is named but no log schema, field names, or retention durations are detailed."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Key design assumptions (e.g., traffic volume, user concurrency) are not explicitly listed nor are contingency design changes discussed."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan states it will use eventual consistency but does not articulate the trade-off versus strong consistency or why it is acceptable."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "There is no section outlining deferred features or known limitations for future work."
+    }
+  ],
+  "score": 10,
+  "total": 30,
+  "percentage": 33.3
+}
