@@ -1,0 +1,116 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan clearly define service boundaries and how each component of the pipeline is decomposed?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan include a strategy for parallelizing per-sample processing to ensure scalability?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the plan consider the dependencies between pipeline stages and how they influence orchestration?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 4,
+    "category": "data-management",
+    "question": "Does the plan specify how data integrity and consistency will be maintained during data migration and processing?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 5,
+    "category": "data-management",
+    "question": "Does the plan include a schema design for the intermediate and final datasets to ensure usability of the output?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 6,
+    "category": "data-management",
+    "question": "Does the plan address how temporary files and data will be handled and the lifecycle managed?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 7,
+    "category": "error-handling",
+    "question": "Does the plan provide strategies for handling download interruptions or partial failures in the downloading stage?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 8,
+    "category": "error-handling",
+    "question": "Does the plan define mechanisms to detect alignment failures and low mapping rates, and actions to take when they occur?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 9,
+    "category": "error-handling",
+    "question": "Does the plan address how failure in the normalization stage will be managed and rectified?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 10,
+    "category": "cost-and-resources",
+    "question": "Does the plan estimate the compute, storage, and data transfer costs associated with processing 7,250 SRA samples?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 11,
+    "category": "cost-and-resources",
+    "question": "Does the plan include strategies to optimize the use of AWS resources to balance cost and performance?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 12,
+    "category": "implementation-sequencing",
+    "question": "Does the plan outline the migration sequence from the existing SLURM-based pipeline to the AWS environment?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 13,
+    "category": "implementation-sequencing",
+    "question": "Does the plan detail the dependencies and milestones critical to the execution and verification of the pipeline?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 14,
+    "category": "testing-and-validation",
+    "question": "Does the plan propose a method for validating processing accuracy using a small, representative subset of the data?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 15,
+    "category": "testing-and-validation",
+    "question": "Does the plan include specific tests for each stage of the pipeline to ensure correctness and reliability?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 16,
+    "category": "operational-concerns",
+    "question": "Does the plan outline monitoring tools and strategies to track pipeline performance and quickly diagnose issues?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 17,
+    "category": "operational-concerns",
+    "question": "Does the plan address how the pipeline will handle scaling, considering large runtime memory requirements for STAR?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 18,
+    "category": "domain-specific",
+    "question": "Does the plan consider genome index distribution, ensuring all instances have timely access to avoid bottlenecks?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 19,
+    "category": "domain-specific",
+    "question": "Does the plan include criteria and methods for the quality filtering of samples to ensure only high-quality data is processed?",
+    "source": "gpt-4o"
+  }
+]

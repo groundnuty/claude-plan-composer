@@ -1,0 +1,294 @@
+{
+  "plan": "star-c0",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan uses an AWS Step Functions Map state to fan-out up to 100 concurrent download jobs and 50 concurrent alignment jobs."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan describes using either AWS Step Functions state transitions or AWS Batch's native `dependsOn` feature to manage dependencies between the three stages."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan's orchestration model specifies that the per-tissue normalization job (Stage 3) depends on all alignment jobs (Stage 2) for that tissue having completed."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan's Step Functions design includes a `Catch: record failure, continue` block, ensuring that a single sample's failure is logged and does not halt processing of other samples."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies distinct instance types for each stage (e.g., memory-optimized r6i.4xlarge for STAR alignment) and justifies the choice based on memory requirements."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan explicitly states that all compute will run in us-east-1 because the SRA data is hosted there, which avoids data transfer costs."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan proposes using AWS Step Functions and AWS Batch, a serverless architecture designed to orchestrate and run thousands of concurrent jobs with dependencies."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan proposes an optimization using an EC2 Launch Template to download the STAR index once per instance at boot, avoiding repeated downloads for each job on that instance."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan specifies that intermediate FASTQ files are stored on S3, and the alignment job script explicitly deletes them upon successful completion to save costs."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan estimates a 3x data expansion from SRA to uncompressed FASTQ, calculates a peak scratch requirement of ~120 GB per worker, and provisions 500 GB EBS volumes to provide a margin."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan describes how the normalization script reads a per-tissue manifest file and loops through it to download all required gene count files from S3."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan defines a specific S3 bucket structure for final outputs, such as `normalized/{tissue_name}_normalized_counts.tsv`, and marks them for permanent retention."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan describes how the FASTA and GTF files are used in a one-time prerequisite job to build the STAR genome index, which is then stored in S3 for all workers."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan defines the structure of key data files, specifying the JSON schema for `qc_metrics.json` and noting that STAR's `ReadsPerGene.out.tab` requires skipping 4 header rows."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan specifies using AWS Batch's automatic retry feature with up to 3 attempts to handle SRA download failures caused by network issues or throttling."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan defines specific retry limits in the AWS Batch job definitions (e.g., \"retry count 3\") and uses a Step Functions \"Catch\" block to isolate persistently failing samples."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan details that non-human data will be detected by a mapping rate below 10% and subsequently marked as a QC-fail with a \"likely non-human\" flag."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan defines a low mapping rate as less than 60% and shows the DESeq2 R script explicitly filtering out any samples that fail to meet this threshold."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan specifies that the normalization script will stop if fewer than 50 samples pass QC and will trigger an SNS alert to investigate the tissue's sample selection criteria."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan states that in the event of a Spot instance termination, AWS Batch will automatically detect the failure and re-queue the job to run on a new instance."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan identifies that an out-of-memory failure will be detected by exit code 137, and the defined response is to log the error and skip the problematic sample."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan specifies that all container stdout/stderr is aggregated in CloudWatch Logs and that job-specific status logs are written to a dedicated `logs/` prefix in S3 for debugging."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan's error handling table for Stage 3 specifies that if the DESeq2 script fails, an operator should review count files for outliers and retry the job."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 9 provides a detailed cost breakdown, with a total estimate of ~$1,361 split into specific amounts for compute, storage, data transfer, and other services."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan specifies using r6i.4xlarge instances with 128 GB of RAM for alignment workers to accommodate STAR's ~32 GB genome index plus 30-40 GB of working memory."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The plan explicitly states a strategy to use Spot instances for the fault-tolerant download and alignment stages and includes Spot pricing in its cost estimations."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan defines three distinct AWS Batch compute environments with instance types tailored to each stage's profile: `c6i` for download, `r6i` (large) for alignment, and `r6i` (smaller) for normalization."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan's primary storage optimization is the immediate deletion of large intermediate FASTQ files, and it also specifies transitioning long-term logs to the S3 Glacier storage tier."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan estimates total compute hours by multiplying 7,250 samples by an average runtime for each stage, while explicitly acknowledging the runtime variation based on file size."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan sets specific concurrency limits and estimates a total runtime but does not explicitly discuss the trade-off between higher parallelism, reduced wall-clock time, and cost."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan describes two specific control mechanisms: the `MaxConcurrency` parameter in the Step Functions Map state and the `maxvCpus` setting in the AWS Batch compute environment."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The plan uses AWS Batch managed compute environments, which automatically scale down and terminate instances and their attached EBS volumes when there are no jobs."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The plan defines a \"Stage 0\" as a distinct, one-time prerequisite step to build the STAR index and store its output in a specific S3 prefix for reuse."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "The testing strategy in Section 10 includes a \"Single-Sample Smoke Test\" and a \"Single-Tissue Pilot\" to validate the end-to-end process on a small scale before the full run."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan is structured into logical phases, including Infrastructure Setup (Section 2), tool packaging (Section 2.2), a multi-phase Testing Strategy (Section 10), and Full Run (Section 10.4)."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "The plan provides specific examples of adapting the original SLURM scripts, such as replacing `fastq-dump` with `fasterq-dump` and modifying the R script to work with STAR's output."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "The plan's orchestration section states that tissues are processed independently and in parallel, allowing normalization for each tissue to proceed as soon as its alignments are complete."
+    },
+    {
+      "id": 38,
+      "answer": "NO",
+      "justification": "The plan's testing strategy does not include a step to run the same sample through both the old SLURM pipeline and the new AWS pipeline to directly compare the outputs for consistency."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "The plan defines specific quality baselines, such as requiring a mapping rate of at least 60%, and includes validation steps in the testing plan to check results against these metrics."
+    },
+    {
+      "id": 40,
+      "answer": "NO",
+      "justification": "The plan describes technical validation of the final matrices, such as checking their dimensions, but does not mention any steps to validate them for biological plausibility."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "The plan specifies exact metadata criteria (organism, library layout) for initial sample selection and includes a post-alignment mapping rate check to catch mislabeled data."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "The plan includes generating a per-tissue QC summary that tracks sample counts through each stage, allowing an operator to verify that the correct set of samples enters normalization."
+    },
+    {
+      "id": 43,
+      "answer": "NO",
+      "justification": "The testing plan proposes a smoke test on a small sample but does not explicitly call for selecting known edge cases like the largest possible SRA file for targeted testing."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Section 5.4 specifies using AWS CloudWatch for logs and metrics and AWS SNS for alerts on specific conditions like high job failure rates."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "The plan states that all container stdout and stderr from the thousands of distributed jobs will be aggregated into AWS CloudWatch Logs for analysis."
+    },
+    {
+      "id": 46,
+      "answer": "NO",
+      "justification": "The plan's Operational Runbook details how to launch and monitor the pipeline but does not include a procedure for an operator to safely stop and resume the entire process."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "The plan specifies both automated deletion of intermediate FASTQ data from S3 and a post-execution checklist item to terminate AWS Batch compute environments."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "The plan provides a concrete estimate for the total wall-clock time of 24-48 hours to process the full dataset at the proposed concurrency levels."
+    },
+    {
+      "id": 49,
+      "answer": "NO",
+      "justification": "The plan mentions staying within service limits but does not identify any specific AWS service quotas (e.g., regional vCPU limits) or analyze their potential impact on the pipeline."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "The plan defines three specific Docker images, lists their key software packages with versions (e.g., STAR 2.7.11b), and specifies they will be stored in Amazon ECR."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "The plan provides the exact STAR command, which uses `--quantMode GeneCounts` and relies on a splice-aware index built with a GTF file, both appropriate for RNA-seq."
+    },
+    {
+      "id": 52,
+      "answer": "YES",
+      "justification": "The plan specifies selecting paired-end data, using `fasterq-dump --split-files` to create two FASTQ files, and providing both files as input to the STAR aligner."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "The plan describes an oversampling strategy of selecting up to 400 accessions per tissue to achieve a target of 100-200 samples after an expected 50% QC attrition rate."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "The plan includes the specific R code that uses the DESeq2 functions `estimateSizeFactors` and `counts(dds, normalized = TRUE)` to perform size factor normalization."
+    },
+    {
+      "id": 55,
+      "answer": "NO",
+      "justification": "The plan does not mention potential batch effects, and the DESeq2 normalization step uses a simple `design = ~ 1` model that does not include any correction covariates."
+    },
+    {
+      "id": 56,
+      "answer": "YES",
+      "justification": "The plan specifies exact versions for key bioinformatics tools (e.g., \"STAR 2.7.11b\") and full filenames for the reference genome and GTF annotation to ensure reproducibility."
+    },
+    {
+      "id": 57,
+      "answer": "YES",
+      "justification": "The plan provides reasoned justifications for changing tools and parameters from the original scripts, such as adapting the DESeq2 R script to work with STAR's specific output format."
+    }
+  ],
+  "score": 50,
+  "total": 57,
+  "percentage": 87.7
+}

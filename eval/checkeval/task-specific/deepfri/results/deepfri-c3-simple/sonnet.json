@@ -1,0 +1,259 @@
+{
+  "plan": "deepfri-c3-simple",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies concrete criteria: ≥90% sequence identity and ≥80% coverage for Tier 1 direct lookup, 30-90% identity for Tier 2 homology transfer, <30% identity for Tier 3 sequence-only CNN"
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 4.3 shows explicit multi-process pipeline with Stage 1: Data Loading (CPU, N workers), Stage 2: Inference (GPU or CPU), Stage 3: Output (CPU, 1 writer)"
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 10.1 defines FeatureAugmenter Protocol interface and describes PPIAugmenter that extends adjacency matrix with inter-protein edges for future PPI features"
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Sections 13.1-13.2 provide specific hardware configurations: minimal (4+ cores, 8GB RAM, 14-28 hours) vs full (32+ cores, 64-128GB RAM, 4-45 minutes) with detailed degradation scenarios in Section 4.8"
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Plan mentions 'mf bp cc' ontologies and '4 ontologies × 2 modes' for storage but doesn't specify whether they require separate model instances or unified handling architecture"
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 4.1 details length-bucketed batching with specific batch sizes (64 for 0-200 residues down to 2 for 1000-1200 residues) and Section 4.3 shows multi-worker distribution"
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Plan routes to separate CNN model (DeepCNN.py) for sequence-only rather than adapting the GCN architecture itself to handle sequence-only inputs"
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 3.2 specifies LMDB storage format with sparse binary matrices, zstd compression, and concrete storage estimates (200K contact maps ≈ 0.5-2 GB compressed)"
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 3.1 discusses pre-built structure database vs on-the-fly generation, with Section 2.3 noting contact map transfer adds ~0.05 sec/protein vs pre-computed lookup"
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions AFDB clustered at 50% identity for database construction but doesn't specify input sequence deduplication or clustering strategies"
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 9.1 specifies four output formats with details: TSV (default, one row per protein-GO term), GFF3 (genome annotation), GAF (GO enrichment), JSON (programmatic)"
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Section 13.3 estimates ~20 GB for GradCAM saliency maps and mentions JSON format but doesn't provide detailed storage strategy or linking mechanism"
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 13.3 provides detailed storage budget: Input FASTA ~200 MB, Structure DB ~50 GB, models ~500 MB, contact maps ~0.5-2 GB, total ~55-75 GB"
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 11.3 states 'Always logged to failed_proteins.tsv with failure reason. Never silently dropped' and Section 5.6 specifies similar error handling"
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan routes both 'no homolog found' and low identity hits to Tier 3 sequence-only fallback without distinguishing the failure modes"
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 4.2 specifies 'Write a checkpoint file after every N proteins (default: 1000). On restart with --resume, skip already-processed proteins. Each protein's result is written atomically'"
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Section 5.6 mentions rejecting sequences >10,000 residues and warning on non-standard amino acids but lacks comprehensive malformed input handling"
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 4.8 specifies 'GPU out-of-memory → automatic batch size reduction (halve and retry, down to batch_size=1)' and 'Disk full → check available space before starting'"
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "Plan mentions general error handling but lacks specific TensorFlow inference error recovery processes for batch operations"
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 4.6 provides specific throughput estimates: Minimal ~5 proteins/sec (14-28 hours), Standard ~50-100 proteins/sec (33-60 minutes), Full ~200-800 proteins/sec (4-15 minutes)"
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 4.1 provides memory budgets per bucket (10-23 MB per batch), Section 13.1-13.2 specify 8-128 GB RAM requirements, and mentions 4-6 GB VRAM needs"
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 2.3 quantifies 'Computing AlphaFold2/ESMFold structures for all 200K is prohibitively expensive (~2-5 min per protein on GPU = ~280-700 GPU-hours)' vs sequence-only"
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Plan describes automatic three-tier routing but doesn't provide concrete guidance for manual choice between structure vs sequence-only modes beyond the tiering system"
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 3.3 provides tiered database sizes: lite ~5 GB, standard ~50 GB, uhgp ~10 GB, full ~500 GB with specific contents for each tier"
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 14 defines 4 phases across weeks 1-12 with clear milestones: Phase 1 (core pipeline), Phase 2 (structure resolution), Phase 3 (interpretability), Phase 4 (integration)"
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Section 14 Week 1 identifies 'Critical first task: prototype batched inference and benchmark on 1K proteins to validate performance assumptions. Test ONNX conversion of GCN custom layers'"
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions refactoring Predictor class but doesn't describe strategy for maintaining backward compatibility with existing single-protein code"
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 14 shows Phase 1 focuses on core batched inference, Phase 2 on structure resolution, with user-facing interpretability features delayed to Phase 3"
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Phase 1 deliverable: 'pip install && deepfri predict -i proteins.fasta -o results/ works for sequence-only (CNN) prediction at batch speed'"
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 15 risk table identifies 'MMseqs2 binary unavailable' with Docker mitigation, and Section 3 describes structure database dependencies"
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 12.2 specifies 'Store predictions for a fixed set of 100 proteins as reference. Every code change must reproduce these predictions within numerical tolerance (±0.001)'"
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "Section 2.4 addresses Tier 1 vs Tier 2 validation but doesn't specifically describe validating Tier 3 sequence-only fallback against structure-based predictions"
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Plan mentions CAFA benchmark and AUPR measurements but doesn't define specific quantitative accuracy targets for different GO branches"
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 12.1 validation tests include 'UHGP full-scale 200K validation run with comparison to EggNOG-mapper/InterProScan'"
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 12.1 specifies 'Throughput on 1K, 10K, 100K proteins: verify linear scaling' and 'Memory profiling: peak RSS for batch sizes [8, 16, 32, 64, 128]'"
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Section 8.6 mentions 'Validate by perturbation analysis — mask top-K salient residues, measure prediction drop' to ensure GradCAM highlights meaningful features"
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "Section 12.1 validation tests include 'CAFA benchmark: Fmax, Smin, AUPR per ontology' which uses experimentally verified GO annotations"
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "Section 5.3 specifies 'Progress bar: Use rich for formatted progress showing: proteins processed, current tier breakdown, throughput, ETA'"
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "Section 5.5 describes multiple distribution channels: PyPI (pip install), Bioconda (conda install with MMseqs2 dependency), Docker, and Singularity"
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Section 5.3 describes model download from GitHub Release/Zenodo via HTTPS with SHA256 verification, and Section 3.3 details tiered database distribution"
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Section 5.5 shows optional dependencies: gpu = ['tensorflow>=2.15', 'onnxruntime-gpu>=1.15'] with CPU-only default configuration"
+    },
+    {
+      "id": 42,
+      "answer": "NO",
+      "justification": "Plan mentions progress reporting and throughput but doesn't define specific KPIs like GPU utilization or proteins per minute for operational monitoring"
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Section 8.1 Level 4 describes 'Full residue-level GradCAM' and Section 8.4 shows example output: 'Salient residues: 89-95, 120-128, 156-162'"
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Section 8.1 Level 2 describes 'overlay GradCAM residue-level saliency scores onto Pfam domain boundaries to quantify per-domain attribution: 72% of saliency signal comes from PF00069'"
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Section 8.2 defines confidence tiers: High (>0.8), Medium (0.5-0.8), Low (0.1-0.5) with tier-aware scoring adjustments based on structure source"
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Section 9.3 provides concrete Snakemake rule and Nextflow DSL2 module code examples with specific parameters and resource specifications"
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Section 2.2 specifies ≥90% sequence identity and ≥80% coverage for direct lookup, 30-90% identity for homology transfer, with E-value <1e-10 filtering"
+    },
+    {
+      "id": 48,
+      "answer": "NO",
+      "justification": "Plan mentions tier-aware confidence adjustment and calibration but doesn't deeply address biological implications of predicted versus experimental structures"
+    },
+    {
+      "id": 49,
+      "answer": "NO",
+      "justification": "Plan doesn't address handling of GO term hierarchical relationships or ensuring parent-child consistency in batch predictions"
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Section 5.1 targets 'microbiome researcher who uses conda install and expects a single command' and Section 5.2 shows CLI following bioinformatics conventions like EggNOG-mapper"
+    }
+  ],
+  "score": 36,
+  "total": 50,
+  "percentage": 72
+}

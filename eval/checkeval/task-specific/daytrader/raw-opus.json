@@ -1,0 +1,302 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan define clear service boundaries derived from the business domains (account management, portfolio tracking, quote retrieval, order processing, market simulation)?",
+    "source": "opus"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan address how synchronous inter-service calls (e.g., order processing needing account validation) replace what were previously in-process EJB method calls?",
+    "source": "opus"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify how real-time market data streaming to 3 regional data centers will achieve the <100ms intra-region latency budget?",
+    "source": "opus"
+  },
+  {
+    "id": 4,
+    "category": "architecture-decisions",
+    "question": "Does the plan address the transition from container-managed transactions (EJB/JTA) to a distributed transaction or eventual consistency model across services?",
+    "source": "opus"
+  },
+  {
+    "id": 5,
+    "category": "architecture-decisions",
+    "question": "Does the plan describe how existing JMS-based messaging within the monolith maps to inter-service communication in the target architecture?",
+    "source": "opus"
+  },
+  {
+    "id": 6,
+    "category": "architecture-decisions",
+    "question": "Does the plan address service mesh configuration concerns such as circuit breaking, retries, and timeout policies for trading-critical paths?",
+    "source": "opus"
+  },
+  {
+    "id": 7,
+    "category": "architecture-decisions",
+    "question": "Does the plan explain how the COBOL settlement system's batch file-exchange interface will be bridged without coupling microservices to the legacy protocol?",
+    "source": "opus"
+  },
+  {
+    "id": 8,
+    "category": "architecture-decisions",
+    "question": "Does the plan address API gateway or routing strategy for coexistence of monolith and microservices during the transition period?",
+    "source": "opus"
+  },
+  {
+    "id": 9,
+    "category": "data-management",
+    "question": "Does the plan describe how the single shared relational database will be decomposed into per-service data stores?",
+    "source": "opus"
+  },
+  {
+    "id": 10,
+    "category": "data-management",
+    "question": "Does the plan address data consistency challenges when order processing and account/portfolio services own separate databases but must agree on balances and holdings?",
+    "source": "opus"
+  },
+  {
+    "id": 11,
+    "category": "data-management",
+    "question": "Does the plan specify how EU user data residency will be enforced so that account and trading history data for EU users remains in EU data centers?",
+    "source": "opus"
+  },
+  {
+    "id": 12,
+    "category": "data-management",
+    "question": "Does the plan address GDPR right-to-erasure across multiple services that may independently store user-related data (accounts, orders, audit logs)?",
+    "source": "opus"
+  },
+  {
+    "id": 13,
+    "category": "data-management",
+    "question": "Does the plan describe a data migration strategy that allows the monolith's shared database and the new per-service databases to coexist and stay synchronized during the transition?",
+    "source": "opus"
+  },
+  {
+    "id": 14,
+    "category": "data-management",
+    "question": "Does the plan address how JPA entity relationships that currently span domain boundaries (e.g., orders referencing accounts and quotes) will be decoupled?",
+    "source": "opus"
+  },
+  {
+    "id": 15,
+    "category": "data-management",
+    "question": "Does the plan address schema versioning or migration tooling for independent service database evolution?",
+    "source": "opus"
+  },
+  {
+    "id": 16,
+    "category": "data-management",
+    "question": "Does the plan discuss how market data will be replicated or distributed across the 3 regional data centers while maintaining consistency?",
+    "source": "opus"
+  },
+  {
+    "id": 17,
+    "category": "error-handling",
+    "question": "Does the plan address what happens to in-flight orders if the order processing service fails mid-transaction (partial execution, duplicate prevention)?",
+    "source": "opus"
+  },
+  {
+    "id": 18,
+    "category": "error-handling",
+    "question": "Does the plan describe how fault isolation will be achieved so that order processing failures do not cascade to quote retrieval or account services?",
+    "source": "opus"
+  },
+  {
+    "id": 19,
+    "category": "error-handling",
+    "question": "Does the plan address failure scenarios in the COBOL settlement adapter (e.g., malformed files, missed batch windows, reconciliation mismatches)?",
+    "source": "opus"
+  },
+  {
+    "id": 20,
+    "category": "error-handling",
+    "question": "Does the plan address how regional data center failures or network partitions affect market data streaming and what failover mechanisms apply?",
+    "source": "opus"
+  },
+  {
+    "id": 21,
+    "category": "error-handling",
+    "question": "Does the plan describe rollback or fallback procedures if a microservice deployment introduces a defect during the coexistence period?",
+    "source": "opus"
+  },
+  {
+    "id": 22,
+    "category": "error-handling",
+    "question": "Does the plan address handling of inconsistent states that may arise from eventual consistency between services (e.g., order placed but account balance not yet decremented)?",
+    "source": "opus"
+  },
+  {
+    "id": 23,
+    "category": "cost-and-resources",
+    "question": "Does the plan address the infrastructure cost implications of running both the monolith and microservices simultaneously during the migration period?",
+    "source": "opus"
+  },
+  {
+    "id": 24,
+    "category": "cost-and-resources",
+    "question": "Does the plan discuss resource sizing for independently scaling high-traffic components like quote retrieval and order processing?",
+    "source": "opus"
+  },
+  {
+    "id": 25,
+    "category": "cost-and-resources",
+    "question": "Does the plan address the cost and bandwidth implications of streaming market data to 3 geographically distributed data centers?",
+    "source": "opus"
+  },
+  {
+    "id": 26,
+    "category": "cost-and-resources",
+    "question": "Does the plan consider the operational overhead of managing multiple databases instead of a single shared database?",
+    "source": "opus"
+  },
+  {
+    "id": 27,
+    "category": "cost-and-resources",
+    "question": "Does the plan address the resource requirements for the observability stack (distributed tracing, metrics, logging) across all services?",
+    "source": "opus"
+  },
+  {
+    "id": 28,
+    "category": "implementation-sequencing",
+    "question": "Does the plan specify which service should be extracted from the monolith first, with a rationale based on risk, coupling, or business value?",
+    "source": "opus"
+  },
+  {
+    "id": 29,
+    "category": "implementation-sequencing",
+    "question": "Does the plan describe a strangler-fig or equivalent incremental migration pattern with concrete phases and criteria for progressing between them?",
+    "source": "opus"
+  },
+  {
+    "id": 30,
+    "category": "implementation-sequencing",
+    "question": "Does the plan address when and how the shared database will be split, relative to the service extraction sequence?",
+    "source": "opus"
+  },
+  {
+    "id": 31,
+    "category": "implementation-sequencing",
+    "question": "Does the plan describe how the COBOL settlement adapter will be introduced relative to the order processing service extraction?",
+    "source": "opus"
+  },
+  {
+    "id": 32,
+    "category": "implementation-sequencing",
+    "question": "Does the plan define milestones or success criteria that gate progression from one migration phase to the next?",
+    "source": "opus"
+  },
+  {
+    "id": 33,
+    "category": "implementation-sequencing",
+    "question": "Does the plan address the ordering of infrastructure setup (service mesh, observability, CI/CD pipelines) relative to service extraction?",
+    "source": "opus"
+  },
+  {
+    "id": 34,
+    "category": "implementation-sequencing",
+    "question": "Does the plan specify when GDPR compliance and data residency requirements must be enforced during the migration timeline?",
+    "source": "opus"
+  },
+  {
+    "id": 35,
+    "category": "testing-and-validation",
+    "question": "Does the plan describe how functional parity between monolith and extracted microservices will be verified before traffic cutover?",
+    "source": "opus"
+  },
+  {
+    "id": 36,
+    "category": "testing-and-validation",
+    "question": "Does the plan address how end-to-end trading workflows (buy/sell order → settlement) will be tested across the hybrid monolith-plus-microservices topology?",
+    "source": "opus"
+  },
+  {
+    "id": 37,
+    "category": "testing-and-validation",
+    "question": "Does the plan describe how the <100ms latency requirement for regional market data streaming will be validated?",
+    "source": "opus"
+  },
+  {
+    "id": 38,
+    "category": "testing-and-validation",
+    "question": "Does the plan address how GDPR right-to-erasure will be tested to confirm data is purged across all services?",
+    "source": "opus"
+  },
+  {
+    "id": 39,
+    "category": "testing-and-validation",
+    "question": "Does the plan describe load or performance testing to validate that independently scaled services meet throughput requirements under peak trading load?",
+    "source": "opus"
+  },
+  {
+    "id": 40,
+    "category": "testing-and-validation",
+    "question": "Does the plan address how data consistency will be verified during and after database decomposition (e.g., reconciliation between old and new stores)?",
+    "source": "opus"
+  },
+  {
+    "id": 41,
+    "category": "operational-concerns",
+    "question": "Does the plan describe how distributed tracing will provide end-to-end visibility across a trade lifecycle spanning multiple services?",
+    "source": "opus"
+  },
+  {
+    "id": 42,
+    "category": "operational-concerns",
+    "question": "Does the plan address health check design and readiness/liveness probe semantics for services with external dependencies (database, settlement system)?",
+    "source": "opus"
+  },
+  {
+    "id": 43,
+    "category": "operational-concerns",
+    "question": "Does the plan describe deployment strategies (canary, blue-green, rolling) that maintain zero downtime for the trading platform?",
+    "source": "opus"
+  },
+  {
+    "id": 44,
+    "category": "operational-concerns",
+    "question": "Does the plan address how traffic routing will be managed during incremental cutover from monolith to microservices?",
+    "source": "opus"
+  },
+  {
+    "id": 45,
+    "category": "operational-concerns",
+    "question": "Does the plan describe monitoring and alerting specific to trading-domain SLIs (order latency, quote freshness, failed trade ratio)?",
+    "source": "opus"
+  },
+  {
+    "id": 46,
+    "category": "domain-specific",
+    "question": "Does the plan address the challenge of maintaining order execution integrity (no lost, duplicated, or reordered trades) in a distributed architecture?",
+    "source": "opus"
+  },
+  {
+    "id": 47,
+    "category": "domain-specific",
+    "question": "Does the plan address how the market simulation and benchmarking functionality will work when trade execution is distributed across services?",
+    "source": "opus"
+  },
+  {
+    "id": 48,
+    "category": "domain-specific",
+    "question": "Does the plan address how the end-of-day settlement batch process will gather completed trades from a distributed order processing service?",
+    "source": "opus"
+  },
+  {
+    "id": 49,
+    "category": "domain-specific",
+    "question": "Does the plan address the data locality tension between placing compute near users (multi-region) and maintaining a consistent global order book?",
+    "source": "opus"
+  },
+  {
+    "id": 50,
+    "category": "domain-specific",
+    "question": "Does the plan address how quote retrieval will handle stale data or propagation delays when market data is replicated across regions?",
+    "source": "opus"
+  }
+]

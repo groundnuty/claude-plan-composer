@@ -1,0 +1,299 @@
+{
+  "plan": "daytrader-c0",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies five microservices aligned to business domains with clear boundaries."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan uses synchronous API calls and asynchronous events in a detailed saga pattern for order-related workflows."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan describes using a saga pattern for distributed transactions instead of container-managed transactions."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan outlines a Kafka multi-region topology with MirrorMaker 2 to achieve <100ms intra-region latency."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan mentions a dedicated Settlement Adapter Service to isolate real-time services from the legacy system."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan describes using Istio Ingress Gateway to manage routing during the transition period."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan includes Istio configuration for circuit breaking, retries, and timeout policies."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan replaces JMS with Kafka topics for inter-service communication and details this transition."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan addresses cross-cutting concerns using Spring Security, OpenTelemetry, and Istio."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan specifies routing EU user traffic to EU-West via region-aware routing."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan describes per-service databases and database decomposition from the monolith."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan uses eventual consistency and a saga pattern to handle data consistency across services."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan describes a GDPR erasure flow with an event-driven cross-service deletion process."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan uses CDC via Debezium to synchronize data between monolith and microservices."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan specifies data residency for EU users' data in EU-West and enforces it with routing."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan describes database per service and using saga patterns to manage decoupled entity relationships."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "The plan does not mention schema versioning or migration tooling for service database evolution."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan describes using Kafka MirrorMaker 2 for market data replication across regions."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan provides a saga pattern recovery strategy for partial failures in a multi-step trade operation."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Fault isolation is addressed through the use of microservices and Kafka event-driven architecture."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan does not address specific failure scenarios for the COBOL settlement adapter."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan does not describe behavior for real-time market data stream failures in specific regions."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan describes rollback procedures using Istio for service rollbacks and service traffic routing."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan addresses handling eventual consistency and states compensation in the saga pattern."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan considers the cost implications of continued monolith and microservices operation."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The plan addresses cross-region replication costs in the Kafka and real-time market streaming."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan includes resource requirements and autoscaling strategies for quote and order services."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan considers managing multiple per-service databases instead of a shared one."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Resource requirements for observability tools like OpenTelemetry are included in the plan."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan accounts for geographically distributed and compliant data stores."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan details a strangler-fig pattern with clearly defined phases."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The choice of Quote Service as the first extraction is justified by traffic, coupling, and dependencies."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The database split is described in the process of service extraction using CDC."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Milestones and exit criteria are clearly defined for each migration phase."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "The introduction of the COBOL settlement adapter in the sequence is not specified."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "The plan establishes infrastructure like service mesh before service extraction begins."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "GDPR considerations and their timing in the migration are included in the plan."
+    },
+    {
+      "id": 38,
+      "answer": "NO",
+      "justification": "While it uses an anti-corruption layer concept, its creation as a specific step is not detailed."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "End-to-end testing workflows are addressed with specific phase tasks and tools."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Functional parity between microservices and monolith is verified via shadow testing."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Performance testing includes verifying quote update latency under load."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "Validation specifically includes tests to ensure EU user data is not processed outside the EU."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "The plan describes load and performance testing to meet throughput under peak load."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Data consistency checks and reconciliation during and after database decomposition are addressed."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Testing of the COBOL settlement integration without production impact is included."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "A resilience testing strategy using Chaos Mesh is part of the plan."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Distributed tracing for end-to-end traceability is addressed with OpenTelemetry."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "Monitoring and alerting specific to trading SLIs like latency and failures are described."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "Auto-scaling triggers and specific metrics for high-traffic services are defined in the plan."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Health checks using liveness and readiness probes for services are detailed in the deployment plan."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "Deployment strategies like canary, blue-green, and rolling for zero downtime are described."
+    },
+    {
+      "id": 52,
+      "answer": "YES",
+      "justification": "Configuration differences between regions and safe management are addressed."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "Order execution integrity with no lost or duplicated trades is discussed with saga patterns."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "Trade reconciliation with COBOL batch reports is part of the settlement integration section."
+    },
+    {
+      "id": 55,
+      "answer": "YES",
+      "justification": "Handling and mitigation strategies for stale data in replicated quote retrieval are addressed."
+    },
+    {
+      "id": 56,
+      "answer": "YES",
+      "justification": "Market simulation functionality with distributed trade execution is included in the plan."
+    },
+    {
+      "id": 57,
+      "answer": "NO",
+      "justification": "The tension between computing near users and a consistent global order book is not explicitly addressed."
+    },
+    {
+      "id": 58,
+      "answer": "NO",
+      "justification": "Initial raw market data feed ingestion is not specifically addressed before region streaming."
+    }
+  ],
+  "score": 51,
+  "total": 58,
+  "percentage": 87.9
+}

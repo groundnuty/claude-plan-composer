@@ -1,0 +1,294 @@
+{
+  "plan": "star-c3-simple",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies in Section 2.2 that a Step Functions Map state will process up to 50 samples concurrently per tissue, with AWS Batch managing the fleet of independent workers."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan details an AWS Step Functions state machine in Section 2.1 that explicitly sequences Stage 1 (Download) then Stage 2 (Alignment) within a per-sample loop, followed by Stage 3 (Normalization)."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The Step Functions state machine diagram in Section 2.1 explicitly places Stage 3 (Normalization) after the completion of the `Map State`, which processes all samples for a given tissue."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies a DynamoDB table named `atlas-sample-tracker` in Section 2.4 with a detailed schema to track per-sample status (e.g., `stage1_status`, `qc_pass`), enabling failures to be logged and skipped."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan provides a detailed table in Section 5.1 specifying instance types (e.g., c6id.xlarge for download, r6i.4xlarge for alignment) with reasoned justifications based on stage-specific resource needs like RAM and local NVMe."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan explicitly states in Section 1 that all infrastructure is deployed in `us-east-1` to be co-located with the NCBI SRA data on S3, avoiding cross-region data transfer costs."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies using AWS Step Functions with AWS Batch, a combination designed for thousands of concurrent jobs, and provides a peak concurrency estimate of 1,000 jobs in Section 2.2."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 6 evaluates multiple strategies and specifically describes an \"EBS snapshot AMI\" approach where workers launch with the index pre-loaded on local EBS, avoiding per-job copying."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan states that intermediate FASTQ files are stored in `s3://.../fastq/`, are deleted by the alignment script (`align.sh`) upon success, and have a 7-day S3 lifecycle rule as a backup."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan provides a peak storage estimate of \"~50 TB\" but does not provide a reasoned calculation for this number based on the SRA-to-FASTQ expansion factor and job concurrency."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan specifies that per-sample gene counts are stored in S3 at `counts/{tissue}/{SRR_ID}/` and the `normalize.R` script reads a manifest of passing samples for a tissue to collect these files."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies that final normalized matrices are stored in S3 under a `normalized/` prefix with S3 versioning enabled, and logs are stored under a `logs/` prefix and transitioned to S3-IA."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 4 includes a script that downloads the reference FASTA and GTF files from a specific S3 `reference/` prefix to the index-building worker."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan provides a specific schema for the DynamoDB tracking table in Section 2.4, describes the final output as a standard TSV matrix (genes x samples), and specifies a `metrics.json` file format."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 8.1 details handling for specific SRA download failures like network errors, with an explicit response of \"Automatic retry (up to 3x) with exponential backoff via Batch\"."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan provides a specific Step Functions retry configuration in Section 2.5 with `\"MaxAttempts\": 3` and a `Catch` block to handle persistent failures, preventing infinite loops."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 8.1 specifies that a very low mapping rate (<20%), detected by parsing STAR's `Log.final.out`, will be flagged as likely non-human contamination and excluded from normalization."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan defines a low mapping rate with a specific threshold of \"≥ 60% uniquely mapped reads\" in Section 8.4 and uses a `SampleQualityGate` Lambda to exclude failing samples."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 8.1 defines a plan to handle insufficient data (<30 samples) by alerting and considering relaxing QC, and Section 8.5 provides specific thresholds for flagging underrepresented tissues."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 8.1 explicitly addresses \"Spot instance preemption,\" stating that AWS Batch automatically detects termination and re-queues the job on a new instance."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 8.1 identifies STAR out-of-memory failure via exit code 137 and specifies a concrete recovery action: \"Retry on larger instance (r6i.8xlarge, 256 GB)\"."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan specifies that logs from each tool are saved to S3 under `logs/{tissue}/{SRR_ID}/`, container stdout/stderr goes to CloudWatch, and a DynamoDB table captures the final error message for failed jobs."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan details specific normalization failure modes in Section 8.1, such as \"DESeq2 convergence failure,\" and provides a concrete rectification step: \"Attempt with `type=\\\"iterate\\\"` parameter\"."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 11 provides a detailed cost breakdown, with specific tables for Compute Costs (Section 11.1), Storage Costs (Section 11.2), and Other Costs (Section 11.3)."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 5.1 specifies an `r6i.4xlarge` instance with 128 GB RAM for alignment, justifying that this provides ample headroom for STAR's ~32 GB genome index."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Section 5.2 details a \"Spot Instance Strategy,\" specifying the use of Spot instances for Stages 1 and 2 for an estimated 60-70% cost reduction."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 5.1 provides a table specifying different instance families for each stage (e.g., `c6id.xlarge` for download, `r6i.4xlarge` for alignment) based on their distinct resource profiles."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan specifies deleting intermediate FASTQ files immediately after use and transitioning logs to the S3-IA storage tier after 30 days, as detailed in Section 7.2."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The appendix in Section 18 provides a detailed timing breakdown for small (6 min), medium (20 min), and large (100 min) samples, explicitly accounting for variable processing time."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 5.3 includes a table titled \"Throughput at different scales\" that explicitly shows the total wall-clock time decreasing (from 48 to 12 hours) as the number of concurrent vCPUs increases."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan specifies setting `max_vcpus` in the AWS Batch compute environment configuration and `max concurrency` in the Step Functions Map state to control the number of parallel jobs."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The plan uses AWS Batch with `min_vcpus` set to 0, which automatically de-provisions compute instances and their ephemeral EBS volumes when the job queue is empty."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 4 describes the index build as a one-time \"Stage 0\" step, and the associated script uploads the resulting index to `s3://.../index/star_grch38/` for reuse."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 12 outlines a phased testing approach, including a Phase 2 integration test with 10 samples from 2 tissues and a Phase 3 scale test with 100-250 samples."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The \"Implementation Timeline\" in Section 17 breaks the project into weekly activities, including distinct phases for sample curation, infrastructure setup, testing, and the full production run."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "The plan explicitly notes and justifies parameter changes from the original HPC scripts, such as switching from `--soloType` to `--quantMode GeneCounts` and correcting an omission of `--sjdbGTFfile`."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "The plan specifies in Section 2.1 that each tissue is an independent Step Functions execution, and Section 12.4 states that normalization runs as soon as a tissue's samples complete, enabling incremental processing."
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "Section 12.1 specifies comparing output metrics to the original HPC run, and Section 12.5 proposes re-running samples to confirm byte-identical count outputs."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "The plan validates alignment quality by checking against specific thresholds (e.g., ≥ 60% uniquely mapped reads) and by spot-checking expression of known housekeeping genes."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Section 12.5 details a biological validation plan, including checking for tissue-specific marker genes (e.g., ALB in liver) and correlating expression profiles against the GTEx v8 atlas."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "The plan's SRA query in Section 9.1 uses specific filters like `\"Homo sapiens\"` and `\"PAIRED\"`, and the download script verifies that two FASTQ files are produced."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "The test plan in Section 12 includes validation steps to check that the final normalized matrices have the expected dimensions, confirming the correct number of samples were processed."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "The integration test in Section 12.2 explicitly includes processing \"known-bad samples (very small file, non-human contamination)\" to test error handling."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Section 15 details a monitoring plan using the AWS Batch dashboard, CloudWatch dashboards, and specific CloudWatch Alarms for failure rates (> 20%) and cost thresholds."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "The plan specifies that container stdout/stderr are aggregated in CloudWatch Logs, while tool-specific logs are collected in a structured `logs/` prefix in S3."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "The plan mentions a \"kill switch via Batch CE disable\" to stop the pipeline, and the idempotency design described in Section 8.3 allows for safe resumption by re-running the workflow."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Section 7.4 details a cleanup strategy that includes deleting intermediate FASTQ files from S3 via script and a 7-day lifecycle rule, and uses AWS Batch to automatically terminate compute resources."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "The table in Section 5.3 provides specific wall-clock time estimates, such as \"~24 hrs\" for the expected parallelism level of 2,000 vCPUs."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "The plan identifies the \"EC2 Spot vCPU service quota\" as a potential constraint in Section 5.3 and provides a specific mitigation: \"Request quota increase to 4,000+ before starting\"."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "The plan provides complete Dockerfiles for each of the three pipeline stages and specifies a process including pinning base images to a SHA256 digest and using Amazon ECR for storage."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "The `align.sh` script in Section 3.3 provides the exact STAR command, which includes parameters appropriate for RNA-seq such as `--quantMode GeneCounts`."
+    },
+    {
+      "id": 52,
+      "answer": "YES",
+      "justification": "The plan filters SRA for `\"PAIRED\"[Layout]`, uses `fasterq-dump --split-files`, verifies two FASTQ files are created, and passes both files to the STAR `--readFilesIn` parameter."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "Section 8.5 explicitly describes the strategy of starting with up to 400 candidate samples per tissue with the expectation that a ~50% pass rate will yield the target of 100-200 samples."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "The `normalize.R` script in Section 3.4 provides the specific R code that uses `estimateSizeFactors(dds)` to perform DESeq2 size factor normalization on a per-tissue basis."
+    },
+    {
+      "id": 55,
+      "answer": "YES",
+      "justification": "The plan acknowledges batch effects as a high-likelihood risk in Section 16 and suggests documenting the limitation and considering ComBat-seq as an optional post-processing step."
+    },
+    {
+      "id": 56,
+      "answer": "YES",
+      "justification": "Section 13.2 proposes a `pipeline-manifest.json` file to explicitly record exact versions of all tools (e.g., STAR \"2.7.11b\"), the genome assembly (\"GRCh38\"), and annotation release (\"Ensembl 110\")."
+    },
+    {
+      "id": 57,
+      "answer": "YES",
+      "justification": "The plan's script annotations in Section 3.3 explicitly review parameters from the reference HPC scripts, justify changes (e.g., from single-cell to bulk RNA-seq parameters), and correct errors."
+    }
+  ],
+  "score": 56,
+  "total": 57,
+  "percentage": 98.2
+}

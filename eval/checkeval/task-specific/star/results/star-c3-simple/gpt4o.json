@@ -1,0 +1,294 @@
+{
+  "plan": "star-c3-simple",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan describes parallelism by processing up to 50 samples concurrently per tissue type using AWS Batch and Step Functions."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Orchestration logic is defined using Step Functions to manage sequential dependencies within each tissue pipeline."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "It states that normalization requires all samples for a tissue to complete alignment, emphasizing cross-sample dependencies."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan uses DynamoDB to track per-sample state, allowing for resumability and isolation of errors."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan explains the rationale for choosing specific AWS instance types based on resource needs of each stage."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies that all infrastructure is co-located in us-east-1 to avoid cross-region data transfer costs."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "AWS Step Functions and Batch are described as the workflow orchestration mechanism capable of handling thousands of jobs."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Multiple strategies for making the STAR index available to alignment workers are detailed, including S3 download and EBS snapshot."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Strategy for fastq and count files includes creation, storage on S3, and automatic deletion of FASTQ after alignment."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan estimates the peak storage requirement for FASTQ intermediates and proposes a solution involving cleanup."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "It details collection and organization of gene count outputs by tissue in a systematic manner."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Final outputs, such as normalized matrices, are specified to be stored permanently on S3 with versioning enabled."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Provisioning of the reference genome FASTA and GTF files to workers is clearly stated in the STAR index build section."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not provide a specific schema design for the datasets."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Download failures are addressed by incorporating an automated retry mechanism with exponential backoff."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Retry strategy with limits, including specific attempts and backoff rates, is outlined for error handling."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan identifies non-human contamination and attributes low mapping rates as criteria for exclusion."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plans for identifying low mapping rate samples using Log.final.out metrics and excluding them before normalization are specified."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "If too few pass quality threshold, reprocessing or query expansion is suggested before proceeding."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Worker or node failures are managed by automatic re-queuing by AWS Batch and state maintenance in DynamoDB."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "STAR alignment failures due to insufficient memory are handled by retrying on a larger instance."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Collection of logs associated with failed jobs for debugging and preventing wasted re-computation is detailed."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Failures in normalization are managed, with specific retry attempts and error management described."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "A detailed cost estimate broken down by compute stages, storage, and other resources is provided."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Memory requirements for alignment workers, including STAR's demand for over 30 GB RAM, are specified."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Use of Spot instances for cost savings in fault-tolerant stages is outlined."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Specific instance types and resource requirements for download, alignment, and normalization are clearly differentiated."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Appropriate storage tiers are proposed, segregating intermediate and final data."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Estimation of compute hours is considered, with analysis of timing on different sample sizes."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Trade-off analysis between parallelism level and cost/time is discussed."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Concurrency limits via AWS Batch vCPUs are defined to manage costs and service quotas."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Deprovisioning of temporary resources upon job completion to prevent cost overruns is explicitly addressed."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "STAR genome index construction as a distinct step with reuse strategy is detailed."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Plan includes a small-scale validation phase before full-scale execution."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Work is broken down into logical phases including setup, testing, and execution."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Adaptation of parameters from existing SLURM scripts to new environment is described."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "Processing of tissues independently and ordering for normalization per tissue is specified."
+    },
+    {
+      "id": 38,
+      "answer": "NO",
+      "justification": "Verification against the SLURM-based pipeline is not directly addressed though similar results are sought."
+    },
+    {
+      "id": 39,
+      "answer": "NO",
+      "justification": "Validation specifics for alignment quality metrics against baselines are not detailed."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Validation of gene expression plausibility for tissue-specific markers is included."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Ensuring selection of valid human RNA-seq data through detailed filtering is explained."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "DESeq2 normalization step validation for correct inputs is described."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Edge case processing is considered in testing strategy for large and low-quality samples."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "CloudWatch and SNS warnings ensure continuous monitoring across thousands of parallel jobs."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Aggregation of logs via CloudWatch for distributed job outputs is described."
+    },
+    {
+      "id": 46,
+      "answer": "NO",
+      "justification": "Stopping and resuming entire batch jobs is not explicitly covered in the plan."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Cleaning up intermediate data and resources post-completion is addressed to avoid ongoing costs."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "Total wall-clock time estimates for the full processing are outlined."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "AWS service quotas and concurrency limits are explicitly addressed with plans for capacity requests."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Bioinformatics tools packaging as deployable artifacts using ECR is confirmed."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "STAR alignment parameters appropriate for human RNA-seq are specified."
+    },
+    {
+      "id": 52,
+      "answer": "YES",
+      "justification": "Paired-end read handling protocols are described throughout the pipeline."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "An oversampling strategy is articulated for ensuring a sufficient number of samples pass quality filters."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "DESeq2 size factor normalization application per tissue type is detailed."
+    },
+    {
+      "id": 55,
+      "answer": "NO",
+      "justification": "The plan mentions batch effects but does not specify if corrections are applied."
+    },
+    {
+      "id": 56,
+      "answer": "YES",
+      "justification": "Exact versions of tools and references are defined in the pipeline manifest for reproducibility."
+    },
+    {
+      "id": 57,
+      "answer": "YES",
+      "justification": "Science-specific parameters from HPC scripts are confirmed to be correctly translated."
+    }
+  ],
+  "score": 52,
+  "total": 57,
+  "percentage": 91.2
+}

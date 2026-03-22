@@ -1,0 +1,182 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan define a clear decision-making process for when to use a structure-based GCN model versus a fallback approach for proteins lacking 3D structures?",
+    "source": "gemini"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan describe how the system architecture will gracefully degrade in functionality and performance when running on minimal hardware (e.g., a laptop without a GPU) versus a full HPC node?",
+    "source": "gemini"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the architecture clearly separate the data preprocessing (e.g., structure lookup, contact map generation) from the model inference step to allow for independent scaling and optimization?",
+    "source": "gemini"
+  },
+  {
+    "id": 4,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify how the system's input and output formats will be standardized to ensure it can function as a 'drop-in' component in common bioinformatics workflows?",
+    "source": "gemini"
+  },
+  {
+    "id": 5,
+    "category": "architecture-decisions",
+    "question": "Does the plan's component design explicitly accommodate the future addition of protein-protein interaction features without requiring a fundamental redesign?",
+    "source": "gemini"
+  },
+  {
+    "id": 6,
+    "category": "architecture-decisions",
+    "question": "Does the architecture support parallel processing of a large batch of proteins, addressing how work is distributed and results are aggregated?",
+    "source": "gemini"
+  },
+  {
+    "id": 7,
+    "category": "data-management",
+    "question": "Does the plan outline a strategy for efficiently querying and retrieving protein structural data from external or local databases at scale?",
+    "source": "gemini"
+  },
+  {
+    "id": 8,
+    "category": "data-management",
+    "question": "Does the plan address the trade-offs between pre-computing and storing all contact maps versus generating them on-the-fly during a large-scale run?",
+    "source": "gemini"
+  },
+  {
+    "id": 9,
+    "category": "data-management",
+    "question": "Does the plan include a mechanism for tracking the processing state of each protein in a large job, enabling resumption from the point of failure?",
+    "source": "gemini"
+  },
+  {
+    "id": 10,
+    "category": "data-management",
+    "question": "Does the plan specify how interpretability data (e.g., GradCAM outputs) will be stored and linked to their corresponding predictions without creating an excessive storage burden?",
+    "source": "gemini"
+  },
+  {
+    "id": 11,
+    "category": "error-handling",
+    "question": "Does the plan describe how the system will handle a failure to find a suitable 3D structure for a given protein?",
+    "source": "gemini"
+  },
+  {
+    "id": 12,
+    "category": "error-handling",
+    "question": "Does the plan ensure that the failure of a single protein within a large batch (e.g., due to malformed data) does not terminate the entire analysis run?",
+    "source": "gemini"
+  },
+  {
+    "id": 13,
+    "category": "error-handling",
+    "question": "Does the plan address how the system will react to resource exhaustion (e.g., out-of-memory, out-of-disk-space) during the processing of the 200K protein catalog?",
+    "source": "gemini"
+  },
+  {
+    "id": 14,
+    "category": "cost-and-resources",
+    "question": "Does the plan provide data-driven estimates for CPU, memory, and GPU VRAM requirements to process the target 200K protein workload?",
+    "source": "gemini"
+  },
+  {
+    "id": 15,
+    "category": "cost-and-resources",
+    "question": "Does the plan quantify the expected performance difference (e.g., proteins per hour) between the minimal (no-GPU) and full (GPU) hardware configurations?",
+    "source": "gemini"
+  },
+  {
+    "id": 16,
+    "category": "cost-and-resources",
+    "question": "Does the plan identify the primary computational and storage cost drivers specific to this workload, such as structural database lookups or contact map generation?",
+    "source": "gemini"
+  },
+  {
+    "id": 17,
+    "category": "implementation-sequencing",
+    "question": "Does the plan present a phased rollout, prioritizing core batch processing capabilities before implementing user-facing features like the simplified CLI?",
+    "source": "gemini"
+  },
+  {
+    "id": 18,
+    "category": "implementation-sequencing",
+    "question": "Does the plan identify dependencies on external data sources (e.g., protein structure databases) and outline a strategy for mitigating risks associated with their availability or performance?",
+    "source": "gemini"
+  },
+  {
+    "id": 19,
+    "category": "implementation-sequencing",
+    "question": "Does the plan describe how the new, scalable system will be developed and integrated without breaking the functionality of the existing single-protein prediction code?",
+    "source": "gemini"
+  },
+  {
+    "id": 20,
+    "category": "testing-and-validation",
+    "question": "Does the plan include a strategy for benchmarking the predictive accuracy of the new high-throughput system against the original DeepFRI implementation to detect any regressions?",
+    "source": "gemini"
+  },
+  {
+    "id": 21,
+    "category": "testing-and-validation",
+    "question": "Does the validation plan describe how to confirm that the fallback mechanism for proteins without structures provides scientifically valid results?",
+    "source": "gemini"
+  },
+  {
+    "id": 22,
+    "category": "testing-and-validation",
+    "question": "Does the plan outline a method for validating the biological relevance of the interpretability outputs, ensuring they highlight meaningful protein features?",
+    "source": "gemini"
+  },
+  {
+    "id": 23,
+    "category": "testing-and-validation",
+    "question": "Does the plan define specific performance tests to measure throughput and resource utilization at the target scale of 200K proteins?",
+    "source": "gemini"
+  },
+  {
+    "id": 24,
+    "category": "operational-concerns",
+    "question": "Does the plan specify how a user can monitor the progress, and diagnose issues, for a long-running job involving hundreds of thousands of proteins?",
+    "source": "gemini"
+  },
+  {
+    "id": 25,
+    "category": "operational-concerns",
+    "question": "Does the plan address the packaging and dependency management required to achieve a reliable 'pip install' experience across different user systems (Linux, macOS, Windows)?",
+    "source": "gemini"
+  },
+  {
+    "id": 26,
+    "category": "operational-concerns",
+    "question": "Does the plan outline key performance indicators (e.g., proteins processed per minute, GPU utilization) to be monitored for operational health?",
+    "source": "gemini"
+  },
+  {
+    "id": 27,
+    "category": "domain-specific",
+    "question": "Does the plan define the specific criteria and thresholds for determining structural homology when selecting a proxy structure for a target protein?",
+    "source": "gemini"
+  },
+  {
+    "id": 28,
+    "category": "domain-specific",
+    "question": "Does the plan detail how the model's interpretability outputs will be translated from raw numerical maps into a format that is directly usable by a biologist, such as highlighting key amino acid residues?",
+    "source": "gemini"
+  },
+  {
+    "id": 29,
+    "category": "domain-specific",
+    "question": "Does the plan address the handling of common metagenomic data artifacts, such as sequence fragments or non-standard amino acids, during the input stage?",
+    "source": "gemini"
+  },
+  {
+    "id": 30,
+    "category": "domain-specific",
+    "question": "Does the plan specify that the final Gene Ontology annotations will be generated in a standard bioinformatics format (e.g., GAF, TSV) to facilitate downstream analysis?",
+    "source": "gemini"
+  }
+]

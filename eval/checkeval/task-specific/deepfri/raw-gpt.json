@@ -1,0 +1,146 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan clearly define service boundaries and the decomposition of components necessary to scale DeepFRI for metagenomics use cases?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan address how to handle proteins without known 3D structures effectively, maintaining prediction accuracy at scale?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the plan incorporate strategies for future modular extensions, such as the integration of protein-protein interaction features?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 4,
+    "category": "data-management",
+    "question": "Does the plan propose efficient strategies for data storage and management, particularly in handling large volumes of protein structure data?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 5,
+    "category": "data-management",
+    "question": "Does the plan outline a method for consistent handling and retrieval of structural data, whether predicted or experimentally determined?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 6,
+    "category": "data-management",
+    "question": "Does the plan address schema design considerations that include necessary modifications for scalable data processing?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 7,
+    "category": "error-handling",
+    "question": "Does the plan include strategies for managing errors specific to missing or incomplete protein 3D structures?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 8,
+    "category": "error-handling",
+    "question": "Does the plan specify how to handle prediction failures and provide fallback mechanisms?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 9,
+    "category": "error-handling",
+    "question": "Does the plan detail a process for recovering from unexpected TensorFlow inference errors specific to batch processing?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 10,
+    "category": "cost-and-resources",
+    "question": "Does the plan provide an analysis of the primary cost drivers in scaling DeepFRI for the UHGP dataset?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 11,
+    "category": "cost-and-resources",
+    "question": "Does the plan evaluate resource requirements for minimal vs. full hardware configurations and propose optimization strategies?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 12,
+    "category": "cost-and-resources",
+    "question": "Does the plan include cost-effective approaches for model inference using both CPU and GPU resources?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 13,
+    "category": "implementation-sequencing",
+    "question": "Does the plan outline clear milestones and dependencies for implementing the scalability features?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 14,
+    "category": "implementation-sequencing",
+    "question": "Does the plan prioritize the sequence of tasks to effectively manage integration with existing workflows?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 15,
+    "category": "implementation-sequencing",
+    "question": "Does the plan specify an order for implementing changes to ensure minimal disruption to current users?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 16,
+    "category": "testing-and-validation",
+    "question": "Does the plan propose comprehensive validation methods to ensure prediction accuracy at metagenomics scale?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 17,
+    "category": "testing-and-validation",
+    "question": "Does the plan include specific strategies for performance testing, particularly for 200K+ protein batch processing?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 18,
+    "category": "testing-and-validation",
+    "question": "Does the plan address how to validate the interpretability features, ensuring biological relevance and transparency of the outputs?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 19,
+    "category": "operational-concerns",
+    "question": "Does the plan address how to monitor the system to ensure consistent performance under variable loads?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 20,
+    "category": "operational-concerns",
+    "question": "Does the plan include deployment strategies suitable for different user environments, ranging from laptops to HPC setups?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 21,
+    "category": "operational-concerns",
+    "question": "Does the plan outline methods for effectively scaling up the inference system to handle increased volumes of data?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 22,
+    "category": "domain-specific",
+    "question": "Does the plan incorporate domain-specific requirements, like integration with standard bioinformatics pipelines?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 23,
+    "category": "domain-specific",
+    "question": "Does the plan address how to deliver interpretable AI predictions in a biologically meaningful manner for microbiome researchers?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 24,
+    "category": "domain-specific",
+    "question": "Does the plan consider user expectations and incorporate a CLI design similar to established bioinformatics tools?",
+    "source": "gpt-4o"
+  }
+]

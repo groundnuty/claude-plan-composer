@@ -1,0 +1,259 @@
+{
+  "plan": "deepfri-c0",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies explicit criteria: Tier 1 (≥30% sequence identity, ≥70% coverage), Tier 2 (20-30% identity), Tier 3 (no detectable structural homologs)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan clearly separates structure resolution pipeline (section 1.3) with MMseqs2 search and contact map caching from batched inference stage (section 3.2)."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 7.2 describes specific PPI extension architecture with extended adjacency matrices, interface graphs, and stub implementation in extensions/ppi.py."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan details minimal config optimizations: ONNX Runtime for CPU-only, --low-memory flag with batch sizes 1-4, auto-detection of hardware resources."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan mentions 'four model files (MF, BP, CC, EC × HDF5 + JSON params)' and CLI shows '--ontology mf bp cc ec', indicating separate model instances."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 3.5 describes multi-GPU with tf.distribute.MirroredStrategy, multi-node HPC with sharded input FASTA, and embarrassingly parallel execution."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan routes proteins without structures to existing CNN model (DeepCNN.py) in Tier 3, with validation comparing accuracy across tiers in section 8.3."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 2.1 details sparse matrix storage in NPZ format (~50 KB per protein), two-level LRU cache, and precomputing for AFDB cluster representatives."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan describes LRU disk cache for contact maps and mentions storing retrieved contact maps in compressed NPZ format to balance pre-computing vs on-demand generation."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 1.4 specifies using ESM-2 or ProtTrans embeddings to cluster 200K UHGP proteins and share structure lookups within clusters."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 6.1 provides specific output format examples: GFF3 with Ontology_term fields, TSV with specific columns, and JSON format specifications."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan mentions saliency storage estimates (~5-10 GB) but does not describe the specific storage strategy or linking mechanism to predictions."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 9.4 provides detailed storage breakdown: model weights (~200 MB), AFDB index (~5-20 GB), contact maps (~5-10 GB), total ~15-45 GB."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan does not address how individual protein failures within batches are handled without terminating the entire run."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan treats structure lookup failures as normal tier routing rather than distinct error handling from the architectural fallback strategy."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 4.3 mentions 'Resumability: Write a checkpoint file every N proteins. On restart, skip already-processed proteins.'"
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Plan mentions testing with non-standard amino acids but does not describe the actual handling strategy for malformed sequences."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan mentions --low-memory flag and dynamic batch size reduction but does not provide comprehensive resource exhaustion handling strategies."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "Plan does not address recovery from unexpected TensorFlow inference errors during batch processing."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 3.6 provides specific estimates: minimal (12-48 hours), standard (30-60 minutes), full (5-15 minutes) for 200K proteins."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Sections 9.1-9.3 provide detailed hardware requirements including CPU cores, RAM, GPU VRAM, and peak memory usage for each configuration."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 1.1 quantifies AlphaFold2 cost: '~2-10 GPU-minutes per protein = ~7,000-33,000 GPU-hours' for 200K proteins."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Plan mentions validating accuracy differences between tiers but does not provide concrete guidance on when each mode is appropriate."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 9.4 estimates 'AFDB cluster representative index ~5-20 GB' for pre-built structural databases."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 10 provides 5 phases with specific week ranges and clear milestones for each phase."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Roadmap starts with batched inference rather than explicitly identifying and de-risking the highest-uncertainty component first."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan does not address how the new system integrates with or maintains compatibility with existing single-protein DeepFRI code."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Phase 1 focuses on 'Core Infrastructure' and batched inference before Phase 4 'Integration & Packaging' which includes CLI finalization."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Phase 2 mentions end-to-end processing but does not explicitly define a minimum viable pipeline for metagenomics data."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 11 Risk Mitigation identifies AFDB coverage gaps and provides specific mitigation strategies including Tier 2/3 fallbacks."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 8.4 specifies 'Regression test: ensure optimization changes don't alter prediction scores beyond floating-point tolerance (max delta < 1e-5)'."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Section 8.3 describes comparing 'Tier 1 (AFDB structure) vs Tier 3 (sequence-only)' and quantifying accuracy loss from approximate contact maps."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Plan mentions reporting F-max, S-min, and AUPR for CAFA benchmarks but does not set specific quantitative accuracy targets."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Plan specifies using UHGP proteins with existing eggNOG-mapper annotations as ground truth and mentions functional profile comparisons."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "Plan mentions measuring throughput and memory usage but does not define specific performance tests at the full 200K protein scale."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Section 8.3 specifies 'For proteins with known active sites (from UniProt), verify that GradCAM highlights the correct residues.'"
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "Section 8.3 mentions 'CAFA benchmark: Evaluate on CAFA3/CAFA4 benchmark proteins with known GO annotations.'"
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "Section 4.3 describes 'Progress bar: tqdm-based progress with ETA, proteins/sec, and tier breakdown.'"
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "Section 4.4 details pip installation, conda recipe for bioconda, and Docker/Singularity containers with dependency management."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Section 2.2 mentions hosting models on 'Zenodo/FigShare, fetched on first run' and CLI shows 'deepfri-scale setup --download-models --download-afdb-index'."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Section 4.4 shows specific dependency specifications with optional GPU dependencies: 'pip install deepfri-scale[gpu]' and ONNX alternatives."
+    },
+    {
+      "id": 42,
+      "answer": "NO",
+      "justification": "Plan mentions proteins/sec in progress monitoring but does not outline comprehensive KPIs like GPU utilization for operational health monitoring."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Section 5.2 Layer 1 describes running GradCAM for each GO term to identify top-contributing residues and mapping high-saliency residues (above 2σ from mean)."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Section 5.2 describes mapping to UniProt features, Pfam domains, and generating structured human-readable reports with key residues and evidence."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Section 5.2 Layer 2 specifies confidence levels 'HIGH (>0.7), MEDIUM (0.3-0.7), LOW (0.1-0.3)' and includes prediction_basis field."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Section 6.2 provides specific Nextflow process examples and mentions Snakemake integration patterns with concrete workflow code."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Section 1.2 specifies exact thresholds: '≥30% sequence identity, ≥70% coverage' for Tier 1 and 'identity 20-30%' for Tier 2."
+    },
+    {
+      "id": 48,
+      "answer": "NO",
+      "justification": "Plan mentions tagging predictions with prediction_mode but does not discuss biological implications of predicted versus experimental structures on reliability."
+    },
+    {
+      "id": 49,
+      "answer": "NO",
+      "justification": "Plan does not address how to handle GO term hierarchical relationships or ensure parent-child consistency in batch predictions."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Section 4.2 explicitly states 'Target: familiar to biologists who use EggNOG-mapper or Prokka' and provides CLI examples following standard conventions."
+    }
+  ],
+  "score": 35,
+  "total": 50,
+  "percentage": 70
+}

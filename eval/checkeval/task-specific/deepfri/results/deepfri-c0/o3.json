@@ -1,0 +1,259 @@
+{
+  "plan": "deepfri-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The “Three-Tier Structure Resolution Strategy” sets explicit identity/coverage thresholds (≥30 %, 20-30 %) to decide between Tier 1 GCN, Tier 2 template, and Tier 3 CNN sequence-only modes."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Structure lookup and contact-map generation are described in Section 1/2, while batched model inference is handled separately in Section 3, enabling independent scaling."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 7 defines plugin interfaces and a stub ‘extensions/ppi.py’ so PPI features can be added without altering the core pipeline."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Performance tables and the ‘--low-memory’ flag outline how the system downgrades to CPU-only laptops and scales up to multi-GPU HPC nodes."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan lists four separate model files for MF, BP, CC and EC and notes that predict.py iterates over them."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 3.5 details multi-GPU, multi-node, and CPU multiprocessing strategies for distributing batch work and aggregating results."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Sequence-only cases are simply routed to an existing CNN model; no adaptation of the GCN itself is described."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Sparse NPZ storage, LRU disk cache, and AFDB clustering (Section 2.1) provide a concrete large-scale storage/query strategy."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "It explicitly weighs pre-computing contact maps for cluster representatives (~10 GB) versus on-the-fly generation with caching."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 1.4 proposes clustering UHGP proteins with ESM-2 embeddings so one structure lookup serves each cluster."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Standard GFF3, TSV, and JSON output formats are enumerated in Section 6.1."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Interpretability outputs are stored as B-factors in PDB and optional GradCAM maps (~5-10 GB) linked per protein (Sections 5.2, 9.4)."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Table 9.4 quantifies disk (15-45 GB) and memory footprints for the full 200 K dataset."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The document never explains how a single-protein failure would be caught so the rest of the batch continues."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Proteins that fail structure lookup are explicitly routed to Tier 3 CNN sequence-only mode."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "CLI design includes checkpoint files written every N proteins so interrupted jobs can resume and skip completed entries."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Apart from a unit-test note, no runtime strategy for malformed sequences (e.g., non-standard amino acids) is provided."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Risk table addresses memory exhaustion on large proteins with dynamic batch reduction and a ‘--low-memory’ flag."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "No procedure is given for catching or recovering from TensorFlow inference errors in batch processing."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 3.6 gives concrete throughput (proteins/sec) and total times for laptop, workstation, and HPC scenarios processing 200 K proteins."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Hardware tables list specific CPU cores, RAM (e.g., 64 GB), and GPU VRAM (8-12 GB) requirements."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "AlphaFold2 costs are estimated at ~7,000-33,000 GPU-hours, contrasting with the lightweight CNN fallback."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan discusses that GCN is slower but more accurate while CNN offers higher throughput, guiding when to choose each."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Storage budget includes 5-20 GB for the AFDB cluster-representative index."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 10 provides a week-by-week phased roadmap with milestones for each phase."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Phase 1 focuses on batching/throughput modernization to de-risk the highest-uncertainty component first."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "There is no discussion of preserving or testing the existing single-protein DeepFRI code during integration."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Roadmap schedules core batch infrastructure in Phases 1-2, while user-facing packaging/CLI is Phase 4."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Phase 2 milestone defines an end-to-end pipeline that processes 1 K proteins before full optimizations."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Risk mitigation table tackles AFDB dependence and suggests shipping subset indexes to reduce external-data risk."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Regression tests will ensure batched predictions match the original single-protein DeepFRI outputs within 1e-5."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Validation plan compares Tier 1 (structure) versus Tier 3 (sequence-only) accuracy to confirm fallback validity."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Metrics like F-max and AUPR are mentioned but no numerical target values are set."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "UHGP validation will use eggNOG-mapper annotations as ground truth, explicitly benchmarking against that established tool."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 8.4 lists performance tests measuring proteins/sec and memory usage at the 200 K scale."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Saliency validation will check whether GradCAM highlights known active sites, ensuring biological relevance."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "CAFA3/4 proteins with experimentally verified GO annotations are specified for real-world validation."
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "CLI progress bar displays ETA and proteins/sec, providing continuous monitoring of long jobs."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "Packaging plan offers pip, bioconda, and Docker/Singularity distributions with managed dependencies."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Model files (~200 MB) will be hosted on Zenodo/FigShare and fetched via `deepfri-scale setup --download-models`."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Dependency section defines optional extras: CPU (ONNX), GPU (TensorFlow with CUDA) variants to control framework installs."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "Operational metrics include proteins/sec and memory/GPU utilization discussed in Sections 4.2 and 8.4."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Enhanced Interpretability pipeline uses GradCAM per GO term to pinpoint contributing residues."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Residue saliency is mapped to Pfam/UniProt domains and exported as B-factor-colored PDB or PyMOL scripts."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Confidence calibration labels predictions HIGH/MEDIUM/LOW and reports a ‘prediction_basis’ field for users."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Nextflow/Snakemake examples show how the tool fits into common workflow managers."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Tier 1 requires ≥30 % identity & ≥70 % coverage, while Tier 2 uses 20-30 % identity, explicitly defining homology thresholds."
+    },
+    {
+      "id": 48,
+      "answer": "NO",
+      "justification": "The plan does not discuss biological reliability differences between predicted and experimental structures beyond noting coverage gaps."
+    },
+    {
+      "id": 49,
+      "answer": "NO",
+      "justification": "No mechanism is described for ensuring GO parent-child consistency in batch predictions."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "CLI examples follow familiar bioinformatics patterns like ‘predict --input proteins.fasta --output results/’."
+    }
+  ],
+  "score": 42,
+  "total": 50,
+  "percentage": 84
+}

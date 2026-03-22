@@ -1,0 +1,299 @@
+{
+  "plan": "daytrader-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 3.1 lists five microservices (Account, Quote, Order, Portfolio, Market Simulation) that map exactly to the business domains mentioned."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The buy/sell saga is described as synchronous API calls to Quote & Account plus asynchronous Kafka events, giving explicit patterns for the trade workflow."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan moves from JTA to a choreography-based saga with compensating transactions and explicitly calls the model 'eventual consistency'."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 5.2 breaks the 100 ms budget into 5/60-80/5/5 ms segments and names Kafka MirrorMaker 2 and WebSocket gateways."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 6 details a dedicated ‘Settlement Adapter Service’ that buffers events and writes fixed-width batch files for the COBOL system."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Istio Ingress is declared the single entry point with fallback to the monolith and per-path VirtualServices during the Strangler migration."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "An Istio DestinationRule example shows concrete circuit-breaker and outlier-detection values (e.g., consecutive5xxErrors: 5)."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The JMS Topic/Queue are explicitly replaced by Kafka topics ‘quotes.price-updates’ and ‘orders.pending’, mapping old to new transport."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Keycloak for auth, OpenTelemetry for tracing, and an EFK stack for logging are all called out with deployment details."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "EU data is kept in EU-West databases and Istio routes traffic based on an X-User-Region header; non-EU paths are blocked."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Table in 4.1 shows separate PostgreSQL databases (account-db, quote-db, etc.) owned per service."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 4.5 describes a saga that coordinates Account, Quote, Order and compensates on failure to keep balances consistent."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "GDPR erasure flow is spelled out with DELETE endpoint, Kafka event ‘accounts.erasure’, and per-service ACK tracking."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Dual-write CDC using Debezium with forward and reverse cut-over pipelines is explained step-by-step."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Databases are physically deployed per region and EU data is partitioned to EU-West only, enforced by routing rules."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Cross-entity links are removed: Order now calls Quote API and emits events for Portfolio instead of JPA relationships."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "The plan mentions schema extraction but gives no tooling or versioning approach such as Flyway/Liquibase or semantic versioning."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Kafka MirrorMaker 2 topology is diagrammed for quote replication across EU-West, US-East, and APAC."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Saga compensation, dead-letter queues, and manual resolution dashboard are cited for partial-failure recovery."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Circuit breakers with concrete maxConnections and ejection rules plus event-driven decoupling are described to contain failures."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Settlement adapter section lists malformed files, retries (3 cycles), dead-letter queue, and PagerDuty alerts as failure handling."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan never states what happens if a regional quote stream stops; no fail-over or user notification strategy is given."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Rollback strategy resets Istio weights to 100 % monolith in <1 minute and uses CDC to keep data intact."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Risk R3 plus the saga description outline compensating events and dead-letter queues for inconsistent eventual states."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "There is no discussion of additional cloud spend or budget impact from running monolith and microservices together."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Cross-region data transfer cost is not identified; latency is addressed but not cost or mitigation strategy."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "HPA table specifies min/max replicas and CPU/Kafka-lag metrics for Quote and Order services to handle load spikes."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Operational overhead of multiple PostgreSQL instances is never analyzed or costed in the document."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "While the observability stack is listed, no CPU/memory sizing or storage estimates for it are provided."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "GDPR data residency is functionally addressed, but no resource/cost overhead estimates for redundant regional stores are given."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 8 lays out four migration phases aligned with the Strangler Fig pattern and shows progressive traffic shift."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Quote Service is chosen first with the explicit rationale of low coupling, high traffic, and independent scaling benefit."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Each phase includes CDC-based schema migration steps tied to the timing of that service’s extraction."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Every phase lists explicit Exit Criteria such as latency thresholds and routing completion before moving on."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Phase 3 tasks include implementing the Settlement Adapter concurrently with Order/Portfolio extraction."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Phase 0 sets up clusters, Istio, Kafka, observability, and CI/CD before any service extraction begins."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "GDPR compliance is scheduled for Phase 2 with Account Service extraction and is listed as an Exit Criterion."
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "Phase 2 task 9 calls for an ‘anti-corruption layer’ so the monolith can invoke the new Account Service."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "E2E Cucumber tests for buy/sell/settle across hybrid topology and shadow-traffic comparisons are specified."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Shadow traffic testing compares monolith and microservice responses with a <0.1 % divergence alert before cutover."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Performance tests using JMeter/Gatling plus a requirement to verify <100 ms streaming latency are explicitly listed."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "GDPR testing section includes queries to all regional DBs to confirm EU user data is absent outside EU-West."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Load/stress testing matching DayTrader benchmarks is scheduled before monolith decommission in Phase 4."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Daily reconciliation jobs to detect drift during CDC dual-write are mentioned as part of risk mitigation."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Settlement adapter test suite with production-representative data and checksum validation is defined to avoid mainframe impact."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Chaos Mesh is identified for pod kills and network partitions to test resilience and circuit breakers."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "OpenTelemetry Java agent with W3C trace headers and custom Kafka/file spans is described for end-to-end traceability."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "Success Metrics table tracks order latency, quote streaming latency, failed trade ratio and Alertmanager hooks are noted."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "HPA table shows concrete scaling metrics (CPU > 60 %, consumer lag) and replica ranges for each high-traffic service."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Deployment yaml snippet includes explicit liveness and readiness probe paths and timings."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "Istio VirtualService example demonstrates 90/10 traffic split for canary; rollback procedures ensure zero downtime."
+    },
+    {
+      "id": 52,
+      "answer": "NO",
+      "justification": "The plan never explains how per-region configuration (e.g., DB endpoints) is versioned or rolled out safely."
+    },
+    {
+      "id": 53,
+      "answer": "NO",
+      "justification": "Order integrity issues like duplicate or out-of-order execution are not explicitly addressed beyond generic saga wording."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "Adapter publishes ‘settlements.confirmed’ events consumed by Order Service to reconcile statuses with COBOL reports."
+    },
+    {
+      "id": 55,
+      "answer": "YES",
+      "justification": "Redis write-through cache, latency budget, and consumer back-pressure/conflation strategy are given to handle stale data risk."
+    },
+    {
+      "id": 56,
+      "answer": "YES",
+      "justification": "Market Simulation Service is declared stateless and orchestrates calls to the distributed services to run benchmarks."
+    },
+    {
+      "id": 57,
+      "answer": "NO",
+      "justification": "The document does not discuss trade-offs between regional execution and maintaining a single global order book."
+    },
+    {
+      "id": 58,
+      "answer": "NO",
+      "justification": "It never states how raw exchange data is ingested into the Quote Service before internal streaming begins."
+    }
+  ],
+  "score": 47,
+  "total": 58,
+  "percentage": 81
+}

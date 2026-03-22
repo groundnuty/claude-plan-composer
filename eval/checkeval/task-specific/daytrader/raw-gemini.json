@@ -1,0 +1,206 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan's service decomposition logically separate order processing from quote retrieval to support independent scaling and fault isolation?",
+    "source": "gemini"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the architecture define a clear strategy for routing EU user traffic exclusively to services and infrastructure within the EU region?",
+    "source": "gemini"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the architecture define how real-time market data is distributed to the three geographic regions while addressing the sub-100ms latency requirement?",
+    "source": "gemini"
+  },
+  {
+    "id": 4,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify a dedicated adapter component that isolates the real-time services from the batch-oriented, file-based legacy settlement system?",
+    "source": "gemini"
+  },
+  {
+    "id": 5,
+    "category": "architecture-decisions",
+    "question": "Does the plan define the primary communication patterns (e.g., synchronous, asynchronous) for critical cross-service workflows like placing a trade?",
+    "source": "gemini"
+  },
+  {
+    "id": 6,
+    "category": "architecture-decisions",
+    "question": "Does the plan address how state that was previously shared in the monolithic database (e.g., account balances) will be managed across service boundaries?",
+    "source": "gemini"
+  },
+  {
+    "id": 7,
+    "category": "data-management",
+    "question": "Does the plan detail how the single monolithic database will be decomposed into separate data stores for each new microservice?",
+    "source": "gemini"
+  },
+  {
+    "id": 8,
+    "category": "data-management",
+    "question": "Does the data storage strategy explicitly describe the mechanism for ensuring EU user data is physically stored only in EU data centers?",
+    "source": "gemini"
+  },
+  {
+    "id": 9,
+    "category": "data-management",
+    "question": "Does the plan define a cross-service process for handling a 'right to erasure' request to ensure user data is deleted from all systems where it might exist?",
+    "source": "gemini"
+  },
+  {
+    "id": 10,
+    "category": "data-management",
+    "question": "For the zero-downtime migration, does the plan specify how data will be kept synchronized between the monolith's database and the new microservices' databases?",
+    "source": "gemini"
+  },
+  {
+    "id": 11,
+    "category": "data-management",
+    "question": "Does the plan address the data consistency model (e.g., eventual consistency, sagas) for operations that span multiple services, like processing a buy order?",
+    "source": "gemini"
+  },
+  {
+    "id": 12,
+    "category": "error-handling",
+    "question": "Does the plan describe the recovery strategy for a partial failure during a multi-step trade operation (e.g., funds debited but stock purchase fails)?",
+    "source": "gemini"
+  },
+  {
+    "id": 13,
+    "category": "error-handling",
+    "question": "Does the plan address how the system will behave for users in a specific region if the real-time market data stream to that region fails or is delayed?",
+    "source": "gemini"
+  },
+  {
+    "id": 14,
+    "category": "error-handling",
+    "question": "Does the plan outline a process for handling and reconciling failures during the end-of-day batch file exchange with the legacy COBOL system?",
+    "source": "gemini"
+  },
+  {
+    "id": 15,
+    "category": "error-handling",
+    "question": "Does the plan describe how it will prevent a failure in one service (e.g., portfolio history) from causing a cascading failure in the critical order processing service?",
+    "source": "gemini"
+  },
+  {
+    "id": 16,
+    "category": "cost-and-resources",
+    "question": "Does the plan identify cross-region data transfer for the market data stream as a significant cost driver and propose a strategy to manage it?",
+    "source": "gemini"
+  },
+  {
+    "id": 17,
+    "category": "cost-and-resources",
+    "question": "Does the plan's resource estimation account for the overhead of maintaining geographically distributed and redundant data stores for GDPR compliance?",
+    "source": "gemini"
+  },
+  {
+    "id": 18,
+    "category": "cost-and-resources",
+    "question": "Does the plan define a methodology for sizing resources for the quote and order services to handle peak trading volumes?",
+    "source": "gemini"
+  },
+  {
+    "id": 19,
+    "category": "implementation-sequencing",
+    "question": "Does the migration plan clearly identify the sequence of functionalities or endpoints to be incrementally moved from the monolith to microservices?",
+    "source": "gemini"
+  },
+  {
+    "id": 20,
+    "category": "implementation-sequencing",
+    "question": "Does the plan include the creation of an anti-corruption layer as a specific step to mediate between new services and the legacy monolith during the transition?",
+    "source": "gemini"
+  },
+  {
+    "id": 21,
+    "category": "implementation-sequencing",
+    "question": "Does the plan define distinct phases for the data migration, including the initial data seeding and the mechanism for live synchronization?",
+    "source": "gemini"
+  },
+  {
+    "id": 22,
+    "category": "implementation-sequencing",
+    "question": "Does the plan justify the choice for the first service to be extracted and deployed, based on criteria like risk, dependencies, and business value?",
+    "source": "gemini"
+  },
+  {
+    "id": 23,
+    "category": "testing-and-validation",
+    "question": "Does the testing strategy explain how end-to-end user flows will be validated while they span both the monolith and new microservices during the migration?",
+    "source": "gemini"
+  },
+  {
+    "id": 24,
+    "category": "testing-and-validation",
+    "question": "Does the plan define a specific method for performance testing and verifying the sub-100ms quote update latency requirement under load?",
+    "source": "gemini"
+  },
+  {
+    "id": 25,
+    "category": "testing-and-validation",
+    "question": "Does the validation plan include specific tests to confirm that EU user data is never processed or stored outside of the designated EU region?",
+    "source": "gemini"
+  },
+  {
+    "id": 26,
+    "category": "testing-and-validation",
+    "question": "Does the plan describe how the integration with the legacy batch settlement system will be tested without impacting the production mainframe?",
+    "source": "gemini"
+  },
+  {
+    "id": 27,
+    "category": "testing-and-validation",
+    "question": "Does the plan include a strategy for resilience testing (e.g., chaos engineering) to verify that circuit breakers and recovery paths work as designed?",
+    "source": "gemini"
+  },
+  {
+    "id": 28,
+    "category": "operational-concerns",
+    "question": "Does the plan explain how distributed tracing will be used to pinpoint performance bottlenecks in a cross-service user request, such as placing an order?",
+    "source": "gemini"
+  },
+  {
+    "id": 29,
+    "category": "operational-concerns",
+    "question": "Does the monitoring strategy include per-region dashboards and alerts for key metrics like latency, error rates, and resource utilization?",
+    "source": "gemini"
+  },
+  {
+    "id": 30,
+    "category": "operational-concerns",
+    "question": "Does the plan specify the auto-scaling strategy for high-traffic services, including the specific metrics that will trigger scaling events?",
+    "source": "gemini"
+  },
+  {
+    "id": 31,
+    "category": "operational-concerns",
+    "question": "Does the plan describe how configuration that differs between regions (e.g., database endpoints) will be managed and deployed safely?",
+    "source": "gemini"
+  },
+  {
+    "id": 32,
+    "category": "domain-specific",
+    "question": "Does the plan define a process for reconciling completed trades in the microservices with the batch settlement reports from the legacy COBOL system?",
+    "source": "gemini"
+  },
+  {
+    "id": 33,
+    "category": "domain-specific",
+    "question": "Does the proposed design for the order service explicitly model the different states of a trade order (e.g., pending, filled, cancelled) in a distributed environment?",
+    "source": "gemini"
+  },
+  {
+    "id": 34,
+    "category": "domain-specific",
+    "question": "Does the plan address how the initial raw market data feed is ingested and processed before being streamed to the different regions?",
+    "source": "gemini"
+  }
+]
