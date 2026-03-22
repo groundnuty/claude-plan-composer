@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 13 lists specific technologies with version numbers: Java 17, Spring Boot 3, PostgreSQL 15, Redis 7, Kafka 3.x, Kubernetes 1.28+, Istio 1.20+, and names specific libraries per service (e.g., Spring WebFlux + R2DBC for Quote Service, Spring Batch + Apache Camel for Settlement Adapter)."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan names technologies (e.g., Kafka, PostgreSQL, Redis, Istio) but never compares them against named alternatives with pros/cons — no discussion of why Kafka over RabbitMQ, PostgreSQL over MySQL, or Istio over Linkerd."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan does not identify invalidation thresholds for technology choices (e.g., 'if message throughput exceeds X, Kafka configuration no longer holds'); the risk register addresses operational risks but not technology selection boundaries."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Sections 3.2.1–3.2.5 list exact endpoint paths with HTTP methods (e.g., 'POST /api/v1/orders/buy', 'GET /api/v1/accounts/{userId}/profile'), and Appendix A defines event schemas with field names (e.g., '{orderId, userId, symbol, type, quantity, price}'), though full request/response schemas with types are not provided."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 7.2 specifies exact resource requests/limits (cpu: 500m/2000m, memory: 512Mi/1Gi), Section 7.5 defines min/max replicas per service (e.g., Quote Service 3-20, Account Service 2-10), and probe timing values are specified."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 7.3 specifies concrete values: maxConnections: 100, http1MaxPendingRequests: 100, http2MaxRequests: 1000, consecutive5xxErrors: 5, interval: 30s, baseEjectionTime: 60s, maxEjectionPercent: 50; Section 6.2 specifies retry count (3 cycles before dead-letter), cron schedule ('0 0 17 * * *'), and canary weight split (90/10)."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Section 12 lists latency targets (p99 < 50ms, < 500ms) and availability (99.9%) but does not specify throughput targets in requests/second, messages/minute, or records/batch that would drive sizing and configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan mentions an 'X-User-Region' header and Kafka topic names but does not specify environment variables or configuration secrets (e.g., database connection strings, Kafka broker URLs, Redis passwords, Keycloak client secrets) with their expected formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 6.2 specifies: failed settlements retry next batch cycle, dead-letter queue after 3 consecutive failures, PagerDuty/Slack alerts; Section 9.1 lists specific failures (R1-R8) including cross-region latency exceeds budget, saga failures leaving inconsistent state, and COBOL malformed files, each with concrete mitigations."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not specify HTTP status codes, error response schemas, or exception types to be returned to API clients for failure scenarios; the settlement COBOL record includes a status field (S/F) and error code positions but no enumeration of codes."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 4.5 describes the saga pattern with compensating transactions: orders start as PENDING, and 'if any step fails, compensating events roll back previous steps'; Section 9.1 (R3) adds dead-letter queue for unresolvable failures and a manual resolution dashboard."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 6.2 specifies dead-letter queue for settlement records failing 3 consecutive cycles with PagerDuty/Slack alerting; Section 9.1 (R4) adds checksums in settlement files and COBOL system record validation before processing for malformed files."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan contains no cost estimates, unit prices, or projected spend for any infrastructure component (Kafka, PostgreSQL, Redis, Kubernetes nodes, cross-region data transfer, etc.)."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost analysis is provided for any usage scenario — neither steady-state nor peak load, nor growth projections over the 12-month migration timeline."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not identify cost drivers or quantify percentage of total cost for any component."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While HPA settings are defined (Section 7.5), they are framed as operational scaling rather than cost optimization; no reserved instances, data retention policies, or estimated savings are discussed."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 8 defines four phases with explicit ordering and dependencies: Phase 0 (foundation) must complete before Phase 1 (Quote extraction), Phase 2 (Account) depends on Phase 1 patterns, Phase 3 (Order+Portfolio) extracted together due to coupling, and Phase 4 (decommission) follows all extractions."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Phase 3 explicitly parallelizes Order and Portfolio Service extraction ('Extract them together'), and the team structure (Section 11) assigns separate teams to Market Data, Trading, and Identity services enabling parallel work; Phase 0 tasks are implicitly parallelizable across the Platform Team."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has explicit 'Exit Criteria' — e.g., Phase 1 requires 'All quote traffic served by Quote Service', 'Real-time streaming operational across 3 regions', 'Quote read latency <10ms (cached)', 'Streaming latency <100ms cross-region'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 2 identifies specific source modules/classes to extract (e.g., 'AccountDataBean', 'QuoteDataBean', 'TradeScenarioServlet'), and each phase lists specific services, databases, Kafka topics, and Istio configurations to create, though individual Java class/file names for new services are not enumerated."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Section 10 names testing tools and levels (JUnit 5, Testcontainers, Cucumber) but does not define specific test cases with concrete inputs, expected outputs, and pass/fail criteria for any business logic scenario."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Section 10.1 mentions E2E testing of 'full trading workflow (buy/sell/settle)' and shadow traffic comparison, but does not describe a specific end-to-end scenario with realistic data volumes or payloads."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 12 defines quantitative targets: Quote API latency p99 < 50ms, streaming latency < 100ms, order processing p99 < 500ms, availability > 99.9%, GDPR erasure < 24 hours; Section 9.2 specifies rollback criteria: error rate > 1% or p99 latency > 2x baseline for >5 minutes."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not describe a protocol for handling unexpected test failures, triage procedures, or prioritization of discovered issues; shadow traffic divergence triggers an alert (>0.1%) but no follow-up process is defined."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 7.4 names specific metrics tools (Prometheus, Jaeger), Section 7.5 defines HPA scale triggers (CPU > 60%/70%, Kafka consumer lag), Section 9.2 specifies alert thresholds (error rate > 1%, p99 > 2x baseline for >5 min), and Section 6.2 specifies PagerDuty/Slack notification for settlement failures."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan mentions PagerDuty/Slack integration and MTTR < 15 minutes but does not specify concrete on-call diagnostic steps, runbook procedures, or escalation paths when alerts fire."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Section 7.4 names the EFK stack for centralized structured logging but does not specify log formats, structured field names, or retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan states key assumptions — e.g., <100ms cross-region latency budget with detailed segment breakdown (Section 5.2), eventual consistency model (Section 4.5) — and risk R1 explicitly addresses what happens if the latency assumption fails ('consider dedicated network links'); Section 8.3 notes Quote Service chosen first due to 'lowest coupling' assumption."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 4.5 explicitly chooses eventual consistency over strong consistency for cross-service operations, justified by the saga pattern for buy/sell; the plan also acknowledges the trade-off of acks=1 for quote updates (risk R1) trading durability for latency."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan does not explicitly identify deferred work or known limitations with reasons for deferral; it presents the design as complete without acknowledging what was intentionally left out of scope."
+    }
+  ],
+  "score": 15,
+  "total": 30,
+  "percentage": 50
+}
