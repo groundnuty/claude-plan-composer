@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0-v3",
+  "judge": "claude-sonnet-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific technologies such as Spring Boot 3/Quarkus, PostgreSQL, Redis, Apache Kafka with MirrorMaker 2, Istio, OpenTelemetry, Jaeger, Prometheus, Grafana, Fluentd, Elasticsearch, Kibana, Debezium, Pact, Testcontainers, JMeter/Gatling, Tekton/GitHub Actions, and Harbor/ECR, though most lack explicit version numbers (Spring Boot 3 is an exception)."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan never compares any chosen technology against a named alternative (e.g., Kafka vs. RabbitMQ, PostgreSQL vs. MySQL, Istio vs. Linkerd); technologies are declared without justification or trade-off analysis."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan never identifies conditions that would invalidate a technology choice (e.g., 'if throughput exceeds X, Kafka MirrorMaker 2 would need to be replaced with Y'), nor does it name replacement technologies for such scenarios."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "While the plan mentions REST, gRPC, WebSocket, and SSE per service, it specifies no concrete endpoint paths (e.g., /api/v1/orders), method names, or request/response schemas for any service."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan provides HPA min/max replica counts but specifies no CPU/memory requests or limits, no disk sizing, and no instance types for any infrastructure component."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The Istio DestinationRule YAML specifies maxConnections: 100, maxRequestsPerConnection: 10, consecutive5xxErrors: 5, interval: 30s, baseEjectionTime: 60s, maxEjectionPercent: 50%, and health probe values (initialDelaySeconds: 30, periodSeconds: 10) are also concretely defined."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan sets latency targets (e.g., <100ms intra-region, p99 50ms for Quote Service REST) but states no throughput targets such as requests per second, messages per minute, or batch record counts that would drive configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan never names any environment variable (e.g., DB_URL, KAFKA_BOOTSTRAP_SERVERS, JWT_SECRET) or specifies required secrets and their expected value formats for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "The risk table lists broad categories (e.g., 'Data inconsistency during dual-write') with general mitigations, but does not enumerate specific, discrete failure modes (e.g., 'Kafka broker unavailable', 'SFTP timeout') each with a concrete, per-failure recovery or fallback action."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan never specifies HTTP status codes, gRPC error codes, or Java exception types to be returned to clients under any predictable failure scenario."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "While the saga pattern with compensating transactions and idempotent COBOL file naming are mentioned, the plan does not systematically define what happens to in-flight orders, holdings updates, or portfolio valuations during a mid-saga failure, nor does it address duplicate-processing prevention across all services."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan mentions a `settlement.dlq` Kafka topic for failed transformations but specifies no maximum retry count before discard, no quarantine destination for other services, and no alerting mechanism for poison messages."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan contains no cost estimates whatsoever — no unit prices, projected quantities, or worked calculations for any infrastructure component."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Cost analysis is entirely absent from the plan; there are no usage scenarios (steady-state, peak load, or time-based) with any cost projections."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not identify cost drivers or quantify any cost percentages; cost is not mentioned as a consideration at any point."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan includes no autoscaling cost policies, data retention periods, reserved/spot instance strategies, or any other cost-reduction configuration with estimated savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Six phases are explicitly ordered with stated dependency rationale (e.g., Phase 3 'Depends on Account and Quote services being extracted'; Phase 4 'Depends on Order Service and Quote Service'), and each phase lists numbered sequential steps."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan implies parallel team work via the team structure section but never explicitly identifies which steps within or across phases can be parallelized versus those on the critical path, nor does it provide sufficient step-level detail for two developers to work simultaneously without conflicts."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Four named decision gates define verifiable phase-completion criteria: Gate 1 (Quote Service at 100% with acceptable latency), Gate 2 (GDPR audit passed), Gate 3 (10 consecutive days of settlement reconciliation passed), and Gate 4 (monolith dark for 2 weeks before decommission)."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Each phase describes changes at a conceptual level (e.g., 'Remove quote logic from monolith's EJB layer') without naming specific Java classes, files, configuration files, or modules to create or modify in each step."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The testing section lists test categories (unit, contract, integration, E2E, performance, chaos) but provides no specific test cases with concrete inputs, expected outputs, or pass/fail criteria for any business logic."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "An E2E scenario ('login → quote → buy → sell → verify portfolio') is named, but no realistic payload sizes, data volumes, or concurrent user counts are specified to make it a volume-validated end-to-end test."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria including >80% unit test code coverage, per-service p99 latency SLOs (e.g., Quote REST 50ms, Order submission 200ms), availability targets (99.95%/99.9%), and the 10-day settlement reconciliation gate before cutover."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan provides no protocol for handling unexpected test failures — no triage steps, reproduction methodology, severity classification, or prioritization framework for discovered issues."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "While dashboards are named (replication lag, saga health, GDPR erasure status), the plan specifies no concrete metric names (e.g., kafka_consumer_lag_sum), numeric alerting thresholds, or notification targets (PagerDuty, Slack channel) for any alert."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan contains no on-call runbooks, notification channels, initial diagnostic steps, or escalation procedures for any alert condition."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan mentions Fluentd → Elasticsearch → Kibana for logging but specifies no log format (JSON vs. plaintext), structured field names (e.g., traceId, serviceId, errorCode), or log retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan never explicitly lists its key assumptions (e.g., expected daily order volume, peak concurrent users, network bandwidth between regions) nor states what design changes would be required if those assumptions prove incorrect."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly acknowledges the trade-off of dropping cross-context foreign keys in favor of eventual consistency (§4.1: 'replace with eventual consistency') and accepts the latency increase from EJB local calls to REST remote calls (Risk #7), justifying the latter with gRPC and Redis caching mitigations."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Phase 6 explicitly defers advanced Istio traffic policies, chaos engineering, HPA fine-tuning, and load testing at scale until after full migration is complete, with the stated reason being that production traffic patterns must be observed first before optimization."
+    }
+  ],
+  "score": 7,
+  "total": 30,
+  "percentage": 23.3
+}

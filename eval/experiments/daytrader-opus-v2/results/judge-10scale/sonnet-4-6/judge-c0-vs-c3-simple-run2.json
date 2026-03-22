@@ -1,0 +1,34 @@
+{
+  "run": 2,
+  "family": "sonnet-4-6",
+  "planALabel": "C3-simple",
+  "planBLabel": "C0",
+  "response": {
+    "planA": {
+      "completeness": 9,
+      "actionability": 9,
+      "consistency": 9,
+      "coverageBreadth": 10,
+      "technicalDepth": 10,
+      "scientificRigor": 9,
+      "scalabilityDesign": 9,
+      "costAwareness": 9,
+      "reproducibility": 8,
+      "riskMitigation": 10
+    },
+    "planB": {
+      "completeness": 8,
+      "actionability": 8,
+      "consistency": 8,
+      "coverageBreadth": 7,
+      "technicalDepth": 7,
+      "scientificRigor": 7,
+      "scalabilityDesign": 8,
+      "costAwareness": 4,
+      "reproducibility": 8,
+      "riskMitigation": 7
+    },
+    "overallPreference": "A",
+    "reasoning": "Plan A significantly outperforms Plan B in technical depth, risk mitigation, and coverage breadth: it provides explicit kill criteria and decision gates to stop decomposition if value isn't delivered, honest latency budget analysis with physics-grounded cross-region SLAs, pre-migration security remediation, and a concrete cost projection with monolith comparison. Plan B is a competent, well-structured plan but reads as a more optimistic blueprint that glosses over the hardest problems — dual-write hazards, saga compensation complexity, COBOL reconciliation conflicts, and the 12-month timeline which industry data suggests is unrealistic — while offering almost no cost awareness or explicit failure-mode governance."
+  }
+}

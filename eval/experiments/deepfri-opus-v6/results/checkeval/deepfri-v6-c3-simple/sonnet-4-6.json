@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c3-simple",
+  "judge": "claude-sonnet-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 4.8 provides a pyproject.toml with explicit version constraints for every dependency (e.g., click~=8.0, numpy~=2.3, biotite>=1.3, pyopal~=0.7, onnxruntime>=1.17, cython~=3.0) and external binaries (MMseqs2 >= 14.7e284, FoldComp >= 0.0.6)."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While Section 5.1 compares PyTorch vs. TensorFlow for GradCAM and Section 1.6 compares homolog transfer vs. ESM-2 contact maps, most primary technology choices (e.g., PyOpal for alignment, FoldComp for compression, Click for CLI) are stated without naming a concrete alternative with explicit pros and cons."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 7.4 explicitly states that if PLM-based methods (DeepGOMeta, DPFunc, ESM C) make GCN+contact maps obsolete, the architecture must support swappable prediction backends, and the plan identifies 'sequence-only mode' as the named replacement path."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 4.4 provides explicit Python method signatures with parameter names, types, and return types for HomologSearcher.search(), AlignmentEngine.align(), StructureProvider.get_coordinates(), ContactMapBuilder.build(), and FunctionPredictor.predict()/predict_batch(), alongside fully defined dataclasses (SearchHit, SearchResult, etc.)."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Sections 9.1 and 9.2 specify concrete resource values for both tiers: laptop (4+ cores, 16 GB RAM, 10 GB disk, no GPU) and HPC (16+ cores, 64 GB RAM, 130 GB SSD, NVIDIA A100/V100/RTX 3090+ with 8 GB+ VRAM)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies MMseqs2 sensitivity=5.7, e-value<1e-3, min_identity=0.5, min_coverage=0.9, top_k=5; alignment gap_open=10, gap_extend=1; contact threshold=6 Å; batch sizes of 64/32/8/4 by hardware tier; checkpoint every 5000 proteins; and generated_contacts=2 for gap-filling."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 3.2.2 provides empirical throughput numbers (e.g., GPU RTX 3090: ~120 proteins/sec GCN, CPU 4-core: ~3 proteins/sec GCN), and Section 8.9 defines performance targets (<1 hour for 1K proteins on laptop, <4 hours for 200K on HPC) that drive configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan mentions OMP_NUM_THREADS and CLI flags but never enumerates a complete list of environment variables with their exact names and expected value formats required for deployment (e.g., API keys, paths, runtime switches)."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 3.6 provides an explicit failure/recovery table covering OOM (exit code 137 → halve batch size and retry), corrupt PDB (fall back to CNN), MMseqs2 timeout (skip batch, mark unmatched), and disk exhaustion (pre-check before starting with space estimate warning)."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan specifies exit code 0/1 for mdeepfri test and process exit code 137 for OOM, but does not systematically define specific exception types, HTTP status codes, or error codes to be returned to callers for each predictable failure scenario."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 3.6 specifies append-only TSV output with fsync for crash safety, checkpoint granularity at database-search level for search stage and per-5000-protein for inference, and notes that build_database has 'idempotent checks' to prevent duplicate processing."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 1.5 specifies concrete handling for each corrupt-input type: selenoproteins are removed and logged; malicious FASTA headers are rejected via regex ^>[A-Za-z0-9_|.\\- ]+$; broken FoldComp structures are pre-filtered using a JSON error ID list; PDB formatting failures fall through to the next database or CNN mode."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan contains no worked cost estimates with actual unit prices or projected quantities; while GPU-hours for AlphaFold alternatives are mentioned (2000 GPU-hours, 600 GPU-hours), no dollar figures or cost calculations appear anywhere in the document."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan includes no cost estimates whatsoever, neither for steady-state vs. peak load nor for any other usage scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan contains no cost analysis identifying cost drivers or their percentage of total cost."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan contains no cost management policies such as autoscaling rules, data retention periods, reserved instances, or estimated savings from any configuration setting."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 11 defines five phases with explicit dependency declarations: Phase 1 'Dependencies: None,' Phase 2 'Dependencies: Phase 1 types,' Phase 3 'Dependencies: Phase 1 + Phase 2,' Phase 4 'Dependencies: Phase 3,' and Phase 5 'Dependencies: Phase 4.'"
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan defines sequential phases and week ranges but does not explicitly identify which steps within a phase can be parallelized or which are on the critical path with enough detail that two developers could work simultaneously without conflict."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "Phase descriptions in Section 11 read as task lists rather than milestone gates; there are no explicit, verifiable pass/fail criteria (e.g., 'Phase 1 is complete when all type dataclasses have >90% unit test coverage and ONNX parity is validated within 1e-5') that must be met before proceeding to the next phase."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 4.2 enumerates the complete package file tree with specific file names, and Section 11 references exact files to create per step (e.g., _cython_onehot.pyx, _python_onehot.py, mmseqs_bindings.py, query_file.py, homolog_searcher.py, amino_acid_mapping.py)."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Sections 8.2 and 8.3 provide tables of specific test cases with concrete inputs and expected outputs (e.g., 'Negative controls: shuffled amino acid sequences → scores uniformly < 0.2'; 'Single protein GCN: 1 PDB file → GO terms with scores > 0.1'; 'Shrinking query correctness: 50 proteins, 2 databases → second DB searches fewer proteins')."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 8.3 specifies an end-to-end integration test covering 'FASTA → search → align → contact map → predict' on 100 UHGP proteins, and Section 8.9 defines a full 200K-protein benchmark exercising all pipeline stages on realistic HPC hardware."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 8.6.1 specifies CAFA Fmax baselines (MF=0.545, BP=0.417, CC=0.614); Section 8.7 requires prediction score changes ≤0.01 before alerting; Section 8.9 sets wall-time acceptance gates (<1 hr for 1K on laptop, <2 hr for 10K workstation, <4 hr for 200K HPC); and Section 3.3 flags >2% Fmax drop from quantization as a rejection criterion."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan specifies alerting on score changes >0.01 (Section 8.7) but provides no triage, reproduction, or prioritization protocol for unexpected test failures beyond noting that CI will alert."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan defines CI-based performance regression gates (e.g., wall time < threshold, score delta < 0.01) but does not specify operational monitoring metrics with named thresholds (e.g., queue depth, p95 latency), alert destinations, or notification mechanisms for production systems."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Section 10.5 describes a security incident response procedure (72-hour patch SLA, GitHub Security Advisories, PyPI release notes) but there is no on-call runbook for operational alerts covering notification channels, initial diagnostic steps, or escalation procedures."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan describes what NOT to log (sequence content, environment variables) and mentions run_metadata.json structure, but does not specify a structured log format with named fields, severity levels, or retention periods that would allow an operator to query logs for a specific failure."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states key assumptions with design implications: the 80% GCN coverage estimate is flagged as optimistic with a pilot-on-10K-subset recommendation (Section 1.3); the 50% identity threshold is described as 'scientifically fragile' with a calibration protocol if it fails (Section 1.4); and the '8 GB minimum' RAM claim is flagged as unvalidated with a contingency to raise the documented minimum (Section 9.1)."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 1.6 explicitly acknowledges the trade-off of excluding ESM-2 as a Tier 2 fallback—accepting lower GCN coverage in exchange for avoiding a 2.5 GB dependency and uncharacterized accuracy—and Section 3.7 explicitly flags that GPU is NOT the bottleneck, trading hardware investment advice against user assumptions."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 13 'Scope Limitations' explicitly lists six deferred items with reasons: model retraining ('3-6 month project'), de novo structure prediction ('not practical for routine annotation'), real-time prediction ('batch-oriented pipeline'), probability calibration ('desirable but not included'), and training data bias ('DeepGOMeta should be considered as a complementary tool')."
+    }
+  ],
+  "score": 17,
+  "total": 30,
+  "percentage": 56.7
+}

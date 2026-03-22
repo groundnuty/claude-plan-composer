@@ -1,0 +1,159 @@
+{
+  "plan": "deepfri-v6-c0",
+  "judge": "claude-sonnet-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The pyproject.toml section lists exact libraries with version constraints for every major component: click~=8.0, numpy~=2.3, biotite>=1.3, pysam>=0.18, pyopal~=0.7, obonet>=0.3, networkx>=2.6, setuptools>=80, cython~=3.0, archspec~=0.2.0, plus onnxruntime/onnxruntime-gpu, MMseqs2, FoldComp, and ONNX Runtime with CUDAExecutionProvider."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan does not systematically compare named alternatives with concrete pros and cons for primary technology choices — for example, Click vs. argparse, ONNX Runtime vs. TensorFlow Serving, or biotite vs. BioPython are not compared; only de novo structure prediction runtimes are contrasted, and GradCAM options are outlined without structured pros/cons."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan never explicitly states 'if assumption X no longer holds, replace technology Y with Z'; it mentions splitting at 2M proteins (Section 9.3) but names no replacement technology, and the 50% identity threshold rationale (Section 1.4) does not specify what would replace the chosen approach if the threshold fails."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 6.5 names specific Python function signatures (load_query_file, hierarchical_database_search, predict_protein_function) with parameters; Section 4.3 specifies the exact output schema of results.tsv with all column names; and Section 4.2 enumerates all CLI commands and flags with their types (e.g., multiple=True for -d)."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 9 provides concrete values for all hardware tiers: minimal (4+ cores, 8 GB RAM, 10 GB disk), full (16+ cores, 64 GB RAM, 130 GB disk, 8 GB+ VRAM), and the Nextflow module specifies cpus 8 and memory '32 GB'."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "The plan provides MMseqs2 search parameters (sensitivity=5.7, e-value<1e-3, gap open=10, gap extend=1) and alignment thresholds, but does not specify timeout values, retry counts for RCSB network calls, ONNX inference batch sizes, or connection pool sizes — these are absent or deferred."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 9.2 gives per-stage timing breakdowns for 200K proteins (MMseqs2: 30–60 min, alignment: 20–40 min, ONNX GPU: 10–20 min) and Section 9.3 provides a scaling table from 10K to 2M proteins with wall-time ranges, concretely driving configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan never mentions any environment variables or configuration secrets required for deployment; external binaries (MMseqs2, FoldComp) are referenced by path convention but no env var names or expected value formats are defined."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 1.5 lists eight specific failure modes with concrete recovery actions: selenoproteins are removed and logged, non-standard AAs use a 193-entry mapping table, PDB failures (~10%) catch IndexError and fall through to the next DB or CNN, FoldComp broken structures are pre-filtered via a pickled error ID list, and ESM header inconsistencies are corrected via sed."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan names only one exception type (IndexError for PDB contact map failures) and specifies no HTTP status codes, error code constants, or comprehensive exception taxonomy to be returned to CLI users or programmatic API callers."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Section 2.3 mentions idempotent checks for database building and Phase 5 lists 'resume capability for interrupted runs,' but neither provides a concrete mechanism defining what happens to in-flight proteins during a crash, how partial outputs are detected, or how duplicate processing is prevented."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "While the plan handles some corrupt inputs (selenoproteins, broken FoldComp structures via a pre-filter list), it specifies no quarantine destination, no maximum retry count before discard, and no alerting mechanism for unhandled corrupt inputs."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan contains no dollar amounts, unit prices, or worked cost calculations anywhere; infrastructure and compute costs are never quantified."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan provides no cost estimates for any usage scenario, let alone two comparative scenarios such as steady-state vs. peak or month-1 vs. month-12."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "No cost drivers are identified or quantified; the plan discusses compute and storage requirements in terms of time and disk space but never expresses these in monetary terms or as percentage shares of total cost."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan recommends database tier configurations (minimal/standard/full setup) for disk savings and uses --skip-matrix to save ~200 MB, but these are framed as technical trade-offs, not cost-management policies with estimated dollar savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 10 defines five sequential phases each with explicit dependency statements: Phase 2 says 'Dependencies: Phase 1 (contact map pipeline),' Phase 3 says 'Dependencies: Phase 1 + Phase 2,' Phase 4 says 'Dependencies: Phase 3,' and Phase 5 says 'Dependencies: Phase 4.'"
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan does not explicitly identify which steps within phases can be parallelized or name the critical path; Phase 1 steps 1, 2, and 3 appear in overlapping weeks (e.g., Weeks 1–2 for both Cython and contact map) but no explicit parallel/serial designation is given."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "The plan describes deliverables for each phase but does not define explicit, verifiable 'phase complete' gates — for example, there is no stated criterion that must be met before proceeding from Phase 1 to Phase 2, such as 'all unit tests pass and ONNX parity validated.'"
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 4.1 lists the exact file tree (cli.py, pipeline.py, predict.pyx, alignment.py, contact_map.pyx, mmseqs.py, database.py, pdb.py, go_propagation.py, utils.py, etc.) and Section 10 assigns specific files and classes (QueryFile, Predictor, ContactMap, AlignmentResult) to each implementation step."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 8.1 and 8.2 provide tables with concrete assertions: ContactMap must be symmetric with values in {0,1}, DistanceMap must have zero diagonal, ONNX vs TensorFlow parity must be within 1e-5, and integration tests must produce 'GO terms with scores > 0.1' for known GCN and CNN paths."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 8.2 integration tests include 'End-to-end test: FASTA -> search -> align -> contact map -> predict, Test with 100 UHGP proteins,' and Section 8.5 benchmarks full runs of 1K, 10K, and 200K proteins through the complete pipeline."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 8.5 specifies performance acceptance thresholds (< 1 hour for 1K on laptop, < 2 hours for 10K on workstation, < 4 hours for 200K on HPC), Section 8.4 requires ONNX–TF parity within 1e-5, and Section 8.3.3 targets ~73% eggNOG concordance for high-confidence predictions."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan specifies what tests to run and what benchmarks to measure, but provides no protocol for triaging, reproducing, or prioritizing resolution when tests fail unexpectedly."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan contains no monitoring section; no specific metrics (e.g., queue depth, error rate), alerting thresholds, or notification recipients are defined anywhere in the document."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "There is no on-call or operational runbook in the plan; no notification channels, diagnostic steps, or escalation procedures are specified for any failure scenario."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan mentions a --debug/--no-debug flag and notes that selenoprotein IDs are logged, but specifies no structured log format, named log fields, or retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Key assumptions (e.g., 99% annotation coverage, 50% identity threshold validity, 200K protein dataset size) are embedded in design rationale but never explicitly listed as 'assumptions' with a corresponding statement of what the design would change to if each assumption proved wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 2.1 explicitly acknowledges the trade-off of de novo structure prediction (higher quality, ~2000 GPU-hours) vs. homolog contact map transfer (lower quality but achieves 99% annotation coverage), justifying the latter as practical for routine metagenomics annotation."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 7.3 explicitly defers PLM embedding augmentation (ESM-2, ProtTrans) with the reason 'would require model retraining,' and Section 2.1 defers de novo structure prediction with the reason it requires 600–2000 GPU-hours and is not practical for routine use."
+    }
+  ],
+  "score": 12,
+  "total": 30,
+  "percentage": 40
+}

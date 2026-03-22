@@ -1,0 +1,294 @@
+{
+  "plan": "star-c3-simple",
+  "judge": "claude-sonnet-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 2.2 specifies Step Functions Map state with max concurrency=50 per tissue, AWS Batch managing the EC2 fleet, yielding up to 1,000 concurrent jobs (20 tissues × 50 samples) bounded by Batch compute environment maxvCpus."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 2.1 shows the Step Functions state machine explicitly: PrepareManifest → BuildSTARIndex → Map(Stage1_Download → Stage2_Alignment → SampleQualityGate) → FilterSamples → Stage3_Normalization, with each stage gated on the prior stage's success."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 2.1 shows FilterSamples Lambda must complete (collecting all PASS samples per tissue) before Stage3_Normalization fires, and Section 12.4 states 'Run DESeq2 for each tissue as soon as its samples complete.'"
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 2.4 defines a DynamoDB table 'atlas-sample-tracker' with per-sample stage1_status, stage2_status, qc_pass, and error_message columns, enabling individual failures to be isolated without blocking unrelated samples."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 5.1 provides a table justifying instance choices by resource profile: c6id.xlarge for download (CPU-bound, NVMe for temp files), r6i.4xlarge for alignment (128 GB RAM for STAR's 32 GB index plus headroom), and r6i.large for normalization (modest 16 GB DESeq2 workload)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 1 explicitly states 'All infrastructure is deployed in us-east-1 (co-located with NCBI SRA data on S3)' and Section 7.3 confirms SRA→EC2 transfer is $0 via the S3 VPC Gateway Endpoint using s3://sra-pub-run-odp/."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Sections 2 and 5.4 describe Step Functions + AWS Batch managing thousands of concurrent jobs, with Batch maxvCpus=2,000 for alignment, Step Functions Map state concurrency controls, and a DynamoDB tracking table for state management."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 6 is entirely dedicated to this topic, comparing four strategies (S3 download ~60 sec, EBS snapshot AMI ~0 sec, EFS ~$75, FSx for Lustre ~$170) with quantified costs and a clear recommendation for S3 download as default with EBS snapshot as the upgrade path."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 7.2 specifies FASTQs stored under s3://fastq/{tissue}/{SRR_ID}/ and deleted by align.sh after successful Stage 2, with a 7-day S3 lifecycle rule as a safety net; BAM files are skipped entirely via --outSAMtype None."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 7.2 estimates '~50 TB peak (gzipped: ~17 TB)' for S3 FASTQ storage; Section 5.1 notes 'For the largest samples (30 GB SRA → ~150 GB temp + uncompressed FASTQ)' and recommends c6id.2xlarge (237 GB NVMe) for those cases, addressing the expansion factor."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 7.1 defines the S3 path structure counts/{tissue}/{SRR_ID}/ReadsPerGene.out.tab, and Section 2.1 shows FilterSamples Lambda writes a per-tissue passing_samples.txt that normalize.R reads to locate all count files."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 7.1 specifies s3://...normalized/{tissue}_normalized_counts.tsv and {tissue}_size_factors.tsv as permanent outputs with S3 versioning enabled, and all container logs are persisted in CloudWatch and S3 logs/."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 4 shows the index build script downloads the reference FASTA and GTF from s3://...reference/ (pre-staged from Ensembl), and Section 7.1 includes a reference/ prefix in the S3 bucket structure for these files."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 2.4 defines the full DynamoDB schema with column names and types; Section 7.1 diagrams the S3 directory structure; normalize.R shows the output TSV format (genes × samples with gene IDs as row names and SRR IDs as column names)."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 8.1 Stage 1 table explicitly covers timeout/network errors (automatic retry 3x with exponential backoff via Batch), accession not found (mark UNAVAILABLE and skip), and NCBI rate limiting (limit concurrency to 30–50, use API key)."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 2.5 shows Step Functions retry config with MaxAttempts: 3 and BackoffRate: 2.0, and Section 8.1 specifies per-failure-mode retry limits (e.g., OOM retried once on larger instance; accession not found has No retry) with Catch routing persistent failures to RecordFailure."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 8.1 Stage 2 table explicitly addresses 'Very low mapping rate (<20%)' as flagged for 'likely non-human contamination; exclude,' and the SampleQualityGate Lambda marks such samples as FAIL in DynamoDB."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 8.4 defines the quality filtering threshold as ≥60% uniquely mapped reads (from Log.final.out), with per-tissue relaxation to 40% for data-limited tissues, and Section 2.1 shows a dedicated SampleQualityGate Lambda step marking samples PASS or FAIL."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 8.5 explicitly tiers the response: 100–200 pass = use all; <100 but >50 = use all with quality warning; <50 = flag tissue as underrepresented, expand SRA query or relax thresholds; Section 8.1 Stage 3 adds a circuit breaker alert at <30 samples."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 5.2 states AWS Batch detects Spot termination and automatically re-queues the job on a new instance, and the idempotency check at container startup prevents duplicate output, effectively recovering mid-processing failures transparently."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 8.1 Stage 2 table specifically covers 'STAR out-of-memory' detected via exit code 137 (SIGKILL), with a retry on r6i.8xlarge (256 GB) as the response, limited to one such escalation retry."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 2.4 shows DynamoDB stores error_message per sample; Section 10.5 lists CloudWatch Logs for all container stdout/stderr, S3 logs per sample (prefetch.log, fasterq.log, Log.final.out, metrics.json), and CloudTrail for API audit."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 8.1 Stage 3 table addresses three normalization failure modes: too few samples (<30, alert and consider threshold relaxation), DESeq2 convergence failure (retry with type='iterate'), and extreme outlier detection (remove and re-run)."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Sections 11.1–11.4 provide itemized cost estimates: compute ~$1,231 (per-stage breakdown with Spot rates), storage ~$95 (per-tier breakdown), other services ~$83 (per-service), totaling ~$1,410 optimized with sensitivity scenarios up to $5,000."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 5.1 specifies r6i.4xlarge with 128 GB RAM and provides a STAR memory analysis: genome index ~32 GB + per-read buffers 5–15 GB, noting 128 GB provides 'comfortable headroom even for the largest samples (~200M read pairs).'"
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Section 5.2 explicitly states Stages 1 and 2 use Spot instances with '60–70% cost reduction,' Stage 3 uses On-Demand, and the cost table (Section 11.1) shows Spot $/hr columns with the resulting savings per stage."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 5.1 table explicitly distinguishes each stage: c6id.xlarge (CPU-bound download with NVMe), r6i.4xlarge (memory-intensive STAR alignment), r6i.large (modest DESeq2 aggregation), with specific rationale for each choice."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 7.2 specifies S3 logs transition to S3-IA after 30 days, FASTQs are deleted per-sample (not kept in expensive Standard tier), and final outputs (500 MB) use S3 versioning; EBS volumes are ephemeral gp3 only during active processing."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 18 appendix provides a per-sample timing breakdown for small (6 min), medium (20 min), and large (100 min) samples across all sub-stages, and Section 5.3 derives throughput estimates (150–600 samples/hr) and total wall-clock at three concurrency levels."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 5.3 explicitly presents three scenarios with concrete trade-offs: Conservative (1,000 vCPUs, ~48 hrs), Expected (2,000 vCPUs, ~24 hrs), Aggressive (4,000 vCPUs, ~12 hrs), each with throughput and implied cost implications."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 5.4 Terraform code sets max_vcpus=200 for download and max_vcpus=2000 for alignment compute environments, and Section 2.2 sets Step Functions Map state max concurrency=50 per tissue, providing layered concurrency controls."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Section 5.4 Batch compute environments have min_vcpus=0 and desired_vcpus=0 (scale to zero when idle), EBS volumes are ephemeral (terminated with instance), Docker handles local scratch cleanup on container exit, and S3 lifecycle rules clean residual objects."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 4 is dedicated to the index build, specifying it as a Step Functions state 'BuildSTARIndex (if not cached),' runs on r6i.8xlarge, uploads the ~27–31 GB result to s3://...index/star_grch38/ for reuse by all alignment workers."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 12 defines four explicit phases: Phase 1 (1 sample, ~$1), Phase 2 (10 samples/2 tissues, ~$5), Phase 3 (100–250 samples/5 tissues, ~$30), followed by the full Phase 4 production run, each with specific validation criteria."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 17 provides a 7-week timeline broken into: Week 1 (sample curation + quota requests), Week 2 (infrastructure + Docker images), Week 3 (Phase 1+2 testing), Week 4 (Phase 3 scale test), Weeks 5–6 (production run), Week 7 (validation + cleanup)."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Section 3.2 notes the upgrade from fastq-dump to fasterq-dump; Section 3.3 explicitly identifies the original HPC script's --soloType CB_UMI_Simple (single-cell mode bug) and corrects it to --quantMode GeneCounts; Section 3.4 notes the Salmon/tximport → GeneCounts/DESeqDataSetFromMatrix translation."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "Section 2.2 states all 20 tissues run concurrently as independent Step Functions executions, and Section 12.4 explicitly states 'Run DESeq2 for each tissue as soon as its samples complete (don't wait for all tissues),' confirming incremental per-tissue normalization."
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "Section 12.1 Phase 1 step 5 states 'Compare STAR output metrics to those from the original HPC run (if available) to confirm equivalent results,' and Section 12.5 adds GTEx v8 correlation (Spearman r > 0.7) as a cross-validation benchmark."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "Section 12.1 specifies verifying >50% uniquely mapped for the test sample; Section 12.4 checks size factor distributions in 0.5–2.0 range; Section 12.5 specifies spot-checking housekeeping genes (GAPDH, ACTB) against published expression values."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Section 12.5 explicitly requires validating tissue-specific markers (ALB high in liver, TTN high in heart muscle) and GTEx v8 correlation (Spearman r > 0.7 for at least one tissue) as biological plausibility checks."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Section 9.1 shows the SRA query explicitly filters by 'Homo sapiens,' 'ILLUMINA,' 'PAIRED,' and 'RNA-Seq,' and Phase 2 testing (Section 12.2) includes 1–2 known-bad samples to verify the quality gate correctly excludes them."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "Section 12.2 Phase 2 validation item explicitly states 'DESeq2 produces a valid output matrix with correct dimensions,' and FilterSamples Lambda generates passing_samples.txt as the verified input manifest to normalize.R."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Section 12.2 includes 'known-bad samples (very small file, non-human contamination)' as Phase 2 edge cases, Section 12.3 stress-tests with 'production-level concurrency,' and Section 12.6 lists 'Memory high-water mark for STAR on largest samples (30 GB SRA, ~200M read pairs)' as a required benchmark."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Section 15 specifies CloudWatch Alarms (failure rate >20% per tissue), AWS Budgets at $1k/$2k/$3.5k, Step Functions console for real-time visual progress, and DynamoDB dashboard showing per-tissue completion percentage and QC pass rates."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Section 10.5 states CloudWatch Logs collects all container stdout/stderr, Section 14.3 mandates structured JSON log format per container with fields sample_id/tissue/stage/status, and Section 15 notes CloudWatch Logs Insights for queryability across all jobs."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "The plan describes a 'kill switch via Batch CE disable' in Section 16, idempotency checks at container startup enable safe resume after stopping (Section 2.4/8.3), and DynamoDB tracks per-sample state allowing the pipeline to resume from where it left off."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Section 7.4 explicitly lists the four-step cleanup strategy: per-sample FASTQ deletion in align.sh, 7-day S3 lifecycle rule safety net, optional post-pipeline counts deletion, and ephemeral local scratch via Docker container exit."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "Section 5.3 provides a throughput table: Conservative ~48 hrs, Expected ~24 hrs, Aggressive ~12 hrs at different vCPU levels, and Section 17 allocates Weeks 5–6 for the full production run."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "Section 5.3 explicitly identifies EC2 Spot vCPU quota (default 256, request increase to 4,000+), S3 request rate limits (5,500 PUT/s per prefix), Step Functions execution history (25,000 events), and NCBI download concurrency limits, with mitigations for each."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Section 3 provides complete Dockerfiles for all three modules (sra-download, star-align, deseq2-normalize) with pinned base image digests, Section 13.1 shows the containers/ directory structure, and ECR is specified as the container registry."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "Section 3.3 align.sh shows the full STAR command with --quantMode GeneCounts, --outSAMtype None, --readFilesCommand zcat, --runThreadN $(nproc), and Section 4 confirms --sjdbGTFfile is included at index build time, explicitly noting its omission in the reference HPC script as a correctness bug."
+    },
+    {
+      "id": 52,
+      "answer": "YES",
+      "justification": "Section 3.2 uses fasterq-dump --split-files and verifies both _1.fastq and _2.fastq exist; Section 3.3 passes both files to STAR via --readFilesIn; Section 9.1 SRA query filters for 'PAIRED' layout; single-end samples are explicitly skipped (exit 1)."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "Section 8.5 explicitly describes starting with 'up to 400 candidate samples' per tissue and expecting a ~50% pass rate to yield ~200 passing samples, and Section 9.1 sets retmax=500 in the SRA query to retrieve sufficient candidates."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "Section 3.4 normalize.R shows the complete DESeq2 workflow: DESeqDataSetFromMatrix with design=~1, estimateSizeFactors(dds), counts(dds, normalized=TRUE), per-tissue execution, with size factors exported separately to {tissue}_size_factors.tsv."
+    },
+    {
+      "id": 55,
+      "answer": "YES",
+      "justification": "Section 16 Risk Register explicitly lists 'Batch effects across studies' as High likelihood, recommending ComBat-seq as optional post-processing, and Section 14.3 weakness #4 notes size factor normalization corrects depth but not batch effects, suggesting TPM or ComBat-seq for cross-sample comparison."
+    },
+    {
+      "id": 56,
+      "answer": "YES",
+      "justification": "Section 13.2 defines a pipeline-manifest.json pinning STAR 2.7.11b, SRA Toolkit 3.0.7, DESeq2 1.42.0, R 4.3.2, Ensembl release 110 (GRCh38), and container images to SHA256 digests, with base Docker images also pinned to SHA256 digests in the Dockerfiles."
+    },
+    {
+      "id": 57,
+      "answer": "YES",
+      "justification": "Section 3.3 explicitly identifies and corrects two HPC script translation errors: the original --soloType CB_UMI_Simple (single-cell mode, wrong for bulk RNA-seq) is replaced with --quantMode GeneCounts, and the missing --sjdbGTFfile in star_index.slurm is identified as 'a correctness bug' and corrected."
+    }
+  ],
+  "score": 57,
+  "total": 57,
+  "percentage": 100
+}

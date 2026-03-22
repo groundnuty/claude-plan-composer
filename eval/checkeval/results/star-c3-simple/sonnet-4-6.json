@@ -1,0 +1,159 @@
+{
+  "plan": "star-c3-simple",
+  "judge": "claude-sonnet-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names SRA Toolkit 3.0.7, STAR 2.7.11b, DESeq2 1.42.0, R 4.3.2, rocker/r-ver:4.3.2, ubuntu:22.04, and all AWS managed services (Batch, Step Functions, DynamoDB, ECR, Secrets Manager) with specific version numbers in Dockerfiles, scripts, and pipeline-manifest.json."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 1 provides a named-alternatives table comparing Step Functions+Batch vs. Nextflow, ParallelCluster, HealthOmics, EKS, Lambda, and single EC2 with concrete pros/cons and verdict for each; Section 6 compares S3 download, EBS snapshot AMI, EFS, and FSx for Lustre with cost figures and latency overhead."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan states Lambda is impossible if STAR needs 32+ GB RAM (exceeds Lambda's 10 GB limit); S3 index download should be upgraded to EBS snapshot AMI if concurrent workers exceed 50; On-Demand fallback activates if Spot is unavailable for >10 minutes; c6id.2xlarge replaces c6id.xlarge for samples exceeding 150 GB temp storage."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan shows an Entrez `esearch()` Python snippet and defines DynamoDB column names, but provides no formal API specification with request/response schemas or endpoint paths for any API created or consumed; container interfaces are positional CLI arguments, not documented API contracts."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 5.1 specifies exact instance types, vCPUs, RAM, and storage for every component (e.g., Stage 2: r6i.4xlarge, 16 vCPUs, 128 GB RAM, 300 GB EBS gp3), and Terraform snippets define Batch compute environments with explicit min/max vCPU values (e.g., `max_vcpus = 2000`)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Step Functions retry configuration specifies IntervalSeconds=60, MaxAttempts=3, BackoffRate=2.0; Batch job timeout is 7,200 seconds; Step Functions Map state concurrency is 50 per tissue; NCBI download concurrency is limited to 30–50 concurrent jobs; Batch maxvCPUs is 200 (download) and 2,000 (alignment)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 5.3 provides a throughput table with concrete numbers: conservative 150 samples/hr (1,000 vCPUs), expected 300 samples/hr (2,000 vCPUs), aggressive 600 samples/hr (4,000 vCPUs), with total wall-clock times of 48, 24, and 12 hours respectively for 7,250 samples."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Only `S3_BUCKET` is named as an environment variable in the Terraform job definition; the NCBI API key secret name and format in Secrets Manager are not specified, and a comprehensive list of all required environment variables and their expected value formats is absent."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 8.1 provides three dedicated failure-mode tables—one per stage—with specific failure scenarios (e.g., 'SRA accession not found/restricted → mark as UNAVAILABLE, skip; no retry', 'STAR OOM exit 137 → retry on r6i.8xlarge 1x', 'Spot preemption → automatic Batch re-queue') and explicit retry decisions for each."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan references exit code 137 (SIGKILL) and shell `exit 1` for certain failures, and DynamoDB status strings (PENDING/SUCCESS/FAILED/UNAVAILABLE/SKIPPED), but does not define formal error codes or exception types returned to any client or upstream orchestrator."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 8.3 explicitly states that every stage performs an S3 idempotency check before processing, workers are stateless with all state in S3 and DynamoDB, FASTQ deletion only occurs after confirmed successful alignment, and Spot interruptions result in automatic re-queue with no data corruption."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies regex validation (`^SRR[0-9]{6,10}$`) to reject malformed inputs, marks single-end samples as SKIPPED, triggers a halt-and-alert on zero gene counts (likely pipeline misconfiguration), and applies a circuit breaker that pauses the tissue and fires an SNS alert if >50% of samples fail."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 11 contains worked estimates with unit prices and quantities, e.g., Stage 2: r6i.4xlarge Spot at $0.35/hr × 7,250 jobs × 25 min/job = ~$1,057; Stage 1: c6id.xlarge Spot at $0.07/hr × 7,250 × 20 min = ~$169; storage tiers are sized and priced individually."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 11.4 presents three scenarios: Optimized (Spot + cleanup) ~$1,410; Conservative (On-Demand Stage 2 + EFS) ~$3,500; Worst case (On-Demand + retries + extended runtime) ~$5,000, demonstrating how costs scale under different conditions."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan identifies STAR alignment as 'the largest cost driver' ($1,057 of ~$1,410 total) but does not explicitly quantify each component as a percentage of total cost, nor rank all components by their share to enable prioritized optimization."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 11.5 lists specific optimizations with quantified savings: `--outSAMtype None` reduces STAR runtime by ~30%; per-sample FASTQ cleanup reduces peak S3 from ~17 TB to ~1–2 TB; Graviton r7g instances save ~20%; S3-hosted SRA eliminates NAT Gateway costs at $0.045/GB; AWS Budgets alerts set at $1,000/$2,000/$3,500."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Section 17 provides a weekly calendar (Weeks 1–7) and the Step Functions state machine shows sequential stage dependencies, but the implementation tasks within each week lack explicit 'Step X requires Step Y' dependency statements that would allow objective ordering."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan describes pipeline-level parallelism (20 concurrent tissue executions, 50 concurrent samples per tissue) but does not identify which infrastructure implementation tasks can be parallelized by two developers simultaneously versus which are on the critical path."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each test phase has concrete, verifiable criteria: Phase 1 requires ~60,000 gene rows and >50% uniquely mapped; Phase 2 requires correct DynamoDB tracking and valid output matrix dimensions; Phase 3 requires size factors in the 0.5–2.0 range; Phase 4 requires 100–200 passing samples per tissue with no NaN/Inf values."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Section 13.1 lists all files in the repository structure (e.g., `vpc.tf`, `batch.tf`, `quality_gate.py`, `align.sh`), but the implementation steps in the weekly timeline do not specify which exact files to create or modify in each step."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 12.1 specifies SRR13696760 as the test input, with expected outputs of ~60,000 gene rows, >50% uniquely mapped reads, and index size 27–31 GB; Section 12.5 specifies GTEx Spearman r > 0.7 as the pass criterion for biological validation."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 2 (Section 12.2) exercises the full Step Functions workflow end-to-end with 10 samples across 2 tissues including known-bad samples, verifying DynamoDB tracking, quality gates, DESeq2 output, IAM permissions, FASTQ cleanup, and CloudWatch logging in a single integrated run."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 8.4 defines quantitative QC thresholds (≥60% uniquely mapped, ≥1M input reads, ≤30% multi-mapped, ≤30% too-short), Section 12.5 requires GTEx Spearman r > 0.7, and Phase 3 validates size factors in the 0.5–2.0 range as objective completion gates."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan has no protocol for handling unexpected test failures; it lists risks and mitigations in the risk register but does not define steps to triage, reproduce, or prioritize resolution when a test phase produces unexpected results."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 15 specifies a failure-rate alarm at >20% per tissue, AWS Budgets alerts at $1,000/$2,000/$3,500, and Section 8.2 defines a circuit breaker alarm at >50% sample failures triggering SNS notification, all with concrete numeric thresholds."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Section 15 lists monitoring tools (CloudWatch, Step Functions console, DynamoDB) but provides no runbook specifying what an on-call responder should do when an alert fires, including initial diagnostic steps, notification channel, or escalation procedure."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 14.3 specifies structured JSON log fields (`sample_id`, `tissue`, `stage`, `status`, `duration_seconds`, `metrics`); the `align.sh` script emits a concrete metrics.json with named fields; S3 logs transition to S3-IA after 30 days per Section 7.2; container stdout/stderr goes to CloudWatch Logs."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly assumes all 7,250 samples are paired-end Illumina RNA-seq from primary human tissue in us-east-1, that Spot instances are available for r6i.4xlarge, and that SRA metadata is accurate; it notes that rare-tissue sample scarcity, wrong strandedness, and Spot price spikes each require design adjustments."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly acknowledges multiple trade-offs with justifications: `--outSAMtype None` sacrifices BAM availability for ~30% runtime reduction; merged download+alignment eliminates 34 TB of S3 I/O but complicates failure isolation; Step Functions is chosen over Nextflow specifically trading portability for fully-managed, durable state."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 16 'Weakest Points' explicitly defers per-sample strandedness auto-detection ('future improvement'), fastp adapter trimming ('consider adding'), ComBat-seq batch correction ('optional post-processing'), and provenance metadata export ('should be exported as part of final deliverable'), each with a stated reason for deferral."
+    }
+  ],
+  "score": 21,
+  "total": 30,
+  "percentage": 70
+}

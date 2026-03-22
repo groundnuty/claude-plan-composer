@@ -1,0 +1,259 @@
+{
+  "plan": "deepfri-v6-c0",
+  "judge": "claude-sonnet-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Sections 1.2–1.4 define an explicit 4-database priority order (PDB100 → afdb_swissprot → afdb_rep → esmatlas) with specific thresholds (≥50% identity, ≥90% coverage) for GCN path, and a CNN branch for proteins with no homologs found."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 7.1 explicitly names five distinct architectural layers—search (mmseqs.py, database.py), alignment (alignment.py), structure (contact_map.py, bio_utils.py), prediction (predict.pyx), and orchestration (pipeline.py)—with clean module boundaries."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 7.2 provides concrete extension points—PPIContactMap, PPIPredictor classes, and a ProteinFeatures dataclass with optional ppi_contact_map and partner_sequence fields—that accommodate PPI without redesigning core modules."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 9.1 specifies a minimal laptop configuration (4 cores, 8 GB RAM, no GPU) with estimated 24–48 hour performance targets for 200K proteins, contrasted with the full HPC config in Section 9.2."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 3.2.3 explicitly states four ontology modes (MF, BP, CC, EC) are run as separate model instances loaded and deleted sequentially to prevent OOM, making clear that each mode uses a distinct model rather than a unified approach."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 3.3 provides a component-by-component parallelism table listing mechanisms (multiprocessing.Pool, OpenMP prange, MMseqs2 --threads) and scaling behaviour (near-linear to 16 cores for MMseqs2; linear to core count for alignment) for each stage."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan references a 'CNN branch (sequence-only)' as the fallback but provides no architectural detail about how the CNN model is structured, trained, or differs from the GCN, nor does it analyse any quality degradation in the sequence-only path."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 2.3 provides a detailed table of database raw vs FoldComp-compressed sizes, and Section 2.4 describes the build_database function with MMseqs2 index creation and idempotent re-use checks, forming a concrete storage and retrieval strategy."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "The plan describes pre-building MMseqs2 indexes (Section 2.4) but never explicitly analyses the trade-off between pre-computing all contact maps once versus generating them on-the-fly per run."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Sequence deduplication or clustering within the tool itself is never described; the shrinking query mechanism removes matched sequences from subsequent DB searches but is not a deduplication strategy to reduce redundant lookups."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Section 4.3 specifies a TSV output format with named columns but does not mention GAF or any other standard bioinformatics annotation exchange format, nor does it discuss alignment with those standards."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Section 5.2 shows a JSON structure for saliency output but does not address how saliency files are linked to prediction records at scale, nor does it analyse or bound the additional storage burden for 200K proteins."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 2.3 provides a database size table (e.g., esmatlas ~60 GB compressed, ~80 GB on disk) and Section 9.1/9.2 give memory footprints (8–64 GB RAM) and total disk requirements (10 GB minimal, 130 GB full) covering the 200K target workload."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "While Section 1.5 lists error handling for specific edge cases (IndexError during contact map alignment, broken FoldComp structures), the plan never explicitly states that individual protein failures are isolated from the overall batch run."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The pipeline in Section 1.2 explicitly bifurcates at Step 6: proteins with contact maps go to the GCN branch and proteins without any homolog (structure lookup exhausted) go to the CNN branch—a clear architectural distinction from the fallback strategy."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Phase 5 (Section 10) mentions 'Resume capability for interrupted runs' as a single bullet point with no detail on checkpoint format, per-protein state tracking, or restart mechanisms."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 1.2 specifies length filtering (30–5000 aa) and Section 1.5 provides a named-case table covering selenoproteins (U residues removed), non-standard amino acids (193-entry mapping table), and inconsistent FASTA headers—concrete handling for multiple malformed input types."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Section 3.2.3 addresses OOM through sequential model load/delete, and Phase 5 mentions 'Disk space pre-checks' as a bullet, but neither provides a concrete strategy for detecting or recovering from resource exhaustion mid-run at the 200K scale."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "The plan migrates away from TensorFlow to ONNX Runtime, rendering TF-specific inference errors largely moot, and does not describe how unexpected ONNX inference errors are caught, logged, or recovered from within a batch job."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 3.4 and 9.1/9.2 provide specific wall-clock estimates for 200K proteins: 24–48 hours on a laptop (4 cores, no GPU) and 2–4 hours on a full HPC node (16 cores + A100), with per-stage timing breakdowns for the HPC config."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 9 specifies 4 cores / 8 GB RAM minimum, 16 cores / 64 GB RAM for the full config, and 2 GB VRAM per model instance for GPU inference, all expressed as concrete resource requirements."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 2.1 explicitly calculates that de novo AlphaFold2 prediction of 200K proteins requires ~2,000 GPU-hours and ESMFold ~600 GPU-hours, directly quantifying the cost of structure generation versus the homolog-search approach used in this plan."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 9.1 explicitly lists three database configurations with associated GCN coverage percentages and time estimates, culminating in 'CNN only, fastest but lowest quality,' providing concrete guidance on the accuracy/throughput trade-off."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 2.3 contains a four-row table with raw size, FoldComp-compressed size, and total disk required for each database (e.g., esmatlas: 1 TB raw → 60 GB compressed → ~80 GB on disk), and Section 9.1/9.2 aggregate these into minimal and full setup totals."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 10 defines five numbered phases spanning weeks 1–10, each with a numbered task list, weekly schedule, and explicit 'Dependencies' field (e.g., Phase 2 depends on Phase 1; Phase 3 depends on Phases 1+2)."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Phase 1 starts with ONNX conversion for practical reasons, but the plan never explicitly identifies which component carries the highest uncertainty or argues that Phase 1 ordering is chosen to de-risk a specific unknown."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan does not mention the original DeepFRI single-protein codebase or describe any strategy for maintaining backward compatibility or running the two systems side-by-side during development."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Phases 1–2 (Weeks 1–5) build the core pipeline (ONNX models, Cython modules, contact maps, search, alignment) before Phase 3 (Weeks 5–7) adds CLI and packaging, demonstrating a core-first sequencing."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Phase 2's integration test suite explicitly includes an 'End-to-end test: FASTA → search → align → contact map → predict' on 100 UHGP proteins, which constitutes a named minimum viable pipeline on real metagenomics data before optimizations are complete."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan names the external structure databases and describes the build_database function with idempotent checks, but does not outline a risk-mitigation strategy for database unavailability (e.g., RCSB downtime, API rate limits beyond PDB fetching) or version drift."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 8.4 specifies 'ONNX vs TensorFlow parity: outputs must match within 1e-5 tolerance' as an explicit regression test, directly benchmarking the new batch system against the original TensorFlow implementation."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan does not describe a side-by-side accuracy comparison between CNN fallback predictions and GCN predictions for proteins where both modes could be applied, so the scientific validity of the fallback path is not validated."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Section 8.3.1 names F-max, S-min, and AUPR as metrics to measure on CAFA benchmarks, but does not set any specific numerical target values for those metrics on any GO branch."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 8.3.2 explicitly names eggNOG-mapper and InterProScan as comparison tools on the same UHGP protein set, with a concrete ~70% concordance expectation at standard quality derived from Maranga et al. (2023)."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 8.5 defines three specific performance benchmarks—Small (1K proteins, < 1 hour), Medium (10K, < 2 hours), Large (200K, < 4 hours)—and specifies tracking of wall time, peak memory, disk I/O, and per-stage timing."
+    },
+    {
+      "id": 36,
+      "answer": "NO",
+      "justification": "Section 5.2 includes motif matching in saliency output (e.g., 'GxxGxK P-loop motif') as illustrative output, but the plan does not describe a systematic method for validating that GradCAM residue attributions are biologically meaningful against independent biochemical evidence."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "Section 8.3.1 specifies validation against CAFA benchmark proteins with experimentally verified GO terms, measuring F-max (protein-centric), S-min, and per-ontology AUPR as real-world accuracy metrics."
+    },
+    {
+      "id": 38,
+      "answer": "NO",
+      "justification": "The plan mentions tqdm progress bars in the CLI (Phase 3) but does not describe a mechanism for computing or displaying estimated time-to-completion or monitoring overall pipeline health during long-running batch jobs."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "Section 4.1 provides a complete pyproject.toml with pinned dependencies, platform-specific extras (gpu/cpu onnxruntime), bundled binaries, and Dockerfile definitions for both CPU and GPU variants targeting pip install."
+    },
+    {
+      "id": 40,
+      "answer": "NO",
+      "justification": "The `mdeepfri get-models -o ./weights -v 1.1` command is mentioned, but the plan does not specify where model weights are hosted (e.g., no URL, S3 bucket, Zenodo DOI, or Hugging Face repository is named)."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Section 4.1 explicitly defines `[project.optional-dependencies]` with `gpu = ['onnxruntime-gpu']` (Linux x86_64 only) and `cpu = ['onnxruntime']`, and the Dockerfiles show separate CPU and GPU image builds."
+    },
+    {
+      "id": 42,
+      "answer": "NO",
+      "justification": "The plan defines performance benchmarks in Section 8.5 but does not define operational KPIs (e.g., proteins-per-minute dashboards, GPU utilization thresholds) to monitor system health during production runs."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Section 5.1 describes the GradCAM mechanism step-by-step (extracting gradients from GCNN_concatenate, weighting feature maps channel-wise, summing to a per-residue heatmap normalized to [0,1]), and Section 5.2 shows the residue-level output per GO term."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Section 5.2 shows residue-level importance scores with matched biological motifs (e.g., 'GxxGxK (P-loop NTPase motif)'), and Section 5.5 specifies an interactive HTML visualization mapping residue scores to known domain boundaries using a named CLI command."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Section 5.3 defines three confidence tiers with specific score thresholds (≥0.5 high, ≥0.2 standard, ≥0.1 low), estimated coverage percentages, concordance with eggNOG, and explicit guidance that biologists should use high-confidence predictions for hypothesis generation."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Section 6.3 provides complete, runnable code blocks for a Nextflow process, a Snakemake rule, and a WDL task, each with real parameter names, resource declarations, and input/output specifications."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Section 1.4 explicitly states identity ≥ 50% and coverage ≥ 90% thresholds and justifies them with a citation to Gligorijevic et al. (2021, Fig. 2a) and an explanation of why alignment quality degrades below these values."
+    },
+    {
+      "id": 48,
+      "answer": "NO",
+      "justification": "The database hierarchy prioritises experimental PDB100 structures over AlphaFold/ESMFold predictions, but the plan does not discuss what the biological implications of using predicted structures are for annotation reliability or confidence."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "Section 1.2 pipeline Step 7 includes 'GO-term propagation via true-path rule (obonet),' and Phase 4 of Section 10 implements go_propagation.py with explicit is_a and part_of relation traversal and automatic go-basic.obo download."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Section 4.2 shows Click-based CLI commands using standard bioinformatics flag conventions (-i for input FASTA, -o for output, -t for threads, -d for database, -p for prediction mode), matching the style of widely used tools like samtools and bwa."
+    }
+  ],
+  "score": 31,
+  "total": 50,
+  "percentage": 62
+}
