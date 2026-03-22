@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-v3",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific technologies with versions/constraints: Java EE 7, PostgreSQL, Redis, Kafka (with Avro + Schema Registry), Istio (with Ambient Mesh option), OpenTelemetry, Prometheus, Grafana, Jaeger/Tempo, Fluentd/Loki, Kiali, HashiCorp Vault, ArgoCD, cosign/Sigstore, Kyverno/OPA, SonarQube, OWASP ZAP, Trivy/Grype, Snyk, Keycloak, Pact/Spring Cloud Contract, Testcontainers, JMeter, Gatling, k6, Chaos Mesh, Litmus, Falco, kube-bench, and cert-manager for each component, though most lack explicit version numbers."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares 3-service vs 5-service decomposition with a detailed table of pros/cons (§3.2), compares Istio sidecar vs Ambient Mesh with latency numbers (+166% vs +8%), compares CDC/Debezium vs application-level events for streaming, compares event sourcing vs CRUD, and compares REST vs gRPC for internal communication with a phased adoption recommendation (§15)."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan identifies specific invalidation thresholds in §5.3 Scalability Ceilings: PostgreSQL at ~8K write TPS (escape: Citus/sharding), Redis at ~100K ops/s (escape: Redis Cluster), Kafka at ~10K msg/s per partition (escape: increase partitions), and notes the 3-service model should be revisited if the Trading Service team exceeds 8-10 engineers (§3.2)."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan lists high-level operations per service and mentions endpoint paths like '/api/quotes/*', '/api/accounts/*/reserve-funds', '/test/reset', '/test/seed', '/quotes/batch', and health check paths, but does not provide full request/response schemas, method signatures, or comprehensive API specifications for all endpoints."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies detailed resource allocations in §6.5: per-service CPU requests/limits (e.g., Market Data 500m/2000m), memory (512Mi/1Gi), replica counts (steady and peak), node sizing (8 vCPU, 32Gi, 3-8 nodes), Kafka broker specs (4 vCPU, 16GB RAM, 500GB SSD each), Redis 2GB, database sizes (Trading 70GB, Account 10GB), and connection pool sizes per service."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies circuit breaker values (max connections 200-1000, max pending 100-500, max retries 0-2, outlier detection thresholds), health probe intervals (liveness 10s, readiness 5s, startup 5s with timeouts and failure thresholds), HPA parameters (sync 15s, scale-up 0s, scale-down 300s stabilization), JWT token lifetimes (15 min access), connection pool sizes (Redis 200, PG 20-100), and certificate TTL (24 hours)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies concrete throughput targets: 10K-30K RPS for quote lookups, 2K-8K RPS for order bursts, 10K msg/s Kafka throughput, 50K concurrent WebSocket connections per region, 500K outbound msg/s per region, 500K daily trades for settlement, 30K reads/s for Market Data, 4K writes/s peak for Trading, and database IOPS profiles per service (§5.2, §7.2, §7.3)."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions credentials should be externalized to Vault and injected via environment variables or mounted volumes, but does not enumerate the specific environment variable names, expected formats, or configuration secret identifiers required for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists specific failure modes with recovery actions: fund reservation failure (reject order, no compensation needed), steps 3-4 failure (release funds via Account Service call), circuit breaker activation on consecutive 5xx errors (30s/60s ejection), DB failover (<30s target), Kafka partition leader failover, COBOL adapter crash after file generation (transactional outbox pattern), settlement file injection (HMAC verification), and dual-write inconsistency (hourly reconciliation)."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions 5xx errors triggering circuit breakers and 0.1% error rate thresholds, but does not define a systematic mapping of specific HTTP status codes or exception types to be returned to clients for each predictable failure scenario across the services."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan addresses in-flight data handling: the buy() transaction flow (§3.3) specifies compensation (release funds if steps 3-4 fail), idempotency via batch IDs for settlement, Kafka idempotency keys to prevent replay, transactional outbox pattern for the settlement adapter to prevent double/missed settlement, and single-writer semantics during dual-write phases to prevent duplicate processing (§5.5, §8.2)."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies settlement file fuzz testing for injection vulnerabilities, input validation with allowlists, sandboxed parsing environment (§8.3), Kafka schema validation at consumer side with Schema Registry enforcement, event signing with source principal verification, and anomaly detection on quote price changes flagging >10% jumps for manual review (§7.6, §4.5.2)."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan provides monthly cost estimates ($2K monolith vs $9K-$12K microservices per region, $6K vs $27K-$36K for 3 regions in §6.7) but does not break these down into worked unit-price calculations with specific instance types, per-hour pricing, or itemized component costs."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan estimates costs for steady-state vs peak (3 nodes vs 8 nodes), single-region vs 3-region deployment ($9K-$12K vs $27K-$36K), and monolith vs microservices ($2K vs $9K-$12K), noting the 4.5-6× cost increase and the break-even condition requiring >3:1 peak-to-steady traffic variability (§6.7)."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan provides aggregate cost estimates but does not break down what percentage of total cost each component (compute, databases, Kafka, Redis, networking, Istio overhead) represents or identify top cost drivers by proportion."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan specifies HPA autoscaling rules with concrete parameters (CPU targets 60-70%, custom metric order queue depth >100, scale-down stabilization 300s), pre-warming node pools to 5 nodes minimum, GraalVM native images for faster startup, and notes that microservices break even on cost only with >3:1 traffic variability due to dynamic scaling (§6.5, §6.6, §6.7), though estimated savings are not precisely quantified."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines 8 ordered phases (Phase 0-7) with explicit dependencies: Phase 1 (JWT auth) must complete before any service extraction, Phase 2 (Market Data) before Phase 3, Phase 4 depends on Phases 2-3, Phase 5 depends on Phase 4, Phase 6 requires all services extracted, and Phase 7 follows monolith decommission (§9.2)."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan identifies parallel work opportunities: platform/SRE team works on infrastructure (Phase 0) while application teams prepare, and §16 defines separate team assignments (Market Data 2-3 engineers, Account 2+1, Trading 3-4, Settlement 1-2, Platform 2-3) with specific service ownership enabling parallel development after Phase 1 completes, though it explicitly recommends extracting one service at a time to manage cognitive load."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan defines verifiable completion criteria per phase: Phase 2 requires 'quote lookup p99 < 20ms at 10K RPS' with rollback trigger 'p99 > 50ms or error rate > 0.1%', Phase 4 requires 'order placement p99 < 100ms', each phase has a security gate (pen test), and §18 provides a comprehensive summary checklist with measurable criteria for each phase."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan identifies specific modules to decompose (daytrader-ee7-ejb, daytrader-ee7-web), specific classes to refactor (TradeServices interface, TradeSLSBBean, TradeDirect, OrdersAlertFilter, TradeBrokerMDB, TradeStreamerMDB), specific entities per service, specific shared libraries to create (daytrader-common-events, daytrader-gdpr-commons, daytrader-observability, daytrader-test-support), and specific config files to modify (server.xml for credential externalization)."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan defines specific test scenarios with concrete inputs and pass/fail criteria: load tests with specific RPS and duration (quote lookup at 10K-30K RPS for 30 min, p99 < 20ms, 0% errors), order burst from 2K to 8K RPS in 60s with p99 < 100ms, WebSocket storm of 50K connections in 60s with <1% drops, chaos scenarios with specific failure injection rates (5% of requests get 500 errors), and GDPR erasure test for a user with 1000 orders and 100 holdings (§6.8, §10.3)."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes E2E test scenarios: mixed workload at 5K RPS for 2 hours with all SLAs met, chaos testing with Market Data down while Trading uses cached quotes, settlement adapter shadow mode comparing output against monolith, and GDPR erasure flow tested end-to-end across all services with specific data volumes (§10.3, §10.5)."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative acceptance criteria: quote p99 < 20ms, order p99 < 100ms, portfolio p99 < 200ms, performance regression < 20% for buy/sell and < 10% for quote reads, error rate < 0.1% as rollback trigger, DB failover < 30s, settlement batch < 15 minutes, and >10% latency regression on PR merge triggers alerts (§6.8, §9.2, §10.3, §11.1)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions continuous performance regression detection and rollback triggers (p99 > 50ms or error rate > 0.1%), but does not provide a structured protocol for triaging, reproducing, and prioritizing resolution of unexpected test failures discovered during development or CI."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan names specific metrics: request_duration_seconds (histogram by endpoint), kafka_consumer_lag (by topic/consumer group), circuit_breaker_state (gauge), db_connection_pool_active (gauge), plus SLO-based alerting thresholds (p99 > 50ms, error rate > 0.1%, consumer lag growth, >10% performance regression), with Alertmanager for notifications (§11.4, §10.3), though specific notification recipients are not named."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions Alertmanager and notes sensitive alert content should be redacted, and references production runbooks and on-call procedures as Phase 7 deliverables, but does not specify concrete on-call actions, notification channels (PagerDuty, Slack, etc.), diagnostic steps, or escalation procedures for when alerts fire."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan specifies observability tools (Fluentd/Loki for log aggregation, PII masking, immutable storage for audit logs) and mentions structured tracing with W3C TraceContext, but does not define specific log formats, structured field names, or retention periods that an operator could use to query logs."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states key assumptions with invalidation conditions: 10K symbols assumption for Kafka sizing (§7.7 notes actual deployment may differ dramatically), <100ms latency physically impossible for APAC (must renegotiate to <200ms), 3-service model assumes Trading team <8-10 engineers (split if exceeded), microservices cost break-even requires >3:1 traffic variability, and 400 vs 10K quote count affects architecture sizing significantly."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan explicitly acknowledges multiple trade-offs with justifications: choosing eventual consistency for quote volume updates over strong consistency (acceptable because volume is best-effort), EU users experiencing degraded availability rather than compliance violation during failover, 3-service model trading team autonomy for reduced distributed transaction complexity, and the honest acknowledgment that the migration makes things worse before better and is justified only under specific organizational conditions (§1, §3.2, §5.7)."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan identifies deferred work with reasons: gRPC deferred to Phase 4+ (REST sufficient initially, §15), splitting Trading Service deferred until team exceeds 8-10 engineers (§3.2), Istio Ambient Mesh evaluation deferred to hot-path optimization (§6.2), event sourcing explicitly rejected as over-engineering (§5.1), and legal review of GDPR vs MiFID II noted as required before finalizing erasure approach (§5.7)."
+    }
+  ],
+  "score": 22,
+  "total": 30,
+  "percentage": 73.3
+}

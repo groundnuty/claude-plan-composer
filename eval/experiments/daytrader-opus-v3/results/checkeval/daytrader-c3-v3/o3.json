@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-v3",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "Plan lists tools like Kubernetes, Istio, Kafka, PostgreSQL, Redis, but almost never gives version numbers (only “Java EE 7”), so concrete version detail is missing."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "It states choices (e.g., PostgreSQL, Kafka) but does not compare them with a named alternative and explicit pros/cons; only JMS→Kafka migration is mentioned without side-by-side evaluation."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "§5.3 ‘Scalability Ceilings’ sets limits like “PostgreSQL (Trading DB) ~8K write TPS; escape hatch: shard with Citus” and similar ceilings/replacements for Redis and Kafka."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "While a few paths are shown (e.g., “/api/accounts/*/reserve-funds”, “/quotes/batch”), the plan gives no request/response schema or full method signatures for the APIs."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "§6.5 has exact CPU/Mem requests, limits, replica counts for every service plus node-count calculations."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Concrete numbers are provided for circuit-breaker limits (e.g., ‘Max Retries = 1’), health-probe intervals/timeouts, HPA timings, etc."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Throughput targets such as ‘10 000 msg/s’, ‘p99 < 100 ms’, and “50 000 WebSocket connections” drive many sizing decisions."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan says secrets are stored in Vault but never lists the names or value formats of environment variables/secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Specific failures like ‘step 2 fails → release funds’, ‘Kafka broker killed → verify no event loss’, and DDoS/rate-limit cases all have described fallback or mitigation actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "No HTTP status codes or exception types are specified for client-visible errors."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Buy/sell flow explains compensations, transactional outbox for settlement, and ‘idempotency keys prevent replay attacks’, covering in-flight/duplicate handling."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Although it warns about ‘event bus poisoning’, it never states a max-retry count, quarantine queue, or discard policy for poison messages."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Costs are only summarized (“~$9-12k/month”) with no unit prices or per-resource math."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "There is no multi-scenario cost model (e.g., peak vs steady); only a single number per architecture is shown."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Top cost drivers are not itemized with percentages of total spend."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan mentions autoscaling and node pre-warming but gives no quantified savings estimates tied to those settings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "§9.2 lays out Phase 0 → Phase 7 in order and notes pre-requisites like ‘JWT auth must happen before any service extraction’."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The schedule never calls out which phases or tasks can run in parallel versus critical path; it is purely sequential."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The Summary Checklist defines measurable gates such as ‘quote latency p99 < 20 ms’ and ‘error rate < 0.1%’ to mark phase completion."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "No step specifies concrete files or code modules to modify; references stay at service or repo level."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Testing section outlines load scenarios but does not spell out business-logic test cases with explicit input/output pairs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "It defines full end-to-end tests like ‘order burst (market open) 2K→8K RPS for 10 min – p99 < 100 ms’ and WebSocket storm scenarios."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative acceptance criteria appear throughout, e.g., ‘p99 < 20 ms’, ‘latency regression < 20%’, ‘Kafka lag < 30 s’."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "There is no documented protocol for triaging or prioritizing unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Metrics are named, but concrete alert thresholds and notification recipients (pager, Slack, etc.) are not specified."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "On-call runbooks or responder steps after an alert are not described."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Log format, field names, and retention periods are not defined; only general notes about PII masking exist."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Assumptions such as ‘100 ms SLA is intra-region only’ and ‘10 K symbols’ are stated along with what design changes (deploy to APAC, rescale Kafka) would follow if broken."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "It explicitly weighs the trade-off of 3-service vs 5-service (consistency vs autonomy) and eventually consistent quote volume vs transaction complexity."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Deferred items like possibly splitting Trading Service later, adopting Istio Ambient Mesh, or avoiding event sourcing are listed as future work/limitations."
+    }
+  ],
+  "score": 13,
+  "total": 30,
+  "percentage": 43.3
+}

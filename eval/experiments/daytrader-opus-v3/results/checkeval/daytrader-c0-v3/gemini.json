@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0-v3",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific technologies for each major component, such as PostgreSQL for databases, Apache Kafka with MirrorMaker 2 for messaging, and Istio for the service mesh."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan names selected technologies like Apache Kafka and PostgreSQL but does not present or compare them against any named alternatives."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan identifies the risk that Kafka MirrorMaker 2 might not meet the 100ms latency budget and names a specific fallback: \"regional write-through\"."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan describes API responsibilities and styles (e.g., \"REST + gRPC\") but does not provide specific endpoint paths, method names, or request/response schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies concrete `Min Replicas` and `Max Replicas` for each microservice in the \"Horizontal Pod Autoscaler Targets\" table."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan provides a concrete Istio DestinationRule configuration with specific values like `maxConnections: 100`, `consecutive5xxErrors: 5`, and `baseEjectionTime: 60s`."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan defines specific numeric SLOs, including a p99 latency of 50ms for the Quote Service and an overall cross-region latency budget of <100ms."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan mentions using HashiCorp Vault and Kubernetes Secrets for secret management but does not name any specific environment variables or configuration keys."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The risk mitigation table identifies specific failure modes like \"Distributed transaction failures in Order saga\" and defines concrete recovery actions like implementing compensating transactions and using dead-letter queues."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan discusses error handling mechanisms but does not specify any exact HTTP status codes, error codes, or exception types for client-facing failures."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan specifies that the COBOL settlement integration is idempotent and that failed order processing sagas will use compensating transactions to handle partially completed operations."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies that messages that fail transformation in the COBOL settlement adapter will be sent to a concrete dead-letter queue named `settlement.dlq`."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not contain any cost estimates, unit prices, or projected quantities for infrastructure or services."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan lacks any cost analysis, and therefore does not provide cost estimates for different usage scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not include a cost breakdown or identify the primary cost drivers of the proposed architecture."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While the plan specifies autoscaling policies, it does not frame them as a cost-management strategy or provide any estimated cost savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan provides a detailed, 6-phase migration sequence and explicitly states dependencies, such as the Order Service extraction depending on the prior completion of the Account and Quote services."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan provides a strictly sequential, phase-based timeline and does not explicitly identify which implementation steps or tasks can be parallelized."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines verifiable completion criteria as \"Key Decision Gates\" for major phases, such as requiring the GDPR audit to pass before proceeding past Phase 2."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan describes changes at the service and component level (e.g., \"Remove quote logic from monolith's EJB layer\") but does not specify the exact files or class names to be modified."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan describes test scenarios conceptually (e.g., \"login → quote → buy → sell\") but does not provide specific test cases with concrete inputs or expected outputs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan defines a critical end-to-end validation scenario: running the new COBOL adapter in parallel and reconciling its output against the legacy batch process for 10 consecutive business days."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria, including \">80% code coverage\" for unit tests and p99 latency SLOs like \"50ms\" for the Quote Service."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan details the types of tests to be performed but does not describe the protocol for triaging, reproducing, or prioritizing issues found during testing."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan names some specific metrics like \"Kafka consumer lag\" but does not define concrete numeric alerting thresholds or specify who would be notified."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not describe any on-call procedures, diagnostic steps, or escalation paths for handling alerts."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan specifies the logging stack (Fluentd, Elasticsearch, Kibana) but does not define any structured log formats, field names, or retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan's risk mitigation table explicitly lists key assumptions, such as Kafka replication meeting the 100ms latency budget, and defines what would change (a \"fallback to regional write-through\") if the assumption is wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly identifies the trade-off of dropping foreign keys in favor of service independence, stating it will \"replace with eventual consistency\"."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan defers tasks like performance tuning and chaos engineering to \"Phase 6: Optimization,\" indicating they are intentionally postponed until after the core migration is complete."
+    }
+  ],
+  "score": 15,
+  "total": 30,
+  "percentage": 50
+}

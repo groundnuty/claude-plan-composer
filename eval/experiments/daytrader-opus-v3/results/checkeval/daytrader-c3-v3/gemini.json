@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-v3",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific technologies for major components including PostgreSQL, Redis, Kafka, Istio, Vault, OpenTelemetry, Avro, and ArgoCD."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan compares architectural patterns like 3-service vs 5-service decomposition, but does not compare primary technologies like PostgreSQL or Kafka against named alternatives."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 5.3 'Scalability Ceilings' identifies specific throughput limits for PostgreSQL, Redis, and Kafka and names concrete 'escape hatches' like sharding or using Citus."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan lists operations and some example endpoint paths (e.g., `/api/accounts/*/reserve-funds`), but does not provide specific request or response schemas for the APIs."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 6.5 provides a detailed table with specific values for replica counts, CPU/Memory requests and limits for each service, and Section 7.2 specifies Kafka broker sizing."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies concrete values for circuit breaker retries and ejection policies in section 6.4, database connection pools in section 5.2, and health check timeouts in section 11.5."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan provides specific throughput targets like 30K reads/s for the Market Data service (section 5.2), 10,000 msg/s for the Kafka cluster (section 7.2), and target RPS for load tests (section 10.3)."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan states that configuration and secrets will be externalized to Vault and ConfigMaps but does not list any specific environment variable names or value formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan defines concrete actions for specific failures, such as releasing funds if a local database transaction fails during a `buy()` operation (section 3.3) and degrading availability for EU users instead of failing over to a non-compliant region (section 5.7)."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan refers to generic `5xx` errors as triggers for circuit breakers but does not specify a detailed contract of error codes, status codes, or exception types for different failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan specifies that the `buy()` operation will compensate by releasing funds on failure (section 3.3), the COBOL settlement adapter uses batch IDs for idempotency (section 8.2), and financial operations are explicitly configured with zero retries (section 6.4)."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan mentions event schema validation and input validation for files, but it does not specify a concrete poison-message handling strategy like a dead-letter queue, retry limits, or alerting on failed messages."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Section 6.7 provides aggregate monthly cost estimates (e.g., `~$9,000-$12,000`), but it does not include a worked estimate with unit prices and quantities to show how these totals were calculated."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan provides a cost range but does not present distinct cost estimates for different usage scenarios like steady-state versus peak load."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan states that the microservices architecture is 4.5-6x more expensive but does not identify or quantify the top cost drivers within that new architecture."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan specifies the use of Horizontal Pod Autoscalers (HPA) for dynamic scaling but provides no estimated savings from this or any other cost management policy."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 9.2 defines a clear, ordered sequence of 8 phases, with explicit justifications for the ordering, such as implementing JWT authentication (Phase 1) before extracting the first service (Phase 2)."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan defines a strictly sequential, phased migration and does not identify any steps or tasks that can be parallelized."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan specifies verifiable completion criteria for each phase, such as the 'Performance gate: Quote lookup p99 < 20ms at 10K RPS' for Phase 2 and the detailed summary checklist in section 18."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan describes implementation steps at a service and architectural level (e.g., 'Extract Market Data Service') but does not specify the exact files or modules to be created or modified."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "While the plan outlines a comprehensive testing strategy with scenarios for load testing, it does not define specific functional test cases with concrete inputs and expected outputs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan specifies an end-to-end compliance test for GDPR erasure that involves creating a user, requesting erasure, and verifying data removal across all services and databases (section 5.7)."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies numerous quantitative acceptance criteria, such as 'p99 < 20ms, 0% errors' for quote lookup throughput in the load testing section (10.3) and performance gates for migration phases (9.2)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan defines rollback triggers based on test failures but does not provide a protocol for triaging, reproducing, or prioritizing the resolution of unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan names specific metrics to collect, like `kafka_consumer_lag`, but provides only one concrete alerting threshold (for HPA) and does not specify who or what gets notified when thresholds are breached."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan defers the creation of on-call procedures and runbooks to a future implementation phase (Phase 7) and does not contain them."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan names log aggregation tools but does not specify log formats, structured field names, or general log retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly challenges the assumption of a <100ms latency SLA for APAC, explains why it is not achievable, and proposes specific design changes if the assumption holds (section 6.1)."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly trades off availability for compliance by stating EU users will experience degraded service rather than have their data failover to a non-EU region (section 5.7)."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan explicitly defers splitting the Trading Service, stating it can be done later if the team grows or scaling needs change (section 3.2), and also defers the adoption of gRPC until later phases (section 15)."
+    }
+  ],
+  "score": 14,
+  "total": 30,
+  "percentage": 46.7
+}

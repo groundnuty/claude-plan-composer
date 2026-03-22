@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-v3",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific technologies: PostgreSQL, Redis, Kafka, Istio, Kubernetes, OpenTelemetry, Prometheus, Grafana, Jaeger, Vault, Avro schemas, OAuth 2.0/OIDC, Keycloak, cosign/Sigstore, ArgoCD, and version constraints like Java EE 7, TLS 1.3, AES-256."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Plan provides detailed comparison of 3-service vs 5-service decomposition and mentions some alternatives (GraalVM vs JVM, Istio Ambient vs sidecar), but doesn't systematically compare major technology choices like PostgreSQL vs MySQL or Kafka vs RabbitMQ with pros/cons."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 5.3 'Scalability Ceilings' provides specific thresholds and escape hatches: PostgreSQL at ~8K write TPS → shard by account ID hash; Redis at ~100K ops/s → Redis Cluster; Kafka at ~10K msg/s per partition → increase partitions."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan mentions some endpoint paths like '/api/quotes/*', '/test/reset', '/api/accounts/*/reserve-funds' and 'POST /quotes/batch', but doesn't provide complete API specifications with full request/response schemas and method signatures."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 6.5 provides detailed resource specifications: CPU requests (500m, 2000m), memory limits (512 Mi, 1 Gi), replica counts (steady vs peak), node sizing (8 vCPU, 32 Gi), and per-service connection pool sizes."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies numerous concrete values: JWT TTL 15 minutes, certificate rotation 24-hour TTL, HPA sync period 15s, scale-down stabilization 300s, circuit breaker max connections/pending requests, health check intervals and timeouts."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan provides specific throughput targets: quote latency p99 < 20ms at 10K RPS, order placement p99 < 100ms, Kafka 10,000 msg/s, WebSocket 50,000 connections per region, settlement 500,000 trades per day."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions externalizing credentials to Vault and injection via environment variables but doesn't specify exact variable names like DATABASE_URL or KAFKA_BROKERS."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Plan discusses various failure scenarios (circuit breakers, database failover, Kafka issues) but doesn't provide a systematic enumerated list of specific failure modes with concrete recovery actions for each."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions 5xx errors for circuit breaker logic and HTTP status codes generally, but doesn't specify exact error codes for specific failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan covers transactional outbox pattern for settlement adapter, idempotency keys for events, buy/sell compensation logic, Kafka message idempotency via batch IDs, and JMS-to-Kafka deduplication."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies COBOL adapter file parsing with fuzz testing, input validation with allowlists, sandboxed parsing environment, schema validation for Kafka events, and settlement file HMAC verification."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Section 6.7 provides cost comparisons (monolith ~$6,000 vs microservices ~$27,000-36,000 for 3 regions) but doesn't show worked calculations with unit prices like '$0.023/GB × 500 GB'."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan compares costs for monolith vs microservices architectures, steady state vs peak scaling scenarios, and provides per-region cost estimates."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan provides total cost comparisons but doesn't quantify what percentage each component (compute, storage, network) represents of the total operational cost."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan mentions HPA settings, pre-warm node pools, and traffic variability for cost justification but doesn't provide specific estimated savings like 'using reserved instances saves 30%'."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 9.2 provides detailed 7-phase sequence with specific durations (4-6 weeks each), explicit dependencies ('JWT auth before service extraction'), and clear rationale for ordering."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan provides sequential phases but doesn't explicitly identify which activities within phases can be parallelized versus those on the critical path."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has specific completion criteria: 'Security gate: Pen test containerized monolith', 'Performance gate: Quote lookup p99 < 20ms at 10K RPS', 'Rollback trigger: p99 > 50ms or error rate > 0.1%'."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan describes services and components to build at a high level and mentions existing modules like 'daytrader-ee7-ejb', but doesn't specify exact new files to create or existing files to modify."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan defines testing strategy with performance criteria and load scenarios, but doesn't provide specific test cases with concrete inputs, expected outputs, and pass/fail criteria."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes full order flow testing, GDPR erasure flow testing, cross-region streaming validation, and load testing with realistic volumes (10M users, millions of orders)."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative criteria: quote latency p99 < 20ms, order placement p99 < 100ms, performance regression < 20% for buy/sell, < 10% for quote reads."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions rollback triggers and kill criteria but doesn't specify detailed protocol for triaging, reproducing, and prioritizing resolution of test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 11.4 specifies metrics like 'request_duration_seconds', 'kafka_consumer_lag', 'circuit_breaker_state' and Section 6.4 provides circuit breaker thresholds with specific numeric values."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions 'establish production runbooks and on-call procedures' in Phase 7 but doesn't specify concrete actions for responders when alerts fire."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan discusses logging strategy (PII scrubbing, retention alignment) and mentions OpenTelemetry context propagation but doesn't specify exact log formats or structured field names."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states assumptions like expected data volumes (10M users), traffic patterns, latency requirements (clarified as intra-region), and DayTrader configuration (400 vs 10K symbols) with implications when assumptions change."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges significant trade-offs: 3-service vs 5-service decomposition analysis, microservices 4.5-6x cost increase, operational complexity vs business benefit, and performance regression acceptance with justifications."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan identifies deferrals: gRPC introduction postponed to Phase 4+, APAC latency limitations acknowledged, testing limitations with COBOL system, and various 'future work' items with reasoning."
+    }
+  ],
+  "score": 16,
+  "total": 30,
+  "percentage": 53.3
+}
