@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-enriched",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "Plan outlines technologies but lacks specific version details for libraries, frameworks, or managed services."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan includes a justification for the hybrid approach based on operational complexity and modularity constraints instead of full microservices."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan mentions conditions like GDPR data residency and streaming requirements that justify the chosen architecture and its limitations."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan provides specific API method names, parameters, and some return types for services such as Quote and Order Service."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Plan discusses microservice deployment but defers infrastructure sizing specifics to implementation."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan refers to service limits like circuit breakers and rate limits but lacks specific numeric configuration values."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan includes targets like <100ms cross-region latency and specific streaming latency budgets."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan does not detail specific environment variables or value formats for configuration."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists multiple specific failure modes and recovery actions, such as circuit breaker settings and compensation flows for failed transactions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan discusses error handling in general but lacks specific error codes or status codes returned to clients."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan specifies idempotent operations and the use of sagas for transaction orchestration to handle in-flight data during failures."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Poison message handling details include dead letter queues, retries, and alerts for messages that fail processing."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan mentions operational cost management considerations but lacks worked cost estimates with unit prices and projected quantities."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan indicates varying load scenarios but does not provide specific cost estimates for these scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan does not quantify the top cost drivers or their percentage of the total cost."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan describes configuration changes, like horizontal pod autoscaling and feature flags, as cost management strategies."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines an ordered sequence of phases with explicit tasks and dependencies for the microservices migration."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan identifies steps that can be parallelized, such as database migration concurrent with infrastructure setup."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan includes completion criteria for each phase, such as full transition to the new microservice architecture."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan describes system changes conceptually but does not specify exact files or modules for each implementation step."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan suggests validation and tests but lacks specific test cases with inputs, expected outputs, and pass/fail criteria."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes an end-to-end integration scenario for handling buy and sell operations across microservices."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Plan does not specify quantitative acceptance criteria for performance or error metrics that determine completion."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "While addressing error handling, the plan lacks a specific protocol for handling unexpected test failures during validation."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan specifies metrics like Kafka consumer lag and cross-region replication lag to monitor with alert thresholds."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "On-call actions are not detailed in response to alerts, nor are diagnostic or escalation procedures defined."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan does not provide log format details or specify how logs are structured for querying failures."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states assumptions like data volume and latency requirements with design change implications."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges trade-offs like hybrid architecture choices for operational complexity over full microservices."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan identifies potential future work areas like modular extraction and deferred actions with reasoning provided."
+    }
+  ],
+  "score": 16,
+  "total": 30,
+  "percentage": 53.3
+}

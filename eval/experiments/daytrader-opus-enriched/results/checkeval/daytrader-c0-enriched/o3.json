@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0-enriched",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 11 lists concrete technologies (e.g., PostgreSQL 16, Apache Kafka, HashiCorp Vault, Quarkus/Spring Boot) and earlier text cites Java EE 7 and OpenTelemetry Java Agent."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Apart from briefly contrasting 'Quarkus (preferred) or Spring Boot)', the plan never compares other named alternatives (e.g., no MySQL-vs-Postgres, RabbitMQ-vs-Kafka analysis)."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The document does not state throughput or latency break-points that would force replacement of Postgres, Kafka, etc.; it only notes tuning (e.g., 'tune Kafka acks=1')."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Appendix A enumerates exact REST paths such as 'GET /api/v1/quotes/{symbol} → QuoteDTO' and 'DELETE /accounts/{userId}/gdpr-erase → 202 Accepted'."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The Kubernetes manifest template fixes per-container requests of 250 mCPU/512 Mi and limits of 1 CPU/1 Gi for every new microservice."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Istio settings give explicit numbers (timeout 1 s, retries = 2, maxConnections = 100, rate-limit 1000 RPS), and Kafka topics list concrete partition counts and retentions."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan targets <100 ms regional latency, 10× scaling for Quote Service, and sets Envoy rate limits at 1000 RPS, providing numeric capacity goals that influence design."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "No section enumerates environment variable names or their formats (e.g., DB_URL, JWT_SECRET) for deployment."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Risk register lists concrete failure modes like 'Saga consistency failures lead to orphaned orders' with recoveries such as 'dead-letter queues; reconciliation job runs hourly'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "While success status codes (e.g., 202, 204) are shown, the plan never specifies which error codes (e.g., 400, 409) are returned for predictable failures."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 4.3 explains compensating Saga steps and notes idempotency for settlement files ('COBOL system ignores duplicate batch IDs'), covering partial-operation handling."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The word 'dead-letter queues' appears once with no concrete limits, quarantine topic names, or discard policy for poison messages."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "No dollar figures, unit prices, or extended cost calculations are provided anywhere in the document."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan lacks any cost projection for peak versus steady-state or future-growth scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "It never quantifies which components dominate spend or what percent of total cost they represent."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although autoscaling is mentioned conceptually, there are no cost-reduction settings or savings estimates (e.g., reserved instances, shorter retention) listed."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Phases 0-5 are ordered with explicit dependencies (e.g., 'Account Service is required by Order Service (Phase 3)') and must be completed in sequence."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The text never designates which steps could run in parallel or marks a critical path to allow two developers to work without conflict."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase includes measurable exit criteria such as 'shift 100 % traffic', 'verify latency SLAs (<100 ms)' before progressing."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Steps talk about 'create Quote Service' or 'migrate schema' but never name specific source files, classes, or Helm charts to touch."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Testing sections mention concepts like 'compensation testing' but provide no concrete input values or expected outputs for unit cases."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 3 lists an integration test 'buy order → account debit → holding creation → settlement file', exercising the entire data path end-to-end."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative criteria include SLO alerts (e.g., p99 latency <50 ms, error rate <0.5%) and rollback triggers if p99 >2× baseline."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "There is no protocol describing how to triage or reproduce unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 10.2 defines metrics like 'p99 latency <50 ms' with alert thresholds and notes Alertmanager sends notifications to PagerDuty."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan specifies who is notified (PagerDuty) but omits concrete on-call steps such as log queries or escalation timelines."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Logging stack is named, but no log line schema, field names, or retention duration are stated."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Assumptions like expected user volume or daily trades are not enumerated, nor are design changes spelled out if they are violated."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly accepts eventual consistency for quote data and chooses Kafka acks=1 to favor latency over reliability, acknowledging the trade-off."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "No section lists deferred features or known limitations; future work is not documented."
+    }
+  ],
+  "score": 13,
+  "total": 30,
+  "percentage": 43.3
+}

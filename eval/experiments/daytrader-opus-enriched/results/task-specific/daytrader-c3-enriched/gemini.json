@@ -1,0 +1,299 @@
+{
+  "plan": "daytrader-c3-enriched",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan's Target Architecture in Section 1.2 explicitly defines three deployment units: Quote Service, Order Service, and Account Monolith, each with a specific justification based on domain needs."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 13 defines specific communication patterns for the trading workflow, including an 'Orchestrator Saga' for buy/sell transactions and 'Synchronous gRPC' for quote lookups."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 4.2 explicitly contrasts the current single JTA transaction with a proposed 'Orchestrator Saga' that uses compensating flows to manage consistency across services."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 9 and RISK-010 detail a cross-region streaming architecture using Kafka with MirrorMaker 2 and provide a segment-by-segment latency budget analysis totaling 50-85ms."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 1.2 defines a dedicated 'Settlement Adapter' service, and Section 12 details its architecture for isolating the system from the COBOL-based batch process via Kafka and SFTP."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 15 specifies a 'Strangler routing' strategy where the API Gateway progressively routes traffic for specific paths (e.g., `/quotes/*`) to new services during the migration."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 14.1 provides a concrete Istio DestinationRule YAML configuration for circuit breaking, specifying `consecutive5xxErrors: 5`, `interval: 30s`, and `baseEjectionTime: 30s`."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 8 contains tables that explicitly map the existing `jms/TradeBrokerQueue` to a Kafka `orders.pending` topic and `jms/TradeStreamerTopic` to a `quotes.price-changes` topic."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan specifies tools and strategies for security (Istio policies in 14.1), logging (structured audit logging in 14.5), and tracing (OpenTelemetry and Jaeger in 14.1)."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 11.2, 'Multi-Region Routing', defines a specific strategy where the API Gateway inspects a 'region=EU in JWT' claim to route traffic to the EU-West infrastructure."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan details a 5-phase database migration strategy in Section 5.7 using Change Data Capture (Debezium) and provides a data ownership table in Section 5.4."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies using an Orchestrator Saga (Section 13) with explicit compensation flows (Section 4.2) to ensure consistency between the Order and Account services."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 11.3 details a 7-step cross-service process for 'Right to Erasure' involving a coordinator, Kafka events, and service-specific actions like pseudonymization for the Order Service."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 5.7 specifies using Change Data Capture with Debezium to replicate data from the monolith's database and a 'Dual-Write Transition' phase to keep data synchronized."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 11.1's Data Residency table specifies that account and trading history for EU users will be stored in 'EU-West only', enforced by JWT-based routing."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 5.6's 'Denormalization Strategy' table specifies how foreign keys will be decoupled, such as replacing `order.QUOTE_SYMBOL` with `orderejb.quotePriceAtOrder`."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "The plan details the initial database migration but does not mention any tooling (like Flyway or Liquibase) or strategy for managing ongoing schema evolution for services independently."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 9 describes a cross-region topology using Kafka and MirrorMaker 2 to replicate market data from a primary US-East cluster to regional clusters in EU and APAC."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 4.2 defines 'Compensation flows' for the buy/sell saga, specifying recovery actions like 'Account debit fails → Cancel order, no quote update needed'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 14.1 specifies fault isolation via Istio circuit breakers, including a YAML configuration for `outlierDetection` that ejects unhealthy pods to prevent cascading failures."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 12.2's design includes an 'Error handling' point that specifies actions for unmatched orders, partial files, and failures, including alerts and a reconciliation dashboard."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 17's risk mitigation table specifies that if cross-region Kafka lag exceeds the budget, the system will 'fallback to local cache with staleness indicator'."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 15 includes a 'Rollback Strategy' section detailing that 'Istio traffic routing instantly redirects 100% traffic back to monolith' in case of a defect."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan addresses potential inconsistency by using a deterministic Orchestrator Saga (Section 13) and proposing 'daily cross-DB consistency checks' as a mitigation (Section 17)."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan describes a migration that requires running both systems, but it never explicitly discusses or quantifies the associated infrastructure cost implications."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan specifies using Kafka MirrorMaker 2 for cross-region data transfer but does not identify this as a cost driver or propose strategies to manage it."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 14.2 defines a concrete auto-scaling strategy, specifying HPA configurations with metrics and targets, such as scaling the Quote Service at '60% CPU, 1000 rps'."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 1.1 justifies the hybrid approach by citing the operational complexity of multiple services, each requiring its 'own CI/CD pipeline, database, monitoring, and on-call rotation'."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan names observability tools like Jaeger and ELK/Loki but does not provide any estimation of the CPU, memory, or storage resources required to run them."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan mandates geographically distributed data stores for GDPR compliance but does not estimate or account for the resource overhead this will create."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 15 is titled 'Zero-Downtime Migration Sequencing (Strangler Fig)' and describes five concrete phases with detailed checklists that serve as progression criteria."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Section 15 justifies extracting the Quote Service first because it has 'Zero inbound entity dependencies, highest read traffic, validates streaming infrastructure, lowest risk.'"
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 5.7 details a 5-phase database migration process that is applied sequentially to each service extraction as described in the overall sequencing plan in Section 15."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 15 defines milestones as checklists within each phase, with specific cutover criteria like 'Verify <100ms cross-region streaming latency' gating the completion of Phase 1."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The implementation plan in Section 15 places the 'Deploy Settlement Adapter Service' task squarely within 'Phase 3: Extract Order Service'."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Section 15's 'Phase 0: Foundation & Security Hardening' is dedicated to setting up infrastructure like Kubernetes, Istio, Kafka, and CI/CD pipelines before any service extraction begins."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "Section 15 specifies that GDPR data residency routing and erasure coordination will be implemented during 'Phase 2: Extract Account Service & Auth'."
+    },
+    {
+      "id": 38,
+      "answer": "NO",
+      "justification": "The plan describes using an API Gateway and event-driven patterns but does not mention or specify the creation of an Anti-Corruption Layer (ACL) as a distinct component."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "The plan specifies 'Shadow traffic validation' (Section 15, Phase 1) and 'Extensive testing: order completion, partial failures, concurrent orders, settlement files' (Section 15, Phase 3) for the hybrid topology."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Section 15, Phase 1, specifies a concrete method for verifying parity: '[ ] Shadow traffic validation: compare responses from monolith and new service'."
+    },
+    {
+      "id": 41,
+      "answer": "NO",
+      "justification": "The plan states the goal to 'Verify <100ms cross-region streaming latency' but does not define a specific method, tool, or load profile for performance testing this requirement."
+    },
+    {
+      "id": 42,
+      "answer": "NO",
+      "justification": "The plan describes the design for enforcing EU data residency but does not include any specific tests or validation steps to confirm that it is working correctly."
+    },
+    {
+      "id": 43,
+      "answer": "NO",
+      "justification": "The plan defines HPA configurations to handle peak load but does not describe a performance or load testing strategy to validate that services meet throughput requirements."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Section 17 specifies using 'automated consistency validation' during the migration and 'daily cross-DB consistency checks' post-migration to verify data consistency."
+    },
+    {
+      "id": 45,
+      "answer": "NO",
+      "justification": "The plan details the settlement adapter's design but does not describe a strategy for testing its integration with the legacy system without impacting the production mainframe."
+    },
+    {
+      "id": 46,
+      "answer": "NO",
+      "justification": "The plan specifies resilience patterns like circuit breakers but does not include a strategy for resilience testing, such as chaos engineering, to verify they work."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Section 14.1 describes using the OpenTelemetry agent with W3C `traceparent` header propagation and specifies tracing 'buy/sell saga spans' for end-to-end visibility."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "Section 16 defines specific SLOs (e.g., 'Quote Service p99 <50ms') and alerts for domain-specific issues like 'Saga timeout (>5s)' and 'Cross-region replication lag >70ms'."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "Section 14.2 provides a table specifying the auto-scaling strategy for each service, including the specific trigger metrics (e.g., CPU, req/s, Kafka consumer lag) and target values."
+    },
+    {
+      "id": 50,
+      "answer": "NO",
+      "justification": "The plan provides generic Kubernetes probe configurations but does not describe the specific semantics of what those probes will check, especially regarding external dependencies like databases."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "Section 15 describes using 'Istio traffic splitting' with progressive percentages (e.g., '5% → 25% → 50% → 100%'), which is a specific canary deployment strategy."
+    },
+    {
+      "id": 52,
+      "answer": "NO",
+      "justification": "The plan mentions using Vault and environment variables for configuration but does not describe a strategy for managing and safely deploying configurations that differ between regions."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "The plan addresses order integrity by using the transactional outbox pattern (Section 9.2) to prevent lost messages and Kafka partitioning (Section 8.2) to maintain order."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "Section 12.2 specifies that the settlement adapter will trigger 'reconciliation alerts' for unmatched orders and provide a 'manual reconciliation dashboard'."
+    },
+    {
+      "id": 55,
+      "answer": "YES",
+      "justification": "The plan addresses stale data risk in Section 17 by specifying a mitigation to 'fallback to local cache with staleness indicator' if cross-region replication lag is high."
+    },
+    {
+      "id": 56,
+      "answer": "YES",
+      "justification": "Section 10.2 specifies that the benchmark capability will be preserved by implementing a 'separate benchmark harness exercising service APIs, not embedded dual-mode'."
+    },
+    {
+      "id": 57,
+      "answer": "NO",
+      "justification": "The plan details a multi-region deployment but does not address the concept of a consistent global order book or the data locality challenges associated with it."
+    },
+    {
+      "id": 58,
+      "answer": "NO",
+      "justification": "The plan details how quote updates are processed and streamed but does not address how the initial raw market data feed is ingested into the system."
+    }
+  ],
+  "score": 43,
+  "total": 58,
+  "percentage": 74.1
+}

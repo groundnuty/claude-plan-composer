@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-enriched",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific technologies for major components, such as Keycloak for identity, Kafka for messaging, Redis for caching, and Debezium for CDC."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan does not compare primary technology choices like Kafka against a named alternative such as RabbitMQ with concrete pros and cons."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan does not identify specific thresholds or conditions that would invalidate its technology choices, such as a maximum request rate for the chosen database."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "While the plan provides Java interface definitions, it omits endpoint paths and request/response schemas for the APIs."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan specifies min/max pod replica counts for autoscaling but omits concrete CPU, memory, or disk space allocations for any component."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan provides specific numeric values for configurations like the Istio circuit breaker (`consecutive5xxErrors: 5`), JWT TTL (`15 min`), and rate limits (`100 req/s per user`)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative targets, including a cross-region streaming latency of under 100ms and an HPA target of 1000 rps for the Quote Service."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan shows a single example for database credentials but does not provide a comprehensive list of all new environment variables or secret names."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan defines specific failure modes and recovery actions for the buy/sell saga, such as crediting an account if a holding creation fails."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan provides a single example of returning a 400 Bad Request status code but does not systematically define error codes for other failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan specifies saga compensation flows for partially completed orders and notes that the COBOL adapter uses sequence numbers to prevent duplicate processing."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Although a dead letter queue is mentioned for the COBOL adapter, the plan lacks a general strategy for handling poison messages in its primary Kafka consumers."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not include any worked cost estimates with unit prices or projected quantities for infrastructure or services."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "As the plan contains no cost estimates, it does not provide cost projections for different usage scenarios to show how costs scale."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not identify or quantify the top cost drivers for the proposed architecture."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While the plan specifies autoscaling rules and data retention periods, it does not frame them as cost-saving measures or estimate any savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan defines a clear, ordered 5-phase migration sequence, justifying the order based on explicit service dependencies like extracting the Quote Service first because it has no inbound dependencies."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan identifies a critical path for risk mitigation but does not specify which implementation tasks within a phase can be worked on in parallel."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines verifiable completion criteria for its phases, such as requiring successful shadow traffic validation and verifying the <100ms streaming latency SLO before a service cutover."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan is highly specific, identifying exact files and line numbers for security fixes (e.g., `AccountProfileDataBean.java` lines 44-45) and naming specific classes to be eliminated (`TradeDirect`)."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan lists high-level test scenarios like \"order completion\" and \"partial failures\" but does not define any specific test cases with concrete inputs or expected outputs."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan proposes end-to-end testing scenarios but does not detail a single one with realistic volumes or payloads exercising the full data path."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies quantitative acceptance criteria that gate completion, including latency SLOs (e.g., Quote Service p99 <50ms) and an error rate for triggering rollbacks (>1%)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not provide any protocol for how to triage, reproduce, or prioritize issues discovered during testing."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "While the plan names specific metrics and numeric alerting thresholds (e.g., Kafka consumer lag > 1000), it does not specify who or what system gets notified."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan states that runbooks will be documented but does not provide any of their content, such as initial diagnostic steps or escalation procedures."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan specifies using structured JSON for logs but does not define any specific field names or log retention periods."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan states its architectural choice is based on the assumption of low domain complexity and explains that the design would change (by extracting a Portfolio service) if scaling assumptions prove wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly acknowledges the trade-off of choosing eventual consistency for portfolio data and justifies it as acceptable because users already see \"order processing\" states."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan intentionally defers creating a separate Portfolio Service, justifying the decision by citing its tight data coupling and low independent scaling needs."
+    }
+  ],
+  "score": 12,
+  "total": 30,
+  "percentage": 40
+}

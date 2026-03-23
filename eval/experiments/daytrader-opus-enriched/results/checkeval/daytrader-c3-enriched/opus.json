@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-enriched",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific technologies per component: Apache Kafka, Redis, Keycloak (OIDC), Istio, Debezium (CDC), Spring Boot/Quarkus, Kong, Jaeger/Tempo, OpenTelemetry, Trivy, HashiCorp Vault, PostgreSQL, bcrypt cost 12, AES-256-GCM, though version numbers are not provided for most."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 1.1 compares full microservices vs hybrid with concrete pros/cons; Appendix A compares 3 vs 6 services, gRPC vs REST with HTTP/2, CQRS vs standalone Market Summary service, and choreography vs orchestrator saga with specific justifications for each choice."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan does not state explicit invalidation thresholds like 'if throughput exceeds X requests/second, this technology choice no longer holds'; the closest is the latency budget analysis for <100ms streaming, but no named replacement technologies for exceeded assumptions."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 6 defines specific API interfaces with method names, parameters, and return types (e.g., QuoteService.getQuote(String symbol), OrderService.buy(String userID, String symbol, double quantity, int orderProcessingMode)), and Section 14.1 shows specific endpoint paths like /api/v1/accounts/*/debit, though full REST endpoint paths and request/response JSON schemas are not exhaustively defined."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan specifies HPA min/max pod counts (e.g., Quote Service 3-20, Order Service 2-15) and connection pool sizes (maxConnections: 100) but does not specify CPU cores, memory requests/limits, or disk space for any service or database instance."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies concrete values: circuit breaker consecutive5xxErrors=5, interval=30s, baseEjectionTime=30s, maxEjectionPercent=50%, rate limiting 100 req/s per user, JWT TTL 15 min, refresh token 24h, Vault secret refresh 1h TTL, maxConnections=100, http1MaxPendingRequests=100, http2MaxRequests=1000, Kafka retention periods (7/24h/30 days)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies Quote Service target of 1000 rps, HPA CPU targets (60-70%), Kafka consumer lag threshold <1000, 400 symbols across 12 partitions, cross-region replication target <50ms, and the 100ms end-to-end streaming latency constraint that drives the architecture."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan shows ExternalSecret YAML referencing Vault paths like 'daytrader/account-db' with properties 'username' and 'password', but does not provide a comprehensive list of all required environment variables, their names, or expected value formats across all services."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan identifies specific failure modes with concrete recovery actions: account debit fails → cancel order, quote update fails → best-effort continue, partial saga failure → order CANCELLED + account credit, COBOL unmatched orders → reconciliation alerts, partial files → rejected, cross-region Kafka lag >100ms → fallback to local cache with staleness indicator, GDPR erasure timeout → alerts."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan mentions returning '400 Bad Request' for invalid holdingID parsing (V14) but does not systematically define HTTP status codes, error codes, or exception types for the new service APIs' failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 4.2 defines orchestrator saga with explicit compensation flows: account debit fails → cancel order, partial failure → order CANCELLED + account credit issued; Section 13 details the buy saga's step-by-step compensation; transactional outbox pattern prevents dual-write issues; idempotency via unique settlement references and Snowflake IDs."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 12.2 specifies COBOL adapter error handling: unmatched orders trigger reconciliation alerts, partial files rejected, dead letter queue for failures, manual reconciliation dashboard; Section 2.4 defines input validation with Bean Validation annotations rejecting malformed payloads at API Gateway before reaching services."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan contains no worked cost estimates with unit prices, quantities, or dollar amounts for any infrastructure component."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost estimates are provided for any usage scenario; the plan does not model steady-state vs peak costs or growth projections."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not identify cost drivers or quantify what percentage of total cost each component represents."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan specifies HPA autoscaling rules with concrete min/max pods and scale metrics per service (Section 14.2), Kafka topic retention periods (24h, 7d, 30d), Vault dynamic credentials with 1-hour TTL, and JWT 15-min TTL, though no estimated savings are provided."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 15 defines four sequential phases with explicit dependencies: Phase 0 (foundation) before any extraction, Phase 1 (Quote) first because zero inbound dependencies, Phase 2 (Account) second because no outbound dependencies, Phase 3 (Order) last because it depends on all other services, with specific week ranges (1-4, 5-8, 9-13, 14-20, 21-24)."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Phase 0 identifies parallelizable work (infrastructure setup and security hardening can proceed concurrently); Section 5.3's dependency matrix shows Quote and Account are independent upstream services extractable in parallel in principle; the plan explicitly sequences Order last as it depends on both, identifying it as the critical path."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has verifiable criteria: Phase 1 requires <100ms cross-region streaming latency verification, shadow traffic validation comparing monolith vs new service responses, Istio traffic splitting progression (5%→25%→50%→100%); Phase 4 requires 'zero traffic to legacy monolith paths via Istio telemetry'; automated rollback triggers on error rate >1%."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan references specific files to modify: AccountProfileDataBean.java (lines 44-45, 86-93), AccountDataBean.java (lines 243-249), TradeServletAction.java (line 344), LoginValidator.java (lines 35, 46), TradeSLSBBean.java, TradeDirect.java (to be eliminated), TradeAction (to be eliminated), persistence.xml, web.xml, server.xml, and specific database tables (quoteejb, orderejb, holdingejb, keygenejb)."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan mentions 'comprehensive integration tests for all TradeServices operations' and 'extensive testing: order completion, partial failures, concurrent orders, settlement files' but does not define specific test cases with concrete inputs, expected outputs, and pass/fail criteria."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 1 specifies shadow traffic validation comparing responses from monolith and new Quote Service with real traffic, and Phase 3 calls for testing 'order completion, partial failures, concurrent orders, settlement files' which exercises the full saga data path, though specific payload details are not provided."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 16 defines quantitative SLOs: Quote Service p99 <50ms, Order Service p99 <500ms, availability >99.9%; automated rollback triggers on error rate >1%; cross-region replication lag alert at 70ms; Kafka consumer lag threshold <1000."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan mentions rollback strategies (Istio traffic rerouting, feature flags, canary with automated rollback on >1% error rate) but does not provide a protocol for triaging, reproducing, and prioritizing unexpected test failures discovered during development."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 16 names specific metrics and alerting thresholds: Kafka consumer lag >1000, saga timeout >5s, GDPR erasure SLA breach >72 hours, cross-region replication lag >70ms, circuit breaker open events, plus per-service RED metrics (request rate, error rate, duration); mentions documented runbooks per alert."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Section 16 mentions 'documented procedures for each alert, including cross-service incident response' and 'runbooks' but does not actually specify the notification channel, initial diagnostic steps, or escalation procedure for any alert."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan mentions 'structured JSON to centralized system (ELK/Loki)' and 'OpenTelemetry structured audit logging' but does not specify log field names, log formats, or retention periods for application logs."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan explicitly states assumptions: 400 quotes, <100ms latency requirement across 3 regions, GDPR/MiFID II compliance requirements, COBOL settlement batch timing (16:30 ET cutoff); Section 1.1 explains domain complexity doesn't warrant full microservices; RISK-010 includes latency budget analysis showing what happens if replication lag exceeds targets (fallback to local cache)."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 1.1 explicitly acknowledges the trade-off of 3 deployment units vs 6 microservices ('80% of microservices benefits at 30% of operational complexity'); Section 4.2 acknowledges saga latency increase (+15ms for buy) as acceptable trade-off for independent scaling; holdings ownership decision acknowledges eventual consistency lag as acceptable for portfolio display."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan explicitly defers Portfolio Service extraction ('Can be extracted later if Account Monolith scaling diverges'), defers gRPC adoption for non-hot paths ('REST with HTTP/2 via Istio is sufficient and simpler for teams transitioning from Java EE'), and notes V12/V13 session vulnerabilities are deferred to Phase 4 when JWT makes them moot."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.3
+}

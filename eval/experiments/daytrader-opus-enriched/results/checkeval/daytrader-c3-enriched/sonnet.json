@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-enriched",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "Plan names technologies like Spring Boot, Kafka, Redis, Keycloak but provides no version numbers or version constraints"
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While some alternatives are mentioned (Kong vs Istio Ingress, JMS vs Kafka), there's no systematic comparison with concrete pros/cons for major technology choices"
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan doesn't identify specific thresholds that would invalidate technology choices or specify replacement technologies"
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Service interfaces show method signatures but lack REST endpoint paths and detailed request/response schemas"
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "HPA shows replica counts (3-20, 2-15) and CPU targets (60%, 70%) but no specific CPU cores, memory sizes, or disk allocations"
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies JWT TTL (15 min), circuit breaker settings (5 consecutive errors, 30s intervals), rate limits (100 req/s), connection pools (maxConnections: 100), bcrypt cost (12)"
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Some targets provided (Quote Service 1000 rps, p99 <50ms) but lacks comprehensive throughput targets across all components"
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Shows external secrets configuration example but doesn't provide comprehensive list of required environment variables and formats"
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Covers saga failures and compensation but lacks comprehensive list of specific failure modes like 'database connection lost' or 'disk full'"
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Mentions 400 Bad Request for validation but doesn't systematically define error codes for various failure scenarios"
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan describes saga compensation transactions, Settlement Adapter idempotency with sequence numbers, and transactional outbox pattern for handling partial failures"
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Mentions dead letter queue for Settlement Adapter but lacks specific retry counts, quarantine mechanisms, and alerting for poison messages"
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "No worked cost estimates with actual unit prices and quantities provided"
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost scenarios comparing different usage patterns provided"
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "No cost driver analysis or percentage breakdown of total costs provided"
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Lists configuration settings like HPA rules and Kafka retention periods but provides no estimated cost savings"
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines clear phases with dependencies: Phase 0 (foundation), Phase 1 (Quote Service - zero dependencies), Phase 2 (Account), Phase 3 (Order - depends on both), Phase 4 (cleanup)"
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "While saga shows steps 2-3 can be parallel, insufficient detail provided for developers to work simultaneously without conflicts"
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has verifiable checkboxes like 'Deploy Kubernetes cluster', 'Set up CDC on quoteejb table', 'Verify <100ms cross-region streaming latency'"
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Some specific files mentioned (AccountProfileDataBean.java, web.xml) with line numbers, but most steps described conceptually rather than with exact file lists"
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Mentions testing concepts like shadow traffic validation but doesn't define specific test cases with concrete inputs/outputs/criteria"
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Shadow traffic validation and buy saga flow mentioned but no specific end-to-end test scenario with realistic volumes detailed"
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies SLOs like Quote Service p99 <50ms, Order Service p99 <500ms, availability >99.9%, cross-region streaming <100ms, error rate >1% triggers rollback"
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Mentions rollback strategy and automated rollback on error rate >1% but no specific protocol for triaging and prioritizing test failures"
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Lists specific alerts with thresholds (Kafka consumer lag >1000, saga timeout >5s, cross-region lag >70ms) but doesn't specify who gets notified"
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Mentions 'Runbooks: Documented procedures for each alert' but provides no specific on-call actions, diagnostic steps, or escalation procedures"
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Mentions structured JSON logging and OpenTelemetry but doesn't specify log format schemas or field names"
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Some assumptions mentioned (400 symbols, scaling targets) but no systematic listing of key assumptions with change implications"
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Explicitly acknowledges trade-offs: '80% of microservices benefits at 30% of operational complexity', latency increase from 8-15ms to 30ms p50, eventual consistency acceptable for portfolio display"
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Identifies deferred work: 'Portfolio could be extracted later if Account Monolith scaling diverges', gRPC deferred for initial implementation, Phase 4 cleanup tasks"
+    }
+  ],
+  "score": 7,
+  "total": 30,
+  "percentage": 23.3
+}
