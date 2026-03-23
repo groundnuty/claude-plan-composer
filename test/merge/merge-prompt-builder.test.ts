@@ -1402,3 +1402,73 @@ describe("comparison_method dispatch for agent-teams", () => {
     expect(prompt).toContain("Competing Advocates");
   });
 });
+
+// ---------------------------------------------------------------------------
+// peerDebate (#338: peer-to-peer messaging between teammates)
+// ---------------------------------------------------------------------------
+
+describe("peerDebate in buildTeamLeadPrompt", () => {
+  const plans = makePlanSet([
+    makePlan({ variant: { name: "security", guidance: "" }, content: "Security plan" }),
+    makePlan({ variant: { name: "performance", guidance: "" }, content: "Perf plan" }),
+  ]);
+  const mergePlanPath = "/tmp/test/merged-plan.md";
+
+  it("with peerDebate=true includes SendMessage peer instructions in challenge rounds", () => {
+    const config = makeDefaultMergeConfig({ peerDebate: true });
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("SendMessage to EACH OTHER");
+  });
+
+  it("with peerDebate=false does NOT include peer messaging instructions", () => {
+    const config = makeDefaultMergeConfig({ peerDebate: false });
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).not.toContain("SendMessage to EACH OTHER");
+    expect(prompt).not.toContain("peer exchange to complete");
+  });
+
+  it("advocate definitions include peer awareness regardless of peerDebate", () => {
+    const configTrue = makeDefaultMergeConfig({ peerDebate: true });
+    const configFalse = makeDefaultMergeConfig({ peerDebate: false });
+    const promptTrue = buildTeamLeadPrompt(plans, configTrue, mergePlanPath);
+    const promptFalse = buildTeamLeadPrompt(plans, configFalse, mergePlanPath);
+    expect(promptTrue).toContain("receive messages from OTHER advocates");
+    expect(promptFalse).toContain("receive messages from OTHER advocates");
+  });
+
+  it("default peerDebate is true (config that does not set it)", () => {
+    const config = makeDefaultMergeConfig();
+    expect(config.peerDebate).toBe(true);
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("SendMessage to EACH OTHER");
+  });
+});
+
+describe("peerDebate in buildPairwiseTeamLeadPrompt", () => {
+  const plans = makePlanSet([
+    makePlan({ variant: { name: "security", guidance: "" }, content: "Security plan" }),
+    makePlan({ variant: { name: "performance", guidance: "" }, content: "Perf plan" }),
+    makePlan({ variant: { name: "maintainability", guidance: "" }, content: "Maint plan" }),
+  ]);
+  const mergePlanPath = "/tmp/test/merged-plan.md";
+
+  it("with peerDebate=true includes peer exchange instructions", () => {
+    const config = makeDefaultMergeConfig({ peerDebate: true });
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("use SendMessage to challenge each other");
+    expect(prompt).toContain("peer exchange to complete");
+  });
+
+  it("with peerDebate=false does NOT include peer exchange instructions", () => {
+    const config = makeDefaultMergeConfig({ peerDebate: false });
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).not.toContain("use SendMessage to challenge each other");
+    expect(prompt).not.toContain("peer exchange to complete");
+  });
+
+  it("advocate definitions include peer awareness regardless of peerDebate", () => {
+    const config = makeDefaultMergeConfig({ peerDebate: true });
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("receive messages from OTHER advocates");
+  });
+});

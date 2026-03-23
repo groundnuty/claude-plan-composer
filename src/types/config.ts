@@ -151,6 +151,7 @@ export const MergeConfigSchema = z.object({
   evalPasses: z.number().default(1),
   evalConsensus: z.enum(["median", "majority", "min"]).default("median"),
   debateRounds: z.number().min(1).max(10).optional(),
+  peerDebate: z.boolean().default(true),
 });
 
 export type MergeConfig = z.infer<typeof MergeConfigSchema>;
