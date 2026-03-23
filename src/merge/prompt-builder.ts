@@ -614,6 +614,69 @@ ${constitutionRules}
 ${buildMergeOutputInstruction(config, mergePlanPath)}${config.refinement ? "\n" + buildRefinementPhase(mergePlanPath) : ""}`;
 }
 
+/** Compute the resolved debate rounds: explicit config or default (dimensions + 2) */
+export function resolveDebateRounds(config: MergeConfig): number {
+  return config.debateRounds ?? (config.dimensions.length + 2);
+}
+
+/** Build multi-round debate instructions dynamically */
+function buildDebateRoundInstructions(
+  debateRounds: number,
+  config: MergeConfig,
+): string {
+  const dimensionList = config.dimensions
+    .map((d) =>
+      typeof d === "string" ? `- ${d}` : `- ${d.name} (weight: ${d.weight})`,
+    )
+    .join("\n");
+
+  const rounds: string[] = [];
+
+  // Round 1: PRESENTATION
+  rounds.push(
+    `### Round 1: PRESENTATION`,
+    `All advocates present their plan's strengths and weaknesses.`,
+    `Each advocate must identify at least 2 weaknesses in their OWN plan`,
+    `and at least 2 strengths in a COMPETING plan.`,
+    ``,
+    `Wait for ALL advocates to respond before proceeding.`,
+  );
+
+  // Rounds 2 through N-1: CHALLENGE
+  for (let r = 2; r < debateRounds; r++) {
+    const dimIndex = (r - 2) % config.dimensions.length;
+    const dim = config.dimensions[dimIndex] ?? "general";
+    const dimName = typeof dim === "string" ? dim : dim.name;
+    rounds.push(
+      ``,
+      `### Round ${r}: CHALLENGE — ${dimName}`,
+      `Identify conflicts on this dimension. Target cross-examination at each advocate.`,
+      `For disagreements, classify as:`,
+      `- GENUINE TRADE-OFF: Present both options with trade-off analysis`,
+      `- COMPLEMENTARY: Merge both contributions`,
+      `- ARBITRARY DIVERGENCE: Pick the more specific/actionable version`,
+      ``,
+      `Wait for ALL advocates to respond before proceeding.`,
+    );
+  }
+
+  // Round N: FINAL POSITIONS + SYNTHESIS
+  rounds.push(
+    ``,
+    `### Round ${debateRounds}: FINAL POSITIONS + SYNTHESIS`,
+    `Each advocate states their final position. The lead synthesizes:`,
+    `- A comparison table with the winner per dimension + justification`,
+    `- A COMPLETE merged plan taking the best of each`,
+    ``,
+    `Evaluate the debate across these dimensions:`,
+    dimensionList,
+    ``,
+    `Wait for ALL advocates to respond before proceeding.`,
+  );
+
+  return rounds.join("\n");
+}
+
 /** Build team lead prompt for agent-teams merge (shared by headless and interactive) */
 export function buildTeamLeadPrompt(
   plans: PlanSet,
@@ -621,21 +684,24 @@ export function buildTeamLeadPrompt(
   mergePlanPath: string,
   evalResult?: EvalResult,
 ): string {
-  const dimensionList = config.dimensions
-    .map((d) =>
-      typeof d === "string" ? `- ${d}` : `- ${d.name} (weight: ${d.weight})`,
-    )
-    .join("\n");
   const constitutionRules = config.constitution
     .map((r, i) => `${i + 1}. ${r}`)
     .join("\n");
   const evalSummary = evalResult ? formatEvalSummary(evalResult) : "";
+  const debateRounds = resolveDebateRounds(config);
+  const debateInstructions = buildDebateRoundInstructions(debateRounds, config);
 
-  // Per-advocate definitions
+  // Per-advocate definitions with constitution and output_goal
   const advocateDefs = plans.plans
     .map((plan, i) => {
       const planFile = `plan-${plan.variant.name}.md`;
-      return `- **Advocate ${i + 1} (${plan.variant.name})**: Read \`${planFile}\` and become\n  its champion. ${config.advocateInstructions}`;
+      return [
+        `- **Advocate ${i + 1} (${plan.variant.name})**: Read \`${planFile}\` and become`,
+        `  its champion. ${config.advocateInstructions}`,
+        `  Quality principles you must follow:`,
+        ...config.constitution.map((r, idx) => `    ${idx + 1}. ${r}`),
+        `  The final merged plan must include these deliverables: ${config.outputGoal}`,
+      ].join("\n");
     })
     .join("\n\n");
 
@@ -644,6 +710,12 @@ export function buildTeamLeadPrompt(
 I have generated multiple plans for ${config.projectDescription || "the project"}.
 Each plan was generated with a different focus. Your job is to merge the
 best elements into one final plan.
+
+CRITICAL: You MUST use the TeamCreate tool to create the agent team below.
+Do NOT simulate the debate yourself by role-playing advocates in a single context.
+Do NOT use the Agent tool to spawn independent subagents.
+Only the TeamCreate tool creates a real multi-agent team where teammates
+can see each other's messages and debate in real time.
 
 ## Instructions
 
@@ -663,23 +735,23 @@ ${advocateDefs}
 
 ${evalSummary}
 
+## Debate Structure (${debateRounds} rounds)
+
+MUST complete all ${debateRounds} debate rounds BEFORE writing the merged plan.
+
+${debateInstructions}
+
 ## Team lead role
 
 You (the lead) will:
-1. Have each advocate present their plan's strengths (2-3 min each)
-2. Facilitate a structured debate across these dimensions:
-${dimensionList}
-3. For each dimension where advocates disagree, classify the disagreement:
-   - GENUINE TRADE-OFF: Present both options with trade-off analysis
-   - COMPLEMENTARY: Merge both contributions
-   - ARBITRARY DIVERGENCE: Pick the more specific/actionable version
-4. After the debate, produce:
+1. Conduct all ${debateRounds} debate rounds above
+2. After the debate, produce:
    - A comparison table with the winner per dimension + justification
    - A COMPLETE merged plan taking the best of each
    - ${config.outputGoal}
-5. Scan each source plan for unique insights not in any other plan.
+3. Scan each source plan for unique insights not in any other plan.
    Include valuable ones with "[Source: variant-name]".
-6. Verify the merged plan against these quality principles:
+4. Verify the merged plan against these quality principles:
 ${constitutionRules}
    Revise any sections that violate a principle.
 
