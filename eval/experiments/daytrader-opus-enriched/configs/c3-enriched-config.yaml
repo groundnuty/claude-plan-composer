@@ -1,0 +1,63 @@
+model: opus
+work_dir: /tmp/daytrader-enriched-workdir
+max_turns: 200
+timeout_ms: 7200000
+prompt: eval/experiments/daytrader-opus-enriched/prompt.md
+system_prompt: eval/experiments/daytrader-opus-enriched/system-prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+variants:
+  - name: security
+    guidance: >
+      You are analyzing the DayTrader 7 monolith for security risks during microservices migration.
+      READ: AccountProfileDataBean.java (plaintext password in `passwd` column, creditCard stored unencrypted),
+      AccountDataBean.login() (password comparison via .equals() with credential leakage in exception messages),
+      TradeServletAction.doLogin() (logs password in exception at line 344), web.xml (BASIC auth, overlapping
+      security-constraints with roles grp1-grp5/AllAuthenticated/testing), server.xml (hardcoded authData passwords),
+      LoginValidator.java (static Matcher field is thread-unsafe). Answer: 1) How will plaintext passwords/creditCards
+      in accountprofileejb be protected when exposed via microservice APIs? 2) What replaces container-managed BASIC
+      auth across services—OAuth2/JWT? 3) How are inter-service calls (e.g., Order→Account balance debit) authenticated?
+      4) Where is input validation missing (TradeAppServlet accepts raw parameters)? Output a table of vulnerabilities
+      with severity, affected file, and microservice-boundary recommendation.
+
+  - name: maintainability
+    guidance: >
+      You are analyzing DayTrader 7's modularity to define microservice boundaries. READ: TradeServices interface
+      (god-interface with 15 methods spanning accounts, orders, quotes, holdings), TradeSLSBBean.java (single SLSB
+      implementing all operations with one EntityManager/PersistenceContext), TradeAction.java (static TradeServices
+      cache, runtime mode switching EJB3/DIRECT), TradeDirect.java (parallel JDBC implementation of same interface),
+      entity relationships in JPA (Account→Orders OneToMany, Account→Holdings OneToMany, Order→Quote ManyToOne EAGER,
+      Holding→Quote ManyToOne EAGER, Account↔AccountProfile OneToOne). Answer: 1) Where exactly should TradeServices
+      be split—what methods group into Account, Order, Quote, Portfolio services? 2) Which JPA cross-entity joins
+      (e.g., getClosedOrders navigating order→account→profile→userID) become cross-service calls? 3) How do you
+      decompose the shared KEYGENEJB table used by TableGenerator for account/order/holding IDs? 4) What happens to
+      TradeDirect vs TradeSLSBBean dual-implementation pattern? Output a dependency matrix of entities and a proposed
+      service decomposition with API boundaries.
+
+  - name: performance
+    guidance: >
+      You are analyzing DayTrader 7's performance-critical paths for microservice migration impact. READ:
+      TradeSLSBBean.buy()/sell() (JPA find + JMS queueOrder in single CMT transaction), MarketSummarySingleton
+      (@Schedule every 20s, loads ALL quotes with ORDER BY, computes TSIA index), TradeSLSBBean.updateQuotePriceVolume()
+      (SELECT FOR UPDATE + publishQuotePriceChange via TopicConnectionFactory in REQUIRES_NEW),
+      TradeSLSBBean.getClosedOrders() (CriteriaQuery with 3-level navigation account.profile.userID),
+      OrdersAlertFilter (creates new TradeAction per request to fetch closedOrders), MarketSummaryWebSocket
+      (broadcasts to all sessions via CopyOnWriteArrayList). Answer: 1) What is the latency impact when buy() becomes
+      cross-service (Account debit + Order create + Quote update)? 2) How does MarketSummarySingleton's full-table
+      scan scale when quotes are in a separate service? 3) What replaces the JMS TradeBrokerQueue/TradeStreamerTopic
+      for async order processing across services? 4) How does the SELECT FOR UPDATE on quoteejb work across service
+      boundaries? Output a hotspot analysis with estimated latency budgets per decomposed call path.
+
+  - name: critical-review
+    guidance: >
+      You are the adversarial reviewer challenging the DayTrader 7 migration plan. READ: TradeAction.java (static
+      cached trade instance with synchronized marketSummaryLock—singleton state), TradeSLSBBean.completeOrder()
+      (creates new TradeAction() inside EJB to call orderCompleted—circular dependency), TradeDirect.java (raw JDBC
+      alternative to JPA—why does it exist and should it survive migration?), persistence.xml (shared-cache-mode=NONE
+      disabling L2 cache), daytrader.sql (no foreign key constraints defined despite JPA relationships),
+      DTBroker3MDB/DTStreamer3MDB (MDBs tightly coupled to TradeSLSBLocal). Challenge: 1) Is microservices even
+      justified—could a modular monolith with the existing EJB3/DIRECT modes suffice? 2) The database has NO foreign
+      keys—does this make decomposition easier or hide data integrity risks? 3) TradeAction's static state and
+      synchronized blocks will break in a distributed deployment—what's the migration path? 4) The dual EJB3/DIRECT
+      runtime modes suggest the team couldn't commit to one approach—how do you avoid repeating this? Output a risk
+      register with likelihood/impact scores and alternative architectural approaches for each risk.

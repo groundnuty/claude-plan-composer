@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0-enriched",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 11 names specific technologies with versions where relevant (PostgreSQL 16, Quarkus/Spring Boot, Apache Kafka via Strimzi, Debezium, Redis Sentinel, Istio, ArgoCD, HashiCorp Vault, OpenTelemetry Java Agent) and Section 7.4 specifies W3C TraceContext and Jaeger/Tempo, though most libraries lack explicit version constraints."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Section 11 states rationale for chosen technologies (e.g., Quarkus for fast startup, PostgreSQL for partitioning support) but does not compare against named alternatives with concrete pros and cons — for example, no comparison of PostgreSQL vs. MySQL or Kafka vs. RabbitMQ with specific trade-offs listed."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan does not identify explicit invalidation thresholds for technology choices (e.g., 'if throughput exceeds X RPS, Kafka will not suffice') or name replacement technologies if assumptions break."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Appendix A specifies exact API endpoints with HTTP methods and paths (e.g., GET /api/v1/quotes/{symbol} → QuoteDTO, POST /api/v1/orders/buy → OrderDTO), and Appendix B details Kafka topics with producers/consumers, though request/response schemas are named as DTOs without field-level definitions."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 7.2 specifies concrete resource values: requests of 250m CPU / 512Mi memory, limits of 1000m CPU / 1Gi memory; Section 5.2 specifies 3-broker Kafka clusters per region; Appendix B specifies partition counts (e.g., 12 for quote.updates, 6 for order.created)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 7.3 specifies concrete values: circuit breaker maxConnections: 100, consecutiveErrors: 5, interval: 30s, baseEjectionTime: 30s; retry count: 2, per-try timeout: 2s; service timeouts: Quote 1s, Order 5s, Account 3s; rate limit: 1000 RPS; Redis TTL: 500ms; trace sampling: 10%."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 5.2 defines a <100ms intra-region latency budget broken down by component (Kafka publish <5ms, cross-region replication <40ms/<60ms, consume-to-push <10ms, WebSocket-to-client <5ms); Section 7.3 specifies 1000 RPS rate limit; Section 10.2 defines SLOs like Quote Service p99 <50ms."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan mentions secrets management via HashiCorp Vault (database credentials, encryption keys, SFTP keys) but does not specify exact environment variable names or expected value formats for any configuration or secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 9.1 lists specific failure modes with mitigations: Saga consistency failures (compensating transactions + dead-letter queues + hourly reconciliation), Kafka replication latency exceedance (benchmarks, dedicated links, acks=1), COBOL file format mismatch (schema versioning, validation before send), GDPR erasure misses (correlation ID, acknowledgment, audit log)."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The API contracts in Appendix A show return types (e.g., 202 Accepted, 204) for a few endpoints but do not define specific error codes, exception types, or error response schemas for predictable failure scenarios like invalid symbol, insufficient funds, or authentication failure."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 4.3 defines the Saga pattern with explicit compensating transactions (FundsReservationFailed → order CANCELLED, HoldingCreationFailed → funds released), orders start as PENDING, and Section 6.2 specifies idempotency via batch IDs for COBOL settlement files."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 9.1 (R1) specifies dead-letter queues for orphaned orders and hourly reconciliation batch jobs; Section 6.2 specifies that unmatched/failed settlements trigger alerts and orders remain in PENDING_SETTLEMENT status with a manual reconciliation dashboard."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not include any worked cost estimates with unit prices, projected quantities, or total cost calculations for any infrastructure component."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost estimates are provided for any usage scenario; costs are not discussed at all in the plan."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan identifies no cost drivers and provides no cost breakdown or percentage allocation across components."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While the plan mentions autoscaling implicitly and Kafka retention periods (Appendix B: 24h, 7d, 30d), these are not framed as cost-management policies with estimated savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 8 defines an explicit ordered sequence (Phase 0–5) with dependencies: Phase 2 (Account) must precede Phase 3 (Order) because 'Account Service is required by Order Service'; Phase 1 (Quote) is first because it has 'no dependencies on other domains'; phases are weekly-scoped with clear ordering."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 8 identifies Quote Service extraction (Phase 1) as independent due to having no domain dependencies, and Account Service (Phase 2) as a prerequisite for Order Service (Phase 3); the team structure in Section 12 aligns teams to services enabling parallel development within phases."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has verifiable completion criteria: Phase 0 ends with 'platform ready, monolith containerized'; Phase 1 requires 100% traffic routing and latency SLA verification; Phase 5 requires 'zero traffic to monolith via Istio telemetry' monitored for 2 weeks; Section 13 adds measurable success criteria like independent deployability and chaos engineering tests."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 2.1 identifies specific Maven modules (daytrader-ee7-ejb, daytrader-ee7-web, daytrader-ee7-wlpcfg), Section 8.3 specifies creating a Quote Service with specific database (quotes_db), migrating QuoteDataBean schema, and Appendix A/B specify exact API paths and Kafka topics to create; however, individual source files to create/modify are not listed."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan mentions 'integration test end-to-end: buy order → account debit → holding creation → settlement file' and 'compensation testing' (Section 8.5) but does not define specific test cases with concrete input values, expected outputs, or pass/fail criteria."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 8.5 specifies an end-to-end test scenario: 'buy order → account debit → holding creation → settlement file' and shadow-mode testing with dual-write verification comparing monolith and microservice results, though specific payload details are not included."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 10.2 defines quantitative SLOs: Quote Service p99 <50ms / 99.95% availability, Order Service p99 <500ms / 99.9%, end-to-end trade <2s; Section 9.1 (R5) specifies automated rollback if p99 exceeds 2x baseline or error rate >1%; Section 13 lists measurable success criteria including <100ms p95 regional latency and <0.01% reconciliation discrepancy."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not describe a protocol for triaging, reproducing, or prioritizing resolution of unexpected test failures; it mentions rollback strategies for production issues but not a test failure handling process."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 10.2 specifies per-service SLOs with concrete alert thresholds (e.g., Quote Service p99 >100ms for 5 min, Order Service error rate >0.5% for 5 min) and Section 10.1 specifies alerting via Prometheus Alertmanager → PagerDuty as the notification channel."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Section 10.3 states each service must ship with an incident response runbook and lists required content areas, but does not specify concrete on-call actions, initial diagnostic steps, or escalation procedures for specific alert types."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Section 10.1 mentions 'structured JSON logs, correlation IDs' with Fluentd → Elasticsearch → Kibana but does not specify log field names, formats, or retention periods for log data."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 5.2 explicitly states 'Quote data is read-heavy and tolerates eventual consistency (market data is inherently approximate)' as a key assumption; Section 9.1 identifies specific risks with impact if assumptions fail (e.g., R2: cross-region latency exceeding budget, with mitigations including dedicated network links and tuning acks=1)."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly acknowledges choosing eventual consistency over strong consistency for quotes ('market data is inherently approximate'), choreography-based Saga over orchestration for the order flow, and acks=1 for quote topics (acceptable data loss for market data) — each with stated justification."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan does not explicitly identify deferred future work or known limitations with reasons for deferral; it presents the migration as a complete plan without noting what is intentionally out of scope."
+    }
+  ],
+  "score": 17,
+  "total": 30,
+  "percentage": 56.7
+}

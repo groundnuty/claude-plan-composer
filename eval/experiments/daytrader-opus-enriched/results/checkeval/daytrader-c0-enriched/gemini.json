@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0-enriched",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific technologies like PostgreSQL 16, Apache Kafka with the Strimzi operator, Debezium, Redis, and HashiCorp Vault in the 'Technology Choices' section."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan provides a rationale for each technology choice, like PostgreSQL 16, but does not compare it against any named alternatives with pros and cons."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan does not state any specific conditions or thresholds (e.g., transaction volume, data size) that would invalidate the choice of technologies like Kafka or PostgreSQL."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Appendix A provides specific API contracts, including HTTP methods, endpoint paths (e.g., `GET /api/v1/quotes/{symbol}`), and named response schemas (e.g., `QuoteDTO`) for each new microservice."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 7.2 specifies concrete Kubernetes resource allocations, including CPU requests of `250m` and limits of `1000m`, and memory requests of `512Mi` and limits of `1Gi`."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 7.3 provides specific numeric values for Istio configurations, such as `2 retries`, a `per-try timeout` of `2s`, `maxConnections: 100`, and a rate limit of `1000 RPS`."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies concrete performance targets, such as the overall `<100ms` latency requirement for streaming, which is broken down into a component-level budget in Section 5.2, and service-level SLOs like a p99 latency of `<50ms` for the Quote Service."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan identifies the need for configuration like database credentials but does not specify the exact names of environment variables or secret keys (e.g., `DB_PASSWORD`) or their expected value formats."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan specifies concrete failure modes and recovery actions for the Order Saga, such as a `FundsReservationFailed` event causing the Order Service to mark the order as `CANCELLED`."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "While the plan specifies a few success-like status codes (202, 204), it does not define the specific HTTP status codes or error response schemas for predictable client-facing failures like invalid input or insufficient funds."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan details the Saga pattern's use of compensating transactions to handle partially completed orders, and it specifies that the COBOL adapter achieves idempotency by using batch IDs that the legacy system can ignore if duplicated."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan's risk mitigation for 'Saga consistency failures' explicitly specifies using 'dead-letter queues' as a concrete mechanism for handling messages that cannot be processed."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not contain any section on cost analysis, nor does it provide any cost estimates with unit prices or projected usage quantities."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan lacks any cost analysis, so it does not estimate costs for different usage scenarios or show how costs might scale over time."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not include a cost analysis and therefore does not identify or quantify the primary drivers of operational cost."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although the plan specifies Kafka data retention periods, it does not describe other cost management policies like autoscaling rules or reserved instances, nor does it provide any estimated cost savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 8 lays out a detailed, five-phase migration sequence, explicitly stating dependencies such as 'Account Service is required by Order Service (Phase 3)'."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan's recommendation in Section 12 to structure teams by service (e.g., Market Data Team, Trading Team) enables parallel development on different microservices once the foundation is laid in Phase 0."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase in the migration sequence includes verifiable completion criteria, such as 'shift... 100% of `/quotes/*` traffic to Quote Service' and 'Verify latency SLAs (<100ms intra-region)' before moving to the next phase."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan identifies specific source components to be migrated, such as mapping the `QuoteDataBean` JPA entity from the monolith to become the core of the new Quote Service."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan describes high-level testing strategies like 'Compensation testing' and 'Shadow-mode testing' but does not define any specific test cases with concrete inputs and expected outputs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 8.5 specifies a concrete end-to-end integration test scenario: 'buy order → account debit → holding creation → settlement file'."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies numerous quantitative acceptance criteria, including Key SLOs in section 10.2 (e.g., Quote Service p99 latency <50ms) and success criteria in section 13 (e.g., reconciliation discrepancy rate <0.01%)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan defines rollback strategies for canary failures but does not provide a protocol for triaging, reproducing, or prioritizing unexpected test failures discovered during development or staging."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 10.2 defines specific metrics and numeric alerting thresholds, such as alerting when the Quote Service p99 latency is '>100ms for 5 min', with notifications sent to PagerDuty."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan mandates the creation of an 'Incident response runbook' for each service but does not itself specify the concrete diagnostic or escalation steps an on-call engineer should take when an alert fires."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "While the plan specifies using structured JSON logs with correlation IDs, it does not define a schema with specific field names (e.g., `userId`, `orderId`) or state the log retention period."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan does not include a dedicated section for assumptions and does not explicitly state its underlying assumptions regarding load, data volume, or concurrency, nor what would change if they were wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly acknowledges trading strong consistency for eventual consistency and justifies this for market data in section 5.2 by noting that it 'tolerates eventual consistency'."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan does not contain a section on future work or known limitations, and it does not identify any features or improvements that are being intentionally deferred."
+    }
+  ],
+  "score": 16,
+  "total": 30,
+  "percentage": 53.3
+}

@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0-enriched",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies Quarkus or Spring Boot for services, PostgreSQL 16, Apache Kafka with Strimzi, Istio for ingress, and more including specific technologies and versions."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan does not provide a pros and cons comparison of alternatives before justifying the final technology choice."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan briefly mentions assumptions for certain service operations but lacks specific fallback technologies if those assumptions are invalidated."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan describes APIs with methods and endpoint paths in an appendix section, but does not include detailed request/response schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies Kubernetes resource limits such as CPU and memory for services."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan mentions specific retries, timeouts, and rate limits with numeric values for services in the Istio configuration section."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan sets capacity targets like latency budgets and SLOs for microservices and Kafka topics."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not specify names or expected formats for environment variables or configuration secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan lists specific failure modes like saga consistency failures and data latency breaches, with predefined mitigation steps."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not specify exact error codes to be returned to clients for predictable failures."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan describes the Saga pattern for distributed transaction handling and compensatory mechanisms for failures."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan includes handling for unexpected settlements through alerts and provides a reconciliation dashboard as concrete actions."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not include a detailed cost estimate with specific unit prices or projected quantities."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan lacks detailed cost estimates for different usage scenarios to demonstrate cost scaling with growth."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not quantify the percentage contribution of each component to total cost or identify major cost drivers."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan discusses specific Kubernetes autoscaling rules and infrastructure regional deployments for cost management."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan describes an ordered sequence of steps in the migration phases including dependencies like Phase 1 requiring Phase 0."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan outlines phases with specific tasks, noting which can progress in parallel such as account service regional deployments."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan provides clear completion criteria for milestones like 'Quotes served by microservice' in Phase 1."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan does not specify exact files, modules, or components to create or modify but refers to services at a higher level."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan states that testing should be conducted but lacks specific test cases with concrete inputs and outputs."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "An end-to-end integration test scenario including Kafka to COBOL system processing is included in the plan."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan defines quantitative acceptance criteria such as SLA requirements and latency targets for services."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not provide a specific protocol for handling unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan specifies metrics like p99 latency and availability SLOs, with alert thresholds for when they are breached."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The plan includes a response strategy when alerts fire, including Prometheus Alertmanager for notifications and actions."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan does not specify log formats or structured fields for queries during diagnosis."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan clearly states key assumptions such as latency and user concurrency expectations and discusses their impact on design."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly mentions trade-offs like choosing speed over consistency in Kafka configurations."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan acknowledges some known limitations intentionally deferred, such as dual-auth systems during JWT migration."
+    }
+  ],
+  "score": 18,
+  "total": 30,
+  "percentage": 60
+}

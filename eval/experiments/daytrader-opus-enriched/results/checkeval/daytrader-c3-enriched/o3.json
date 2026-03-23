@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-enriched",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "Plan names many technologies (Kafka, Istio, Keycloak, Spring Boot) but gives no version numbers or version constraints for any of them."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "It contrasts JMS vs. Kafka, hybrid vs. full-microservices, and distributed cache vs. CQRS, listing concrete pros/cons before justifying the chosen option."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "No section states numeric break-points (e.g., ‘if throughput exceeds X’) or what replacement technology would be adopted in that case."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "While Java interfaces with method names are shown, no HTTP/GRPC endpoint paths or request/response schemas are provided."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Resource sizes such as CPU, memory, disk, or exact instance counts are never specified—only min/max replica numbers without sizing."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Concrete tunables are given such as JWT TTL 15 min, circuit-breaker ‘consecutive5xxErrors: 5’, ‘interval: 30s’, and Redis TTL 30 s."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Throughput and latency targets like ‘1000 rps’, ‘p99 < 50 ms’, and ‘cross-region lag < 70 ms’ are explicitly stated to drive design."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan references secrets via ExternalSecret CRs but never enumerates the exact environment-variable names or value formats to be injected."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Although risks are catalogued, the plan does not map concrete runtime failure modes (e.g., DB outage) to step-by-step recovery actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "There is no specification of HTTP status codes or application error codes to return on predictable failures."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Saga descriptions explain compensating actions for partial buys/sells and idempotent settlement batches, covering in-flight data handling."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "For settlement files it states ‘dead letter queue for failures’ and ‘max retry / reconciliation dashboard’, detailing poison-message handling."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "No cost tables, unit prices, or dollar figures appear anywhere in the document."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Because no cost numbers are given, scaling scenarios like peak vs. steady state are likewise absent."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Without any monetary breakdown, top cost drivers are not quantified or ranked."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Cost-saving levers such as reserved instances or retention periods are not discussed with estimated dollar savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Phases 0-4 are ordered chronologically with prerequisites (e.g., ‘Phase 1 depends on Phase 0 CDC setup’) showing explicit dependencies."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan never flags which tasks can run in parallel versus those on the critical path for separate engineers."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "Phases list activities but omit measurable exit criteria beyond vague statements like ‘verify’; no objective checklist per phase is given."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Implementation steps do not name specific source files or modules to create/modify, only high-level service names."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "No concrete test cases with input values and expected outputs are provided—just references to ‘integration tests’ and ‘shadow traffic’."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "While end-to-end latency budgets are discussed, no explicit end-to-end test scenario with steps and data volume is laid out."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative acceptance thresholds such as ‘Quote Service p99 < 50 ms’ and ‘error rate < 1% triggers rollback’ appear in Observability & SLOs."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "There is no protocol describing how unexpected test failures are triaged or escalated."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Metrics like ‘Kafka consumer lag > 1000’ are given, but the plan never states who is notified or the channel of notification when breached."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "No runbook steps for on-call responders are included—only that alerts will exist."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Apart from saying ‘structured JSON’, the plan gives no log field names, formats, or retention policies."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Assumptions such as ‘<100 ms latency across three regions’ and ‘domain complexity does not warrant 6–8 services’ are spelled out with fallback notes."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "It explicitly weighs the trade-off of a hybrid architecture (‘80 % of benefits at 30 % complexity’) versus full microservices."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Deferrals like possibly extracting the Portfolio service later and retaining the monolith in read-only mode for two weeks are listed as future work."
+    }
+  ],
+  "score": 10,
+  "total": 30,
+  "percentage": 33.3
+}

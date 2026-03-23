@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c0-enriched",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact technologies with versions: PostgreSQL 16, Quarkus/Spring Boot, Apache Kafka with Strimzi operator, Redis Sentinel, Istio Ingress Gateway + Envoy, Debezium, OpenTelemetry, Jaeger, HashiCorp Vault"
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Plan provides justifications for chosen technologies but does not compare named alternatives with concrete pros/cons (e.g., PostgreSQL vs MongoDB, Kafka vs RabbitMQ)"
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan does not identify specific thresholds that would invalidate technology choices (e.g., 'if throughput exceeds X RPS, switch from PostgreSQL to Cassandra')"
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Appendix A provides exact API specifications: 'GET /api/v1/quotes/{symbol} → QuoteDTO', 'POST /api/v1/accounts/register → AccountDTO', 'DELETE /api/v1/accounts/{userId}/gdpr-erase → 202 Accepted' with method names and response schemas"
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Plan provides sample Kubernetes resource specs (250m CPU, 512Mi memory) but lacks comprehensive resource allocation for all components like database sizing, Kafka broker resources, or instance counts"
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies concrete values: circuit breaker maxConnections: 100, consecutiveErrors: 5, interval: 30s; retries: 2 attempts with 2s timeout; service timeouts: Quote 1s, Order 5s, Account 3s; rate limit: 1000 RPS"
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan defines specific latency targets with breakdown: <100ms intra-region, Quote update to Kafka <5ms, cross-region replication <40ms US↔EU, <60ms US↔APAC, which drives regional deployment and Kafka configuration choices"
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions using HashiCorp Vault for secrets and various configuration needs but does not specify exact environment variable names or expected value formats"
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists specific failure modes with recovery actions: Saga consistency failures → compensating transactions + dead-letter queues + hourly reconciliation; COBOL failures → orders remain PENDING_SETTLEMENT status + manual reconciliation dashboard"
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan shows some status codes (202 Accepted for GDPR erasure, 204 for order cancellation) but lacks comprehensive error code specifications for predictable failure scenarios"
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan defines idempotency mechanisms: 'Each file includes a batch ID; COBOL system ignores duplicate batch IDs' and Saga pattern handling for partial failures with compensating transactions"
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan mentions dead-letter queues for Saga failures but does not specify concrete poison-message handling like quarantine destinations, max retry counts, or alerting procedures"
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan contains no cost estimates with actual unit prices or worked calculations"
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost analysis for different usage scenarios is provided"
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan does not identify cost drivers or their percentage contribution to total costs"
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "No specific cost management policies or estimated savings are described"
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines ordered phases with explicit dependencies: 'Phase 0: Foundation (Weeks 1–4) → Phase 1: Quote Service (Weeks 5–10)' and states 'Account Service is required by Order Service (Phase 3). GDPR compliance must be in place before orders reference accounts cross-service'"
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan mentions some parallel work like 'Deploy WebSocket fanout servers in all 3 regions' but does not comprehensively identify what can be parallelized vs critical path dependencies"
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan provides verifiable completion criteria: Phase 1 'Once at 100%, disable monolith's quote-related code paths', Phase 2 'verify data is purged from all downstream consumers within 72 hours', Phase 5 'Verify zero traffic to monolith via Istio telemetry (monitor for 2 weeks)'"
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan mentions components like 'Migrate QuoteDataBean schema' and 'Update Istio VirtualService rules' but lacks specific file paths or module names consistently"
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan describes high-level test scenarios like 'Integration test end-to-end: buy order → account debit → holding creation → settlement file' but lacks specific test cases with concrete inputs and expected outputs"
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan includes end-to-end integration test: 'Integration test end-to-end: buy order → account debit → holding creation → settlement file' that exercises the complete data path"
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative acceptance criteria: 'p99 latency <50ms, availability 99.95%' for Quote Service, 'Quote updates delivered to all 3 regions in <100ms (measured p95)', 'Erasure request completes across all services in <72 hours'"
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan does not provide a specific protocol for handling unexpected test failures, triage procedures, or prioritization frameworks"
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan names specific metrics with thresholds: 'p99 >100ms for 5 min' triggers alerts, 'Error rate >0.5% for 5 min', notifications via 'Prometheus Alertmanager → PagerDuty'"
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan states 'Each service must ship with: Incident response runbook' but defers actual response actions to these runbooks rather than providing concrete actions"
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions 'structured JSON logs, correlation IDs' and 'Fluentd → Elasticsearch → Kibana' but does not specify exact field names or retention periods"
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states key assumptions like '<100ms latency budget' with component breakdown and includes risk register addressing what changes if assumptions prove wrong (e.g., R2: Cross-region Kafka replication exceeds latency budget)"
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges trade-offs: 'Kafka acks=1 for quote topic (acceptable data loss for market data)' justified by market data being 'inherently approximate', and choosing eventual consistency via Kafka events over immediate consistency"
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Plan does not explicitly identify potential future work or known limitations that are being intentionally deferred"
+    }
+  ],
+  "score": 13,
+  "total": 30,
+  "percentage": 43.3
+}
