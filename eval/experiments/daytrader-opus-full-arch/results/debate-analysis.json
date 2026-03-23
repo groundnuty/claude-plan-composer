@@ -1,0 +1,36 @@
+{
+  "totalTurns": 184,
+  "totalToolCalls": 135,
+  "durationMs": 1986108,
+  "costUsd": 14.99,
+  "toolCounts": {
+    "SendMessage": 60,
+    "Read": 36,
+    "Agent": 20,
+    "Grep": 10,
+    "Write": 5,
+    "Glob": 2,
+    "TeamCreate": 1,
+    "TeamDelete": 1
+  },
+  "pairwiseStructure": {
+    "pair1": {
+      "left": "maintainability",
+      "right": "performance",
+      "messages": 26
+    },
+    "pair2": {
+      "left": "performance",
+      "right": "reliability",
+      "messages": 18
+    },
+    "pair3": {
+      "left": "reliability",
+      "right": "security",
+      "messages": 16
+    }
+  },
+  "totalSendMessages": 60,
+  "subAgentToolCalls": 33,
+  "teamCreateDelete": "1 create, 1 delete (no loop)"
+}
