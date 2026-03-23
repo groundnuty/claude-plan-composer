@@ -10,6 +10,7 @@ import {
   buildAnalysisPrompt,
   buildJudgmentPrompt,
   buildTeamLeadPrompt,
+  buildPairwiseTeamLeadPrompt,
   buildRefinementPhase,
   computeRefinementLogPath,
   resolveDebateRounds,
@@ -1182,5 +1183,222 @@ describe("refinement config integration", () => {
     expect(result).toContain("/out/plan-pre-refine.md");
     expect(result).toContain("/out/plan-critique.md");
     expect(result).toContain("/out/plan-refinement.md");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// buildPairwiseTeamLeadPrompt (#336: pairwise comparison for agent-teams)
+// ---------------------------------------------------------------------------
+
+describe("buildPairwiseTeamLeadPrompt", () => {
+  const planA = makePlan({
+    variant: { name: "security", guidance: "" },
+    content: "Security plan content",
+  });
+  const planB = makePlan({
+    variant: { name: "performance", guidance: "" },
+    content: "Performance plan content",
+  });
+  const planC = makePlan({
+    variant: { name: "maintainability", guidance: "" },
+    content: "Maintainability plan content",
+  });
+  const planD = makePlan({
+    variant: { name: "critical-review", guidance: "" },
+    content: "Critical review plan content",
+  });
+  const mergePlanPath = "/tmp/test/merged-plan.md";
+
+  it("generates Pair 1, Pair 2 instructions for 3 plans", () => {
+    const plans = makePlanSet([planA, planB, planC]);
+    const config = makeDefaultMergeConfig();
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("Pair 1");
+    expect(prompt).toContain("Pair 2");
+    // 3 plans => 2 pairs (N-1)
+    expect(prompt).not.toContain("Pair 3");
+  });
+
+  it("generates Pair 1 through Pair 3 for 4 plans", () => {
+    const plans = makePlanSet([planA, planB, planC, planD]);
+    const config = makeDefaultMergeConfig();
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("Pair 1");
+    expect(prompt).toContain("Pair 2");
+    expect(prompt).toContain("Pair 3");
+    expect(prompt).not.toContain("Pair 4");
+  });
+
+  it("includes all plan names", () => {
+    const plans = makePlanSet([planA, planB, planC]);
+    const config = makeDefaultMergeConfig();
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("security");
+    expect(prompt).toContain("performance");
+    expect(prompt).toContain("maintainability");
+  });
+
+  it("with evalPasses=3 includes repeat instructions", () => {
+    const plans = makePlanSet([planA, planB]);
+    const config = makeDefaultMergeConfig({ evalPasses: 3 });
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("eval_passes=3");
+    expect(prompt).toContain("repeat the debate 3 times");
+  });
+
+  it("with evalPasses=1 does NOT include repeat instructions", () => {
+    const plans = makePlanSet([planA, planB]);
+    const config = makeDefaultMergeConfig({ evalPasses: 1 });
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).not.toContain("eval_passes=");
+    expect(prompt).not.toContain("Repeated Evaluation");
+  });
+
+  it("with evalPasses=5 includes eval_consensus method", () => {
+    const plans = makePlanSet([planA, planB]);
+    const config = makeDefaultMergeConfig({
+      evalPasses: 5,
+      evalConsensus: "majority",
+    });
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("majority");
+  });
+
+  it("uses debateRounds for per-pair debate", () => {
+    const plans = makePlanSet([planA, planB, planC]);
+    const config = makeDefaultMergeConfig({ debateRounds: 4 });
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("4-round debate");
+    expect(prompt).toContain("Round 1");
+    expect(prompt).toContain("Round 2");
+    expect(prompt).toContain("Round 3");
+    expect(prompt).toContain("Round 4");
+    expect(prompt).not.toContain("Round 5");
+  });
+
+  it("includes TeamCreate guard", () => {
+    const plans = makePlanSet([planA, planB]);
+    const config = makeDefaultMergeConfig();
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("MUST use the TeamCreate tool");
+  });
+
+  it("includes constitution rules passed to advocates", () => {
+    const plans = makePlanSet([planA, planB]);
+    const config = makeDefaultMergeConfig();
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("Quality principles you must follow:");
+    for (const rule of config.constitution) {
+      expect(prompt).toContain(rule);
+    }
+  });
+
+  it("includes outputGoal in advocate definitions", () => {
+    const plans = makePlanSet([planA, planB]);
+    const config = makeDefaultMergeConfig();
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain(
+      "The final merged plan must include these deliverables:",
+    );
+    expect(prompt).toContain(config.outputGoal);
+  });
+
+  it("includes output path", () => {
+    const plans = makePlanSet([planA, planB]);
+    const config = makeDefaultMergeConfig();
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain(mergePlanPath);
+  });
+
+  it("includes eval summary when provided", () => {
+    const plans = makePlanSet([planA, planB]);
+    const config = makeDefaultMergeConfig();
+    const evalResult = makeBinaryEvalResult();
+    const prompt = buildPairwiseTeamLeadPrompt(
+      plans,
+      config,
+      mergePlanPath,
+      evalResult,
+    );
+    expect(prompt).toContain("Pre-merge evaluation summary");
+  });
+
+  it("includes dimension-weighted scoring instructions when dimensions have weights", () => {
+    const plans = makePlanSet([planA, planB]);
+    const config = makeDefaultMergeConfig({
+      dimensions: [
+        { name: "Security", weight: 3 },
+        { name: "Performance", weight: 2 },
+        "Readability",
+      ],
+    });
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("Apply dimension weights");
+    expect(prompt).toContain('"Security":3');
+    expect(prompt).toContain('"Performance":2');
+  });
+
+  it("includes refinement phase when refinement=true", () => {
+    const plans = makePlanSet([planA, planB]);
+    const config = makeDefaultMergeConfig({ refinement: true });
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("SELF-CRITIQUE REFINEMENT");
+  });
+
+  it("excludes refinement phase when refinement=false", () => {
+    const plans = makePlanSet([planA, planB]);
+    const config = makeDefaultMergeConfig({ refinement: false });
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).not.toContain("SELF-CRITIQUE REFINEMENT");
+  });
+
+  it("tournament pair 1 uses first two plan names directly", () => {
+    const plans = makePlanSet([planA, planB, planC]);
+    const config = makeDefaultMergeConfig();
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("Pair 1**: security vs performance");
+  });
+
+  it("tournament pair 2 references winner of Pair 1", () => {
+    const plans = makePlanSet([planA, planB, planC]);
+    const config = makeDefaultMergeConfig();
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("winner of Pair 1");
+    expect(prompt).toContain("vs maintainability");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// comparison_method dispatch for agent-teams (#336)
+// ---------------------------------------------------------------------------
+
+describe("comparison_method dispatch for agent-teams", () => {
+  const planA = makePlan({
+    variant: { name: "alpha", guidance: "" },
+    content: "Plan A",
+  });
+  const planB = makePlan({
+    variant: { name: "beta", guidance: "" },
+    content: "Plan B",
+  });
+  const planC = makePlan({
+    variant: { name: "gamma", guidance: "" },
+    content: "Plan C",
+  });
+  const plans = makePlanSet([planA, planB, planC]);
+  const mergePlanPath = "/tmp/test/merged-plan.md";
+
+  it("comparison_method=pairwise dispatches to pairwise prompt (contains Pair 1)", () => {
+    const config = makeDefaultMergeConfig({ comparisonMethod: "pairwise" });
+    const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("Pair 1");
+    expect(prompt).toContain("Pairwise Tournament");
+  });
+
+  it("comparison_method=holistic uses existing prompt (no Pair 1)", () => {
+    const config = makeDefaultMergeConfig({ comparisonMethod: "holistic" });
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).not.toContain("Pair 1");
+    expect(prompt).toContain("Competing Advocates");
   });
 });
