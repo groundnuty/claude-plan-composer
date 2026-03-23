@@ -621,10 +621,38 @@ export function resolveDebateRounds(config: MergeConfig): number {
   return config.debateRounds ?? (config.dimensions.length + 2);
 }
 
+/** Build peer debate instructions for challenge rounds */
+export function buildPeerDebateInstructions(): string {
+  return [
+    ``,
+    `For this conflict:`,
+    `1. Send a message to BOTH involved advocates explaining the conflict`,
+    `2. INSTRUCT them to SendMessage to EACH OTHER directly:`,
+    `   "You and [other advocate] disagree on [topic]. Use SendMessage to debate`,
+    `    this directly. Each of you should send at least 2 messages to the other`,
+    `    arguing your position. I will read your exchange and use it in synthesis."`,
+    `3. Wait for the peer exchange to complete (at least 4 peer messages per conflict)`,
+    `4. Read the peer exchange and note the key arguments from each side`,
+  ].join("\n");
+}
+
+/** Build peer awareness instructions for advocate definitions */
+export function buildAdvocatePeerAwareness(): string {
+  return [
+    `  You may receive messages from OTHER advocates (not just the lead).`,
+    `  When another advocate challenges your position:`,
+    `  - Respond DIRECTLY to them via SendMessage (not to the lead)`,
+    `  - Cite specific content from your plan to defend your position`,
+    `  - Concede if their argument is stronger — honesty improves the final plan`,
+    `  - Keep exchanges focused — max 3 messages per exchange`,
+  ].join("\n");
+}
+
 /** Build multi-round debate instructions dynamically */
 function buildDebateRoundInstructions(
   debateRounds: number,
   config: MergeConfig,
+  peerDebate: boolean,
 ): string {
   const dimensionList = config.dimensions
     .map((d) =>
@@ -649,6 +677,9 @@ function buildDebateRoundInstructions(
     const dimIndex = (r - 2) % config.dimensions.length;
     const dim = config.dimensions[dimIndex] ?? "general";
     const dimName = typeof dim === "string" ? dim : dim.name;
+    const peerLines = peerDebate
+      ? [buildPeerDebateInstructions()]
+      : [];
     rounds.push(
       ``,
       `### Round ${r}: CHALLENGE — ${dimName}`,
@@ -657,6 +688,7 @@ function buildDebateRoundInstructions(
       `- GENUINE TRADE-OFF: Present both options with trade-off analysis`,
       `- COMPLEMENTARY: Merge both contributions`,
       `- ARBITRARY DIVERGENCE: Pick the more specific/actionable version`,
+      ...peerLines,
       ``,
       `Wait for ALL advocates to respond before proceeding.`,
     );
@@ -691,9 +723,10 @@ export function buildTeamLeadPrompt(
     .join("\n");
   const evalSummary = evalResult ? formatEvalSummary(evalResult) : "";
   const debateRounds = resolveDebateRounds(config);
-  const debateInstructions = buildDebateRoundInstructions(debateRounds, config);
+  const peerDebate = config.peerDebate;
+  const debateInstructions = buildDebateRoundInstructions(debateRounds, config, peerDebate);
 
-  // Per-advocate definitions with constitution and output_goal
+  // Per-advocate definitions with constitution, output_goal, and peer awareness
   const advocateDefs = plans.plans
     .map((plan, i) => {
       const planFile = `plan-${plan.variant.name}.md`;
@@ -703,6 +736,7 @@ export function buildTeamLeadPrompt(
         `  Quality principles you must follow:`,
         ...config.constitution.map((r, idx) => `    ${idx + 1}. ${r}`),
         `  The final merged plan must include these deliverables: ${config.outputGoal}`,
+        buildAdvocatePeerAwareness(),
       ].join("\n");
     })
     .join("\n\n");

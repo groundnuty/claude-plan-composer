@@ -5,6 +5,7 @@ import {
   formatEvalSummary,
   buildRefinementPhase,
   resolveDebateRounds,
+  buildAdvocatePeerAwareness,
 } from "./prompt-builder.js";
 
 /** Format dimension list for prompts */
@@ -61,6 +62,7 @@ function generateTournamentPairs(
 function buildPairDebateInstructions(
   debateRounds: number,
   config: MergeConfig,
+  peerDebate: boolean,
 ): string {
   const dimensionList = formatDimensions(config);
   const lines: string[] = [
@@ -77,11 +79,23 @@ function buildPairDebateInstructions(
     const dimIndex = (r - 2) % config.dimensions.length;
     const dim = config.dimensions[dimIndex] ?? "general";
     const dimName = typeof dim === "string" ? dim : dim.name;
+    const peerLines = peerDebate
+      ? [
+          ``,
+          `After both advocates present, instruct them to debate directly:`,
+          `"Advocate A and Advocate B: use SendMessage to challenge each other's positions.`,
+          ` Each of you must send at least 2 messages directly to the other advocate.`,
+          ` Cite specific content from your plan. The lead will read your exchange."`,
+          ``,
+          `Wait for the peer exchange to complete before moving to the next round.`,
+        ]
+      : [];
     lines.push(
       ``,
       `**Round ${r}: CHALLENGE -- ${dimName}**`,
       `Cross-examine on this dimension. Classify disagreements as:`,
       `GENUINE TRADE-OFF / COMPLEMENTARY / ARBITRARY DIVERGENCE.`,
+      ...peerLines,
       `Wait for BOTH advocates to respond before proceeding.`,
     );
   }
@@ -134,8 +148,9 @@ export function buildPairwiseTeamLeadPrompt(
   const constitutionRules = formatConstitution(config);
   const evalSummary = evalResult ? formatEvalSummary(evalResult) : "";
   const debateRounds = resolveDebateRounds(config);
+  const peerDebateEnabled = config.peerDebate;
   const pairs = generateTournamentPairs(names);
-  const pairDebate = buildPairDebateInstructions(debateRounds, config);
+  const pairDebate = buildPairDebateInstructions(debateRounds, config, peerDebateEnabled);
   const weightInstructions = buildWeightInstructions(config);
   const evalPassesInstructions = buildEvalPassesInstructions(config);
 
@@ -146,7 +161,7 @@ export function buildPairwiseTeamLeadPrompt(
     )
     .join("\n");
 
-  // Advocate definitions with constitution and output_goal
+  // Advocate definitions with constitution, output_goal, and peer awareness
   const advocateDefs = plans.plans
     .map((plan) => {
       const planFile = `plan-${plan.variant.name}.md`;
@@ -156,6 +171,7 @@ export function buildPairwiseTeamLeadPrompt(
         `  Quality principles you must follow:`,
         ...config.constitution.map((r, idx) => `    ${idx + 1}. ${r}`),
         `  The final merged plan must include these deliverables: ${config.outputGoal}`,
+        buildAdvocatePeerAwareness(),
       ].join("\n");
     })
     .join("\n\n");
