@@ -1,0 +1,144 @@
+{
+  "task": "star",
+  "checklistVersion": "specificity-v2",
+  "totalRuns": 15,
+  "judges": [
+    "claude-sonnet-4-6",
+    "claude-opus-4-6",
+    "gemini-2.5-pro",
+    "gpt-4o",
+    "o3"
+  ],
+  "plans": [
+    "star-c0",
+    "star-c3-simple",
+    "star-c3-teams"
+  ],
+  "checklistItems": 35,
+  "perPlanMajority": {
+    "star-c0": {
+      "score": 25,
+      "total": 35,
+      "percentage": 71.4
+    },
+    "star-c3-simple": {
+      "score": 31,
+      "total": 35,
+      "percentage": 88.6
+    },
+    "star-c3-teams": {
+      "score": 33,
+      "total": 35,
+      "percentage": 94.3
+    }
+  },
+  "perPlanRaw": {
+    "star-c0": {
+      "claude-sonnet-4-6": {
+        "score": 20,
+        "total": 35,
+        "percentage": 57.1
+      },
+      "claude-opus-4-6": {
+        "score": 28,
+        "total": 35,
+        "percentage": 80
+      },
+      "gemini-2.5-pro": {
+        "score": 25,
+        "total": 35,
+        "percentage": 71.4
+      },
+      "gpt-4o": {
+        "score": 26,
+        "total": 35,
+        "percentage": 74.3
+      },
+      "o3": {
+        "score": 26,
+        "total": 35,
+        "percentage": 74.3
+      }
+    },
+    "star-c3-simple": {
+      "claude-sonnet-4-6": {
+        "score": 29,
+        "total": 35,
+        "percentage": 82.9
+      },
+      "claude-opus-4-6": {
+        "score": 33,
+        "total": 35,
+        "percentage": 94.3
+      },
+      "gemini-2.5-pro": {
+        "score": 29,
+        "total": 35,
+        "percentage": 82.9
+      },
+      "gpt-4o": {
+        "score": 30,
+        "total": 35,
+        "percentage": 85.7
+      },
+      "o3": {
+        "score": 32,
+        "total": 35,
+        "percentage": 91.4
+      }
+    },
+    "star-c3-teams": {
+      "claude-sonnet-4-6": {
+        "score": 29,
+        "total": 35,
+        "percentage": 82.9
+      },
+      "claude-opus-4-6": {
+        "score": 33,
+        "total": 35,
+        "percentage": 94.3
+      },
+      "gemini-2.5-pro": {
+        "score": 32,
+        "total": 35,
+        "percentage": 91.4
+      },
+      "gpt-4o": {
+        "score": 35,
+        "total": 35,
+        "percentage": 100
+      },
+      "o3": {
+        "score": 32,
+        "total": 35,
+        "percentage": 91.4
+      }
+    }
+  },
+  "agreement": {
+    "fiveOfFive": 75,
+    "fourOfFive": 18,
+    "threeOfFive": 12,
+    "twoOrLess": 0,
+    "total": 105
+  },
+  "genericComparison": {
+    "star-c0": 63,
+    "star-c3-simple": 83,
+    "star-c3-teams": 87
+  },
+  "taskSpecificComparison": {
+    "star-c0": {
+      "score": 50,
+      "total": 57
+    },
+    "star-c3-simple": {
+      "score": 57,
+      "total": 57
+    },
+    "star-c3-teams": {
+      "score": 57,
+      "total": 57
+    }
+  }
+}

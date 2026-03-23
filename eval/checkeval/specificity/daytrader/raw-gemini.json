@@ -1,0 +1,164 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan list at least 4 proposed microservices by name (e.g., 'order-service', 'quote-service') and map each one to a primary business domain from the problem description (e.g., 'order processing', 'stock quote retrieval')?",
+    "source": "gemini"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify the exact communication protocol (e.g., 'synchronous gRPC', 'asynchronous via Kafka') for the interactions between 'order-service' and 'account-service', AND between 'portfolio-service' and 'quote-service'?",
+    "source": "gemini"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "To implement the Strangler Fig pattern, does the plan include a sample Istio `VirtualService` YAML definition that routes a specific percentage of HTTP traffic (e.g., 10%) for a specific path (e.g., `/daytrader/quotes`) to a new microservice?",
+    "source": "gemini"
+  },
+  {
+    "id": 4,
+    "category": "architecture-decisions",
+    "question": "Does the plan define an API Gateway routing table that maps at least 3 public API paths (e.g., `/api/v1/accounts/{id}`) to their corresponding internal Kubernetes service names (e.g., `account-service.daytrader.svc.cluster.local`)?",
+    "source": "gemini"
+  },
+  {
+    "id": 5,
+    "category": "data-management",
+    "question": "To meet GDPR data residency, does the plan specify the exact database sharding key (e.g., a `user_region` column) and the physical database cluster hostnames for both the EU and US-East regions?",
+    "source": "gemini"
+  },
+  {
+    "id": 6,
+    "category": "data-management",
+    "question": "For GDPR 'right to erasure', does the plan define a specific API endpoint (e.g., `DELETE /gdpr/user/{id}`) and list the names of all microservices that must be called to remove user data?",
+    "source": "gemini"
+  },
+  {
+    "id": 7,
+    "category": "data-management",
+    "question": "For data synchronization during migration, does the plan name a specific technology (e.g., Debezium, Kafka Connect) and identify the exact source monolith table (e.g., `ACCOUNT`) and target microservice table (e.g., `accounts`) to be synchronized?",
+    "source": "gemini"
+  },
+  {
+    "id": 8,
+    "category": "data-management",
+    "question": "Does the plan specify a distributed transaction pattern (e.g., Saga, TCC) for the 'buy order' process and list the sequence of service operations and their corresponding compensating transactions (e.g., `CreateOrder` -> `DebitAccount` -> `UpdatePortfolio`)?",
+    "source": "gemini"
+  },
+  {
+    "id": 9,
+    "category": "error-handling",
+    "question": "Does the plan provide a sample Istio `DestinationRule` YAML configuration for a critical service (e.g., 'quote-service') that specifies exact integer values for `consecutiveGatewayErrors` and `baseEjectionTime` in seconds?",
+    "source": "gemini"
+  },
+  {
+    "id": 10,
+    "category": "error-handling",
+    "question": "Does the plan define at least 2 specific cross-service failure scenarios (e.g., 'Order Service cannot reach Account Service'), and for each, specify the detection mechanism (e.g., HTTP 503), the automated fallback action (e.g., 'add order to retry queue'), and the maximum acceptable time to recovery?",
+    "source": "gemini"
+  },
+  {
+    "id": 11,
+    "category": "error-handling",
+    "question": "Does the plan specify a retry policy for a critical network call (e.g., portfolio service fetching quotes), including the exact number of retry attempts, the per-try timeout in milliseconds, and the backoff interval (e.g., 25ms)?",
+    "source": "gemini"
+  },
+  {
+    "id": 12,
+    "category": "cost-and-resources",
+    "question": "For at least two proposed microservices, does the plan specify the exact CPU (e.g., '500m') and Memory (e.g., '1Gi') values for both Kubernetes 'requests' and 'limits'?",
+    "source": "gemini"
+  },
+  {
+    "id": 13,
+    "category": "cost-and-resources",
+    "question": "Does the plan include a cost calculation table with line items and monthly dollar estimates for: Kubernetes node instance type/count, managed database service tier, and data egress cost per GB for each of the 3 required regions?",
+    "source": "gemini"
+  },
+  {
+    "id": 14,
+    "category": "cost-and-resources",
+    "question": "Does the plan specify the exact cloud provider managed service and tier for the messaging system (e.g., 'AWS MSK with kafka.m5.large brokers') and the relational databases (e.g., 'Azure Database for PostgreSQL - General Purpose, 4 vCores')?",
+    "source": "gemini"
+  },
+  {
+    "id": 15,
+    "category": "implementation-sequencing",
+    "question": "Does the plan present a migration sequence as a numbered list of at least 5 stages, where each stage names the specific monolith module (e.g., `daytrader-ee7-ejb`) being decomposed and the new microservice that will replace its functionality?",
+    "source": "gemini"
+  },
+  {
+    "id": 16,
+    "category": "implementation-sequencing",
+    "question": "Does the plan explicitly name the first functional component to be migrated (e.g., 'Stock Quote Retrieval'), list the specific Java classes or EJBs to be replaced, and state the objective success metric for its cutover (e.g., '99.9% of quote traffic handled by new service with p99 latency < 100ms')?",
+    "source": "gemini"
+  },
+  {
+    "id": 17,
+    "category": "implementation-sequencing",
+    "question": "Does the plan include a dependency diagram or table that maps the proposed `order-service` to the exact services it will call (e.g., `account-service`, `portfolio-service`, `quote-service`) and the data it expects from each call?",
+    "source": "gemini"
+  },
+  {
+    "id": 18,
+    "category": "testing-and-validation",
+    "question": "To validate the <100ms latency budget, does the plan specify the performance testing tool (e.g., Gatling), the target requests per second, the geographic origin of the test load (e.g., 'from AWS ap-southeast-1 region'), and the exact latency percentile to be measured (e.g., 99th)?",
+    "source": "gemini"
+  },
+  {
+    "id": 19,
+    "category": "testing-and-validation",
+    "question": "Does the plan specify a contract testing framework (e.g., Pact) and include a sample contract in JSON format defining at least one interaction between a consumer service and a provider service?",
+    "source": "gemini"
+  },
+  {
+    "id": 20,
+    "category": "testing-and-validation",
+    "question": "Does the plan describe at least one end-to-end test scenario (e.g., 'User buys stock') that will run in the mixed-mode environment, specifying the browser automation tool (e.g., Cypress) and the exact sequence of user actions and expected outcomes?",
+    "source": "gemini"
+  },
+  {
+    "id": 21,
+    "category": "operational-concerns",
+    "question": "Does the plan provide the specific endpoint URLs for the OpenTelemetry collector services for traces, metrics, and logs (e.g., `http://otel-collector.observability:4317`, `http://prometheus.monitoring:9090/api/v1/write`)?",
+    "source": "gemini"
+  },
+  {
+    "id": 22,
+    "category": "operational-concerns",
+    "question": "For at least two microservices, does the plan define the exact Kubernetes probe paths for `livenessProbe` and `readinessProbe` (e.g., `/healthz`, `/readyz`) and their initial delay and period in seconds?",
+    "source": "gemini"
+  },
+  {
+    "id": 23,
+    "category": "operational-concerns",
+    "question": "Does the plan define at least two specific alert rules, including the metric to monitor (e.g., `kube_pod_container_status_restarts_total`), the condition (e.g., `increase() > 3 in 10m`), and the notification destination (e.g., '#daytrader-alerts' Slack channel)?",
+    "source": "gemini"
+  },
+  {
+    "id": 24,
+    "category": "operational-concerns",
+    "question": "Does the plan specify the Git branching strategy (e.g., 'GitFlow', 'Trunk-Based Development') and the name of the CI/CD tool (e.g., 'GitHub Actions') that will be used for automated deployments?",
+    "source": "gemini"
+  },
+  {
+    "id": 25,
+    "category": "domain-specific",
+    "question": "For the COBOL integration, does the plan specify the fixed-width file layout by listing at least 3 field names, their character positions, and data types (e.g., 'ACCOUNT_ID, 1-10, CHAR(10)')?",
+    "source": "gemini"
+  },
+  {
+    "id": 26,
+    "category": "domain-specific",
+    "question": "For the COBOL integration, does the plan specify the protocol and hostname for file exchange (e.g., 'SFTP at sftp.settlement.local') and the exact CRON schedule for the batch job (e.g., '0 23 * * 1-5')?",
+    "source": "gemini"
+  },
+  {
+    "id": 27,
+    "category": "domain-specific",
+    "question": "To meet the real-time streaming requirement, does the plan name the specific messaging technology (e.g., 'Apache Kafka', 'NATS JetStream') and the topic names that will be used for market data in each of the 3 regions (e.g., `market-data-us-east`, `market-data-eu-west`, etc.)?",
+    "source": "gemini"
+  }
+]

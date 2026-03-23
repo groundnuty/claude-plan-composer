@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 1.2 defines Tier 1 (≥30% identity, ≥70% coverage), Tier 2 (20–30% identity), and Tier 3 (CNN sequence-only) as explicit fallbacks."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 7.1 lists four modules (StructureResolver, FeatureEncoder, FunctionPredictor, InterpretabilityModule) with method signatures showing inputs and outputs."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Batch sizes are given only as a range (16–64) rather than a single exact value, so the required concrete batch size is missing."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Tier 1 uses AlphaFold DB with MMseqs2 search ≥30% identity/≥70% coverage and Tier 2 references PDB/AFDB templates at 20–30% identity."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "CLI examples show `--device gpu` versus `--device cpu` for selecting GPU or CPU execution paths."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Only per-protein contact-map size (≈50 KB) and total (~10 GB) are given; sizes for embeddings and raw sequences are absent."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan states contact maps will be stored as compressed NPZ but does not name a specific compression algorithm such as gzip or zstd."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Resumability is mentioned but no precise checkpoint interval, saved metadata list, or skip mechanism details are provided."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 6.1 shows a TSV with explicit columns (protein_id, go_term, go_name, score, etc.) and gives an example row."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Model downloads are said to come from Zenodo/FigShare but no URL or local cache path like `~/.cache/...` is specified."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "The document lacks an error-handling section enumerating failure scenarios and recoveries."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "No procedure is described for generating output rows or logs for proteins that fail all processing paths."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "There are no explicit FASTA validation checks such as alphabet or length limits."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan never specifies retry counts or backoff strategy for network failures."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Table in 3.6 gives proteins/sec and total time for both a laptop (12–48 h) and a GPU workstation (30–60 min)."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 9.1 and 9.2 list exact RAM, disk, CPU cores and GPU requirements for laptop and workstation/HPC setups."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Peak RAM is only broadly stated (4–8 GB) without per-batch or per-protein memory figures or a concrete budgeting strategy."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "No cloud instance type, hourly cost, or total USD estimate is provided."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 10 sets out five numbered phases, each naming components and depending on previous milestones."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan lacks explicit scale checkpoints such as 100, 10K, 200K proteins with pass criteria."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Although some DeepFRI files are referenced, it never states which will be modified versus wrapped or replaced."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "No explicit critical-path component or parallelizable task is identified."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "CAFA is mentioned as a benchmark but no minimum acceptable metric thresholds are defined."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Regression test notes require predictions to agree within a max delta < 1e-5 compared to the original single-protein run."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "There are no example regression test cases with concrete protein IDs and expected GO scores."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Tier comparison is proposed but no metric (e.g., correlation) and no acceptance threshold are specified."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 4.2 provides multiple concrete CLI commands with flags like `--input`, `--output`, `--device`, showing default behaviour."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Dependency section shows installation via `pip install deepfri-scale` with optional `[gpu]` extra and Python ≥3.9 constraint, plus conda and Docker options."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Progress reporting will use a `tqdm` progress bar displaying ETA and proteins/sec as detailed in 4.3."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Integration examples are provided for EggNOG-mapper, InterProScan, Prokka, and Snakemake/Nextflow with format adapters."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 5.2 specifies GradCAM per-residue importance exported as B-factor-encoded PDB and JSON files."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "GO terms are mapped to human-readable descriptions and linked to evidence from similar proteins, fulfilling two contextualization methods."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "While a 10 Å Cα threshold and L×L matrices are mentioned, no maximum model length or explicit handling policy for over-length proteins is provided."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Confidence calibration via isotonic regression with thresholds for HIGH (>0.7), MEDIUM, LOW is detailed in 5.2."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Separate MF, BP, CC (plus EC) models are stated and processed in parallel, with CLI allowing namespace selection."
+    }
+  ],
+  "score": 17,
+  "total": 35,
+  "percentage": 48.6
+}

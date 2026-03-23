@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-c3-simple",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 2.2 defines a three-tier fallback: Tier 1 ≥90 % identity direct structure, Tier 2 30–90 % identity homology contact-map transfer, Tier 3 <30 % identity sequence-only CNN."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Although modules are listed, the plan only provides explicit input/output contracts for Resolver→Inference and lacks full interface details for four distinct modules."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 4.1 gives exact bucketed batch sizes (e.g., 64 for ≤200 aa), describes padding, and states data-parallel multiprocessing with N workers and GPU batching."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Tier 1 lookup searches AlphaFold DB and PDB via MMseqs2 with ≥90 % identity and ≥80 % coverage before retrieval."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Hardware auto-detection plus CLI flag `--device cpu` (or `gpu`) yields separate CPU-only and GPU paths."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan states total sizes (e.g., 0.5–2 GB for all contact maps) but does not give per-protein sizes for embeddings or raw sequences nor compute a dataset-wide GB total covering all artifact types."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Contact maps stored as sparse CSR matrices inside LMDB, compressed with zstd, with rationale of fast random access and size reduction."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Granularity (every 1000 proteins) is stated but the exact metadata fields saved per checkpoint are not enumerated."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 8.3 defines TSV columns (protein_id, go_term, go_name, score, ontology, etc.) and shows an explicit example row."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Model files are downloaded via HTTPS from GitHub/Zenodo and cached in the directory `~/.deepfri-scale/models/`."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Failure scenarios include GPU OOM (batch halved and retried), corrupted PDB (skip with warning), and disk full (fail early after free-space check)."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Failed proteins are logged to `failed_proteins.tsv`, but no row with null scores is produced and no maximum failure-rate threshold is specified."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Input validation checks: FASTA format validity, sequence length >10 000 residues (rejected), and non-standard amino acids (warn) with stated actions."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No explicit retry count or backoff strategy is described for failed network downloads."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Table 4.6 gives throughput (e.g., 5 proteins/sec CPU, 50–100 proteins/sec GPU) and total wall-clock for 200 K proteins on both configs."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 13.1 and 13.2 list exact CPU cores, RAM, disk, and GPU/VRAM requirements for laptop and HPC configurations."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Batch memory table in 4.1 states per-batch MB usage and overall RAM budget strategy to keep laptops under 4 GB."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The document never provides a dollar cost or cloud instance type price calculation."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 14 lays out Phases 1–5 with numbered steps and dependency arrows."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Testing section plans validations at 100, 10 K, and 200 K protein scales with success criteria like linear scaling and benchmark accuracy."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Appendix A lists specific DeepFRI files (e.g., Predictor.py lines 99-131) to modify, replace, or wrap with rationale."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 1 is declared the critical path, while Phases 3 and 4 are called out as parallelisable."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Validation plan cites the CAFA benchmark with Fmax, Smin, and AUPR metrics per ontology."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Regression testing stores reference predictions for 100 proteins and requires new runs to match within ±0.001."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "No concrete hard-coded regression examples with specific protein IDs and expected GO scores are provided."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan lacks an explicit test set, comparison metric, and agreement threshold for validating structure-based vs fallback paths."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "CLI section supplies several concrete command examples, e.g., `deepfri predict -i proteins.fasta -o results/ --device gpu`."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Packaging via PyPI/Bioconda/Docker is described with `pip install deepfri-scale`, Python ≥3.9, and optional `[gpu]` extras for TensorFlow."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Progress is reported with the Rich progress bar showing proteins processed, throughput, and ETA."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Integration examples are given for EggNOG-mapper, InterProScan, Snakemake, and Nextflow with format compatibility notes."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Interpretability uses GradCAM on graph nodes, outputting per-residue importance scores in JSON for inspection."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Predictions include GO term names, hierarchy notes (parent term relationship), and links to homolog evidence, satisfying two contextualization forms."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Contact maps thresholded at 10 Å; matrices are L×L; proteins >10 000 residues are rejected outright to handle over-length cases."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Confidence calibration via Platt scaling on a held-out validation set with High/Medium/Low score bands is described."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "CLI supports `--ontology mf bp cc`, and models are stored per ontology ('4 ontologies × 2 modes'); outputs include ontology column, indicating separate handling and later combination."
+    }
+  ],
+  "score": 27,
+  "total": 35,
+  "percentage": 77.1
+}

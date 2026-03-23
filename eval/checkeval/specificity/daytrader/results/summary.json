@@ -1,0 +1,144 @@
+{
+  "task": "daytrader",
+  "checklistVersion": "specificity-v2",
+  "totalRuns": 15,
+  "judges": [
+    "claude-sonnet-4-6",
+    "claude-opus-4-6",
+    "gemini-2.5-pro",
+    "gpt-4o",
+    "o3"
+  ],
+  "plans": [
+    "daytrader-c0",
+    "daytrader-c3-simple",
+    "daytrader-c3-teams"
+  ],
+  "checklistItems": 35,
+  "perPlanMajority": {
+    "daytrader-c0": {
+      "score": 12,
+      "total": 35,
+      "percentage": 34.3
+    },
+    "daytrader-c3-simple": {
+      "score": 19,
+      "total": 35,
+      "percentage": 54.3
+    },
+    "daytrader-c3-teams": {
+      "score": 17,
+      "total": 35,
+      "percentage": 48.6
+    }
+  },
+  "perPlanRaw": {
+    "daytrader-c0": {
+      "claude-sonnet-4-6": {
+        "score": 8,
+        "total": 35,
+        "percentage": 22.9
+      },
+      "claude-opus-4-6": {
+        "score": 13,
+        "total": 35,
+        "percentage": 37.1
+      },
+      "gemini-2.5-pro": {
+        "score": 15,
+        "total": 35,
+        "percentage": 42.9
+      },
+      "gpt-4o": {
+        "score": 33,
+        "total": 35,
+        "percentage": 94.3
+      },
+      "o3": {
+        "score": 10,
+        "total": 35,
+        "percentage": 28.6
+      }
+    },
+    "daytrader-c3-simple": {
+      "claude-sonnet-4-6": {
+        "score": 11,
+        "total": 35,
+        "percentage": 31.4
+      },
+      "claude-opus-4-6": {
+        "score": 19,
+        "total": 35,
+        "percentage": 54.3
+      },
+      "gemini-2.5-pro": {
+        "score": 17,
+        "total": 35,
+        "percentage": 48.6
+      },
+      "gpt-4o": {
+        "score": 15,
+        "total": 35,
+        "percentage": 42.9
+      },
+      "o3": {
+        "score": 22,
+        "total": 35,
+        "percentage": 62.9
+      }
+    },
+    "daytrader-c3-teams": {
+      "claude-sonnet-4-6": {
+        "score": 8,
+        "total": 35,
+        "percentage": 22.9
+      },
+      "claude-opus-4-6": {
+        "score": 16,
+        "total": 35,
+        "percentage": 45.7
+      },
+      "gemini-2.5-pro": {
+        "score": 17,
+        "total": 35,
+        "percentage": 48.6
+      },
+      "gpt-4o": {
+        "score": 29,
+        "total": 35,
+        "percentage": 82.9
+      },
+      "o3": {
+        "score": 22,
+        "total": 35,
+        "percentage": 62.9
+      }
+    }
+  },
+  "agreement": {
+    "fiveOfFive": 27,
+    "fourOfFive": 47,
+    "threeOfFive": 31,
+    "twoOrLess": 0,
+    "total": 105
+  },
+  "genericComparison": {
+    "daytrader-c0": 40,
+    "daytrader-c3-simple": 53,
+    "daytrader-c3-teams": 60
+  },
+  "taskSpecificComparison": {
+    "daytrader-c0": {
+      "score": 47,
+      "total": 58
+    },
+    "daytrader-c3-simple": {
+      "score": 52,
+      "total": 58
+    },
+    "daytrader-c3-teams": {
+      "score": 54,
+      "total": 58
+    }
+  }
+}

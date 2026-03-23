@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-c3-simple",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "The plan defines a generic API protocol pattern for all services rather than specifying the exact protocol and direct communication paths for each of the 4+ named services individually."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While the plan mentions percentage-based canary deployments, it does not provide the specific Istio `VirtualService` or `Gateway` YAML resource definitions required to implement them."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan provides a generic `DestinationRule` example that specifies a consecutive failure count but is missing the required timeout duration in milliseconds and does not apply it specifically to the order and quote services."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies Kafka as the technology, defines topics like `quote-stream` partitioned by symbol hash, states a replication factor of 3, and names Kafka MirrorMaker as the geo-replication mechanism."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan specifies the agent, backend (Jaeger/Tempo), and sampling rate (1-5% tail-based) but does not specify the exact mechanism for how trace context is propagated across service boundaries."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan defines a database-per-service model, explicitly maps tables like `quoteejb` and `accountejb` to named services in a table in section 3.2, and specifies PostgreSQL as the engine for each."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan names Debezium for CDC and describes a synchronous cutover mechanism but fails to specify how referential integrity (foreign keys) will be maintained during the transition period."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies PII fields like `fullName` and `address` for residency, proposes separate regional PostgreSQL instances as the mechanism, and details a Kafka-based right-to-erasure process naming all involved services."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "The plan specifies the Saga pattern and a sequence of operations but does not define the corresponding compensating actions for at least two failure scenarios as required."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan specifies the file format fields, SFTP as the mechanism, and failure detection, but it does not provide a specific batch schedule timing like a cron expression."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "The plan defines several failure scenarios and their recovery actions (e.g., using a cached price if the quote service is down) but does not specify the maximum acceptable recovery time for any of them."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan specifies detecting incomplete orders via saga state checks and a retry/rollback procedure via a DLQ, but it does not specify how the user is notified of the order's final status."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan specifies the endpoint paths (`/health/live`, `/health/ready`) and the application-level checks for probes but omits the required numeric configuration values like `initialDelaySeconds` and `failureThreshold`."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan describes comparing live responses via shadow traffic but does not specify a reconciliation mechanism for persisted data (like checksums) or the procedure when a data discrepancy is found."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "While the plan provides exact CPU and Memory requests and limits for services, it does not provide an explicit justification directly tying these specific values to the load characteristics for each service."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan provides a total monthly cost figure but does not specify the Kubernetes node instance types or the number of nodes per region needed for the deployment."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan defines HPA rules in a table in section 8.6 for both the Market Data (quote) and Trading Core (order) services, specifying metrics (CPU%, Kafka lag), target thresholds (>60%, >1000), and min/max replica counts."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan provides a detailed timeline in weeks for the migration phases but does not specify the team composition, such as the number of engineers or their roles."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan provides a numbered sequence of 7 phases, names the service extracted in each, implies prerequisites through its ordering and decision gates, and defines concrete completion criteria via performance validation targets."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies that the Market Data (Quote) service is extracted first and provides a detailed rationale referencing its clean boundary (low coupling), high traffic (business value), and lack of a saga (low risk)."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan specifies measurable signals that would trigger a rollback in section 12.5 (e.g., `Error rate >0.1%`) and outlines the exact steps to revert traffic using API Gateway routing in section 13.3."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan defines a 2-week parallel run using shadow traffic to compare responses but fails to specify the success threshold percentage required to proceed with the cutover."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "The plan describes the interactions of the order service in prose but does not include the requested dependency diagram or table mapping it to the exact services it calls."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan specifies contract tests with Pact in CI, performance tests with Gatling on deployment, and chaos tests with Litmus monthly, detailing what is validated for each."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan specifies target throughputs (e.g., 5,000 orders/sec), max p95 latency targets (e.g., <100ms for buy), and explicitly compares these targets to the monolith's baseline in tables in sections 8.2 and 8.3."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The plan specifies using Pact for contract testing, names two service pairs (Order-Quote, Account-Order), and states that breaking changes are caught in CI before deployment."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan names specific chaos experiments in section 12.6, such as 'Kill Quote Service' and 'Partition Kafka,' and defines the expected system behavior for each (e.g., 'verify Order uses cached prices')."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan specifies Loki/ELK for logging, lists over 5 specific metrics to collect (Kafka consumer lag, Redis cache hit ratio, etc.), and defines specific numeric alerting thresholds for them in a table in section 9.5."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan specifies a canary deployment strategy with percentage steps but fails to name the specific container registry that will be used in the CI/CD pipeline."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan names HashiCorp Vault for secrets management and Istio mTLS with SPIFFE for service-to-service authentication, and specifies rotation policies for database credentials and keys."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan specifies using a Kafka topic partitioned by `accountID` as the exact mechanism to maintain FIFO ordering guarantees per user and mentions idempotency keys to prevent duplicate executions."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan describes adapting the `/admin/reset` functionality but does not specify whether the load-generation endpoint (`TradeScenarioServlet`) is preserved, moved, or replaced by an external tool like Gatling."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The plan specifies using an eventual consistency model with a reservation pattern (`BalanceReserved` event) and defines the exact sequence of a `OrderCreated` event followed by a funds reservation."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "The plan specifies a K8s CronJob adapter, maps events to fixed-width fields, and explicitly describes handling in-flight orders at the batch window cutoff using a point-in-time snapshot."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan provides a detailed quote data propagation path in section 6.3 with a specific latency budget allocation for each hop (e.g., 2-5ms, 5-15ms) that sums to a total intra-region latency of ~31ms."
+    }
+  ],
+  "score": 17,
+  "total": 35,
+  "percentage": 48.6
+}

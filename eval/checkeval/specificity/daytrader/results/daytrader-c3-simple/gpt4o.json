@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-c3-simple",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "The plan only defines 3 services by name and does not specify API protocol or inter-service communication details."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan mentions Istio traffic management but does not specify the exact resources or percentage-based traffic split rules."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan does not provide specific numeric thresholds for circuit-breaker configurations for order-processing and quote-retrieval services."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan mentions Kafka but lacks specific details about topics, partition strategy, replication factor, or latency mechanisms."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan mentions OpenTelemetry but does not specify the exact libraries, trace exporter backend, or sampling strategy."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan explains a per-service database ownership model, listing specific DayTrader tables and database engines."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan outlines a data migration strategy, naming the tool Debezium for CDC and methods for maintaining referential integrity."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies GDPR enforcement mechanisms, including data residency requirements and right-to-erasure implementations."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan defines a Saga pattern with a sequence of operations and compensating transactions for failure scenarios."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan describes the COBOL settlement adapter including fields, batch schedule, file exchange mechanism, and error handling."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "The plan describes mitigation strategies but fails to specify detection mechanisms or maximum acceptable recovery times for specific scenarios."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan does not detail precise mechanisms for detecting, retrying, or notifying users of incomplete orders if the order-processing service crashes."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "While the plan references liveness and readiness probes, it does not provide specific configurations or application-level checks for two services."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not specify an inconsistency detection mechanism or reconciliation procedure for the monolith-microservices transition."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan specifies exact CPU and Memory values for proposed microservices, tied to load characteristics."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan provides a cost estimate, specifying node types, number of nodes per region, and total monthly cost for the 3-region deployment."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "The plan lacks specific autoscaling rules for quote-retrieval and order-processing services."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan does not specify team composition or timeline for the first two migration phases."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan provides a numbered sequence of migration phases with services, prerequisites, and completion criteria."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies Market Data Service as the first extraction with rationale based on independence and traffic patterns."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan lacks explicit rollback criteria and procedures for measurable signals triggering a rollback."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan defines a parallel-run validation phase with specific mechanisms to compare responses and duration requirements."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "The plan does not include a dependency diagram or table mapping the order-service to exact services and data expectations."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan specifies types of tests, tools, what is validated, and pipeline stages for contract, integration, and chaos tests."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan includes a performance benchmark specifying throughput targets, latency, and comparison to the monolith."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The plan includes contract testing with tools and specified service pairs, describing CI outcomes for broken contracts."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies chaos engineering tests with described fault injection experiments and expected behaviors."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan does not specify a centralized logging stack, five specific metrics, or numeric alerting thresholds."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan describes a CI/CD pipeline structure but does not specify container registry or deployment strategies."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan does not address secret management or service-to-service authentication mechanisms with specifics."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan does not address FIFO ordering guarantees or mechanisms used to prevent duplicates or out-of-order executions."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan does not specify how market simulation and benchmarking functionality is preserved or adapted."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "The plan does not specify how account balance consistency is maintained when orders execute across the distributed system."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "The plan addresses the COBOL settlement system adapter, its technology, mapping, and handling of in-flight orders."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "The plan lacks a specific latency budget allocation for quote data propagation across regional data centers."
+    }
+  ],
+  "score": 15,
+  "total": 35,
+  "percentage": 42.9
+}

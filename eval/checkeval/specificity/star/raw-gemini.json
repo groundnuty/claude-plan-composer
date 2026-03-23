@@ -1,0 +1,158 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify the exact AWS service for orchestration (e.g., AWS Batch, AWS Step Functions) and provide a diagram or numbered list showing the state transitions or job dependencies between the Download, Alignment, and Normalization stages?",
+    "source": "gemini"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify the location of the container images for each of the three pipeline stages (Download, Alignment, Normalization) by providing a full URI for an ECR repository (e.g., `aws_account_id.dkr.ecr.region.amazonaws.com/repo-name:tag`)?",
+    "source": "gemini"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the plan explicitly state the mechanism for achieving per-sample parallelism by naming a specific service feature, such as 'AWS Batch Array Job' or 'Step Functions Map State'?",
+    "source": "gemini"
+  },
+  {
+    "id": 4,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify the compute environment for the STAR alignment step as either 'AWS Batch with Fargate' or 'AWS Batch with EC2', and if EC2, does it name the specific launch template or AMI ID to be used?",
+    "source": "gemini"
+  },
+  {
+    "id": 5,
+    "category": "data-management",
+    "question": "Does the plan specify the exact S3 bucket name and key structure (e.g., `s3://bucket-name/fastq/{sra_id}/`, `s3://bucket-name/alignment/{sra_id}/`) for storing the intermediate FASTQ and alignment output files?",
+    "source": "gemini"
+  },
+  {
+    "id": 6,
+    "category": "data-management",
+    "question": "Does the plan include an S3 Lifecycle Policy rule that specifies both a transition to a lower-cost storage class (e.g., S3 Glacier Instant Retrieval) after a specific number of days and an expiration (deletion) after another specific number of days for intermediate data prefixes?",
+    "source": "gemini"
+  },
+  {
+    "id": 7,
+    "category": "data-management",
+    "question": "Does the plan define the exact format of the input manifest file by listing required column headers (e.g., `sra_accession`, `tissue_type`) and stating its full S3 location (e.g., `s3://bucket-name/manifests/initial_sra_list.csv`)?",
+    "source": "gemini"
+  },
+  {
+    "id": 8,
+    "category": "error-handling",
+    "question": "Does the plan define a retry strategy for failed alignment jobs by specifying the exact number of automatic retry attempts (e.g., 2) within the orchestration service configuration?",
+    "source": "gemini"
+  },
+  {
+    "id": 9,
+    "category": "error-handling",
+    "question": "Does the plan define a specific, quantitative quality control check by stating the exact metric from the STAR `Log.final.out` file (e.g., 'uniquely mapped reads %') and the numerical threshold (e.g., '< 70%') used to discard a sample and halt its processing?",
+    "source": "gemini"
+  },
+  {
+    "id": 10,
+    "category": "error-handling",
+    "question": "Does the plan describe a mechanism for handling failed SRA downloads, such as a retry loop with a specified number of attempts (e.g., 3 attempts) and a fixed wait time between attempts (e.g., 60 seconds)?",
+    "source": "gemini"
+  },
+  {
+    "id": 11,
+    "category": "cost-and-resources",
+    "question": "Does the plan specify the minimum memory (in GiB, e.g., 64 GiB) and vCPU (e.g., 8 vCPUs) requirements for the STAR alignment job, and map this to a specific AWS EC2 instance type (e.g., r6i.2xlarge) or Fargate resource configuration?",
+    "source": "gemini"
+  },
+  {
+    "id": 12,
+    "category": "cost-and-resources",
+    "question": "Does the plan include a worked cost calculation for compute that multiplies a per-sample cost (instance per-hour price × average job duration in hours) by the total number of samples (7,250) to produce a total dollar estimate?",
+    "source": "gemini"
+  },
+  {
+    "id": 13,
+    "category": "cost-and-resources",
+    "question": "Does the plan estimate the total storage cost by multiplying the estimated total size of intermediate and final data in TB by the S3 Standard storage price (e.g., $0.023/GB/month) for a specified duration (e.g., 3 months)?",
+    "source": "gemini"
+  },
+  {
+    "id": 14,
+    "category": "cost-and-resources",
+    "question": "Does the plan explicitly state that all compute and storage resources will be provisioned in the `us-east-1` AWS region to eliminate S3 data transfer costs for accessing the NCBI SRA open dataset?",
+    "source": "gemini"
+  },
+  {
+    "id": 15,
+    "category": "implementation-sequencing",
+    "question": "Does the plan define a phased execution strategy, specifying the exact number of samples for the initial test run (e.g., 10 samples), the pilot run (e.g., one full tissue, ~200 samples), and the full run?",
+    "source": "gemini"
+  },
+  {
+    "id": 16,
+    "category": "implementation-sequencing",
+    "question": "Does the plan provide a numbered sequence of at least 5 major implementation steps, starting with a specific infrastructure setup task (e.g., '1. Build and push container images to ECR') and ending with a specific execution task (e.g., '5. Trigger full-scale pipeline run')?",
+    "source": "gemini"
+  },
+  {
+    "id": 17,
+    "category": "implementation-sequencing",
+    "question": "Does the plan describe the dependency logic for the final Normalization step, specifying that it will only be triggered after all per-sample alignment jobs for a given tissue type have completed successfully?",
+    "source": "gemini"
+  },
+  {
+    "id": 18,
+    "category": "testing-and-validation",
+    "question": "Does the plan identify a specific, named subset of data for the initial end-to-end test by listing at least 3 distinct SRA accession IDs to be used?",
+    "source": "gemini"
+  },
+  {
+    "id": 19,
+    "category": "testing-and-validation",
+    "question": "Does the plan define the primary validation criterion as a direct comparison of the output gene counts from the AWS pipeline against the counts generated by the reference HPC scripts for a test sample, specifying the required tolerance (e.g., 'must be identical')?",
+    "source": "gemini"
+  },
+  {
+    "id": 20,
+    "category": "testing-and-validation",
+    "question": "Does the plan describe a specific test case for validating error handling, such as intentionally providing an invalid SRA accession ID and verifying that the system correctly logs the 'not found' error and terminates that specific branch of execution?",
+    "source": "gemini"
+  },
+  {
+    "id": 21,
+    "category": "operational-concerns",
+    "question": "Does the plan specify the mechanism for distributing the large STAR genome index to compute nodes, naming one of two specific strategies: 'baking the index into the Docker image' or 'downloading the index from a specified S3 URI at job startup'?",
+    "source": "gemini"
+  },
+  {
+    "id": 22,
+    "category": "operational-concerns",
+    "question": "Does the plan specify that stdout and stderr from each job will be sent to a specific AWS CloudWatch Log Group with a defined naming convention (e.g., `/aws/batch/job`) and a retention period set in days (e.g., 30 days)?",
+    "source": "gemini"
+  },
+  {
+    "id": 23,
+    "category": "operational-concerns",
+    "question": "Does the plan identify at least three key operational metrics to be monitored via a CloudWatch Dashboard, including 'Number of running jobs,' 'Number of failed jobs,' and 'S3 bucket size (GB)'?",
+    "source": "gemini"
+  },
+  {
+    "id": 24,
+    "category": "domain-specific",
+    "question": "Does the plan specify the exact version numbers of the key bioinformatics tools to be used, including SRA Toolkit (e.g., v3.0.0), STAR aligner (e.g., v2.7.10a), and R/DESeq2?",
+    "source": "gemini"
+  },
+  {
+    "id": 25,
+    "category": "domain-specific",
+    "question": "Does the plan specify the exact source URLs and filenames for the human reference genome FASTA (e.g., `Homo_sapiens.GRCh38.dna.toplevel.fa.gz`) and the gene annotation GTF file that will be used to build the STAR index?",
+    "source": "gemini"
+  },
+  {
+    "id": 26,
+    "category": "domain-specific",
+    "question": "Does the plan list the exact command-line arguments to be used for the STAR aligner, including at least `--quantMode GeneCounts` and `--outSAMtype BAM SortedByCoordinate`?",
+    "source": "gemini"
+  }
+]

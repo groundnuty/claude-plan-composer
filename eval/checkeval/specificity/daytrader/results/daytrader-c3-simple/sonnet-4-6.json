@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-c3-simple",
+  "judge": "claude-sonnet-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "While Section 3.2 names 5 services with owned entities/tables, the plan does not systematically specify per-service API protocol or a complete list of direct service-to-service communications for each; Section 10.1 states all services expose REST + async events + optional gRPC as a blanket rule rather than mapping each service individually to its protocol and peers."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan mentions Istio and shows a DestinationRule for circuit breaking and references canary percentages (5%→25%→50%→100%), but provides no VirtualService or Gateway YAML resources with percentage-based traffic-split rules specifically for routing between the monolith and each new microservice during the strangler-fig transition."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Section 9.2 provides a generic DestinationRule with consecutive5xxErrors:5, interval:10s, and baseEjectionTime:30s, but this lacks a timeout duration in milliseconds and a half-open retry interval, and is not specified distinctly for the order-processing and quote-retrieval services."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan names Kafka as the streaming technology (Section 6.2), defines topic names with partition counts (quote-price-changes: 32, order-commands: 64, order-events: 16) and partition strategies (symbol hash, accountID hash), specifies replication.factor=3 across 3-broker regional clusters, names Kafka MirrorMaker for geo-replication, and provides a hop-by-hop latency budget in Section 6.3 totalling ~31ms intra-region to achieve <100ms."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan references deploying an 'OpenTelemetry agent' (Phase 0) and exporting to Jaeger/Tempo with 1–5% tail-based sampling (Section 9.5), but never names the exact instrumentation library (e.g., opentelemetry-javaagent) and does not describe how trace context is propagated specifically across asynchronous Kafka message boundaries."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 3.2 explicitly maps quoteejb→Quote Service, accountejb/accountprofileejb→Account Service, orderejb→Order Service, and holdingejb→Portfolio Service, and Section 4.1 specifies PostgreSQL as the database engine for each service."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Section 4.5 names Debezium CDC for read-only services and synchronous cutover per entity for transactional services, but the plan does not address how referential integrity is maintained during the transition period when some tables have been migrated to microservices and others remain in the monolith."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 4.2 lists specific PII fields (userID, fullName, address, email, creditCard, balance), Section 4.1 specifies a separate EU-West PostgreSQL instance for EU users with Istio header-based routing, and Section 4.6 details the right-to-erasure procedure naming every subscribing service (Account, Order/Trading Core, Portfolio, Settlement Adapter) and data stores (Kafka tombstones, distributed tracing via pseudonymous IDs, database backups via pending-erasure list)."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Section 3.3 outlines four saga steps (OrderCreated → BalanceReserved → OrderConfirmed → HoldingCreated) and names the state machine (PENDING→RESERVED→EXECUTED→SETTLED or CANCELLED), but does not define explicit compensating actions (e.g., CancelOrder, CreditAccount) for at least two named failure scenarios with step-by-step compensation sequences."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Section 7.2 lists fixed-width detail field names and lengths (e.g., Order ID:20, Symbol:10) but omits specific character start/end positions and data types; the plan provides no cron expression for the batch schedule timing, only referring to 'EOD' and a 'K8s CronJob'."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Failure scenarios are scattered across sections (Quote Service down, Kafka partition, settlement file corruption, etc.) but the plan contains no unified section defining at least 3 scenarios each with an explicit detection mechanism, automated recovery action, AND a maximum acceptable recovery time in seconds or minutes."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan defines a saga state machine and mentions a dead-letter queue for failed saga steps, but does not explicitly specify the mechanism for detecting incomplete in-flight orders when the Order Service crashes mid-transaction (e.g., outbox table polling, saga state scan), the retry/rollback procedure, or how users are notified of the resulting order status."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Section 9.2 lists probe endpoint paths (/health/live, /health/ready, /health/started) as Helm chart requirements, but provides no numeric parameters (initialDelaySeconds, periodSeconds, failureThreshold) for any service, and the application-level checks each probe performs are only described generically ('DB, Kafka connectivity')."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Section 11 Phase 1 and Section 14 reference a 2-week shadow-traffic parallel run with A/B comparison of latency/error rates, but the plan does not specify the reconciliation mechanism (e.g., checksum comparison, audit-log diff), the frequency of data reconciliation checks, or the concrete procedure to follow when a data discrepancy is detected."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Section 8.6 provides CPU requests/limits and memory requests/limits for all services (e.g., Quote: 500m/2000m, 512Mi/1Gi), but the table contains no justification column and the plan does not explicitly connect these specific values to per-service load characteristics."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Section 8.10 provides a total monthly cost of ~$17,800 broken down by logical component, and Section 8.8 names database instance types (db.r6g.xlarge, db.r6g.large), but the plan never specifies Kubernetes worker-node instance types or the number of nodes per region for any of the three regional clusters."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 8.6 specifies HPA parameters for Market Data (Quote): min 3, max 15 replicas, triggered by CPU >60% or p95 >10ms; and for Trading Core/Order: min 2, max 10 replicas, triggered by Kafka lag >1000 or CPU >70%, covering both required services with metric, threshold, and replica bounds."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Section 11 provides week-by-week timelines for all phases (e.g., Phase 0: Weeks 1–6, Phase 1: Weeks 7–12), but nowhere in the plan is team composition specified with roles (e.g., backend engineers, platform/DevOps, data engineer) or headcount for any phase."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "The plan defines seven numbered phases with named components and some completion criteria (e.g., Phase 1 performance thresholds), but prerequisites are implicit (inferred from ordering) rather than explicitly listed for each phase, and several phases lack a concrete, measurable completion criterion."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 11 Phase 1 explicitly states 'Why first: Cleanest boundary. QuoteDataBean has no foreign keys to other entities. Highest traffic (40% of ops), read-heavy, benefits from independent scaling. No saga required.' — referencing coupling analysis, risk level, and business value."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Section 13.3 mentions general rollback via API Gateway routing reversion and Section 13.4 provides global kill criteria, but the plan does not define per-phase rollback with at least 2 measurable trigger signals and exact reversion steps for each individual migration phase."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Section 11 Phase 1 specifies a 2-week shadow-testing parallel run comparing responses, but the plan does not define a success threshold percentage (e.g., 99.9% response agreement) that must be met before proceeding to full cutover."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Order Service dependencies on Quote Service (price cache via Kafka) and Account Service (saga via Kafka) are discussed in prose in Section 3.3, but there is no explicit dependency diagram or table that maps the Order Service to every service it calls together with the specific data expected from each call."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan specifies contract tests (Pact/PactFlow, validates inter-service API contracts, runs in CI), performance tests (Gatling, validates throughput/latency vs. baseline, runs every deployment/weekly/monthly), and chaos tests (Litmus/Chaos Monkey, validates resilience to pod/network failures, runs monthly) — each with tool, validation target, and pipeline stage."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Phase 1 validation gives absolute p95 targets (getQuote ≤5ms, order submit ≤15ms p95), but p99 latency targets are expressed only as a relative multiplier ('within 150% of monolith baseline') in Section 12.5, not as absolute millisecond values for the quote and order services."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Section 12.3 names Pact as the contract-testing tool, identifies two service pairs (Order↔Quote and Account↔Order events), and states that breaking changes are caught in CI before deployment for both consumer and provider."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 12.6 names four specific fault-injection experiments with expected system behavior: (1) Kill Quote Service → Order uses cached prices; (2) Partition Kafka → services buffer and recover; (3) Corrupt settlement file → adapter rejects and alerts; (4) Simulate EU data center failover → GDPR compliance maintained."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 9.5 specifies Loki/ELK as the centralized logging stack, lists eight KPI metrics in a table (p99 latency, error rate, Kafka consumer lag, DB pool utilization, Redis cache hit ratio, pod restart rate, cross-region replication lag, DLQ depth), and provides numeric alert thresholds for all eight (e.g., error rate >0.1% over 5 min, Kafka lag >5000, DB pool >80%)."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Section 13.3 specifies canary deployment steps (5%→25%→50%→100%) and implies independent per-service deployment, but the plan never names a specific container registry (e.g., ECR, GCR, Docker Hub) as required by the question."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 5.4 names HashiCorp Vault with Kubernetes CSI secrets driver for all secrets (DB credentials, API keys, JWT signing keys), specifies rotation schedules (DB credentials 24h, JWT signing keys 7d with 14d validation window, mTLS certs 24h via Istio Citadel), and Section 5.1 names Istio mTLS with SPIFFE IDs for service-to-service authentication."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "Section 8.3 specifies Kafka topic 'order-commands' partitioned by accountID to guarantee per-user ordering, and Section 5.2 mentions idempotency keys to prevent duplicates, but the plan does not address market-level FIFO ordering guarantees for buy/sell order matching (e.g., partition-per-symbol or single-writer pattern to prevent out-of-order execution across the distributed system)."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "Section 3.3 notes that each service exposes /admin/reset for explicit orchestration, but the plan never explicitly states whether the DayTrader TradeScenarioServlet and trade_client load-generation functionality remains in the monolith, is moved to a dedicated service, or is replaced by an external tool post-migration."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Section 3.3 describes a saga with a BalanceReserved/BalanceReservationFailed pattern (implying an eventual-consistency reservation/hold approach), but the plan does not define the exact sequence of balance-check and debit steps (e.g., read balance → compare to order cost → reserve amount → debit on confirmation) or explicitly label the consistency model as strong vs. eventual."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Section 7.1 names a 'K8s CronJob' as the adapter deployment mechanism and Section 7.3 addresses in-flight orders via point-in-time snapshot, but no specific adapter framework (e.g., Spring Batch) is named, no explicit field-by-field mapping between microservice order events and fixed-width settlement record fields is provided, and no cron expression for the EOD batch window is specified."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 6.3 provides a hop-by-hop latency budget: trade execution→Kafka (2–5ms), Kafka→Quote Service (5–15ms), Quote Service→Kafka quote-stream (2–5ms), regional Kafka→WebSocket Gateway (2–5ms), WebSocket push (<1ms), totalling ~31ms intra-region, which is well within the ≤100ms target."
+    }
+  ],
+  "score": 11,
+  "total": 35,
+  "percentage": 31.4
+}

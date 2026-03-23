@@ -1,0 +1,110 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify the exact microservices to be created, each with the specific functionality it will encapsulate and the exact Maven module files it will derive from (e.g., 'order-processing' service from 'daytrader-ee7-ejb')?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan provide specific architectural diagrams showing data flow between microservices and latency requirements at each connection point, with specific mention of components requiring sub-100ms response times?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the plan include a list of identified fault isolation boundaries, specifying which microservices must be independently failure-resilient and the mechanisms for achieving this (e.g., circuit breakers in Istio)?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 4,
+    "category": "data-management",
+    "question": "Does the plan enumerate specific tables and data fields that must be relocated to EU data centers, along with their retention and encryption requirements?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 5,
+    "category": "data-management",
+    "question": "Does the plan detail the schema changes required to support GDPR's right to erasure, including the exact services affected and method of data nullification or deletion?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 6,
+    "category": "data-management",
+    "question": "Does the plan list precise data schema versioning approach during the transition, with rollback strategies for each data change?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 7,
+    "category": "error-handling",
+    "question": "Does the plan specify strategies for error detection and recovery in real-time streaming, including specified error thresholds and automated mitigation actions?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 8,
+    "category": "error-handling",
+    "question": "Does the plan outline error handling mechanisms, identifying specific services where Istio's circuit breakers will be implemented, including configuration parameters?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 9,
+    "category": "cost-and-resources",
+    "question": "Does the plan include a detailed budget estimation for cloud resource allocations in Kubernetes, specifying instance types, estimated usage hours, and cost per service?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 10,
+    "category": "cost-and-resources",
+    "question": "Does the plan specify resource requirements for the real-time data streaming component, with details on compute and bandwidth needs per region?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 11,
+    "category": "implementation-sequencing",
+    "question": "Does the plan include a numbered step-by-step implementation sequence where each step specifies the codebase files modified and services deployed?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 12,
+    "category": "implementation-sequencing",
+    "question": "Does the plan list dependencies clearly for each implementation step, identifying the exact Maven modules and services in order of modification?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 13,
+    "category": "testing-and-validation",
+    "question": "Does the plan provide specific test scenarios for microservices, listing the services involved, expected outcomes, and metrics for performance validation in Kubernetes?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 14,
+    "category": "testing-and-validation",
+    "question": "Does the plan detail a protocol for conducting load tests, specifying the exact tools, load profiles (e.g., user concurrency levels), and the target metrics being validated?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 15,
+    "category": "operational-concerns",
+    "question": "Does the plan specify the health checks configurations for each microservice, listing endpoints, expected responses, and failover actions in Istio?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 16,
+    "category": "operational-concerns",
+    "question": "Does the plan describe the implementation of distributed tracing via OpenTelemetry, detailing specific traces to collect and the microservices involved?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 17,
+    "category": "domain-specific",
+    "question": "Does the plan include a detailed strategy for adapting the COBOL-based settlement integration, specifying the adapter layer's interface, fixed-width data fields, and batch schedule timing?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 18,
+    "category": "domain-specific",
+    "question": "Does the plan specify changes required to support market simulation, detailing real-time data ingestion points and latency budget compliance for these operations?",
+    "source": "gpt-4o"
+  }
+]

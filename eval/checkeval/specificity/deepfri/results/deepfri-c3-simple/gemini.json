@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-c3-simple",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies a three-tier strategy with exact thresholds: Tier 1 at ≥90% identity, Tier 2 at 30-90% identity (using homology-based contact map transfer), and Tier 3 at <30% identity (using the sequence-only CNN)."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan defines the data contracts (e.g., `ResolvedProtein`) between some modules but does not specify the input format, output format, and interface contract (like a function signature) for at least 4 named components as required."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan specifies exact batch sizes in a table (e.g., 64 for proteins 0-200 residues), a parallelism model ('multiprocessing.Queue' with 2-4 data loading workers), and a padding/bucketing strategy ('Group proteins by sequence length into buckets, pad within each bucket')."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan names three databases (AFDB, PDB, SWISS-MODEL Repository), specifies the exact lookup tool (MMseqs2), and provides the exact lookup strategy and thresholds (≥90% sequence identity and ≥80% coverage)."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan defines distinct paths (e.g., TensorFlow for GPU, ONNX for CPU) and specifies the exact command-line flag `--device cpu` to select the CPU-only path."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "The plan provides a per-protein size for sparse contact maps (~0.5-2 KB) and a total for the full dataset, but it does not specify the per-protein size for other artifact types like embeddings or output predictions as required."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies LMDB for storing contact maps with a rationale of 'fast random-access reads, memory-mapped I/O', and names the 'zstd' compression algorithm to be used."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan specifies the granularity ('after every N proteins (default: 1000)') and resume mechanism ('--resume'), but it does not specify the exact metadata saved per checkpoint (e.g., protein IDs processed, batch index, timestamp)."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan specifies the output file format as TSV, lists the exact columns (e.g., `protein_id`, `go_term`, `go_name`, `score`), and provides an explicit example table in section 8.3."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan specifies a URL-based download mechanism from 'GitHub Release or Zenodo via HTTPS' and defines the exact local cache directory as '`~/.deepfri-scale/models/`'."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan defines handling for at least 3 specified scenarios: structure lookup miss (route to next tier), GPU out-of-memory (reduce batch size and retry), and contact map generation failure from a corrupted PDB file (skip with warning)."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan specifies failed proteins are logged to a file but does not define the exact output for failed proteins in the main results, the exact fields for the failure log, or a maximum acceptable failure rate."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan lists two concrete checks ('Reject sequences >10,000 residues' and 'Warn on non-standard amino acids') but fails to provide at least three concrete checks with their exact actions."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not specify a retry policy for failed network requests; it does not mention the number of retries or a backoff strategy."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan provides a table in section 4.6 with throughput estimates (e.g., '~2/sec (GCN)' for minimal config, '~200-800 proteins/sec' for full config) and total wall-clock times ('~14-28 hours' and '~4-15 minutes' respectively) for the 200K target."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan specifies minimum hardware requirements with exact numbers for both laptop (RAM '8 GB minimum', disk '10 GB', CPU '4+ cores') and HPC (GPU '8+ GB VRAM', RAM '64-128 GB', disk '100 GB+ SSD')."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan provides a concrete memory budget, specifying peak RAM usage per batch for contact map tensors ('10-23 MB'), memory for the loaded model ('~1.5 GB'), and an explicit strategy ('Stream predictions to disk') to stay within laptop RAM constraints."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan does not provide a cost estimate in USD for processing on a cloud provider, nor does it mention a specific instance type, cost per hour, or total run time on any cloud platform."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan provides a sequence of 5 implementation phases, where each phase names specific components to build (e.g., 'Phase 2: Implement MMseqs2 wrapper and LMDB contact map database') and a diagram shows dependencies on prior phases."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies an incremental validation strategy with three concrete scale checkpoints ('1K, 10K, 100K proteins') and states the success criterion ('verify linear scaling') to be met."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan includes 'Appendix A: Key Code Modifications Summary', which is a table specifying the exact source files to be modified (e.g., 'Predictor.py'), the issue, and the change, which serves as the rationale."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan identifies the critical path ('Phase 1 is the critical path') and names tasks that can be parallelized ('Phases 3 and 4 can proceed in parallel if two developers are available')."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "The plan names a specific benchmark dataset ('CAFA benchmark') and exact evaluation metrics ('Fmax, Smin, AUPR per ontology'), but it does not specify the minimum acceptable thresholds for these metrics."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan specifies comparing batched vs. sequential predictions on a test set of '50 proteins' and states the required numerical tolerance elsewhere as '±0.001'."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan describes a regression testing strategy but does not provide at least two concrete regression tests with exact inputs and expected outputs (e.g., 'protein X must produce GO:Y with score ≥ Z')."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan describes validating the homology-transfer path against the direct-structure path, but it does not specify a validation strategy for comparing the sequence-only fallback path (CNN) against the structure-based path (GCN)."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan provides more than three concrete command examples (e.g., 'deepfri predict -i proteins.fasta -o results/ --no-structure') and describes default behavior for omitted flags (e.g., 'Auto-detect hardware')."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan specifies packaging for PyPI and Bioconda, gives the exact install commands ('pip install deepfri-scale'), sets the Python version constraint ('>=3.9'), and defines a strategy for the TensorFlow dependency via optional-dependencies."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan specifies progress reporting using the '`rich` for formatted progress' mechanism and names the exact information displayed: 'proteins processed, current tier breakdown, throughput, ETA'."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan describes integration with Snakemake and Nextflow by providing exact code blocks for pipeline rules, thus specifying the input/output format compatibility."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan names the exact interpretability method ('GradCAM'), and describes the output artifact as a 'JSON format' and 'HTML report with interactive per-residue heatmap' showing salient residues."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The plan specifies at least two required contextualization methods: providing human-readable function descriptions (the 'go_name' column) and providing evidence from similar characterized proteins ('nearest_training_hit')."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "The plan specifies the distance threshold ('10.0' Å) and matrix dimensions, but it does not specify how proteins longer than the model's maximum input size (1200 residues) but shorter than the rejection limit (10,000) are handled."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "The plan states that raw scores are calibrated via 'Platt scaling' on a 'held-out validation set' and implies a minimum reporting threshold around 0.1 which is adjusted on a per-term basis."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan specifies that separate models are used for different ontologies ('up to 8 models'), that predictions are combined into a flat table, and that the output structure includes an 'ontology' column to identify the namespace for each prediction."
+    }
+  ],
+  "score": 24,
+  "total": 35,
+  "percentage": 68.6
+}

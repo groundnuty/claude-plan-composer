@@ -1,0 +1,184 @@
+{
+  "plan": "star-c3-teams",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Uses AWS Step Functions to chain three AWS Batch stages with per-sample sequential states and Map/Wait dependencies clearly described."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "STAR runs on r6i.4xlarge (16 vCPU, 128 GB RAM) in Spot mode, explicitly stated in the instance-sizing table."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "STAR index distributed via an EBS snapshot-backed AMI; load time ~2–3 min is quoted."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Maximum 2,000 vCPUs (~125 concurrent alignments) controlled by the Batch compute-environment maxvCpus parameter."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "S3 layout lists fastq/, counts/, normalized/, logs/, etc. and assigns storage classes (e.g., FASTQ: Standard, Logs: Standard-IA)."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan omits a TB estimate for BAM/SAM outputs (they are skipped) so not all requested categories are sized."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "FASTQs are written to S3 after local NVMe conversion on c6id instances; persistence versus streaming is explicitly described."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Cleanup Lambda deletes FASTQs after successful alignment and an S3 lifecycle rule expires them after 7 days."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Quality gate requires ≥60 % uniquely mapped reads parsed from STAR Log.final.out."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Tables list >3 failures (e.g., download timeout, STAR OOM, Spot interruption) with detection, action, and retry counts."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Spot interruptions handled by AWS Batch retryStrategy (2–3 attempts) and jobs restart from scratch."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Samples with <30 % mapping are flagged as non-human contamination and excluded before normalization."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "If a tissue has <50 passing samples it is flagged and processing logic to expand queries or relax thresholds is stated."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Compute cost table multiplies Spot price × hours per sample × 7,250 samples to give ~$1,205."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Storage cost section multiplies 17 TB × S3 rate (prorated) and other categories to total ~$185."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Throughput table estimates total wall-clock time (~24 h at 2,000 vCPUs) based on per-sample runtimes and concurrency."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "All resources are placed in us-east-1 explicitly to avoid S3 data-transfer charges."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Numbered Week-by-Week implementation phases list components and the earlier ‘Phase 1–4 testing’ gives validation criteria before advancing."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "STAR index build step is before any alignment with full command (genomeGenerate, sjdbOverhang, GTF) on r6i.4xlarge."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "PrepareManifest Lambda queries SRA, filters, then samples 100–400 accessions before downloads begin."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "DESeq2 Stage 3 runs only after the Step Functions Map state for all samples finishes."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Mentions adapting existing star.slurm and star_index.slurm scripts (changing SLURM to Batch, file paths to S3)."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Integration test processes 10 samples (5 per tissue) with explicit success criteria on mapping rate and DESeq2 completion."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Validation includes Spearman r > 0.7 vs GTEx and housekeeping gene expression range checks, giving two quantitative metrics."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Phase 1 unit test runs one sample end-to-end and checks that the TSV output exists with correct dimensions."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan only says 'compare … for equivalence' to HPC counts without specifying an identical tolerance requirement."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "CloudWatch Logs/Metrics dashboard tracks job success/failure, queue depth, average alignment time, and Spot interruption count."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "A DynamoDB atlas-sample-tracker table stores per-sample status enabling resume-from-failure."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Defines per-stage IAM roles with S3 read/write and mentions no credentials needed for public SRA."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "STAR command in align.sh includes --runThreadN, --readFilesCommand zcat, --outSAMtype None, --quantMode GeneCounts, etc."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "fasterq-dump uses --split-files and STAR --readFilesIn supplies both R1 and R2, with a check for missing mates."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "normalize.R combines ReadsPerGene files, picks column 2/3/4, and calls DESeqDataSetFromMatrix and estimateSizeFactors."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Function detect_strandedness compares column sums to classify unstranded/sense/antisense before selecting the count column."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Versions are pinned: STAR 2.7.11b, SRA Toolkit 3.0.7, DESeq2 1.42.0 in pipeline-manifest.json."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "Script gives --split-files, --threads, --temp, but nowhere states the 4–8× disk space estimate for decompression."
+    }
+  ],
+  "score": 32,
+  "total": 35,
+  "percentage": 91.4
+}
