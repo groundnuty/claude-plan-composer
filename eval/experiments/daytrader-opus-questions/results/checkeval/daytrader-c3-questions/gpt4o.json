@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-questions",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies precise libraries and services like PostgreSQL and Kafka but lacks version numbers or constraints for them."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares technologies like gRPC and REST, providing pros and cons for internal vs. external communication."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan identifies throughput assumptions for Kafka and states alternatives such as direct API calls if these exceed acceptable latencies."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies exact API paths with methods and expected schemas for services like the Quote Service API."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies concrete pod resource allocations such as CPU and memory for each service."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Specific values for retries, timeouts, and concurrency limits are provided using Resilience4j configurations."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Throughput targets such as 5000 requests per second are mentioned for horizontal scaling configurations."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Exact environment variables with specific formats are prescribed for deployment, such as MAX_WEBSOCKET_SESSIONS."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "The plan mentions general error handling but does not detail specific failure modes and their recovery plans."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Although error handling is discussed, specific error codes or exception types to be returned are not defined."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Idempotency and duplication prevention methods are described, like using idempotency keys and the outbox pattern."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Poison-message handling is discussed with retries and fallback mechanisms using Kafka's partition and retention strategy."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "There is discussion of cost considerations, but no worked-out cost estimate with unit prices and quantities is provided."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Cost estimates for various usage scenarios are not calculated, despite some consideration of cost impacts."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not identify cost drivers with percentages, although it does consider cost implications qualitatively."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Specific configurations like DynamoDB read-capacity auto-scaling to manage costs are outlined, complete with expected effects."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "An ordered sequence of implementation steps with dependencies is provided, such as the clear timeline for transitioning services."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan specifies which implementation steps can be parallelized and identifies the critical path."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each project phase has clear, verifiable completion criteria like performance metrics and stability tests."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Steps to modify specific files or modules are not explicitly detailed in the plan."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Specific test cases with expected inputs and outputs are described, especially for the buy/sell logic."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Integration test scenarios are specified, involving end-to-end data flow through gRPC and Kafka interactions."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative acceptance criteria such as order throughput and latency targets are specified to ensure implementation completion."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan provides procedural steps for handling unexpected test failures, including triage and issue resolution priorities."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Specific metrics to collect, like request rates and error counts, with numeric alerting thresholds, are discussed."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "On-call procedures, including notification channels and escalation paths, are clearly defined for when alerts trigger."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Log formats and field names are detailed to facilitate effective querying for diagnostics."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions like expected data volume and service level agreements are explicitly stated and possible changes are analyzed."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs between choices, such as using orchestration versus choreography, are explicitly justified."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Potential future work and limitations, such as further market summary service extraction, are identified and reasons for deferral are given."
+    }
+  ],
+  "score": 24,
+  "total": 30,
+  "percentage": 80
+}

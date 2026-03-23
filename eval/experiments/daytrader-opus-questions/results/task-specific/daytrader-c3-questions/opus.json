@@ -1,0 +1,299 @@
+{
+  "plan": "daytrader-c3-questions",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 2.1 defines 5 bounded contexts (Account, Quote, Order, Portfolio, API Gateway) mapped directly to business domains with aggregate roots, owned tables, and specific operations listed for each."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 4.1 provides a decision matrix specifying synchronous gRPC for read-path calls (e.g., getQuote) and asynchronous Kafka for cross-boundary side effects (e.g., OrderCompleted), with explicit justification per interaction."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 5 explicitly addresses replacing the single CMT @TransactionAttribute(REQUIRED) with an orchestration-based saga using a saga_state table, balance reservation pattern, and compensating transactions for eventual consistency."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 10.2 provides a detailed latency budget table breaking down each segment (Quote Service→Kafka 2-5ms, MirrorMaker 30-60ms, regional Kafka→Gateway 1-5ms, Gateway→WebSocket 1-3ms) totaling 34-73ms for EU-West and ~80-120ms for APAC with specific mitigation strategies."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 11.1 defines the Settlement Adapter as an explicit Anti-Corruption Layer implemented as a Kubernetes CronJob that isolates the microservices from the COBOL batch system via encrypted fixed-width files over SFTP."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 18 Phase 0 deploys the API Gateway pointing 100% to the monolith, with subsequent phases using Istio VirtualService weight-based routing (e.g., 90/10 canary in Section 15.2) to shift traffic incrementally from monolith to microservices."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 13.1 provides specific Istio DestinationRule with outlierDetection (3 consecutive 5xx, 30s ejection, 30% max ejection) and application-level Resilience4j configs with per-service circuit breaker, retry, timeout, and bulkhead settings including specific thresholds."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 4.1 explicitly maps TradeBrokerQueue (JMS Queue) to Kafka 'order.events' topic and TradeStreamerTopic (JMS Topic) to Kafka 'quote.price.changed' topic, and Section 4.3 maps each JMS-based pattern to its Kafka replacement."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Security is handled via Istio mTLS + Keycloak JWT (Section 6), logging via OpenTelemetry structured logging (Section 16), and distributed tracing via OpenTelemetry with W3C TraceContext propagation (Section 16.1), with shared libraries for observability (Section 3.1)."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 8.1 specifies a multi-layer enforcement chain: region in JWT token, API Gateway routes via X-User-Region header, Istio VirtualService routes by header, regional DB credentials only in corresponding cluster, NetworkPolicy prevents cross-region DB access, and pg_hba.conf restricts to regional VPC IPs."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 9.1 defines per-service databases (account_db, quote_db, order_db, portfolio_db) with specific technologies, and Section 9.7 describes a three-phase transition (shared DB → CDC via Debezium → full ownership) with a week-by-week timeline per service."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 5.2 addresses this via the balance reservation pattern: Account Service reserves funds synchronously during buy, then confirms or releases based on saga outcome, with eventual consistency windows of 2-5 seconds documented in Section 5.5."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 8.2 defines a choreographed erasure process via Kafka events where each service (Account, Order, Portfolio, Settlement) processes UserErasureRequested events with specific actions (delete, anonymize, crypto-shred), tracked by the Erasure Registry with 72-hour timeout and DPO escalation."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 9.7 specifies a three-phase database transition: Phase A (shared DB), Phase B (CDC via Debezium with reconciliation job every 5 minutes comparing row counts and checksums), and Phase C (full ownership), with a 4-week time-box for Phase B."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 8.1 specifies regional database instances per PII-containing service (Account, Order, Portfolio have separate EU-West, US-East, APAC instances), with enforcement via JWT region claim, Istio routing, NetworkPolicy, regional DB credentials, and pg_hba.conf restrictions."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 9.2 shows the decomposed order table replacing FK references to accountejb, quoteejb, and holdingejb with plain VARCHAR/BIGINT ID fields (user_id, symbol, holding_id), and Section 1.7 identifies EAGER fetch across domains as an anti-pattern to be replaced with ID references + API calls."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 3 shows each service includes 'db/migration/' with Flyway migrations in the project structure, enabling independent schema evolution per service."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 10.1 describes MirrorMaker 2 replicating the quote.price.changed Kafka topic across US-East, EU-West, and APAC clusters, with Section 10.2 providing latency analysis and Section 10.4 showing regional Kafka consumption by Streaming Gateway pods."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 5.2 describes compensation actions: if buy fails after fund reservation, Account Service releases the reservation; the saga orchestrator tracks state in a saga_state table with COMPENSATING status, and Section 13.3 describes force-compensate on timeout."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 13.1 configures per-service circuit breakers (Quote trips after 50% failure in 20-call window), bulkheads (separate thread pools: 50 for Quote calls, 100 for order processing), and timeouts (500ms for Quote, 1s for Account), preventing cascade from one service to another."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 11.3 lists six specific failure modes with mitigations: adapter connectivity (retry 15min/2hr), file transfer failure (exponential backoff), COBOL format rejection (pre-transfer validator), partial processing (per-record resubmit), system downtime (T+1 tolerance), and duplicate delivery (filename dedup)."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 13.3 states that when Quote Service is down, 'Redis cache serves stale quotes (30s TTL)' and Order Service uses 'last-known price with stale flag'; Section 10.2 addresses APAC latency with regional Quote Service deployment as mitigation."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Each phase specifies rollback procedures: e.g., Phase 3 (Order Service) states 'Stop accepting orders via Order Service (feature flag). Drain in-flight sagas (30s timeout, then force-compensate). Shift all traffic to monolith. Reconcile order DBs.' with Istio VirtualService weight shift taking <5s."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 5.5 documents specific eventual consistency windows (balance: 2-5s, portfolio: 2-5s, quote volume: <1s) with user impact, and Section 13.3 describes degraded modes like Order Service caching balance with 60s TTL and sell accepted optimistically then validated at completion."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan does not quantify or discuss the infrastructure cost of running both the monolith and microservices simultaneously during the ~40-week migration period; resource specs are given per service but no cost analysis or budget is provided."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "While Section 10 describes MirrorMaker 2 for cross-region Kafka replication and mentions dedicated network links in Risk R3, there is no discussion of data transfer costs or cost management strategies for cross-region traffic."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 14.1 defines HPA configs with specific scaling metrics (Quote: 60% CPU / 5000 rps, Order: 60% CPU / Kafka lag < 1000), min/max replicas, and Section 17.4 specifies load tests at 5,000 concurrent users and stress tests ramping to 20,000 users to validate capacity."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "While Section 14.3 mentions PgBouncer for connection pooling and Section 9.1 lists per-service databases, the plan does not discuss the operational overhead (DBA effort, backup complexity, monitoring burden) of managing multiple databases versus one."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Section 16 specifies the observability stack (OpenTelemetry, Jaeger, Prometheus, Grafana) but does not address the resource requirements, infrastructure costs, or sizing for running this stack across all services and regions."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Section 8.1 specifies regional database instances for GDPR compliance but does not estimate or discuss the cost overhead of maintaining geographically distributed and redundant data stores."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 18 defines a 5-phase strangler fig migration (Foundation → Quote → Account → Order → Portfolio → Decommission) with specific week ranges, per-phase validation gates, rollback triggers with quantitative thresholds, and traffic shifting from shadow mode → canary → full cutover."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Phase 1 explicitly justifies extracting Quote Service first: 'Lowest coupling. QuoteDataBean has no FK references to other tables. publishQuotePriceChange() already runs in REQUIRES_NEW. Highest read volume enables immediate caching benefit.'"
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 9.7 defines a three-phase database transition (shared DB → CDC → full ownership) with specific week-by-week timelines per service extraction (e.g., Quote Phase A Week 5, Phase B Week 7, Phase C Week 9) aligned to the extraction sequence."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Each phase includes specific validation gates: e.g., Phase 1 requires '0 data divergence for 1 week' in shadow mode and 'getQuote p99 < 5ms'; Phase 3 requires 'Saga success rate >99.9% at 100% traffic for 2 weeks' and '5 successful settlement batches.'"
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Phase 3 (Order Service extraction, Weeks 17-26) Step 5 explicitly states 'Deploy Settlement Adapter (encrypted file exchange)' as part of the Order Service extraction phase, since the adapter consumes OrderCompleted events."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Phase 0 (Weeks 1-4) explicitly sets up infrastructure first: Kubernetes with Istio, Kafka, PostgreSQL, Vault, Keycloak, CI/CD with contract test gates, OpenTelemetry/Jaeger/Prometheus/Grafana, and API Gateway — all before any service extraction begins in Phase 1."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "Phase 2 (Account Service, Weeks 11-16) implements GDPR erasure endpoint and Erasure Registry, and Section 8.1 shows regional databases deployed per service extraction; the validation gate includes 'GDPR data residency audit passes' and 'Network policy verified: EU DB inaccessible from non-EU clusters.'"
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "Section 11.1 explicitly names the Settlement Adapter as an 'Anti-Corruption Layer' and the dependency graph (Section 2.2) shows it mediating between Order Service and the legacy COBOL system; additionally, Phase 1 uses shadow mode with the API Gateway routing to both monolith and microservice."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "Phase 1 Step 5 specifies shadow mode testing where both monolith and microservice are called with results compared; Section 17.4 defines E2E tests (5% of pyramid) as 'Cross-service flows via staging'; Phase 3 validation gates require saga success rate >99.9% at full traffic for 2 weeks."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Phase 1 describes shadow mode validation: 'call both monolith and microservice, compare results, return monolith result' with the gate '0 data divergence for 1 week' before proceeding to canary traffic shifting, explicitly verifying functional parity."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Section 17.5 defines specific performance gates (getQuote p99 <3ms with Redis, quote streaming same-region <15ms, cross-region <100ms) and Section 17.4 specifies load tests at 5,000 users for 30 min and stress tests to 20,000 users plus continuous cross-region latency monitoring."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "Phase 2 validation gates include 'GDPR data residency audit passes' and 'Network policy verified: EU DB inaccessible from non-EU clusters'; Section 16.2 defines security monitoring for 'Cross-region data access: User region vs. target cluster mismatch → Block + alert.'"
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Section 17.4 specifies load tests (5,000 concurrent users, 30 min), stress tests (ramp to 20,000 users), and soak tests (5,000 users, 4 hours); Section 17.5 defines throughput targets (order throughput >5,000 orders/s) as explicit gates."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Section 9.7 Phase B specifies 'A reconciliation job runs every 5 minutes comparing row counts and checksums between source and target databases. Drift triggers an alert.' with a 4-week time-box and halt-on-drift policy."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Section 11.3 includes 'COBOL rejects file (format error)' mitigation with 'Pre-transfer format validator mirroring COBOL parser' and Risk R2 specifies 'test with historical files; dual-run for 4 weeks,' though explicit mainframe isolation strategy is implied via SFTP staging rather than direct production access."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Section 17.4 lists 'Chaos test: Pod failures, network partitions, Kafka broker failures' per phase completion; Phase 3 validation gates include 'Chaos testing: pod failures, Kafka failures — no data loss, recovery <30s'; Section 19.3 defines monthly single-service failure drills."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Section 16.1 provides a detailed trace span hierarchy from TradeRequest root through APIGateway.routeRequest, OrderService.createOrder (with child spans for QuoteService.getPrice, AccountService.reserveFunds, Kafka.publishOrderCreated, SagaOrchestrator.advanceStep), and async OrderService.completeOrder with linked spans."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "Section 16.3 defines trading-specific SLIs: Quote Service availability (99.95%), Order success rate (99.9%), Order completion time p99 (<5s), Saga compensation rate (<0.1%), Cross-region quote latency p99 (<100ms), and Settlement file delivery (100%), each with alert thresholds."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "Section 14.1 specifies per-service HPA with concrete metrics: Quote scales on CPU + requests/sec (target 60% CPU / 5000 rps), Order on CPU + Kafka consumer lag (target 60% CPU / lag <1000), Streaming Gateway on WebSocket connections/memory (target 8000 connections/pod)."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Section 15.1 defines three health endpoints: /health/live (process alive, not deadlocked), /health/ready (DB connected, Kafka producer ready, circuit breakers not all open), and /health/startup (schema migrations complete, cache warm-up done) with explicit dependency awareness."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "Section 15.2 provides Istio VirtualService canary deployment config with 90/10 weight split, and Phase 3 specifies progressive canary rollout (1% → 5% → 10% → 25% → 50% → 100% with 48-hour holds) with automated rollback on error rate thresholds."
+    },
+    {
+      "id": 52,
+      "answer": "YES",
+      "justification": "Section 8.1 specifies regional database endpoints enforced via regional DB credentials only available in corresponding clusters, and Section 7.1 shows per-service Vault paths for DB credentials; Section 3 shows externalized config via application.yaml and ConfigMaps replacing static TradeConfig fields."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "Section 5.4 defines idempotency keys per operation (order: userId:symbol:quantity:clientTimestamp, fund reservation: sagaId:step, holding: orderId) and Section 5.3 uses the transactional outbox pattern with Debezium CDC for exactly-once semantics, preventing lost or duplicated trades."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "Section 11.1 describes the Settlement Adapter consuming OrderCompleted events, generating fixed-width files per COBOL copybook spec; Section 11.3 addresses partial processing with 'Per-record unique ID in response file; resubmit failed records next batch' for reconciliation."
+    },
+    {
+      "id": 55,
+      "answer": "YES",
+      "justification": "Section 13.3 states Quote Service failure degrades to 'Redis cache serves stale quotes (30s TTL)' with Order Service using 'last-known price with stale flag'; Section 9.4 defines multi-layer caching (Caffeine 500ms, Redis 5s) with cross-region invalidation via Kafka events."
+    },
+    {
+      "id": 56,
+      "answer": "NO",
+      "justification": "The plan does not address how the existing market simulation and benchmarking functionality (TradeScenarioServlet, resetTrade) will operate in the distributed architecture; resetTrade is mentioned in Section 1.2 under Admin but has no decomposition target or strategy."
+    },
+    {
+      "id": 57,
+      "answer": "YES",
+      "justification": "Section 10.2 addresses the APAC latency tension (80-120ms vs <100ms target) with regional Quote Service + Kafka deployment using last-writer-wins merge for quote prices; Section 8.1 places PII-containing services regionally while Quote Service is globally replicated as it has no PII."
+    },
+    {
+      "id": 58,
+      "answer": "NO",
+      "justification": "The plan describes quote price change events being published to Kafka and replicated across regions, but does not address how the initial raw market data feed is ingested into the system, processed, or normalized before being distributed — the upstream data source is not mentioned."
+    }
+  ],
+  "score": 51,
+  "total": 58,
+  "percentage": 87.9
+}

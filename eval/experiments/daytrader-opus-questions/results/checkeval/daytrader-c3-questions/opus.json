@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-questions",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan names specific technologies with versions/constraints throughout: PostgreSQL, Redis, Kafka with Avro + Schema Registry, Keycloak (OIDC), Istio, HashiCorp Vault, Resilience4j, OpenTelemetry, Caffeine, PgBouncer, Debezium CDC, Flyway, Pact, Testcontainers, Prometheus, Jaeger, Grafana, Falco, cosign/Notary, zod ^4.0.0, commander ^14, Vitest ^4, and frameworks like Spring (implied by Resilience4j YAML config) with gRPC and REST for specific roles."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan compares gRPC vs REST (Section 4.1: 'gRPC binary protocol ~10x less overhead than REST JSON for internal calls; REST for browser/external compatibility'), orchestration vs choreography sagas (Section 5.2: centralizes state vs scattered logic), Market Summary as separate service vs within Quote Service (Appendix A), and Snowflake IDs vs KEYGENEJB TableGenerator (Section 9.3: contention bottleneck)."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 2.1 BC2 states 'If quote volume exceeds single-service capacity, extract [Market Summary] later'; Section 14.4 notes 'Kafka partitions: 50 = max 50 consumer instances; increase if >50k orders/s'; Section 10.2 notes APAC latency may exceed 100ms SLA and proposes Confluent Cluster Linking as replacement."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 4.2 specifies exact REST endpoint paths with HTTP methods for all four services (e.g., 'POST /api/v1/orders/buy', 'GET /api/v1/quotes/{symbol}'), Section 4.3 defines async event contracts with producer/consumer mappings, and Section 12.1 provides a concrete JSON audit event schema with field names and types."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 14.2 specifies exact CPU/memory requests and limits per service (e.g., Order Service: cpu 500m/2000m, memory 512Mi/1Gi), Section 14.1 defines min/max pod counts (Quote: 3-20, Order: 3-15), Section 10.4 specifies Streaming Gateway at 512Mi/2Gi, and Section 14.3 specifies max 50 DB connections per service via PgBouncer."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 13.1 specifies exact Resilience4j values: circuit breaker slidingWindowSize=20, failureRateThreshold=50%, waitDurationInOpenState=10s; retry maxAttempts=2/3, waitDuration=200ms/500ms; timeouts 500ms/1s/5s; bulkhead maxConcurrentCalls=50/100; Kafka topic partitions 100/50/20/10; Redis cache TTL 5s; Caffeine TTL 500ms; idempotency key TTL 5 minutes."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 14.1 specifies Quote Service target of 5000 rps, Order Service Kafka lag <1000; Section 17.5 targets order throughput >5000 orders/s; Section 9.4 estimates 1000 req/s with >99% cache hit rate; Section 10.4 specifies 10,000 WebSocket connections per pod; Section 14.4 notes 50 partitions sufficient for projected load."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 10.4 specifies environment variables KAFKA_BOOTSTRAP_SERVERS and MAX_WEBSOCKET_SESSIONS with exact values; Section 7.1 defines Vault secret paths with exact format (e.g., 'database/creds/account-service', 'secret/data/kafka/<service>'); however the plan primarily uses Vault Agent Sidecar file injection rather than env vars, with secret paths and TTLs (1-hour, 30-day, 90-day) fully specified."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 11.3 lists 6 specific Settlement Adapter failure modes with concrete mitigations (e.g., 'File transfer fails → Retry with exponential backoff 5/15/30 min; fallback SFTP → MQ; alert after 3 failures'); Section 13.3 defines per-service failure modes with degraded operation (e.g., 'Quote Service down → Redis cache serves stale quotes 30s TTL'); Section 5.2 defines saga compensation actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "While the plan specifies HTTP status codes in Pact contract tests (status 200) and mentions error rates as thresholds, it does not define specific error codes or exception types to return for predictable failure scenarios like insufficient balance, invalid symbol, or holding not found."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 5.3 describes the Outbox Pattern solving the dual-write problem for atomic persist+publish; Section 5.4 defines idempotency keys for each operation (e.g., '{userId}:{symbol}:{quantity}:{clientTimestamp}' with 5-min TTL); Section 5.2 defines saga compensation (e.g., 'releaseReservation' on failure); Phase 3 rollback specifies 'Drain in-flight sagas (30s timeout, then force-compensate)'."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 11.3 specifies 'COBOL rejects file (format error) → Pre-transfer format validator mirroring COBOL parser; hold file + alert on validation failure' and 'COBOL partially processes → Per-record unique ID in response file; resubmit failed records next batch'; the Outbox pattern marks published=FALSE rows for retry; idempotency keys prevent duplicate processing."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not include any worked cost estimates with unit prices and projected quantities; there are no dollar figures, instance pricing, or monthly cost projections for Kafka clusters, PostgreSQL instances, Kubernetes nodes, Vault, or any other infrastructure component."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost estimates are provided for any usage scenario; the plan lacks any financial modeling for steady-state, peak load, or growth projections."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not identify cost drivers or quantify cost percentages for any component; cost optimization is not discussed in financial terms."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While the plan specifies HPA autoscaling rules, PgBouncer connection pooling, and Kafka retention periods, these are framed as performance/reliability configurations without any associated cost savings estimates or cost management rationale."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 18 defines 5 sequential phases (0-4) with explicit dependencies: 'Phase 2 extracts Account Service... Phase 3 requires both Account and Quote stable before Order extraction... Phase 4 Portfolio depends on Order Service's OrderCompleted event'; Section 9.7 provides week-by-week database transition timelines per service."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Phase 0 lists 10 parallel infrastructure tasks (Kubernetes, Vault, Keycloak, CI/CD, observability, shared libraries); the plan notes Quote Service is extracted first due to lowest coupling; the critical path is clearly Quote→Account→Order→Portfolio sequentially; within Phase 0, items like Vault deployment, Keycloak setup, and observability stack are independent parallelizable tasks."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase defines explicit validation gates: Phase 0 requires '72-hour soak test, p99 ≤ baseline + 10%, zero unplanned restarts'; Phase 1 requires '0 data divergence for 1 week, getQuote p99 < 5ms, Redis cache hit rate > 95%'; Phase 3 requires 'Saga success rate >99.9% at 100% traffic for 2 weeks, buy/sell p99 < 50ms, 5 successful settlement batches'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 3 specifies exact directory structure and file names per service (e.g., 'domain/model/{AggregateRoot}.java', 'adapter/outbound/persistence/AccountEntity.java'); Section 2.3 maps each monolith class to target service and file path (e.g., 'DTBroker3MDB → Order Service → adapter/inbound/messaging/OrderEventConsumer.java')."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 17.2 provides a concrete unit test with specific inputs ('AAPL', quantity 10.0, price 150.00), expected behavior (order type is 'buy', eventPublisher publishes OrderSubmitted), and assertions; Section 17.3 provides a Pact contract test with specific request path '/api/v1/quotes/AAPL', expected status 200, and response body schema."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 17.4 specifies load tests with '5,000 concurrent users, 30 min' and stress tests 'ramp to 20,000 users, find breaking point'; Phase 0 captures baseline metrics; Phase 3 validation requires 'Order throughput sustains 5,000 orders/s' and 'Chaos testing: pod failures, Kafka failures — no data loss, recovery <30s'."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 17.5 defines quantitative performance gates: 'getQuote p99 <3ms, buy user-facing p99 <50ms, order throughput >5000 orders/s, quote streaming same-region <15ms'; Section 16.3 defines SLOs: 'Quote Service availability 99.95%, Order success rate 99.9%, Saga compensation rate <0.1%'; Phase 1 gate requires 'Redis cache hit rate >95%'."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan specifies rollback triggers and procedures for deployment failures (e.g., 'Error rate >1% → Istio VirtualService → monolith weight 100%'), but does not define a protocol for triaging, reproducing, and prioritizing unexpected test failures discovered during development or CI."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 16.3 defines specific SLIs with alert thresholds (e.g., 'Quote Service availability <99.9% over 5min', 'Order completion time p99 >8s', 'Saga compensation rate >1%', 'Cross-region quote latency p99 >150ms'); Section 16.2 defines security signals with detection rules (e.g., '>5 failed logins per user per minute → Block IP, notify SOC')."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Section 16.2 specifies concrete alert-to-action mappings: 'Brute-force login → Block IP, notify SOC', 'Cross-region data access → Block + alert', 'Container privilege escalation → Kill pod, alert'; Section 11.3 specifies 'COBOL system down → Settlement tolerates T+1 delay; queue and retry next business day; two consecutive failures → P1 alert'."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 12.1 provides a concrete JSON audit log schema with specific field names (eventId, timestamp, service, action, userId, region, details, traceId, sourceIp, jwtFingerprint); Section 16.4 specifies OpenTelemetry Collector → Jaeger + Prometheus + Grafana pipeline; audit topic has infinite retention; however structured application log formats and retention for non-audit logs are not explicitly specified."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 5.5 states explicit consistency windows ('Account balance after trade: 2-5 seconds'); Section 17.5 states 'buy user-facing p99 up to 2.5x [monolith] acceptable' as a conscious trade-off; Section 10.2 notes 'APAC latency ~80-120ms' and proposes mitigation or accepting 120ms p95 SLA; Risk R15 explicitly acknowledges APAC may exceed 100ms target."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 5.2 explicitly states 'Consistency trade-off: Account Service uses reservation pattern — replaces monolith's @TransactionAttribute(REQUIRED) with eventual consistency'; Appendix A documents 6 trade-off resolutions including orchestration vs choreography saga ('centralizes tracking, simplifies debugging') and gRPC vs REST ('best of both' with internal/external split)."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 2.1 BC2 defers Market Summary extraction: 'If quote volume exceeds single-service capacity, extract later'; Risk R15 accepts 120ms APAC latency as known limitation; Phase 5 defers monolith decommission with specific preconditions; the plan notes PERMISSIVE→STRICT mTLS transition is deferred to Phase 2 to allow monolith communication during early phases."
+    }
+  ],
+  "score": 24,
+  "total": 30,
+  "percentage": 80
+}

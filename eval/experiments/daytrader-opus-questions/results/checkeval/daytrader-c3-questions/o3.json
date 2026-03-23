@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-questions",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "Plan names technologies like Keycloak, Istio, PostgreSQL, Kafka, Resilience4j, but gives no version numbers or constraints for any of them."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "It explicitly compares JMS vs. Kafka and REST vs. gRPC with quantified pros/cons (e.g., 'gRPC binary protocol ~10x less overhead than REST JSON')."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Apart from noting that Market Summary might be extracted 'if quote volume exceeds single-service capacity', it never states numeric break-points that would require swapping out a technology."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 4.2 lists concrete HTTP paths and verbs such as 'GET /api/v1/quotes/{symbol}' and 'POST /api/v1/orders/buy', giving full endpoint definitions."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Sections 14.1 and 14.2 provide exact replica counts and CPU/memory limits for every new microservice and the Streaming Gateway."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Resilience4j config supplies numeric timeouts, retry counts, circuit-breaker thresholds (e.g., timeoutDuration 500 ms, maxAttempts 3)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Capacity goals like '5,000 orders/s' and '10,000 WebSocket connections per pod' are used to size Kafka partitions and HPA targets."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Only a couple of variables ('KAFKA_BOOTSTRAP_SERVERS', 'MAX_WEBSOCKET_SESSIONS') are named; the complete list of required env vars and secret keys is not enumerated."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Tables in 13.3 and 11.3 enumerate failures such as 'Quote Service overloaded' or 'file transfer fails' and spell out concrete fallback or retry actions."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Nowhere does it state the HTTP status codes or specific exception classes that should be returned on errors."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Saga design plus outbox pattern describe handling of in-flight orders and idempotency keys to prevent duplicate processing on retries."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "While retries are discussed, there is no mention of a poison-message quarantine topic or discard policy for unrecoverable Kafka records."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The document never presents any dollar figures or unit pricing for infrastructure usage."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No alternative usage scenarios (e.g., peak vs. steady) with cost projections are provided anywhere."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Cost drivers are not quantified or ranked; cost is largely absent from the analysis."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although autoscaling and data-retention periods are mentioned, no numeric cost savings or pricing impact estimates are given."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Phase 0-5 timeline lays out an ordered sequence where later phases depend on earlier ones (e.g., 'Order extraction requires Account + Quote stable first')."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan never flags which tasks can run in parallel or assigns them so that two developers could avoid conflicts."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has measurable gates such as 'Shadow mode: 0 data divergence for 1 week' and 'p99 latency < 50 ms' before advancing."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The mapping table in 2.3 names exact target files like 'domain/model/Quote.java' and 'adapter/inbound/messaging/OrderEventConsumer.java'."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Unit-test example for OrderDomainService shows concrete inputs ('AAPL', 10) and asserts expected outputs and mocks."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Testing pyramid includes E2E tests and lists load, stress, and soak tests with specific user counts and durations (e.g., '5,000 concurrent users, 30 min')."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative acceptance criteria like 'Quote Service availability 99.95%' and 'Order completion time p99 < 5 s' are explicitly stated."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan says nothing about a triage or reproduction protocol when an automated test unexpectedly fails."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Metrics such as 'Order success rate <99.5% over 5 min triggers alert' are listed along with who is notified (e.g., SOC, on-call)."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Alerts are described, but no runbook steps or escalation chains for on-call responders are detailed."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Audit log JSON example specifies field names, and retention of '7 years' is documented for the audit.events topic."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "While workload sizes are mentioned, the plan never gathers them into an explicit 'assumptions' list nor states what design change would follow if they are wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Trade-offs such as 'orchestration vs. choreography' and 'gRPC internal vs. REST external' are called out with reasoning for the chosen side."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Deferred work like possibly spinning out a separate Market Summary Service and retaining the monolith image for 90 days is documented under future considerations."
+    }
+  ],
+  "score": 17,
+  "total": 30,
+  "percentage": 56.7
+}

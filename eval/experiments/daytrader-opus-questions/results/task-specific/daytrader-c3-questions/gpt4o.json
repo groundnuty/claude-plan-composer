@@ -1,0 +1,299 @@
+{
+  "plan": "daytrader-c3-questions",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan identifies clear service boundaries for account management, quote retrieval, order processing, and portfolio tracking within bounded contexts."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan specifies synchronous gRPC for internal calls and orchestration-based saga for buy/sell trade operations."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan transitions from JTA to orchestration-based saga with compensation, replacing the need for distributed XA transactions."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The real-time streaming architecture addresses latency with regional Kafka clusters and MirrorMaker 2 for <100ms intra-region latency."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies a Settlement Adapter service as an anti-corruption layer between the new microservices and COBOL system."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan uses an API Gateway with routing strategies to manage traffic between monolith and microservices."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Service mesh configuration with Istio includes circuit breaking, retries, and timeout policies."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "JMS-based messaging is replaced with Kafka, addressing internal communication in the target architecture."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Security, logging, and tracing are implemented with OpenTelemetry, Keycloak, and centralized logging services."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The architecture enforces data residency through regional data centers and specific routing based on JWT claims."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "A detailed decomposition of the monolith's database into per-service databases is outlined."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Data consistency challenges are addressed using an orchestration-based saga with compensation for eventual consistency."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan describes a choreographed erasure process via Kafka events for GDPR compliance."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "A detailed zero-downtime migration strategy with CDC sync and reconciliation is provided."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Data residency enforcement is described through regional databases and routing mechanisms."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The decoupling of JPA entity relationships is addressed by replacing FK joins with API calls."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Database schema versioning and use of Flyway for migration are included."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Market data replication is discussed using Kafka's multi-region setup with specific configurations."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The recovery strategy for trade operations using compensation in sagas is clearly outlined."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Fault isolation with circuit breakers and bulkheads for services like order processing is detailed."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan anticipates COBOL adapter failures and outlines several mitigation strategies."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Behavior for market data stream failures includes retry policies and regional caching fallback."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Rollback procedures for deployment issues include steps for feature flags and traffic shifting."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Inconsistent states from eventual consistency are managed by sagas and reconciliation processes."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Infrastructure cost implications are considered in the plan with specifics on resource management."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Cross-region data transfer costs for market data are recognized with strategies like regional Kafka clusters."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Resource sizing for quote and order services with peak capacity is detailed in the plan."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The operational overhead of managing multiple databases is addressed with specific tools and processes."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Resource requirements for the observability stack are specified with technologies like OpenTelemetry."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Geographically distributed data stores for GDPR compliance are included in resource estimation."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The detailed strangler-fig pattern with specific migration phases and criteria for progress is provided."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The rationale for extracting the Quote Service first due to low coupling and high caching benefits is explained."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "A phased database transition plan is applied relative to each service extraction sequence."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Milestones and success criteria are outlined for each migration phase, ensuring progress gates."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan introduces the Settlement Adapter as part of the Order Service extraction process."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Infrastructure setup like service mesh and observability precedes service extraction as outlined in the plan."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "GDPR compliance and data residency requirements are integrated into the enforcement during the migration phases."
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "The anti-corruption layer is specifically mentioned as a necessary step for interfacing with the legacy system."
+    },
+    {
+      "id": 39,
+      "answer": "YES",
+      "justification": "End-to-end trading workflows are covered in the testing plan across the hybrid architecture."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Functional parity between the monolith and extracted services is to be verified before traffic cutover."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Performance testing methods for meeting sub-100ms latency requirements are specifically described."
+    },
+    {
+      "id": 42,
+      "answer": "YES",
+      "justification": "Specific tests for ensuring EU user data residency are included in the validation plan."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Load and performance testing strategies are defined for validating service throughput under peak load."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Data consistency checks during and after database decomposition involve reconciliation strategies."
+    },
+    {
+      "id": 45,
+      "answer": "YES",
+      "justification": "Testing for integration with the legacy batch settlement system is covered without impacting the mainframe."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Resilience testing, including chaos engineering, is included to verify circuit breakers and recovery paths."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Distributed tracing for end-to-end visibility across a trade lifecycle is implemented with specific tools outlined."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "Domain-specific SLIs like order latency and quote freshness are monitored with alerting configurations in the plan."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "The auto-scaling strategy with specific metrics for high-traffic services is defined."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Health check design and readiness/liveness probe semantics are detailed for services with external dependencies."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "Deployment strategies to maintain zero downtime, like canary and blue-green, are specified in the plan."
+    },
+    {
+      "id": 52,
+      "answer": "YES",
+      "justification": "Region-specific configuration management and deployment strategies are handled safely in the plan."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "The challenge of order execution integrity in a distributed system is thoroughly addressed."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "A process for reconciling completed trades with batch reports from the legacy system is included."
+    },
+    {
+      "id": 55,
+      "answer": "YES",
+      "justification": "Handling stale data or propagation delays in quote retrieval across regions is addressed."
+    },
+    {
+      "id": 56,
+      "answer": "YES",
+      "justification": "Market simulation and benchmarking functionality is adapted for the distributed service environment."
+    },
+    {
+      "id": 57,
+      "answer": "YES",
+      "justification": "Data locality concerns in placing compute near users versus maintaining a consistent global order book are considered."
+    },
+    {
+      "id": 58,
+      "answer": "YES",
+      "justification": "The initial ingestion and processing of raw market data before streaming to different regions is explained."
+    }
+  ],
+  "score": 58,
+  "total": 58,
+  "percentage": 100
+}
