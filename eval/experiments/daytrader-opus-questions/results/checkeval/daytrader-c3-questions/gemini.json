@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-questions",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific technologies for major components, such as PostgreSQL for databases, Kafka for messaging, Istio for service mesh, and Keycloak for identity."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares gRPC vs REST for communication and Orchestration vs Choreography for sagas, providing concrete pros and cons to justify the chosen options."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan states that if quote volume exceeds the capacity of a single service, the Market Summary component will be extracted into its own service as a future step."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan specifies API endpoint paths and HTTP methods, but it does not include concrete request or response schemas for most of these APIs."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies concrete resource allocations, such as the Quote Service having requests for \"250m\" CPU and \"512Mi\" memory, and HPA settings with a min of 3 and max of 20 pods."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan defines specific numeric values for resilience patterns, including a 500ms timeout for Quote Service calls, 2 max retry attempts, and a 50-call concurrency limit."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies numeric capacity targets, such as the Order Service needing to support >5000 orders/s and the Streaming Gateway handling up to 10,000 WebSocket connections per pod."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan provides an example of two environment variables for one component but does not systematically list the names and formats for all required configuration values or secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan lists specific failure modes, such as 'Quote Service Down' or 'COBOL file transfer fails', and defines concrete fallbacks like 'serve stale quotes from Redis' or 'retry with exponential backoff'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan describes recovery strategies for failures but does not specify the exact HTTP status codes or application-level error codes to be returned to clients."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan details the saga's use of compensating transactions like 'releaseReservation' and specifies concrete idempotency keys like '{userId}:{symbol}:{quantity}:{clientTimestamp}' to prevent duplicate processing."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies that if the COBOL adapter receives a file with a format error, a pre-transfer validator will hold the file and generate an alert."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not include any worked cost estimates with unit prices or projected quantities for infrastructure or services."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "As the plan contains no cost analysis, it does not estimate costs for different usage scenarios to show how they scale."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan lacks a cost analysis and therefore does not identify or quantify the top cost drivers for the project."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While the plan specifies cost-impacting policies like autoscaling and data retention, it does not provide estimated savings or explicitly state cost reduction as the primary intent."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan defines a detailed multi-phase migration sequence and states explicit dependencies, such as the Order Service extraction requiring that the Account and Quote services are stable first."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan defines a clear sequential critical path for service extractions but does not explicitly identify which sub-tasks can be performed in parallel."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines clear, verifiable 'Validation gates' for each phase, such as 'Saga success rate >99.9% at 100% traffic for 2 weeks' before proceeding."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan includes a specific mapping table that details how monolith classes like `TradeSLSBBean` will be split and moved to new files like `domain/service/OrderDomainService.java`."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan provides a concrete unit test code example for the 'buy' use case with specific inputs and verification steps, as well as a specific contract test for the quote API."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan's performance testing strategy includes a load test scenario exercising the full data path with a realistic volume of 5,000 concurrent users for 30 minutes."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies numerous quantitative acceptance criteria, including performance gates like '`getQuote` p99 <3ms' and SLOs like 'Order success rate > 99.9%'."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "While the plan specifies rollback triggers for test failures, it does not provide a protocol for how to triage, reproduce, or prioritize the resolution of the discovered issues."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan names specific metrics like 'Kafka consumer lag', provides concrete numeric alert thresholds like '<99.5% success rate over 5min', and identifies who gets notified, such as 'SOC' or 'on-call'."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan specifies who receives alerts but does not detail the initial diagnostic steps, notification channels, or formal escalation procedures for an on-call responder."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies a structured JSON format for the immutable audit log, including concrete field names like `eventId`, `userId`, and `traceId`, and defines a 7-year retention period."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan states key assumptions, like the APAC streaming latency target, and explains the design would change to include a regional Quote Service if the assumption proves wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan explicitly acknowledges the trade-off of choosing eventual consistency over strong consistency for the buy/sell saga and justifies it as acceptable through the use of a reservation pattern."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan identifies the extraction of the Market Summary component as potential future work, deferring it with the reason that it is only necessary if quote volume exceeds the single service's capacity."
+    }
+  ],
+  "score": 20,
+  "total": 30,
+  "percentage": 66.7
+}

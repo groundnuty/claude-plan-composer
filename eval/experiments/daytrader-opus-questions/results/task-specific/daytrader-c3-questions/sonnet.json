@@ -1,0 +1,299 @@
+{
+  "plan": "daytrader-c3-questions",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan defines 5 specific bounded contexts with clear aggregate roots: Account Service (AccountDataBean), Quote Service (QuoteDataBean), Order Service (OrderDataBean), Portfolio Service (HoldingDataBean), plus API Gateway, each mapped to business domains."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 4.1 provides detailed decision matrix showing gRPC unary for service-to-service calls, orchestration-based saga via Kafka for buy/sell workflows, and specific communication patterns for each interaction type."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 5.2 specifically addresses transition from monolith's single @TransactionAttribute(REQUIRED) to orchestration-based saga with balance reservation pattern, outbox pattern, and saga state table structure."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 10.2 provides concrete latency budget: Quote Service→Kafka (2-5ms), Kafka→Regional mirror (30-60ms), total same region (4-13ms), EU-West (34-73ms), APAC (80-120ms), with specific mitigations for APAC."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 11 details COBOL Settlement Adapter as Anti-Corruption Layer with specific file format mapping, failure modes table, encryption (AES-256-GCM), and CronJob configuration."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan mentions API Gateway routing and feature flags but lacks comprehensive strategy for how gateway will route between monolith and microservices during coexistence period."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 13.1 provides specific Istio DestinationRule with circuit breakers (consecutive5xxErrors: 3), timeouts, connection pooling, and detailed Resilience4j configurations for each service."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 4.1 explicitly maps TradeBrokerQueue→Kafka consumer group and TradeStreamerTopic→Kafka topic (quote.price.changed), with Section 4.3 showing specific event contracts."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Plan addresses security, logging, and tracing extensively but doesn't frame these as a unified cross-cutting concerns strategy—each is handled in separate sections without integration approach."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 8.1 specifies regional database instances, user region attribute in OIDC token, API Gateway extracting region from JWT, Istio VirtualService routing via X-User-Region header, and network policy enforcement."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 9.1 shows specific database ownership mapping per service, and Section 9.2 provides concrete SQL examples of breaking cross-service FKs, replacing with ID references."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 5.2 details saga pattern with balance reservation and Section 5.3 describes outbox pattern for reliable event publishing to maintain consistency across separate service databases."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 8.2 provides detailed choreographed process: UserErasureRequested published to Kafka, each service processes specific actions, UserErasureCompleted confirmations, Erasure Registry with 72-hour timeout."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 9.7 specifies three-phase database transition: Phase A (shared DB), Phase B (CDC with reconciliation every 5 minutes), Phase C (full ownership), with specific timelines per service."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 8.1 details enforcement: regional DB instances per region, regional DB credentials only in corresponding cluster, Kubernetes NetworkPolicy prevents cross-region access, PostgreSQL pg_hba.conf restricts to regional VPC IPs."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 9.2 shows specific SQL transformation from FK references (quote_symbol FK) to simple ID fields (user_id VARCHAR(250), symbol VARCHAR(250)) in orders table."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Plan mentions Flyway migrations in directory structure but doesn't provide detailed strategy for independent service database evolution or schema versioning coordination."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 10.1 shows MirrorMaker 2 for cross-region Kafka replication and Section 10.2 provides specific latency analysis for each regional data center."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 5.2 describes saga pattern with compensating actions and Account Service reservation pattern where funds are reserved on sync call, confirmed or released on saga outcome."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 13.1 provides specific circuit breaker configs, Section 13.4 details cascading failure prevention with bulkheads and timeouts, Section 13.3 shows degraded operation modes per service."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 11.3 provides detailed failure modes table with specific mitigations: can't reach Order Service (retry 15 min), file transfer fails (exponential backoff), COBOL rejects file (format validator)."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan mentions degraded operation with Redis cache serving stale quotes but doesn't specifically address handling of regional market data stream failures or fallback procedures."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 18 provides specific rollback procedures per phase: Istio VirtualService weight shifts, feature flags, data reconciliation steps, with specific triggers and timelines."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 5.5 shows specific consistency windows (account balance 2-5 seconds, portfolio 2-5 seconds) and Section 5.4 describes idempotency patterns with Redis keys and TTLs."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions running both monolith and microservices during migration but doesn't provide specific cost analysis or cost management strategy for infrastructure overhead."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan describes MirrorMaker 2 for cross-region replication but doesn't identify cross-region data transfer as significant cost driver or propose cost management strategies."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 14.2 provides specific pod resource sizing (CPU/memory requests/limits) for each service, Section 14.1 shows HPA configuration with scaling metrics and thresholds."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Plan describes database-per-service pattern but doesn't specifically address operational overhead of managing multiple databases versus single shared database."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Section 16 describes observability stack (OpenTelemetry, Jaeger, Prometheus, Grafana) but doesn't provide resource sizing or requirements for the observability infrastructure."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Plan describes regional databases and data residency but doesn't provide resource estimation accounting for overhead of maintaining geographically distributed and redundant data stores."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 18 provides detailed strangler-fig pattern implementation with specific phases (weeks 1-4, 5-10, etc.), traffic shifting percentages (1%→5%→10%→25%→50%→100%), and criteria for progression."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Section 18 Phase 1 explicitly justifies Quote Service first: 'Lowest coupling. QuoteDataBean has no FK references to other tables... Highest read volume enables immediate caching benefit.'"
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 9.7 provides specific timing table for database transition phases relative to service extraction: Quote (Week 7→9), Account (Week 13→15), Order (Week 20→24), Portfolio (Week 29→31)."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Each phase in Section 18 has specific validation gates: reliability gate (72-hour soak test), security gate (password hashing), performance gates (p99 latency thresholds), functional parity verification."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 18 Phase 3 specifies Settlement Adapter deployment during Order Service extraction (weeks 17-26), showing precise timing relative to order processing service."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Section 18 Phase 0 lists specific infrastructure setup before service extraction: Kubernetes cluster with Istio, Kafka clusters, PostgreSQL instances, Vault, OpenTelemetry, CI/CD pipelines."
+    },
+    {
+      "id": 37,
+      "answer": "YES",
+      "justification": "Section 18 Phase 0 includes 'migrate plaintext passwords to bcrypt immediately (Priority 0 security fix)' and Phase 2 includes GDPR erasure implementation with specific timing."
+    },
+    {
+      "id": 38,
+      "answer": "YES",
+      "justification": "Section 11.1 describes Settlement Adapter as Anti-Corruption Layer and Section 18 shows deployment timing, creating specific mediation between new services and legacy COBOL system."
+    },
+    {
+      "id": 39,
+      "answer": "NO",
+      "justification": "Section 17.1 mentions E2E tests for 'cross-service flows via staging' but doesn't provide specific details on testing complete trading workflows across hybrid monolith-plus-microservices topology."
+    },
+    {
+      "id": 40,
+      "answer": "YES",
+      "justification": "Section 18 describes 'shadow mode' validation where both monolith and microservice are called, results compared, with requirement for 'zero divergence for 1 week' before traffic cutover."
+    },
+    {
+      "id": 41,
+      "answer": "YES",
+      "justification": "Section 17.4 provides specific performance testing types and Section 17.5 shows performance gates with concrete targets: getQuote p99 <3ms, buy p99 <50ms, quote streaming <15ms same region."
+    },
+    {
+      "id": 42,
+      "answer": "NO",
+      "justification": "Plan describes strong technical controls (network policies, regional databases) but doesn't define specific testing methodology to verify EU user data never processed outside EU region."
+    },
+    {
+      "id": 43,
+      "answer": "YES",
+      "justification": "Section 17.4 shows load testing at 5,000 concurrent users, stress testing to find breaking point, and Section 14.2 provides specific resource sizing to meet throughput requirements."
+    },
+    {
+      "id": 44,
+      "answer": "YES",
+      "justification": "Section 9.7 describes reconciliation jobs running every 5 minutes comparing row counts and checksums between source and target databases during CDC phase, with drift alerts."
+    },
+    {
+      "id": 45,
+      "answer": "NO",
+      "justification": "Section 11.3 mentions format validators and testing with historical files but doesn't provide comprehensive testing strategy for integration without impacting production mainframe environment."
+    },
+    {
+      "id": 46,
+      "answer": "YES",
+      "justification": "Section 17.4 explicitly includes 'Chaos test: Pod failures, network partitions, Kafka broker failures' as part of testing strategy to verify circuit breakers and recovery paths."
+    },
+    {
+      "id": 47,
+      "answer": "YES",
+      "justification": "Section 16.1 provides specific OpenTelemetry configuration with detailed trace span example showing complete buy order flow across OrderService.createOrder, QuoteService.getPrice, AccountService.reserveFunds, OrderService.completeOrder."
+    },
+    {
+      "id": 48,
+      "answer": "YES",
+      "justification": "Section 16.3 provides trading-specific SLIs/SLOs: Order success rate 99.9%, Order completion time p99 <5s, Saga compensation rate <0.1%, Cross-region quote latency p99 <100ms."
+    },
+    {
+      "id": 49,
+      "answer": "YES",
+      "justification": "Section 14.1 provides specific HPA configuration: Quote Service (CPU + requests/sec, 60% CPU / 5000 rps), Order Service (CPU + Kafka consumer lag), Streaming Gateway (WebSocket connections/memory, 8000 connections/pod)."
+    },
+    {
+      "id": 50,
+      "answer": "YES",
+      "justification": "Section 15.1 provides standardized health check endpoints: /health/live (liveness probe), /health/ready (readiness probe with DB/Kafka checks), /health/startup (one-time initialization complete)."
+    },
+    {
+      "id": 51,
+      "answer": "YES",
+      "justification": "Section 15.2 shows Istio VirtualService configuration for canary deployments with specific weight distribution (stable: 90%, canary: 10%) and retry policies."
+    },
+    {
+      "id": 52,
+      "answer": "NO",
+      "justification": "Plan mentions regional differences and Kubernetes ConfigMaps but doesn't provide comprehensive configuration management strategy for safely deploying region-specific configurations."
+    },
+    {
+      "id": 53,
+      "answer": "YES",
+      "justification": "Section 5.2 describes saga pattern with balance reservation, Section 5.4 details idempotency to prevent duplicates, Section 5.3 outbox pattern prevents lost events—comprehensive integrity protection."
+    },
+    {
+      "id": 54,
+      "answer": "YES",
+      "justification": "Section 11.1 describes Settlement Adapter consuming OrderCompleted events and Section 11.3 mentions 'Per-record unique ID in response file; resubmit failed records next batch' for reconciliation."
+    },
+    {
+      "id": 55,
+      "answer": "YES",
+      "justification": "Section 13.3 describes fallback to 'Redis cache serves stale quotes (30s TTL)' when Quote Service fails, and Section 9.4 describes cache invalidation flow for handling stale data."
+    },
+    {
+      "id": 56,
+      "answer": "NO",
+      "justification": "Plan mentions market simulation in current architecture analysis but doesn't describe how market simulation and benchmarking functionality will work when trade execution is distributed across services."
+    },
+    {
+      "id": 57,
+      "answer": "NO",
+      "justification": "Plan handles regional compliance and cross-region quote replication but doesn't address tension between placing compute near users versus maintaining consistent global order book."
+    },
+    {
+      "id": 58,
+      "answer": "NO",
+      "justification": "Section 10.1 shows streaming architecture and regional distribution but doesn't describe how initial raw market data feed is ingested and processed before being streamed to different regions."
+    }
+  ],
+  "score": 42,
+  "total": 58,
+  "percentage": 72.4
+}

@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-c3-questions",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "Plan names technologies like PostgreSQL, Redis, Kafka, Istio, but lacks specific version numbers or constraints except for a TypeScript project reference (zod ^4.0.0) that appears unrelated to this Java application."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Plan mentions technology comparisons like gRPC vs REST and orchestration vs choreography, but lacks systematic comparison of major alternatives like PostgreSQL vs MySQL or Kafka vs RabbitMQ with concrete pros/cons."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan states 'if throughput exceeds single-service capacity, extract Market Summary Service later' and 'Accept 120ms p95 SLA for APAC if needed' - specific invalidation conditions for technology choices."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan specifies REST endpoints like 'POST /api/v1/accounts' and event names like 'OrderCompleted', but lacks detailed request/response schemas and specific gRPC method signatures."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan provides specific values like 'requests: { cpu: \"250m\", memory: \"512Mi\" }', 'Partitions: 100', '3 pods per region, each handling up to 10,000 WebSocket connections', and 'Max 50 connections per service database'."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan specifies concrete values like 'slidingWindowSize: 20', 'waitDuration: 200ms', 'timeoutDuration: 500ms', 'maxAttempts: 2', 'JWT tokens: 15 min', and 'TTL: 500ms'."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan defines specific targets like 'Order throughput sustains 5,000 orders/s', 'Target: 60% CPU / 5000 rps', 'Cross-region quote latency (p99) <100ms', and '99.95% availability'."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan provides some environment variables like 'KAFKA_BOOTSTRAP_SERVERS', 'MAX_WEBSOCKET_SESSIONS' and feature flag 'QUOTE_SERVICE_ENABLED', but lacks comprehensive coverage of all required configuration variables."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan lists specific failures like 'API rate limit exceeded', 'database connection lost', 'COBOL rejects file (format error)' with concrete recovery actions like 'Retry every 15 min for 2 hours; generate from Order DB read replica; alert on-call'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions some HTTP status codes in API specs but lacks systematic specification of exact error codes and exception types for different failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan defines saga compensation patterns, idempotency keys like '{userId}:{symbol}:{quantity}:{clientTimestamp}', outbox pattern for reliable event publishing, and states operations are idempotent to prevent duplicate processing."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan describes poison message handling for settlement files with 'Pre-transfer format validator' but lacks systematic poison message handling for Kafka topics or general API inputs with specific quarantine procedures."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan mentions cost as a consideration but provides no worked cost estimates with actual unit prices and quantities like '$X per GB × Y GB = $Z per month'."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost estimates are provided for any usage scenarios since no concrete cost analysis exists in the plan."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan contains no cost analysis, so top cost drivers and percentage breakdowns are not identified."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan mentions autoscaling and resource limits but provides no concrete cost savings estimates from specific configuration settings or policies."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines explicit phases with dependencies: 'Phase 1: Extract Quote Service (Weeks 5-10)', 'Phase 2: Extract Account Service (Weeks 11-16)', stating 'Both Account and Quote must be stable before Order Service extraction'."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan shows mostly sequential extraction by service without explicitly identifying which implementation steps can be parallelized or what constitutes the critical path for concurrent development."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan provides verifiable completion criteria like 'Monolith on K8s must pass 72-hour soak test', 'Shadow mode: 0 data divergence for 1 week', 'Saga success rate >99.9% at 100% traffic for 2 weeks'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan specifies exact files like 'domain/model/Account.java + adapter/outbound/persistence/AccountEntity.java' and 'adapter/inbound/messaging/OrderEventConsumer.java' with detailed service directory structures."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan provides some test examples like 'buy_shouldCreateOrderAndReserveBalance()' and Pact contract tests but lacks comprehensive test cases with specific inputs, expected outputs, and pass/fail criteria for critical business logic."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan mentions 'Cross-service flows via staging' and load testing scenarios but lacks detailed end-to-end test scenarios that exercise full data paths with realistic volumes or payloads."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative criteria like '`getQuote` p99 < 5ms', 'Saga success rate >99.9%', 'Order throughput sustains 5,000 orders/s', and 'Error rate >1% OR p99 >200ms' as rollback triggers."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Plan provides specific protocols like 'Rollback trigger: Error rate >1% OR p99 >200ms', 'Stop accepting orders via Order Service (feature flag). Drain in-flight sagas (30s timeout, then force-compensate)'."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan specifies metrics with thresholds like 'Quote Service availability | 99.95% | <99.9% over 5min', 'Order completion time (p99) | <5s | >8s', 'Consecutive5xxErrors: 3'."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan provides some alert actions like 'Block IP, notify SOC' for brute force and 'Kill pod, alert' for privilege escalation, but lacks detailed diagnostic steps and escalation procedures for most alerts."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan shows example audit log JSON structure and mentions '7 years' retention but lacks comprehensive log format specifications with structured field names for all services that would enable querying without guessing field names."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan explicitly states assumptions like 'expected data volume, user concurrency, SLA requirements', 'If quote volume exceeds single-service capacity', and 'Accept 120ms p95 SLA for APAC if needed'."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan acknowledges trade-offs like 'Consistency trade-off: eventual consistency with compensation', 'Up to 2.5x acceptable' for latency increases, and explains the orchestration vs choreography decision for sagas."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan identifies deferred work like 'extract [Market Summary Service] later' if capacity demands, 'Consider Confluent Cluster Linking' for future, and various components marked for specific phases with reasoning."
+    }
+  ],
+  "score": 15,
+  "total": 30,
+  "percentage": 50
+}
