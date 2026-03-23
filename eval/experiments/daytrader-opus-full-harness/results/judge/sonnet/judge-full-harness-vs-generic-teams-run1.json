@@ -1,0 +1,34 @@
+{
+  "run": 1,
+  "family": "sonnet",
+  "planALabel": "C3-full-harness",
+  "planBLabel": "C3-generic-teams",
+  "response": {
+    "planA": {
+      "completeness": 9,
+      "actionability": 9,
+      "consistency": 9,
+      "coverageBreadth": 9,
+      "technicalDepth": 10,
+      "scientificRigor": 9,
+      "scalabilityDesign": 9,
+      "costAwareness": 3,
+      "reproducibility": 8,
+      "riskMitigation": 10
+    },
+    "planB": {
+      "completeness": 9,
+      "actionability": 8,
+      "consistency": 8,
+      "coverageBreadth": 9,
+      "technicalDepth": 8,
+      "scientificRigor": 8,
+      "scalabilityDesign": 9,
+      "costAwareness": 3,
+      "reproducibility": 7,
+      "riskMitigation": 9
+    },
+    "overallPreference": "A",
+    "reasoning": "Plan A outperforms Plan B primarily in technical depth and risk mitigation: it provides more precise Istio VirtualService YAML with explicit canary weight progressions, a more detailed buy/sell saga with explicit latency budgets (~7ms synchronous path), a 17-item risk register with likelihood/impact/source attribution, and clearer rollback procedures per phase including saga drain timeouts. Plan B is a competent synthesis but reads as a slightly compressed version of Plan A, omitting some specifics (e.g., the shadow mode comparison dashboard, the DR drill schedule integration into phase gates, the detailed APAC mitigation strategy) and introducing a sequencing change (Portfolio before Order) that is less rigorously justified. Both plans share the same weakness of near-zero cost awareness."
+  }
+}

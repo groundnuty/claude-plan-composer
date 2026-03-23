@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-full-harness",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan names specific technologies for each component, such as PostgreSQL for databases, Kafka for messaging, Istio for service mesh, and Resilience4j for application-level resilience."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While the plan compares gRPC and REST in Section 4.3, it does not provide named alternatives with pros and cons for other primary technology choices like the database (PostgreSQL) or message queue (Kafka)."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan identifies that MirrorMaker 2 may not meet the <100ms APAC latency budget and names a potential replacement: \"Consider Confluent Cluster Linking (lower latency than MirrorMaker).\""
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan specifies API methods and endpoint paths in Section 4.2 but does not provide the concrete request or response schemas."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 12.1 specifies concrete CPU and memory requests and limits for each service (e.g., Quote Service: request 250m CPU, 512Mi memory), and Section 12.2 specifies min/max replica counts."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 13 specifies numerous concrete values for resilience policies, such as a connection pool size of 1000, 3 retries, a 500ms timeout, and a concurrency limit of 50 calls."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies concrete throughput targets, such as the Order Service needing to \"sustain 5,000 orders/second\" and a scaling trigger of \"5000 rps\" for the Quote Service."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "While Section 12.4 provides two example environment variables, the plan does not provide a comprehensive list of all new variables and their expected formats for each service."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 14, \"Per-Service Failure Mode Analysis,\" lists specific failures like \"Quote Service Down\" and defines concrete recovery actions, such as serving stale data from a Redis cache."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan mentions monitoring for `5xx` errors but does not specify the exact status codes, error codes, or response bodies for predictable client-facing failure scenarios."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan details the buy/sell saga with specific compensating transactions for failures (e.g., \"Release reserved funds\") and defines idempotency mechanisms in Section 6.3 to prevent duplicate processing."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies that the new Erasure Registry Service in Section 9.2 will implement \"retry logic with dead-letter queue,\" providing a concrete poison-message handling strategy."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan provides no worked cost estimates, unit prices, or projected monthly costs for any of the proposed infrastructure components."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not contain any cost estimates, so it cannot show how costs might scale under different usage scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan lacks any cost analysis, so it does not identify or quantify the top cost drivers for the project."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although the plan specifies cost-management policies like autoscaling and data retention, it does not provide any estimated savings associated with them."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 17 defines an ordered 6-phase migration plan and explicitly states dependencies, such as the Portfolio Service extraction requiring the Account and Quote services to be stable first."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "In Section 17, Phase 2, the plan explicitly states that \"Phase 2a (Market Data Streaming) and Phase 2b (Account Service) can overlap\" because they are independent, identifying a parallel workstream."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines verifiable \"go/no-go\" gates for each phase in Section 23, such as \"Shadow mode 0 data divergence for 1 week\" for Phase 1 and \"5 successful settlement batches\" for Phase 4."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 3.2 provides a detailed \"Class-to-Service Mapping\" table that specifies which monolith classes (e.g., `TradeSLSBBean`) are modified and their target file locations in the new services."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 25 provides example test cases with concrete details, such as a Pact contract test in Section 25.2 that specifies the exact path, status code, and response body for a GET request."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 20.3 defines several end-to-end performance test scenarios with realistic volumes, including a weekly load test with \"5,000 users\" and a stress test ramping to \"20,000 users.\""
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan is replete with quantitative acceptance criteria, including SLOs like \"Order success rate 99.9%\" and performance gates like \"`getQuote` p99 < 5ms.\""
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not describe a protocol for triaging, reproducing, or prioritizing the resolution of unexpected test failures discovered during the development lifecycle."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 15.2 lists specific metrics like \"Order completion time (p99)\" with a concrete numeric alerting threshold of \">8s\" and specifies that notifications go to the \"on-call\" team or \"SOC.\""
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan specifies who gets an alert (e.g., \"on-call\") but does not detail the notification channel, initial diagnostic steps, or the escalation procedure for the responder."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 15.3 provides an example of a structured JSON audit log with specific field names like `eventId`, `service`, `action`, and `traceId`, and specifies a 7-year retention period."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan states key assumptions, such as the \"<100ms quote delivery\" SLA, and explains in Section 11.2 what would need to change (e.g., use Confluent Cluster Linking) if an assumption proves wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 26 explicitly acknowledges the trade-off of using a saga over a distributed transaction, accepting eventual consistency in exchange for improved scalability and availability."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan does not contain a section or any statements that identify known limitations or potential future work that is being intentionally deferred."
+    }
+  ],
+  "score": 19,
+  "total": 30,
+  "percentage": 63.33333333333333
+}

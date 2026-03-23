@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-full-harness",
+  "judge": "claude-sonnet-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "The plan names many libraries (Resilience4j, Debezium, Kafka Streams, Pact, ArchUnit, Flyway, etc.) but provides no version numbers or version constraints for any of them."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Only the gRPC-vs-REST choice (Section 4.3) includes a named alternative with concrete pros/cons; primary technologies such as PostgreSQL, Kafka, Keycloak, and Vault are chosen without comparing any named alternatives."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Section 16.2 notes 'increase [Kafka partitions] if >50,000 orders/s' and Section 11.2 acknowledges APAC may exceed 100 ms, but neither statement names a replacement technology that would be adopted if the assumption broke down."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Section 4.2 lists endpoint paths and HTTP verbs for all services, but full request/response schemas (field names, types, required/optional flags) are absent; only the Pact example in Section 25.2 hints at one response shape."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 12.1 specifies exact CPU requests/limits and memory requests/limits for every service (e.g., Order Service: requests cpu 500m/memory 512Mi, limits cpu 2000m/memory 1Gi), and Section 12.2 gives min/max replica counts per service."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Sections 13.1b, 13.2, and 13.3 provide concrete numeric values: Quote Service timeout 500 ms/2 retries, Order Service timeout 5 s/0 retries, Resilience4j sliding window 20, failureRateThreshold 50%, bulkhead maxConcurrentCalls 50/100, PgBouncer max 50 connections per service DB."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 20.2 targets >5,000 orders/second throughput, Section 12.4 specifies 10,000 WebSocket connections per pod (30,000 per region), and Section 11.2 gives per-segment latency budgets summing to <100 ms same-region and ~80–120 ms APAC."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Only two environment variables are shown (KAFKA_BOOTSTRAP_SERVERS and MAX_WEBSOCKET_SESSIONS in Section 12.4's Streaming Gateway spec); there is no comprehensive list of all required environment variables or secrets with their expected value formats across all services."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Sections 10.4, 11.4, and 14 enumerate specific named failure modes (e.g., 'COBOL rejects file', 'MirrorMaker lag >100 ms', 'Quote Service Down') each paired with a concrete recovery or fallback action (exponential backoff intervals, polling fallback, circuit breaker with cached price, etc.)."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan never specifies which HTTP status codes (e.g., 404, 429, 503) or exception types are returned to clients for any predictable failure scenario; it discusses error rates and saga failures but not the exact error contract."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 6.3 defines idempotency keys for order creation, fund reservation, and holding creation with TTLs; Section 14 specifies Kafka offset replay for in-flight orders on recovery; Section 17 Phase 4 rollback procedure includes draining in-flight sagas with a 30-second force-compensate timeout."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan specifies COBOL file rejection handling (Section 10.4) but does not define Kafka poison-message handling — no dead-letter queue destination, maximum retry count before discard, or quarantine policy is specified for malformed Kafka messages."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan contains no cost estimates whatsoever; there are no unit prices, projected quantities, or dollar figures for any infrastructure component."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No cost analysis is present in the plan; neither steady-state nor peak-load cost scenarios are discussed."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "No cost analysis exists in the plan; top cost drivers are never identified or quantified."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan includes no configuration policies aimed at cost management (e.g., autoscaling rules framed in cost terms, reserved instances, data retention cost trade-offs) and provides no estimated savings figures."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 23 presents an explicitly ordered 8-phase sequence, and Section 17 states dependencies such as 'Account and Quote services must be stable before extracting Portfolio' (Phase 3 rationale) and 'Portfolio Service consuming order.completed Kafka topic' before Order Service extraction."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Only Phase 2's parallelism (2a Market Data and 2b Account Service can overlap 1–2 weeks) is explicitly identified; no full critical-path analysis calling out which steps across all phases block others or which can be staffed in parallel is provided."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 23's 'Key Gate' column contains specific, verifiable completion criteria per phase (e.g., Phase 1: 'Shadow mode 0 data divergence for 1 week; p99 <5ms'; Phase 4: 'Saga success >99.9% at 100% for 2 weeks; 5 settlement batches')."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 3.2 maps every monolith class to a named target file path (e.g., AccountDataBean → domain/model/Account.java + adapter/outbound/persistence/AccountEntity.java) and Section 3.4 specifies the full directory structure for each service."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Section 25.1b shows one illustrative unit test for buy(), and Section 25.2 shows one Pact contract example, but the plan does not provide a comprehensive set of test cases with defined inputs, expected outputs, and pass/fail criteria for all critical business logic."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 20.3 defines an E2E load test ('5,000 users, 30 min — all percentiles') and a cross-region latency test exercising the full US→EU and US→APAC streaming path with realistic target volumes."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 15.2 defines nine quantitative SLOs with alerting thresholds (e.g., 'buy user-facing p99 <50ms; alert >100ms'; 'saga compensation rate <0.1%; alert >1%') that serve as explicit completion gates, reinforced by per-phase rollback triggers in Section 17."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan provides rollback triggers for failing phases but contains no protocol for handling unexpected test failures during development — no triage steps, reproduction guidelines, severity classification, or issue-escalation procedure is described."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 15.2 names specific SLI metrics with numeric alerting thresholds (e.g., 'Quote Service availability <99.9% over 5-min window → alert'; 'cross-region quote latency p99 >150 ms → alert') and Section 15.4 names specific security signals with concrete alert actions."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Section 14 lists mitigation steps per failure mode but does not specify notification channels (e.g., PagerDuty, Slack), ordered initial diagnostic steps, or a formal escalation path for an on-call engineer responding to a fired alert."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Section 15.3 provides a detailed JSON schema for the immutable audit log, but general application log formats, structured field names for regular service logs, and retention periods for non-audit logs are not defined anywhere in the plan."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Key assumptions (e.g., 10,000 symbols, expected concurrency levels, SLA commitments) are scattered implicitly throughout the plan but are never surfaced in a dedicated assumptions section that explains what design changes would be required if each assumption proved wrong."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 26 explicitly enumerates six named trade-offs with justifications, including 'Saga vs XA transactions: Saga for buy/sell (scalability) but introduces eventual consistency windows of 2–5s. Trade-off: consistency vs. availability.'"
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 26 Trade-offs #3 and #4 explicitly defer an aggressive 26-week timeline (safety reason) and APAC sub-100 ms guarantee (infrastructure cost reason), and the Risk Register (R9, R10) identifies known limitations like distributed-monolith risk that are intentionally left to fitness functions rather than architectural enforcement now."
+    }
+  ],
+  "score": 13,
+  "total": 30,
+  "percentage": 43.333333333333336
+}

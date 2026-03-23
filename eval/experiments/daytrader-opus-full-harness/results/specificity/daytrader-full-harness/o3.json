@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-full-harness",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 3 lists seven services (e.g., Quote, Account, Order, Portfolio) with owned EJB classes, notes gRPC or Kafka for their APIs, and a dependency graph showing which services they call."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Only the Quote Service has a shown VirtualService weight split; there are no concrete Istio specs or percentages for the other services’ cut-overs."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "While Resilience4j numbers are given for quoteService, no numeric circuit-breaker thresholds (half-open retry, timeout) are provided for the Order Service."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "§11 names Kafka, defines 100 partitions, RF=3 clusters (US-East, EU-West, APAC) and MirrorMaker 2 for <100 ms latency."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "§15 states all services use the OpenTelemetry SDK, export to Jaeger, sample at 1 %, and link async spans to propagate trace context."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "§5.1 maps each service to its own PostgreSQL schema and explicitly lists which DayTrader tables (quote, order, holding, account) each owns."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "§19 describes a three-phase Debezium CDC migration, 5-min checksum reconciliation, and dual-write/outbox synchronization."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "GDPR section mentions ‘PII-containing services’ but never lists exact data fields nor the row-level partitioning technique."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "§6 walks through the buy saga steps with compensations for funds-reservation-failed and quote-update-failed scenarios."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "§10 shows a fixed-width formatter (orderId, symbol, orderType, price, quantity, date), the CronJob schedule, SFTP transfer, and re-processing rules."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Failure tables describe impacts and mitigations but omit explicit detection mechanisms and max recovery times in seconds."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan says orders are persisted to Kafka and replayed on recovery but gives no method for detecting incomplete orders or notifying users."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Only Streaming-Gateway probes are shown, and they lack periodSeconds/failureThreshold values and a second service example."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "§19.1 states a reconciliation job runs every 5 minutes comparing checksums during the parallel CDC phase and alerts on drift."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "§12.1 supplies CPU/memory requests and limits for six services with explanations like 'Quote Service memory for cache'."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Nowhere does the plan give node sizes, counts, or a dollar cost estimate for the three regions."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "§12.2 defines HPAs for Quote and Order services with CPU %, Kafka-lag metric, min/max replicas and trigger thresholds."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Implementation summary shows engineer counts per phase (e.g., 2-3 engineers for Quote) and durations in weeks."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "§17 lists Phases 0-6 with prerequisites and concrete completion gates like 'p99 < 5 ms and 0 divergence'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Phase 1 extracts the Quote Service, justified as 'highest read volume, lowest coupling' due to no foreign keys in quoteejb."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Each phase description includes numeric rollback triggers such as 'error rate > 1 %' or 'saga failure rate > 2 %' and steps to revert traffic."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Shadow mode (parallel run) is defined with result comparison dashboards and a 1-week 0-divergence threshold before canary."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Dependency diagram shows Order Service calling Quote, Account, Portfolio and Settlement, listing the data each call supplies."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "§20 lists smoke, load, stress, soak, chaos tests with tools like JMeter, Testcontainers, ArchUnit and their pipeline timing."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Table 20.2 sets throughput (5 000 ops/s), p95/p99 latencies, and compares them to monolith baselines."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Only one explicit Pact example (Order ↔ Quote) is given; a second verified service pair is not named."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Chaos tests include killing pods, inducing network partitions, and Kafka broker failures with expected recovery <30 s."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Observability section specifies EFK/Loki stack, nine metrics, and alert thresholds such as 'quote availability <99.9 % over 5 min'."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "CI/CD is only mentioned generically; it lacks registry name, and no rolling/blue-green/canary deployment steps are detailed."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Vault sidecar injection, dynamic DB creds paths, Istio mTLS with SPIFFE IDs and AuthorizationPolicies are fully described."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan never explains FIFO order-matching or a mechanism to prevent duplicate executions."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "There is no mention of the DayTrader TradeScenarioServlet or how load-generation is preserved or replaced."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Buy saga step 1c reserves balance synchronously and later confirms debit, explicitly describing the reservation/hold pattern for consistency."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Although batch timing and retries are discussed, it does not state how the adapter behaves if the batch window opens while orders are still in flight."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Latency table in §11.2 allocates 2-5 ms, 30-60 ms, 1-5 ms segments totaling ≤100 ms for quote propagation."
+    }
+  ],
+  "score": 23,
+  "total": 35,
+  "percentage": 65.71428571428571
+}

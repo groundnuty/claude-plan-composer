@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-full-harness",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "Technologies like PostgreSQL, Kafka, Istio, Keycloak are named but no version numbers or constraints are provided anywhere in the plan."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Aside from a brief gRPC-vs-REST discussion, the plan does not compare concrete alternatives (e.g., MySQL vs. PostgreSQL, RabbitMQ vs. Kafka) with pros/cons for each primary technology."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan lists latency and throughput goals but never states a threshold that would trigger replacing a chosen technology with another one."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 4.2 specifies exact HTTP methods and paths such as 'GET /api/v1/quotes/{symbol}' and 'POST /api/v1/orders/buy' for every service."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 12.1 lists concrete CPU and memory requests/limits (e.g., Quote Service requests 250 m CPU and 512 Mi memory)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Timeouts (500 ms), retry counts (attempts = 2), connectionPool.maxConnections = 1000 and many other numeric settings are explicitly given in §13."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Throughput and latency targets such as 'sustain 5,000 orders/second' and 'cross-region quote latency < 100 ms' drive the configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Environment variables like KAFKA_BOOTSTRAP_SERVERS and MAX_WEBSOCKET_SESSIONS, plus Vault secret paths (e.g., 'database/creds/order-service') are named explicitly."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Tables in §§10 and 14 enumerate concrete failure modes (e.g., 'File transfer fails', 'Quote Service down') with specific mitigation steps."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan never states HTTP status codes or exception classes to be returned for errors."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 6 defines idempotency keys and explains how uncompleted sagas are replayed to avoid duplicate or lost operations."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The Erasure Registry includes a 'dead-letter queue' for unprocessable messages and the Settlement Adapter lists max retry counts before alerting."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "No dollar amounts, unit prices, or total cost calculations appear anywhere in the document."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan provides no cost estimates for different load or growth scenarios."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Cost drivers are not quantified; there is no percentage breakdown of expenses."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although autoscaling and retention are mentioned, they are not tied to estimated dollar savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 17 lays out six numbered phases in chronological order, each dependent on the previous go/no-go gate."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Phase 2 explicitly notes that Market Data Streaming and Account Service work can be done in parallel while other phases are on the critical path."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Every phase lists measurable gates such as 'p99 < 5 ms for one week' or 'Saga success > 99.9% at 100% traffic' as completion criteria."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "While code package structures are discussed, the phase steps do not list exact files or modules to be edited during each task."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The OrderDomainServiceTest example gives concrete inputs ('AAPL', 10) and asserts specific outputs, constituting a defined test case."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Performance testing plans include end-to-end soak, stress and chaos tests with thousands of users and real Kafka/DB components."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Quantitative acceptance gates such as 'getQuote p99 < 3 ms' and 'system availability 99.95%' are specified."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "There is no documented runbook for triaging or prioritising unexpected test failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "SLI/SLO table gives numeric thresholds (e.g., quote availability 99.95%, alert at 99.9%) and notes who is alerted ('alert DPO', 'alert on-call')."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Alerts are mentioned but no step-by-step on-call response procedure or escalation chain is documented."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Audit log JSON schema is shown with field names and a retention policy of seven years for trading records."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Key assumptions (e.g., <100 ms cross-region latency) and what changes if violated (deploy regional Quote writers) are explicitly discussed."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "A 'Trade-offs Acknowledged' section weighs gRPC vs REST, saga vs XA, latency vs cost, etc., with justifications."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The document does not set aside specific future work items or list known limitations that are intentionally deferred."
+    }
+  ],
+  "score": 18,
+  "total": 30,
+  "percentage": 60
+}

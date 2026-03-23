@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-full-harness",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan defines 7 services by name in section 3.1 and for each specifies owned entities/classes (3.2), protocol (gRPC for internal, Kafka for async in 4.3), and direct communication paths (3.3)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 17.1 provides a complete Istio VirtualService YAML example that includes percentage-based traffic splitting rules (weight: 10 for the service, weight: 90 for the monolith)."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 13.2 defines Resilience4j circuit breaker configurations for the quote service with specific numeric thresholds, including slidingWindowSize: 20, waitDurationInOpenState: 10s, and a 500ms timeout."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies Kafka as the technology (11.1), defines the `quote-price-changes` topic with 100 partitions and a replication factor of 3 (11.3), and names MirrorMaker 2 for geo-replication (11.1)."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies using the OpenTelemetry SDK (15.1), names Jaeger as the backend (15.5), defines a sampling rate of 1% in production (15.1), and shows an example of propagating context across async boundaries (15.1)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 5.1 defines a database-per-service model, mapping services like Account Service to `account_db`, listing owned tables, and specifying PostgreSQL as the database engine for each."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 19.1 describes a three-phase data migration strategy using CDC with a named tool (Debezium) and specifies referential integrity is handled by breaking foreign keys and running reconciliation jobs."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies PII-containing services (3.1), mandates separate regional database instances for enforcement (9.1), and details the right-to-erasure process naming every service involved and its specific action (9.2)."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 6 specifies a choreography Saga pattern for the 'buy order' process, lists the sequence of operations, and defines compensating transactions for at least two failure scenarios, such as releasing reserved funds (6.1)."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan describes the COBOL adapter but does not provide a specific batch schedule timing, such as a cron expression, only stating it is a \"once-daily\" Kubernetes CronJob."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "While the plan defines multiple failure scenarios (Section 14) and recovery actions, it does not specify a maximum acceptable recovery time in seconds or minutes for at least three of them."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan specifies how to detect and recover in-flight orders using Kafka and a saga state table, but it does not describe how the user is notified of the final order status if it fails asynchronously."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan defines the health check endpoints and what they should verify, but the provided Kubernetes configuration example in section 12.4 is for only one service and is incomplete, missing `periodSeconds` and `failureThreshold`."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 19.1 specifies a reconciliation job that runs every 5 minutes comparing checksums and triggers an alert on drift, addressing data inconsistency detection."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 12.1 specifies exact CPU and Memory values for both 'requests' and 'limits' for 6 services, with justifications like \"Quote Service — CPU-light, memory for cache\"."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan does not provide any infrastructure cost estimate, node instance types, node counts, or total cost figures in dollars."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 12.2 defines HPA rules for the quote and order services, specifying the scaling metric (e.g., CPU + Kafka consumer lag), target threshold value (e.g., 60% CPU), and min/max replica counts (e.g., 3/15)."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan estimates the number of engineers and duration for each phase (Section 23) but does not specify their roles (e.g., backend, platform, data engineer)."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 17 outlines 6 numbered migration phases, each naming the extracted service, defining prerequisites via ordering and rationale, and specifying a concrete completion criterion or 'Key Gate' (Section 23)."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 17.1 specifies the Quote Service is extracted first and provides an explicit rationale based on coupling analysis, stating it has the \"lowest coupling\" and \"no FK references to other tables.\""
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "For each phase in Section 17, the plan provides explicit rollback criteria with measurable signals (e.g., \"error rate > 1% OR p99 > 200ms\") and the exact steps to revert traffic (e.g., \"Set monolith weight to 100%\")."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan defines a parallel-run phase using \"shadow mode\" (17.1), specifies that responses are compared via a dashboard, and defines the duration and success threshold as \"0 data divergence for 1 week\" (23)."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 3.3 provides a dependency diagram and rules mapping the Order Service to the exact services it calls (Quote, Account) and what it expects (e.g., \"sync gRPC call for current price\")."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 25 specifies multiple test types, including Contract Tests using Pact in the CI pipeline, Integration Tests using Testcontainers, and Chaos Tests run per phase to validate resilience."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 20.2 defines a performance benchmark with a table specifying target throughput for the order service (>5000/s), max p99 latency for quote (<3ms) and order (<50ms) services, and compares these to the monolith baseline."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The plan specifies using Pact for contract testing (25.2), gives an example for the Order-Quote service pair, and states that a broken contract will cause the CI gate to fail, preventing deployment (22)."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies at least two fault injection experiments, \"Quote Service Down\" (14) and \"Simulate regional outage\" (18.3), with expected behaviors like serving stale data from cache or verifying failover."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan specifies numerous metrics and alerting thresholds (Section 15.2), but it does not name a centralized logging stack (like EFK or Loki)."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "While the plan details the canary deployment strategy and how contract tests enable independent deployment, it does not name a container registry."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan names HashiCorp Vault for secret management and Istio mTLS with SPIFFE for S2S auth (7.2, 8), and specifies rotation policies for database credentials (dynamic, 1-hour TTL) and other secrets."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan does not specify a mechanism to maintain FIFO ordering for buy/sell orders for a given stock symbol, such as partitioning Kafka topics by symbol."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan only mentions in passing that the API Gateway will own the `TradeScenarioServlet` and that JMeter will be used for testing, but it does not provide specific details on how the simulation logic is preserved or adapted."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The plan specifies a reservation/hold pattern for account balance consistency and defines the exact sequence in section 6.1: a synchronous gRPC call reserves funds, and an asynchronous step converts the reservation to a debit."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "The plan specifies a custom file writer in a K8s CronJob (10.1), shows the exact mapping from `OrderCompletedEvent` to fixed-width fields (10.2), and implicitly handles in-flight orders by only processing completed ones."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 11.2 defines the quote propagation path with a specific latency budget allocation for each segment (e.g., \"Kafka → Regional mirror: 30-60ms\"), which sums to the end-to-end target."
+    }
+  ],
+  "score": 25,
+  "total": 35,
+  "percentage": 71.42857142857143
+}
