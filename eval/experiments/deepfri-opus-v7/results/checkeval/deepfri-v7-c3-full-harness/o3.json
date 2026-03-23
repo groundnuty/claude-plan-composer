@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v7-c3-full-harness",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 1.1 names the \"CNN fallback (sequence-only)\" that is triggered when \"Identity < 50%: CNN fallback,\" giving the exact ≤50 % sequence-identity threshold."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 8 defines five explicit modules (Search, Align, ContactMap, Predict, Output) with typed dataclass inputs/outputs and example Python method signatures linking them."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 3.6 specifies length-bucketed batches with a formula that yields concrete batch sizes (e.g., L=200 → 32, L=500 → 4) and explains GPU/CPU parallelism via adaptive batch sizing."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Tiered search plan names PDB100, AlphaFold DB (afdb_swissprot_v4) and highquality_clust30 with MMseqs2 parameters (identity ≥50 %, coverage ≥90 %, e-value ≤1e-3) for structure retrieval."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "While CPU-only and GPU execution modes are discussed, no concrete CLI flag like '--no-gpu' or '--mode=fast' is specified for the user to choose the CPU path."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Storage section lists total GB for databases and outputs but gives no per-protein artifact sizes nor a summed GB figure for the 200 K protein dataset itself."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Plan mentions keeping contact maps as sparse arrays and optional gzip compression but never states a concrete on-disk file format such as HDF5/NPZ nor the chosen compression algorithm."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Checkpointing is described with 10–50 K-protein chunks, a sample checkpoint.json storing processed_ids, chunk_index, etc., and restart logic that skips already completed proteins."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Columns for results.tsv are enumerated, but no example row/record is shown as required by the checklist."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Model download uses a user-supplied output_dir and does not declare a fixed cache path like '~/.cache/deepfri/', nor does it show the full HTTPS URL command."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Table in Section 6 lists specific scenarios (PDB formatting error, GPU OOM, corrupt coordinates, etc.) with detection exceptions and fallback actions (skip, CNN, fall-through)."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan logs failures per stage but never states what final output is produced for an irrecoverable protein or a maximum tolerated failure percentage."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "FASTA validation checks header characters, header length, and disallowed characters, plus sequence length and selenocysteine removal, each raising a FASTAValidationError."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No retry count or back-off policy is detailed for failed network downloads; downloads simply raise ModelProvenanceError on first failure."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 12.1 gives per-protein times (0.4–0.9 s on laptop, 0.04–0.07 s on HPC) translating to 24–48 h vs 2–4 h for the whole 200 K set."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Hardware table lists laptop (4 cores, 16 GB RAM, no GPU, ~3.5 GB disk) and HPC (32 cores, A100 GPU, 128 GB RAM, ~25 GB disk) minimum specs."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Memory budgets are quantified (GCN 4-6 GB RAM / 2 GB VRAM, CNN 2-3 GB) and sparse maps plus one-at-a-time densification are proposed to stay within 16 GB laptops."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "No dollar-cost calculation or cloud instance type (e.g., AWS g4dn.xlarge $/hr) is provided."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 13 enumerates six numbered phases, each naming concrete tasks like 'MMseqs2 integration' and listing dependencies."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Validation checkpoints at 1 K, 10 K, 100 K and full 200 K proteins are called out with success metrics such as concordance and Fmax comparisons."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Although Predictor.py and GradCAM are mentioned, the plan never states explicitly which DeepFRI files will be modified versus merely wrapped or replaced."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Implementation timeline calls Phase 1 the unblocker ('critical path') and notes Phase 5 runs 'parallel with Phase 4,' identifying tasks that proceed concurrently."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Biological benchmarks include CAFA-style held-out PDB set with Fmax ≥0.5 and eggNOG concordance metrics."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "ONNX numerical fidelity test compares scores on 100 proteins with tolerance <0.005 and counts GO terms that flip around 0.1 threshold (<1 %)."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Unit tests assert tensor shapes or ranges but do not fix expected GO IDs/scores for concrete protein inputs as required for regression tests."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan suggests comparing GCN vs CNN on artificial-contact proteins but gives no explicit test set, metric definition, or minimum agreement threshold."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "CLI design shows more than three concrete command examples (predict-function, get-models, search-databases) with exact flags and defaults."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Installation is via 'pip install mdeepfri', Python ≥3.11 is stated, and TensorFlow is an optional extra ('mdeepfri[interpretability]')."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Progress reporting uses tqdm bars plus per-phase timing breakdown and estimated time remaining as detailed in Sections 5.3 and 16.1."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Integration examples include a Nextflow process and a Snakemake rule, explicitly wiring DeepFRI outputs into broader workflows."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 7.1–7.3 specifies GradCAM saliency maps with per-residue importance exported in JSON and PyMOL scripts."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Plan outputs GO term names, Information Content, template evidence and offers true-path propagation, satisfying two contextualization features."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Contact maps use 6 Å or 10 Å Cα thresholds, are NxN matrices, and proteins >5000 residues revert to CNN to avoid memory blow-ups."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Confidence tiers are simple score cut-offs; no calibration method such as Platt scaling or isotonic regression is defined."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "It states eight separate ONNX models for MF/BP/CC/EC and describes sequential processing per ontology mode with distinct outputs."
+    }
+  ],
+  "score": 23,
+  "total": 35,
+  "percentage": 65.7
+}

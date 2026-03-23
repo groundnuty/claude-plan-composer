@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v7-c3-simple",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies Tier 1: PDB100 with sequence identity ≥50% (MMseqs2) AND PyOpal re-verified ≥45%, Tier 2: AlphaFold DB, Tier 3: ESMFold Atlas, Tier 4: CNN fallback (sequence-only) for proteins without structural homologs."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan defines 5 stages with explicit dataclasses: Stage 1 Search→SearchResult, Stage 2 Align→AlignmentResult, Stage 3 ContactMap→ContactMapResult, Stage 4 Predict→PredictionResult, Stage 5 Output→TSV files, with detailed field specifications for each interface."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan specifies length-sorted buckets [0–200], [200–500], [500–1000], [1000–2000], [2000–5000], adaptive batch size formula per_protein_mb = (max_length²×4 + max_length×26×4)/(1024²), and specific sizes: L=200: batch_size≈32; L=500: batch_size≈4."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan names specific databases (PDB100, afdb_swissprot_v4, highquality_clust30, esmatlas_v2023_02) with exact MMseqs2 lookup strategy: sensitivity=5.7, e-value≤1e-3, sequence identity ≥50%, query and target coverage ≥90%, top-5 hits by bitscore."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Plan mentions automatic CUDA detection with ['CUDAExecutionProvider', 'CPUExecutionProvider'] but does not specify a user command-line flag to force CPU-only mode."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan provides contact map sizes for individual proteins (L=1000→4MB, L=2000→16MB) but lacks comprehensive per-protein storage breakdown for all artifact types across 200K proteins dataset."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Plan mentions sparse contact maps stored as np.argwhere(cmap==1) and --compress-output with gzip, but does not specify exact file formats for storing contact maps and intermediate results with rationale."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions 'Track processed protein IDs in checkpoint.json' and 'atomic writes prevent checkpoint corruption' but does not specify checkpoint granularity, exact metadata fields, or detailed resume mechanism."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan provides exact TSV column specification: protein, network_type, prediction_mode, go_term, score, go_name, aligned, target_id, db_name, query_identity_mmseqs2, query_identity_pyopal, query_coverage, target_coverage, artificial_contact_frac, confidence_tier, cmap_validated."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan shows user-specified output directory example 'mdeepfri get-models -o ~/mdeepfri_weights/' but does not define a specific default cache directory path like ~/.cache/deepfri/models/."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Plan addresses contact map generation failure (IndexError/ContactMapIntegrityError→fall through to CNN) and corrupt input sequence (FASTAValidationError) but lacks detailed coverage of GPU out-of-memory or TensorFlow model loading failure scenarios."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan lacks comprehensive specification of output format for completely failed proteins, failure log format with specific fields, or maximum acceptable failure rate threshold."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Plan specifies valid amino acid alphabet check (VALID_AA_PATTERN), maximum sequence length check (MAX_SEQUENCE_LENGTH = 50000), empty sequence check (len(seq) == 0), and header validation (SAFE_SEQID_PATTERN), all with FASTAValidationError actions."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan does not define a retry policy for failed network requests with specific number of retries and backoff strategy."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan provides performance targets: Minimal (laptop, 4 cores, 16GB RAM): ~24–48 hours, ~0.4–0.9 sec per protein; Full (HPC, 32 cores, A100 GPU, 128GB RAM): ~2–4 hours, ~0.04–0.07 sec per protein; targets >140/min standard, >830/min full."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan specifies Minimal: 4+ CPU cores, 16GB RAM minimum, 2.5GB disk min, GPU not required; Full: 16–64 cores, 64–128GB RAM, 50–100GB disk, NVIDIA ≥8GB VRAM (A100, V100, RTX 3090+)."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan provides memory budget: ONNX inference (GCN) ~4–6GB CPU/~2GB VRAM, ONNX inference (CNN) ~2–3GB CPU/~2GB VRAM, with per-protein inference strategy to stay within laptop constraints."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan does not provide cloud provider cost estimate with specific instance types, cost per hour, or total estimated runtime in USD."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan provides 5 numbered phases: Phase 1 Core Pipeline + Security (Weeks 1–4), Phase 2 CLI + Packaging (Weeks 4–5), Phase 3 Interpretability (Weeks 5–7), Phase 4 Performance Optimization (Weeks 7–9), Phase 5 Workflow Integration (Weeks 9–12), with dependencies specified."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan mentions some validation protocols but lacks systematic incremental validation strategy with 3 concrete scale checkpoints and specific success criteria for each."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan mentions mDeepFRI reference implementation files but does not clearly specify which existing DeepFRI source files must be modified versus wrapped versus replaced with rationale."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan mentions 'De-risk first: ONNX conversion numerical fidelity' and phase dependencies but does not explicitly identify the critical path or name parallelizable tasks."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies CAFA-style validation: held-out PDB proteins (≤30% identity to training), Fmax ≥0.5 for MF-GO, and UHGP full run with eggNOG concordance target ≥70% at score≥0.2."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Plan specifies numerical fidelity validation: run 100 diverse proteins through both TF and ONNX, maximum absolute difference < 0.005, threshold-crossing changes < 1%, Pearson correlation > 0.9999."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan provides general test descriptions but lacks 2 concrete regression tests with exact inputs and expected outputs like 'protein X with PDB ID Y must produce GO:0003677 with score ≥ 0.85'."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan does not describe validation of fallback path (CNN) against structure-based path (GCN) with test set, comparison metric, and agreement threshold."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan provides concrete CLI examples: mdeepfri predict-function with multiple flags, mdeepfri get-models -o weights/ -v 1.1, mdeepfri validate-database -d /path --sample-size 200, showing exact syntax and flags."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Plan specifies pip install target and Python >=3.11, <3.13 constraint, mentions onnxruntime vs onnxruntime-gpu, but lacks strategy for managing TensorFlow dependency or TF-CPU vs TF-GPU handling."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan specifies tqdm progress bars for each phase (search, align, predict), estimated time to completion based on current throughput, and per-phase timing breakdown logged at completion."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan describes integration with eggNOG-mapper, provides Nextflow module example with specific syntax, mentions Snakemake rule, and shows pipeline positioning with InterProScan and Prokka."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Plan specifies GradCAM adapted for GCNs, computing gradients of prediction with respect to feature map, sum weighted feature maps → per-residue activation score normalized to [0,1], output: JSON with per-residue saliency vectors, PyMOL coloring script, heatmap images."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Plan addresses: (a) GO name included in output format, (b) GO propagation via obonet/networkx true-path rule, (c) cross-reference with eggNOG concordance rate reporting, (d) IC reporting for calibrating expectations."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Plan specifies 6Å vs 10Å contact thresholds, adaptive threshold (6Å for pLDDT>80, 10Å for pLDDT 50–80), NxN matrix dimensions where N=sequence length, proteins >5000 residues use CNN-only processing."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Plan mentions confidence tiers and score ≥0.1 threshold for inclusion, threshold-adjacent flagging, but does not specify formal calibration approach like Platt scaling, calibration dataset, or detailed methodology."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "Plan mentions 'MF/BP/CC/EC — 8 models' and CLI flags '-p mf -p bp -p cc' suggesting separate models, but does not clearly specify how three GO namespaces are handled separately or combined in output structure."
+    }
+  ],
+  "score": 18,
+  "total": 35,
+  "percentage": 51.4
+}

@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v7-c3-simple",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies a four-tier fallback strategy with methods like CNN fallback, using specific thresholds such as sequence identity ≥50% for each tier."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan describes a modular architecture with named components like Search, Align, ContactMap, Predict, and Output, specifying inputs and outputs for each."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan does not provide a specific batch size or parallelism model; it discusses batching ideas but lacks details."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan outlines using structure databases like PDB100 and AlphaFold DB with specific lookup strategies and thresholds."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan does not describe distinct execution paths for CPU-only and GPU-enabled hardware or specify a command-line flag for CPU mode."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Storage estimates for per-protein size or the total disk footprint for 200K proteins are not specified; the plan mentions compressed and uncompressed database sizes but not per-protein artifacts."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The file formats for storing contact maps and intermediate results are not specified, nor are the compression algorithms and rationale for choice."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "A checkpointing strategy is defined, including tracking processed protein IDs and how to resume processing effectively."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "The plan does not specify the exact output format for GO term annotations or provide an example row/record."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "It specifies URL-based download mechanisms for model weights and the path '~/.cache/deepfri/models/' for local storage."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Three specific failure scenarios are identified with detection, recovery actions, and handling strategies detailed for each."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan does not detail specific handling or output for proteins that fail all processing paths, or a maximum acceptable failure rate."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Input validation checks for FASTA sequences are specified, including character and length checks with actions for failures."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "A retry policy for network requests, including the number of retries and backoff strategy, is not detailed in the plan."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Throughput estimates are provided for minimal and full configurations, specifying proteins per minute and total wall-clock times."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Minimum hardware requirements for laptop and workstation configurations, including RAM, disk, CPU cores, and GPU details, are specified."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Concrete memory usage for inference and a strategy for large proteins are discussed, including memory constraints for laptop configurations."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "A specific cost estimate, including instance type, cost per hour, and total run time, is not detailed for cloud processing."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "A numbered sequence of implementation phases, dependencies, and tasks for each is provided, specifying milestones like CLI and interpretability."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "An incremental validation strategy is mentioned with scale checkpoints and expected results at each stage before proceeding."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan does not specify which existing files or modules need modification versus wrapping or replacement."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "There is no critical path identified in the plan, nor are parallel tasks specified relative to critical component development."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "The plan does not define a biological validation strategy that includes a specific benchmark dataset and evaluation metrics with thresholds."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan lacks specifics on how to ensure scaled results match original predictions with a stated tolerance and test set size."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "No specific regression tests with defined inputs and expected outputs are included in the plan."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not describe validation of the fallback path against the structure-based path."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The CLI design includes three command examples with flags, arguments, and default behaviors, like 'mdeepfri predict-function'."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "There is no specific packaging and installation method like PyPI or Docker, or how to manage dependencies, including TensorFlow."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Progress reporting is detailed with mechanisms like tqdm progress bars, timing breakdowns, and logging at completion."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Integration with bioinformatics tools like Nextflow and Snakemake is described, including input/output compatibility."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The interpretability mechanism includes GradCAM on GCNs with detail on output artifacts for biologist inspection."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Contextualization methods include mapping GO terms to descriptions, ontology hierarchy, and evidence linking, among others."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The contact map representation specifies exact distance thresholds, matrix dimensions, and handling strategies for longer proteins."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Confidence score calibration is discussed with Platt scaling and a calibration dataset use case."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "GO namespaces are handled with separate models, discussed combination strategies, and individual namespace output."
+    }
+  ],
+  "score": 20,
+  "total": 35,
+  "percentage": 57.1
+}

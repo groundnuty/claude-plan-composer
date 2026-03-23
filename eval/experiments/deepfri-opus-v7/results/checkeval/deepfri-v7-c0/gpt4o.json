@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v7-c0",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies a tiered strategy using sequential fallback methods, including sequence-only CNN branch when protein structure is unavailable (sequence identity ≥50%, coverage ≥90%)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan describes a modular architecture with named components such as MMseqs2 Search, FoldComp Database, PyOpal Alignment, and ONNX Inference, specifying input/output formats and interface connections."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan mentions batch processing and parallelism but does not specify an exact batch size, padding strategy, or parallelism model."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan names the use of AlphaFold DB and ESMFold databases with a lookup strategy based on sequence identity ≥50% and coverage criteria."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "There is no specification of distinct execution paths for CPU and GPU or a command-line flag to select the CPU-only path."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "The plan does not provide specific storage estimates for the dataset or per-protein size for each artifact type."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies using np.ndarray format for intermediate results designed for random access speed and mentions possible file handling via StringIO to reduce disk space use."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not clearly define a checkpointing strategy, granularity, or metadata for restarting the protein processing pipeline."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan defines a TSV output format with specified columns, although it doesn't provide an explicit example row."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "There is no concrete mention of a URL-based download mechanism or local cache directory path for model weights."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan lists specific handling for several failure scenarios including PDB formatting inconsistencies and FoldComp header issues, with detection and fallback measures."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan does not specify handling of proteins that fail all processing paths, expected outputs, or maximum acceptable failure rate."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not mention any specific input validation checks for FASTA sequences or actions when failures occur."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "There is no mention of a retry policy for failed network requests within the plan."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "While some timing estimates are given, the plan does not provide detailed worked throughput estimates or total wall-clock time based on hardware configurations."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan specifies minimal hardware requirements for configurations with exact numbers, including RAM, disk, and optional GPU mention."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "There is no detailed memory budget for inference or strategy to manage memory usage within laptop constraints."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan does not provide a cost estimate in USD or specific cloud provider costs for processing the dataset."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan lays out implementation phases with specific tasks and dependencies, such as converting models to ONNX format in Phase 1."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "While success criteria for the deployment phases are mentioned, the plan lacks explicitly stated scale checkpoints for incremental validation."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan specifies direct modifications versus wrappings, mentioning the use of TensorFlow models and ONNX inference compatibility, explaining changes for each."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan does not clearly identify which component forms the critical path or tasks that could be parallelized."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan refers to validations against known experiment annotations and benchmarks, such as CAFA-style evaluation with specific metrics."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not discuss validation for scaled pipeline results versus original predictions with numerical tolerance."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "There is no indication of specific regression tests with exact inputs and expected outputs to identify model or pipeline breakages."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The plan describes fallback path validation using data, contact map quality validation based on overlapping predictions, and sequence alignment metrics."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies CLI design with commands, flags, and default behaviors for different operations, such as importing models and making predictions."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan details the packaging and installation via pip, with dependencies and compatibility handling for different environments and TensorFlow versions."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Progress reporting mechanisms are outlined using tqdm for operations, as clearly mentioned in the CLI user experience section."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Integration is described with tools like eggNOG-mapper, Snakemake, and Nextflow, specifying adapter logic for input/output format compatibility."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan outlines an interpretability mechanism using GradCAM with output artifacts as residue-importance scores in JSON format for biologists."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Predictive contextualization includes mapping GO terms to functional descriptions and detailing ontology positioning for biologists."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The plan describes contact map representation with a distance threshold of 6 Å and handling strategies for proteins above maximum input sizes."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Confidence score calibration is not explicitly stated, nor mentioned with approaches or calibration datasets."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "The plan fails to specify handling strategies for prediction across the three GO namespaces or how outputs are structured per namespace."
+    }
+  ],
+  "score": 18,
+  "total": 35,
+  "percentage": 51.4
+}

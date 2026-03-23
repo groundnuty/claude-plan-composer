@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v7-c0",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies tiered fallback strategy with exact thresholds: Tier 1 PDB100 at ≥50% identity/≥90% coverage, Tier 2 AlphaFold DB, Tier 3 ESMFold Atlas, Tier 4 CNN branch (sequence-only) for proteins without structural homologs."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While the plan mentions components like pipeline.py, alignment.py, contact_map.py, it doesn't specify exactly 4 named architectural modules with their input/output formats and interface contracts."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan mentions chunk-based processing (10,000-50,000 proteins) and length-sorting but doesn't specify exact batch size for inference or how variable-sized protein graphs are padded/bucketed."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan names specific databases (PDB100, afdb_swissprot_v4, esmatlas_v2023_02, highquality_clust30) and exact lookup strategy via MMseqs2 with sensitivity=5.7, e-value≤1e-3, identity≥50%, coverage≥90%."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Plan mentions automatic CUDA detection with provider order but doesn't specify exact command-line flag like --mode=fast or --no-gpu for users to select CPU-only path."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan provides database storage requirements but doesn't specify per-protein artifact sizes (contact map: X MB, embedding: Y MB) for the 200K UHGP proteins."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Plan mentions TSV output format and io.StringIO buffers but doesn't specify exact file format for contact maps (HDF5, .npz, etc.) with rationale and compression algorithm."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions chunk-based processing but doesn't define checkpoint granularity (every N proteins), exact metadata saved per checkpoint, or resume mechanism."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan specifies exact TSV output format with columns: protein, network_type, prediction_mode, go_term, score, go_name, aligned, target_id, db_name, query_identity, query_coverage, target_coverage."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions 'mdeepfri get-models' command but doesn't specify URL-based download mechanism or exact local cache directory path like '~/.cache/deepfri/models/'."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan lists specific failure scenarios: PDB formatting inconsistencies (catch IndexError during align_contact_map, fall through to predicted structures), FoldComp header issues, contact map generation failure, with detection and recovery mechanisms."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan doesn't specify exact output for completely failed proteins, failure log format with specific fields, or maximum acceptable failure rate threshold."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan mentions selenocysteine removal and non-standard amino acid substitution but doesn't list 3 concrete validation checks like sequence length limits or duplicate header detection."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan contains no mention of retry policies for failed network requests with specific retry count and backoff strategy."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan provides worked throughput estimates: minimal config 200K proteins in ~24-48 hours (~0.4-0.9 sec per protein), full config in ~2-4 hours (~0.04-0.07 sec per protein)."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan specifies exact hardware requirements: minimal (4+ cores, 16 GB RAM, 2.5 GB disk), full (16-64 cores, 64-128 GB RAM, ≥8 GB VRAM GPU, 50-100 GB disk)."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Plan mentions 'Single DeepFRI ONNX instance requires ~2 GB VRAM' but doesn't specify peak RAM usage per protein/batch or explicit strategy for laptop RAM constraints."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan contains no cost estimates in USD for processing 200K proteins on cloud providers with specific instance types and hourly costs."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan provides numbered implementation phases 1-6, each naming specific components to build (Phase 1: ONNX model conversion, Cython modules; Phase 2: Click CLI, PyPI packaging) with dependencies."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan mentions scale checkpoints (1K, 10K, 100K, 200K) but doesn't specify success criteria that must be met at each checkpoint before proceeding to next scale."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan mentions using original TF model for GradCAM and references Predictor.py but doesn't systematically specify which DeepFRI files are modified vs wrapped vs replaced with rationale."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan shows phase dependencies but doesn't explicitly identify the critical path component or name specific tasks that can be parallelized with the critical path."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan names specific benchmarks: OligoMM community genomes (CP021420, CP021421), UHGP subset, CAFA-style evaluation with metric Fmax ≥0.5 for MF-GO and protein-centric evaluation."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions comparing against original DeepFRI predictions but doesn't specify numerical tolerance (±0.001) or exact comparison method for validating identical results."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan shows integration tests but doesn't provide concrete regression tests with exact inputs/outputs like 'protein X with PDB ID Y must produce GO:0003677 with score ≥ 0.85'."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan doesn't describe validation of CNN fallback path against structure-based path with specific test set, comparison metric, or minimum agreement threshold."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan provides 3+ concrete command examples with exact flags: 'mdeepfri predict-function -i proteins.fasta -o results/ -w /path/to/weights -d /path/to/afdb_swissprot_v4 -p mf -p bp -p cc -t 8 --skip-matrix'."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Plan specifies 'pip install mdeepfri' and Python version constraints but doesn't describe how TensorFlow CPU vs GPU dependencies are managed (via extras or automatically)."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Plan mentions 'Progress bars via tqdm' and logging but doesn't specify exact information displayed like proteins processed, estimated time remaining, or current throughput."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan shows integration with Nextflow and Snakemake with specific workflow examples, and mentions eggNOG-mapper output format compatibility - covering 2+ bioinformatics tools."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Plan specifies exact interpretability method: 'Gradient-weighted Class Activation Mapping (GradCAM)' with output as 'per-residue saliency vector' and mentions PyMOL script output for visualization."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Plan describes GO term contextualization including: GO term propagation via obonet/networkx, Information Content (IC) reporting, cross-reference with eggNOG annotations - covering multiple requirements."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Plan specifies exact contact map distance threshold: 'C-alpha contact map at 6 Å threshold' and shows CLI parameter '--angstrom-contact-thresh 6.0' for threshold specification."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Plan mentions confidence stratification (score ≥0.5 high confidence, 0.2-0.5 standard) but doesn't specify whether raw scores are calibrated via Platt scaling, isotonic regression, or temperature scaling."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "Plan shows CLI flags '-p mf -p bp -p cc' for three GO namespaces but doesn't specify whether separate models are used, how multi-namespace predictions are combined, or output structure per namespace."
+    }
+  ],
+  "score": 13,
+  "total": 35,
+  "percentage": 37.1
+}

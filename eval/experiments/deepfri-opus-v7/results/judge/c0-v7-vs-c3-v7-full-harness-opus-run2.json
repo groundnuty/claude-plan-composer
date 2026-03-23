@@ -1,0 +1,35 @@
+{
+  "run": 2,
+  "planALabel": "C3-v7-full-harness",
+  "planBLabel": "C0-v7",
+  "response": {
+    "planA": {
+      "completeness": 9,
+      "actionability": 9,
+      "consistency": 9,
+      "coverageBreadth": 10,
+      "technicalDepth": 10,
+      "scientificRigor": 9,
+      "scalabilityDesign": 9,
+      "costAwareness": 8,
+      "reproducibility": 9,
+      "riskMitigation": 10
+    },
+    "planB": {
+      "completeness": 8,
+      "actionability": 8,
+      "consistency": 8,
+      "coverageBreadth": 7,
+      "technicalDepth": 7,
+      "scientificRigor": 7,
+      "scalabilityDesign": 7,
+      "costAwareness": 8,
+      "reproducibility": 7,
+      "riskMitigation": 6
+    },
+    "overallPreference": "A",
+    "reasoning": "Plan A is substantially more comprehensive, synthesizing four analytical lenses (critical review, maintainability, performance, security) into a cohesive blueprint with concrete code examples, typed data contracts, 4-layer validation, adaptive thresholds backed by scientific rationale, a formal risk register, and detailed implementation sequencing with effort estimates. Plan B covers the same core pipeline adequately but lacks Plan A's depth on security hardening, contact map validation, ONNX numerical fidelity protocols, thread budget management, checkpoint/resume, and the critical scientific analyses (6Å vs 10Å adaptive threshold, MMseqs2/PyOpal identity divergence, artificial contact fraction tracking) that distinguish a production-grade system from a prototype."
+  },
+  "rawText": "```json\n{\n  \"planA\": {\n    \"completeness\": 9,\n    \"actionability\": 9,\n    \"consistency\": 9,\n    \"coverageBreadth\": 10,\n    \"technicalDepth\": 10,\n    \"scientificRigor\": 9,\n    \"scalabilityDesign\": 9,\n    \"costAwareness\": 8,\n    \"reproducibility\": 9,\n    \"riskMitigation\": 10\n  },\n  \"planB\": {\n    \"completeness\": 8,\n    \"actionability\": 8,\n    \"consistency\": 8,\n    \"coverageBreadth\": 7,\n    \"technicalDepth\": 7,\n    \"scientificRigor\": 7,\n    \"scalabilityDesign\": 7,\n    \"costAwareness\": 8,\n    \"reproducibility\": 7,\n    \"riskMitigation\": 6\n  },\n  \"overallPreference\": \"A\",\n  \"reasoning\": \"Plan A is substantially more comprehensive, synthesizing four analytical lenses (critical review, maintainability, performance, security) into a cohesive blueprint with concrete code examples, typed data contracts, 4-layer validation, adaptive thresholds backed by scientific rationale, a formal risk register, and detailed implementation sequencing with effort estimates. Plan B covers the same core pipeline adequately but lacks Plan A's depth on security hardening, contact map validation, ONNX numerical fidelity protocols, thread budget management, checkpoint/resume, and the critical scientific analyses (6Å vs 10Å adaptive threshold, MMseqs2/PyOpal identity divergence, artificial contact fraction tracking) that distinguish a production-grade system from a prototype.\"\n}\n```",
+  "model": "claude-opus-4-6"
+}

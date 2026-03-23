@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v7-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 1.2 defines a tiered fallback: structural homolog transfer when MMseqs2 hit ≥50% identity & ≥90% coverage, otherwise Tier-4 uses the sequence-only CNN branch."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 7.1 names components (QueryFile, MMseqsResult, AlignmentResult, ContactMap, Predictor) and states their input/output dataclasses linking each pipeline stage."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan mentions length-sorted batching but never gives a numeric batch size, padding rule, or explicit GPU parallelism setting."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 2 lists PDB100, afdb_swissprot_v4, highquality_clust30, ESM Atlas and specifies MMseqs2 search with e-value ≤1e-3, identity ≥50%, coverage ≥90%."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "CUDA is detected automatically and no CLI flag such as '--no-gpu' or '--mode=fast' is described to force the CPU path."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "While database sizes are estimated, there are no per-protein size numbers nor a total footprint for the 200 K contact maps or embeddings."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The document never states a file format (e.g., HDF5) or compression algorithm for storing contact maps or intermediates."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "No checkpoint frequency, metadata list, or resume mechanism is described for the 200 K-protein run."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Columns for results.tsv are enumerated, but an example row is absent, so the explicit record format is incomplete."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "`get-models` downloads weights to a user-supplied path, but no default cache directory or explicit URL pattern is given."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 1.5 lists specific failures (PDB formatting, FoldComp header issues, broken structures, non-standard amino acids) with detection (e.g., catch IndexError) and fallback (log then switch to next tier or CNN)."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan never states what artifact or log entry is produced when all processing paths fail nor any maximum failure rate."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Although a min_length filter appears in example code, no three explicit FASTA validation checks and actions are detailed."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Network retry counts and backoff strategies are not mentioned anywhere."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Tables in 3.5 and 10.1 give proteins per unit time for laptop (24-48 h) and GPU node (2-4 h) translating into per-protein seconds."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 10 lists laptop (4 cores, 16 GB RAM, 2.5 GB disk) and workstation (≥8 GB VRAM GPU, 64-128 GB RAM, 50-100 GB disk) explicitly."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Only a rough 2 GB VRAM figure is given; there is no RAM budget per batch nor a strategy like memory-mapping to keep within laptop limits."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "No cloud instance type, hourly price, or total USD cost is provided."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Implementation Sequencing section defines Phases 1–6 with concrete tasks and dependencies."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Though performance is benchmarked at 1K/10K/100K, there are no stated success criteria that gate progression between those scales."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan references original DeepFRI files but does not specify which will be modified versus wrapped or replaced."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "A critical path or parallelisable tasks are not explicitly identified."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 9.3 names CAFA-style evaluation, Swiss-Prot/eggNOG comparisons and metrics like Fmax and AUPR with threshold goals (Fmax ≥0.5)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "No procedure is described for verifying numerical equivalence to single-protein DeepFRI outputs."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Unit tests handle encodings and maps but there are no regression tests with fixed protein→GO score expectations."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The document does not outline any test comparing CNN fallback predictions to structure-based predictions."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 4.2 supplies four explicit CLI command examples with concrete flags (`predict-function`, `get-models`, etc.)."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Installation via `pip install mdeepfri`, Python 3.11–3.12, and optional onnxruntime-gpu handling are fully spelled out."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan states tqdm progress bars and timestamped logging showing proteins processed and ETA."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Integration with eggNOG-mapper plus Nextflow and Snakemake workflows is detailed with example adapter code."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 5.1 describes GradCAM for GCNs and outputs per-residue saliency JSON files for biologists."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Output includes GO term names, ontology propagation, Information Content, and structural template links, giving at least two biologist-friendly contextual cues."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "While a 6 Å Cα threshold is defined, maximum supported protein length and strategies for over-length proteins are not discussed."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Confidence stratification is mentioned but no calibration method like Platt scaling or dataset is specified."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Separate ONNX models for MF, BP, and CC are referenced throughout (e.g., CLI '-p mf -p bp -p cc'), and outputs are generated per namespace."
+    }
+  ],
+  "score": 15,
+  "total": 35,
+  "percentage": 42.9
+}

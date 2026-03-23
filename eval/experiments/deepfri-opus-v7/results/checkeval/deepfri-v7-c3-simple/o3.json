@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v7-c3-simple",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 1.2 lists a four-tier fallback (PDB100, AlphaFold, ESM/highquality, CNN sequence-only) with explicit triggers like 'sequence identity ≥ 50 %' and coverage thresholds."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 3.1 defines five named modules (Search, Align, ContactMap, Predict, Output) and for each gives dataclass input/output fields that form the interface contract."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 4.4 provides an explicit batching scheme, including a `compute_batch_size` function (e.g., 32 for L=200) and GPU mini-batching with length buckets."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Tiered strategy (1.2) names PDB100, AlphaFold SwissProt, highquality_clust30 and gives the MMseqs2 search parameters (e-value ≤ 1e-3, identity ≥ 50 %, coverage ≥ 90 %)."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan says ONNX chooses CPU or CUDA automatically but nowhere gives a user flag like `--no-gpu` to force the CPU path."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Storage discussion (11.1–11.2) lists database sizes but gives no per-protein artifact sizes or total footprint for 200 K contact maps/embeddings."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Contact maps are described as in-memory sparse lists but the plan never states a file format (e.g., HDF5) or compression algorithm for saving them."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 4.8 describes a checkpoint.json written atomically, records 'processed protein IDs', and is used to skip already-completed proteins on resume."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Although Section 8.1 lists column names, it does not show an example data row, which the checklist requires."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Model download is invoked by `mdeepfri get-models`, but no concrete HTTPS URL or default cache directory like `~/.cache` is specified."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Failures for (a) structure lookup miss (falls through hierarchy), (b) contact-map generation raising `ContactMapIntegrityError`, and (d) corrupt FASTA raising `FASTAValidationError` are each detected and routed to fallback or skip paths (Sections 1.6 and 9.2)."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan logs map failures but never states what output row is written for proteins that exhaust all paths or a maximum acceptable overall failure rate."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Input sanitization (9.2) enforces valid amino-acid alphabet, maximum header length, and maximum sequence length, each raising `FASTAValidationError` if violated."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "No retry count or back-off strategy is mentioned for failed network downloads or other network requests."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Table in 4.9 states per-protein times (~0.4–0.9 s on laptop, ~0.04–0.07 s on HPC) and total wall times (24–48 h vs 2–4 h) for 200 K proteins."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 13 gives laptop specs (4 cores, 16 GB RAM, 2.5 GB disk, no GPU) and HPC specs (GPU ≥8 GB VRAM, 64–128 GB RAM, 50–100 GB disk)."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Sections 4.2 and 4.9 quote memory figures such as 'dense NxN 4 MB for L=1000', 'GCN model ~2 GB VRAM', and the sparse-map strategy to stay under 16 GB laptop RAM."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "There is no cloud cost calculation with instance type, hourly price, or total hours."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Implementation Sequencing (Phase 1–5) lists five numbered phases with the concrete components to build and dependencies between phases."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Validation plan (12.6) calls for runs at 1 K, 10 K, 100 K/200 K proteins with defined comparison criteria, satisfying the multi-scale checkpoint requirement."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "While many new files are listed, the plan does not state which existing DeepFRI modules (e.g., Predictor.py) will be modified versus merely wrapped."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Although ONNX conversion is called the first de-risk item, the text never names another task that can proceed in parallel, so the critical-path analysis is incomplete."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 12.6 specifies a CAFA-style benchmark with 'Fmax ≥ 0.5 for MF' as the acceptance metric."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "ONNX fidelity test (4.1) compares 100 proteins to TensorFlow with max absolute diff < 0.005, meeting the tolerance criterion."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Regression tests list generic cases but give no concrete protein ID or required GO score values."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The document never defines an explicit test comparing CNN fallback predictions to GCN predictions with a correlation threshold."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 6.2 shows three full CLI commands (predict-function, get-models, search-databases) with concrete flags and explains defaults like `--skip-matrix` being false."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Installation section gives `pip install mdeepfri`, states Python >=3.11, and notes onnxruntime-gpu is installed instead of TensorFlow unless GradCAM extras are requested."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Progress reporting (6.4) specifies tqdm progress bars, per-phase timing, and counts of proteins processed with ETA."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Integration section (8.2–8.3) details GAF output for GOATOOLS/topGO and shows a Nextflow process that chains DeepFRI with other steps, plus mentions eggNOG-mapper and InterProScan in the workflow map."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Interpretability (7.1) describes GradCAM on graph nodes and outputs per-residue saliency as JSON and PyMOL scripts."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Tier-1 metadata (7.2) adds GO term names and Information Content, while GO true-path propagation provides ontology position information."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Sections 1.2 and 4.2 fix the contact threshold at 6 Å (or 10 Å adaptively) for an NxN map and state proteins >5000 residues default to CNN, covering long-protein handling."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Confidence is stratified into bins but no calibration method like Platt scaling or isotonic regression is proposed."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Multiple places (4.3, CLI) show that MF, BP and CC are processed in separate model passes and stored with a 'mode' field per namespace."
+    }
+  ],
+  "score": 22,
+  "total": 35,
+  "percentage": 62.9
+}

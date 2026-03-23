@@ -1,0 +1,35 @@
+{
+  "run": 1,
+  "planALabel": "C0-v7",
+  "planBLabel": "C3-v7-full-harness",
+  "response": {
+    "planA": {
+      "completeness": 8,
+      "actionability": 8,
+      "consistency": 9,
+      "coverageBreadth": 7,
+      "technicalDepth": 8,
+      "scientificRigor": 8,
+      "scalabilityDesign": 7,
+      "costAwareness": 8,
+      "reproducibility": 6,
+      "riskMitigation": 6
+    },
+    "planB": {
+      "completeness": 9,
+      "actionability": 9,
+      "consistency": 8,
+      "coverageBreadth": 9,
+      "technicalDepth": 9,
+      "scientificRigor": 9,
+      "scalabilityDesign": 9,
+      "costAwareness": 8,
+      "reproducibility": 8,
+      "riskMitigation": 9
+    },
+    "overallPreference": "B",
+    "reasoning": "Plan B subsumes nearly all of Plan A's content while adding substantial value in security hardening (shell injection remediation, pickle→JSON migration, model provenance verification), data integrity (4-layer contact map validation), scientific rigor (dual-identity reporting, adaptive contact thresholds by pLDDT, ONNX numerical fidelity protocol, artificial contact fraction tracking), performance engineering (producer-consumer FoldComp pipeline, adaptive batch sizing formula, phase-based thread budget), and software architecture (typed stage interfaces, swappable protocols, checkpoint/resume). Plan A is a solid, clean implementation plan but reads as a faithful description of the existing mDeepFRI codebase, whereas Plan B identifies and addresses genuine gaps and risks that would matter in production at metagenomics scale."
+  },
+  "rawText": "```json\n{\n  \"planA\": {\n    \"completeness\": 8,\n    \"actionability\": 8,\n    \"consistency\": 9,\n    \"coverageBreadth\": 7,\n    \"technicalDepth\": 8,\n    \"scientificRigor\": 8,\n    \"scalabilityDesign\": 7,\n    \"costAwareness\": 8,\n    \"reproducibility\": 6,\n    \"riskMitigation\": 6\n  },\n  \"planB\": {\n    \"completeness\": 9,\n    \"actionability\": 9,\n    \"consistency\": 8,\n    \"coverageBreadth\": 9,\n    \"technicalDepth\": 9,\n    \"scientificRigor\": 9,\n    \"scalabilityDesign\": 9,\n    \"costAwareness\": 8,\n    \"reproducibility\": 8,\n    \"riskMitigation\": 9\n  },\n  \"overallPreference\": \"B\",\n  \"reasoning\": \"Plan B subsumes nearly all of Plan A's content while adding substantial value in security hardening (shell injection remediation, pickle→JSON migration, model provenance verification), data integrity (4-layer contact map validation), scientific rigor (dual-identity reporting, adaptive contact thresholds by pLDDT, ONNX numerical fidelity protocol, artificial contact fraction tracking), performance engineering (producer-consumer FoldComp pipeline, adaptive batch sizing formula, phase-based thread budget), and software architecture (typed stage interfaces, swappable protocols, checkpoint/resume). Plan A is a solid, clean implementation plan but reads as a faithful description of the existing mDeepFRI codebase, whereas Plan B identifies and addresses genuine gaps and risks that would matter in production at metagenomics scale.\"\n}\n```",
+  "model": "claude-opus-4-6"
+}
