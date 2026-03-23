@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-multiround",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 3.1–3.5 names 7 services, maps specific DayTrader classes/end-points to each, states protocols (gRPC internal / REST external) and shows a dependency graph listing which other services each one calls."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Only the Quote Service canary VirtualService (10/90 weight) and one DestinationRule are given; there is no complete set of Istio Gateway/DestinationRule/VirtualService resources for every microservice and the monolith."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 12 supplies concrete numbers: Quote Service circuit breaker trips after 3 consecutive 5xx, Order Service after 2, with explicit 500 ms/1 s timeouts and 10 s/60 s open durations."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 8 chooses Kafka, defines topic partition counts (100, 50, 20), replication factor 3 in US-East/EU-West/APAC and MirrorMaker 2/Cluster-Linking to keep latency <100 ms."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Tracing is said to use 'OpenTelemetry SDK' with 1 % sampling but no concrete exporter backend (Jaeger/Tempo, etc.) or library names, nor details on context propagation."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Table 4.1 lists every service with its own PostgreSQL schema and the exact DayTrader tables it now owns (e.g., orders, quote, holding, account/profile)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 4.6 spells out a Debezium CDC three-phase migration, 5-minute checksum reconciliation, and explains how foreign keys are broken plus dual-write fallback."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 6 names the specific PII fields, routes EU users to EU-West DBs via header routing and network policy, and details the right-to-erasure choreography listing every service."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 9.1 gives a full buy-order Saga with step-by-step service calls and compensations for ‘insufficient funds’ and ‘quote not found’ failure cases."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 7.3 shows six fixed-width fields with positions, the CronJob schedule parameters, SFTP transport, and validator/retry logic for malformed files."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Failure scenarios in Section 13 describe impacts and mitigations but give no explicit detection mechanism or numeric recovery-time targets."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "While Section 13 notes Kafka replay on Order-Service restart, it does not specify how incomplete orders are detected, retried, or how the user is informed."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Only the Streaming Gateway manifest lists probe timings; no second service has paths plus initialDelaySeconds/periodSeconds/failureThreshold figures."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 4.6 defines a reconciliation job every 5 minutes comparing row counts and checksums with an alert procedure when drift is found."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Pod-sizing table 11.1 gives exact CPU/memory requests & limits for five services with justifications such as 'Quote Service — CPU-light, memory for cache'."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan never provides node instance types, node counts, nor a dollar cost estimate for the three-region Kubernetes clusters."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Table 11.2 lists HPA rules for Quote and Order services with metrics (CPU, consumer lag), thresholds (60 % CPU, lag < 1000) and min/max replicas."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 19 quotes a 14-person team with roles and a 38-week timeline, breaking out the first two phases (Phase 0 five weeks, Phase 1 six weeks)."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Phases 0-6 are numbered, each names what is extracted, cites prerequisites, and defines gates like 'p99 < 5 ms' or 'quote service 100 % traffic' as completion criteria."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Phase 1 explicitly extracts the Quote Service first because it has 'no JPA relationships' and lowest coupling, providing a clear risk-based rationale."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "For every phase example (e.g., Quote, Account, Order) rollback triggers such as 'error rate >1 %' and steps to shift VirtualService weights back to 100 % monolith are written."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Shadow-mode parallel run is described for Quote (1 week, '0 divergence') and Account/Order, giving duration and success thresholds before cut-over."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Dependency graph in 3.4 maps Order Service to Account, Quote, Portfolio services and lists the data each call returns (e.g., get price, reserve balance)."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Testing section lists unit, integration, contract (Pact), chaos and performance tests, naming Testcontainers, Pact, JMeter and where they run in the CI pipeline."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Table 16.5 sets throughput (>5 000 orders/s) and latency targets (buy p99 < 50 ms) versus monolith baselines (~20 ms), fulfilling benchmark detail."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Section 16.2 states 'For each dependency the consumer writes a Pact contract' and shows an Order-Service → Quote-Service example, covering at least one pair plus the rule for others."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Chaos tests listed include 'kill quote-service pod' and 'Kafka broker failure' with the expected behavior of no data loss and <30 s recovery."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Although metrics and numeric SLO alerts are given, the plan never names a centralized logging stack like EFK or Loki, so the logging strategy is incomplete."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "CI/CD is only mentioned generically; no container registry is named and no rollout style (e.g., blue-green 10 %->25 %) is specified per service."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Sections 5.2 and 5.4 specify Istio mTLS with SPIFFE IDs and Vault Agent sidecars for credential injection and rotation."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan never details how FIFO order-matching is guaranteed; no Kafka partition-per-symbol or locking strategy is described for execution consistency."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "There is no discussion of DayTrader's TradeScenarioServlet or trade_client load-generation features anywhere in the document."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 9.1 outlines a funds-reservation step in the Saga and later conversion to an actual debit, explaining how strong consistency of account balances is achieved."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 7 covers the adapter’s CronJob schedule, mapping of order events to fixed-width fields, and describes logic when the batch window starts with in-flight orders (queue until next day)."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Latency budget table in 8.2 breaks propagation into 2-5 ms, 30-60 ms, and 1-5 ms segments totaling ≤100 ms end-to-end."
+    }
+  ],
+  "score": 25,
+  "total": 35,
+  "percentage": 71.42857142857143
+}

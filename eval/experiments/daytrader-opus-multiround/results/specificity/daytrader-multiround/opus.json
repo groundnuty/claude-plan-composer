@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-multiround",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 3.1 defines 7 services (Account, Quote, Order, Portfolio, Market Data/Streaming Gateway, Settlement Adapter, API Gateway), each with specific EJB classes/entities owned (e.g., Order Service owns OrderDataBean from TradeSLSBBean lines 124-400), API protocol (gRPC internal, REST external per Section 3.5), and explicit inter-service communication mapped in Section 3.4 dependency graph."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 10 Phase 1 includes a concrete Istio VirtualService YAML with percentage-based traffic split (weight: 10 quote-service, weight: 90 monolith) for canary cutover, plus header-based routing for x-canary flag; Section 12.1 provides DestinationRule YAML for quote-service with outlierDetection and connectionPool settings; however Gateway resources are not explicitly defined as separate YAML manifests."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 12.1 provides dual-layer circuit breakers: Istio outlierDetection with consecutive5xxErrors: 3, interval: 10s, baseEjectionTime: 30s for Quote Service and consecutive5xxErrors: 2, interval: 5s, baseEjectionTime: 60s for Order Service; Resilience4j configs specify slidingWindowSize: 20, failureRateThreshold: 50, waitDurationInOpenState: 10s, permittedNumberOfCallsInHalfOpenState: 5 for quoteService, and similar for accountService."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 8 specifies Kafka as the streaming technology with topic 'quote-price-changes' (100 partitions, keyed by symbol, replication factor 3 within region), MirrorMaker 2 for cross-region replication across US-East, EU-West, and APAC, and Section 8.2 provides a latency budget showing cross-region totals of 34-73ms for EU-West and ~80-120ms for APAC with specific per-segment allocations."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Section 14.1 mentions 'All services instrumented with OpenTelemetry SDK' with trace spans and 1% sampling rate, but does not name the exact instrumentation library (e.g., opentelemetry-javaagent), the trace exporter backend (Jaeger, Zipkin, Tempo), or how trace context propagates across async boundaries specifically."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 4.1 maps each service to its own database (account_db, quote_db, order_db, portfolio_db) with PostgreSQL, lists specific tables per service (e.g., Account Service owns 'account' and 'account_profile', Order Service owns 'orders' and 'saga_state'), and Section 4.2 shows the concrete SQL schema for the orders table with cross-service FKs replaced by ID references."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 4.6 describes a 3-phase CDC-first migration using Debezium (Phase A: shared DB, Phase B: CDC via Debezium streaming changes, Phase C: full ownership), with a reconciliation job every 5 minutes comparing row counts and checksums, and Flyway expand/contract pattern to maintain schema compatibility during coexistence."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 4.7 specifies EU user PII (account data, orders, holdings) must reside in EU-West, with Layer 1 routing via JWT region header + Istio VirtualService, Layer 2 network isolation via NetworkPolicy and pg_hba.conf, Layer 3 credential isolation via regional Vault secrets; Section 6.1-6.2 lists specific data fields per service for erasure and the choreographed event-based deletion across Account, Order, Portfolio, and Settlement services."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 9.1 defines a Saga orchestration pattern for the buy order with 5 steps (CreateOrder → ReserveFunds → UpdateVolume → CreateHolding → CompleteOrder), with explicit compensating transactions: insufficient funds triggers Cancel Order, quote not found triggers Release Funds + Cancel Order, and holding creation failure triggers compensation of all previous steps; saga_state table schema is provided."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Section 7.3 shows a SettlementFileWriter with field formatting (orderId, symbol, orderType, price, quantity, date) but does not specify exact character positions or COBOL PIC data types for the fixed-width format; Section 7.1 shows a CronJob architecture but no specific cron expression; Section 7.2 specifies SFTP as exchange mechanism but the file format lacks the required field-level detail (character positions, data types)."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 13 defines 6 service-specific failure scenarios (Quote Service Down, Order Service Down, Account Service Down, Portfolio Service Down, Market Data Service Down, Settlement Adapter Down) each with detection context, automated recovery/fallback (e.g., Redis cache serves stale quotes, Kafka replay for orders, JWT continuation for account), and Section 14.2 specifies recovery-related SLOs (e.g., Quote availability 99.95%, Order completion p99 <5s)."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 9.1 defines the saga_state table with status tracking (STARTED, COMPENSATING, COMPLETED, FAILED) and retry_count; Section 10 Phase 5 rollback procedure specifies draining in-flight sagas with 30s timeout then force-compensate, and reconciling orders between microservice and monolith DBs; however, explicit user notification mechanism is not detailed beyond order status fields."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Section 11.3 defines 3-tier health checks (/health/live, /health/ready, /health/startup) with application-level checks (DB connectivity, Kafka producer, circuit breaker state, cache warmup), and Section 8.4 shows readiness/liveness probes for Streaming Gateway with initialDelaySeconds: 5, but does not specify periodSeconds, failureThreshold, or full probe configs for at least 2 services."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 4.6 specifies a reconciliation job running every 5 minutes comparing row counts and checksums between source and target databases during Phase B (CDC), with drift triggering an alert; Section 10 Phase 1 includes shadow mode comparing monolith vs microservice responses for 1 week with divergence detection as a rollback trigger."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 11.1 specifies exact CPU/memory requests and limits for 6 services: Quote Service (requests: 250m/612Mi, limits: 1000m/1.1Gi), Order Service (requests: 500m/612Mi, limits: 2000m/1.1Gi), Account Service (requests: 300m/356Mi, limits: 1000m/612Mi), etc., with justifications like Vault sidecar overhead (+100Mi), CQRS materialized view for Portfolio, and WebSocket memory for Streaming Gateway."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan specifies pod-level resource requests/limits and 3-region deployment but does not include node instance types (e.g., m5.xlarge), number of nodes per region, or a total monthly/hourly cost figure in dollars."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 11.2 defines HPA configs for Quote Service (min: 3, max: 20, target: 60% CPU / 5000 rps, scale-up: >70% CPU for 30s), Order Service (min: 3, max: 15, metrics: CPU + Kafka consumer lag + saga failure rate, lag >5000 for 60s), and Streaming Gateway (min: 3, max: 12, metric: 8000 WebSocket connections/pod)."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 19 specifies 14 engineers: 2 Platform/Infrastructure, 8 Service Squad Engineers (2 per squad for Quote+Streaming, Account, Portfolio, Order), 1 Security Engineer, 1 SRE, 1 Performance Engineer, 1 Tech Lead; total duration ~38 weeks with phase-by-phase week ranges (Phase 0: weeks 1-5, Phase 1: weeks 6-11, etc.)."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 19 lists 7 numbered phases (0-6) with specific services extracted per phase, prerequisites implied by week overlaps and explicit statements (e.g., Phase 4 requires Account and Quote stable first), and concrete completion criteria (e.g., Phase 1: shadow mode 0 divergence 1 week + p99 <5ms; Phase 5: saga success >99.9% at 100% for 2 weeks)."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 10 Phase 1 explicitly states Quote Service is extracted first with rationale: 'Highest read volume, lowest coupling. QuoteDataBean has no JPA relationships to other entities (no @OneToMany/@ManyToOne back-references). publishQuotePriceChange() already runs in REQUIRES_NEW — architecturally isolated.'"
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Phase 1 specifies rollback triggers (error rate >1% OR p99 >200ms OR shadow data divergence) with procedure (Istio VirtualService set monolith weight to 100% in <5s, feature flag OFF); Phase 3 specifies auth error >0.5% OR GDPR audit failure OR saga failures >5%; Phase 5 specifies saga failure >2% OR completion >10s with a 5-step rollback procedure including draining sagas and reconciliation."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 1 defines shadow mode: 'SHADOW flag calls both monolith and microservice, compares results, returns monolith result' for 1 week duration, with divergence detection as rollback trigger; Phase 5 mandates 2 weeks of shadow mode for financial operations; however, a specific success threshold percentage for cutover is not explicitly stated beyond 'zero divergence.'"
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 3.4 provides a dependency diagram showing Order Service calls Quote Service (gRPC: get price), Account Service (gRPC: reserve/debit balance), and Portfolio Service (gRPC: create/remove holding), with the specific data expected from each call detailed in the saga steps (Section 9.1) and API specifications (Section 3.5)."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 16.1 defines a testing pyramid with unit tests (50%, domain logic with mocks), integration tests (30%, Testcontainers for DB/Kafka), contract tests (15%, Pact consumer/provider), and E2E tests (5%); Section 16.4 adds 6 performance test types with specific tools implied (JMeter for load); Section 16.2 shows concrete Pact contract test code; chaos testing is in Section 16.4 with pod failures, network partitions, Kafka broker failures."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 16.5 specifies performance gates: getQuote p99 <3ms (baseline ~5ms), buy user-facing p99 <50ms (baseline ~20ms), order throughput >5000/s (baseline ~2000/s), streaming same-region <15ms (baseline ~50ms); Section 14.2 adds SLO targets including order completion p99 <5s and cross-region quote latency p99 <100ms."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Section 16.2 names Pact as the contract testing tool with a concrete Java code example showing Order Service (consumer) testing against Quote Service (provider), and states 'Quote Service CI verifies all consumer contracts before deployment'; the dependency graph implies multiple service pairs (Order→Quote, Order→Account, Portfolio→Quote) though only one pair has explicit test code."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 16.4 specifies chaos testing including 'Pod failures, network partitions, Kafka broker failures — verify breakers, no data loss, recovery <30s'; Phase 5 performance validation requires 'No lost orders under chaos testing'; Section 12.3 details a specific cascading failure scenario (Quote Service overloaded) with expected system behavior (bulkhead, circuit breaker trip, timeout, fallback to cached price)."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 14.2 defines SLI/SLO targets with specific alerting thresholds for 7 metrics (Quote availability <99.9% over 5min, Order success <99.5% over 5min, Order completion p99 >8s, Saga compensation >1%, Settlement delivery any failure, Cross-region latency >150ms, GDPR erasure >48h); Section 14.4 lists 7 dashboards; however, the centralized logging stack technology (EFK, Loki) is not explicitly named."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan mentions CI/CD pipelines with contract test gates (Section 10 Phase 0), container image scanning and cosign signing (Section 11.4), and canary deployment with specific percentage steps (Phase 1: 5%→25%→50%→100%, Phase 5: 1%→5%→10%→25%→50%→100%), but does not name the container registry, specify the deployment strategy type (rolling/blue-green) per service, or detail how independent per-service deployment is achieved."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 5.2 specifies Istio STRICT mTLS with SPIFFE identities for service-to-service auth, with concrete AuthorizationPolicy YAML; Section 5.4 details HashiCorp Vault with Kubernetes auth method, dynamic 1-hour TTL database credentials per service, Vault Agent Sidecar injection, and rotation schedules (1-hour for DB creds, 90 days for OIDC, quarterly for settlement keys)."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "Section 9.1 defines the saga pattern for buy/sell with Kafka topic 'order-events' partitioned by orderID, but does not address FIFO ordering guarantees for matching buy/sell orders on the same symbol (e.g., partition-per-symbol for matching), nor does it discuss duplicate or out-of-order execution prevention at the order matching level specifically."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan does not mention DayTrader's TradeScenarioServlet or trade_client load-generation utilities, nor does it specify whether the benchmarking functionality remains in the monolith, moves to a service, or is replaced; Section 16.4 mentions JMeter scripts but not the built-in benchmarking tools."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 9.1 Step 2 specifies 'Reserve funds (balance -= amount, reservedBalance += amount)' as a reservation/hold pattern, with Step 5 converting reserved to actual debit; Section 9.3 explicitly states 'Monolith debits atomically; microservices use reservation pattern. Financial correctness maintained via reservation + confirm/release'; Account Service uses strong consistency (ACID) per Section 4.1."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Section 7.3 shows a SettlementFileWriter mapping OrderCompletedEvent fields to a formatted string, and Section 7.1 specifies a CronJob, but the plan does not specify the exact adapter technology (e.g., Spring Batch), does not detail the mapping from all microservice order event fields to fixed-width COBOL record fields, and Section 7.4 only briefly mentions handling in-flight orders via T+1 tolerance without a concrete mechanism for the batch-window overlap scenario."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 8.2 provides a per-segment latency budget: Quote Service → Kafka (2-5ms), Kafka → Regional mirror via MirrorMaker 2 (30-60ms), Regional Kafka → Streaming Gateway (1-5ms), Streaming Gateway → WebSocket (1-3ms), totaling 34-73ms for EU-West cross-region and ~80-120ms for APAC, with APAC mitigation strategies including regional Quote Service write replicas and Confluent Cluster Linking."
+    }
+  ],
+  "score": 27,
+  "total": 35,
+  "percentage": 77.14285714285715
+}
