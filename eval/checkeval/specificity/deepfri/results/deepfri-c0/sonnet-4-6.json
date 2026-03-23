@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-c0",
+  "judge": "claude-sonnet-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan explicitly defines three tiers with triggering thresholds: Tier 1 at ≥30% sequence identity and ≥70% coverage (AFDB lookup), Tier 2 at 20–30% identity (template threading), and Tier 3 at no hit (CNN sequence-only fallback)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 7.1 defines four Protocol classes (StructureResolver, FeatureEncoder, FunctionPredictor, InterpretabilityModule) each with named input types, output types, and explicit function signatures serving as interface contracts."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan specifies length bins (0–200, 200–400, 400–600, 600–800, 800–1200 residues), batch sizes of 16–64 (pseudocode shows 32), padding via pad_and_stack, and multi-GPU data parallelism via tf.distribute.MirroredStrategy alongside CPU multiprocessing."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan names AlphaFold Database (AFDB) and PDB (plus Foldseek) and specifies MMseqs2 sequence search at ≥30% identity and ≥70% coverage for Tier 1 lookup and 20–30% identity for Tier 2 template threading."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan defines two distinct execution paths (CPU via ONNX Runtime, GPU via TF/TensorRT) and specifies the exact flags `--device cpu` (with `--low-memory`) and `--device gpu` to select each path."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "The plan provides per-protein sizes for contact maps (~50 KB compressed) and ESM-2 embeddings (~2 KB) but omits a per-protein size for raw sequences, so the full set of artifact types with individual sizes is incomplete."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan specifies NPZ format with scipy.sparse.csr_matrix and gives a rationale (~5% non-zero entries), but never names the specific compression algorithm (e.g., zlib/deflate, lz4, zstd) used within the NPZ files."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan mentions writing a checkpoint file 'every N proteins' and skipping completed proteins on restart, but does not specify the value of N, the exact metadata fields saved per checkpoint (protein IDs, batch index, timestamp), or the precise resume mechanism."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 6.1 specifies a TSV format with exact columns (protein_id, go_term, go_name, score, confidence, prediction_mode, key_residues, template_id) and provides a concrete example row (UHGP_00001, GO:0004298, etc.)."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan states models are hosted on Zenodo/FigShare and fetched on first run via `deepfri-scale setup --download-models`, but never specifies the exact local cache directory path (e.g., `~/.cache/deepfri/models/`)."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "The risk mitigation table lists high-level risks but does not define at least 3 specific failure scenarios from the required set with explicit detection mechanisms, automated recovery actions, and routing decisions (skip/retry/alternate path)."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan does not specify the exact output produced for failed proteins (e.g., null scores with error codes), a structured failure log format with required fields, or a maximum acceptable failure rate for the 200K run."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan mentions unit tests for 'non-standard amino acids' in seq2onehot but does not enumerate at least 3 concrete FASTA input validation checks (e.g., valid alphabet, length bounds, duplicate headers) with specific actions on failure."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not specify any retry policy for failed network requests, including number of retries or backoff strategy."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 3.6 and 9.1 provide throughput estimates for both configurations: laptop (CPU, 8-core, 16 GB RAM) at 1–10 proteins/sec for 12–48 hours, and workstation (A100 GPU) at 50–500 proteins/sec for 30–60 minutes total."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Sections 9.1 and 9.2 specify laptop requirements (4+ cores, 8 GB min RAM, 20 GB disk, no GPU required) and workstation requirements (16–32 cores, 64 GB RAM, 50 GB disk, 1× A100/A6000 with 16+ GB VRAM) with exact numbers."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "The plan states peak GPU memory of ~8–12 GB and peak laptop RAM of ~4–8 GB, but does not break down the memory budget per protein or per batch specifically for the GCN model versus contact map tensors as separate line items."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan provides no cloud cost estimate in USD, no specific instance type (e.g., g4dn.xlarge), and no cost-per-hour figure for processing the 200K UHGP catalog."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 10 defines 5 numbered phases each naming specific components to build (e.g., Phase 2: MMseqs2 AFDB lookup, template threading, disk cache) with milestones that imply sequential dependencies on prior phases."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies three scale checkpoints—100 proteins (integration tests), 1K proteins (Phase 2 milestone: 'all three tiers working'), and 200K proteins (Phase 5 milestone: 'validated UHGP annotations')—each with associated success criteria."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan references existing files by name (Predictor.py, DeepFRI.py, utils.py, predict.py, contact_map_builder.py, viz_gradCAM.py) but never explicitly classifies each as modified, wrapped, or replaced with a rationale for each decision."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan presents sequential phases but never explicitly identifies the critical path component that must be built first to unblock others, nor names a specific task that can be developed concurrently with the critical path."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Section 8.3 names CAFA3/CAFA4 as benchmark datasets and lists F-max, S-min, and AUPR as metrics, but does not specify minimum acceptable threshold values (e.g., Fmax ≥ 0.X) that must be met."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan states a numerical tolerance of max delta < 1e-5 for regression tests but does not name the exact comparison method or specify the test set size used to validate scaled vs. single-protein parity."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan describes regression testing conceptually but provides no concrete test cases with specific protein IDs, PDB IDs, named GO terms, and minimum expected confidence scores."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Section 8.3 mentions comparing Tier 1 vs. Tier 3 predictions and quantifying accuracy loss, but does not specify the test set size, the exact metric for comparison, or a minimum acceptable agreement or correlation threshold."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 4.2 provides more than 3 concrete CLI command examples with exact flags (e.g., `--input`, `--output`, `--ontology`, `--format`, `--device`, `--batch-size`, `--workers`, `--saliency`) and describes default behavior via auto-detection."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan specifies `pip install deepfri-scale` (CPU/ONNX) and `pip install deepfri-scale[gpu]` (TF+CUDA), `requires-python = '>=3.9'`, a Bioconda recipe, Docker/Singularity containers, and explicit optional extras to handle TF-CPU vs TF-GPU."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 4.3 specifies tqdm-based progress bars displaying ETA, proteins/sec, and tier breakdown as the exact progress reporting mechanism for long-running jobs."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan specifies integration with EggNOG-mapper (TSV merge via `deepfri-scale merge` subcommand) and InterProScan (XML merge), and also Prodigal and Nextflow/Snakemake, with explicit I/O format details or adapter logic for each."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan names GradCAM as the exact interpretability method and specifies output artifacts including per-residue saliency JSON, B-factor columns in PDB files, and PyMOL scripts for structure visualization."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The plan covers (a) mapping GO terms to human-readable descriptions (example output shows 'threonine-type endopeptidase activity'), (c) linking to evidence from similar proteins (UniProt/PDB template references), and (d) confidence calibration via isotonic regression."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "The plan specifies the 10Å Cα-Cα distance threshold and [L, L] matrix dimensions, but does not state the model's maximum input sequence length or describe how proteins exceeding that limit are handled (truncation, sliding window, etc.)."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "The plan specifies isotonic regression for calibration and confidence thresholds (HIGH >0.7, MEDIUM 0.3–0.7, LOW 0.1–0.3) but does not name the specific calibration dataset used to fit the calibration function."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "The plan implies separate models for MF, BP, CC, and EC (running them in parallel across CPU cores) but does not explicitly state whether separate models are used per namespace, how multi-namespace predictions are combined, or what the per-namespace output structure looks like."
+    }
+  ],
+  "score": 16,
+  "total": 35,
+  "percentage": 45.7
+}

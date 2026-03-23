@@ -1,0 +1,158 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify a fallback model for proteins without 3D structures, naming its exact type (e.g., 'LSTM', 'Transformer') and the specific pre-trained protein language model to be used as its base (e.g., 'ESM-2 650M', 'ProtBERT')?",
+    "source": "gemini"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan define two distinct execution paths for CPU-only and GPU-enabled hardware, and specify the exact command-line flag (e.g., `--mode=fast` or `--no-gpu`) that a user must provide to select the CPU-only path?",
+    "source": "gemini"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the plan include a system diagram (e.g., C4, UML Component) that shows at least three distinct services/modules: 1) a 'Data Source' for fetching structures, 2) a 'Prediction Engine' for running models, and 3) an 'Output Formatter' for generating biologist-friendly files?",
+    "source": "gemini"
+  },
+  {
+    "id": 4,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify the exact input file format (e.g., FASTA) and the exact output file format, including the column headers (e.g., 'Protein_ID, GO_Term, Score, Evidence_Code'), that will be used for workflow integration?",
+    "source": "gemini"
+  },
+  {
+    "id": 5,
+    "category": "data-management",
+    "question": "Does the plan name the specific external database (e.g., 'AlphaFold DB', 'ESM Metagenomic Atlas') that will be the primary source for protein structures and specify the exact protocol for data retrieval (e.g., 'HTTPS API endpoint', 'rsync URL')?",
+    "source": "gemini"
+  },
+  {
+    "id": 6,
+    "category": "data-management",
+    "question": "Does the plan specify a URL-based download mechanism for model weights and define the exact local cache directory path (e.g., '~/.cache/deepfri/models/') where they will be stored on a user's machine?",
+    "source": "gemini"
+  },
+  {
+    "id": 7,
+    "category": "data-management",
+    "question": "Does the plan specify the on-disk format for storing retrieved contact maps (e.g., compressed NumPy array '.npz', HDF5) and include a worked calculation estimating the total disk space in GB required for 200,000 proteins?",
+    "source": "gemini"
+  },
+  {
+    "id": 8,
+    "category": "error-handling",
+    "question": "Does the plan define the specific action for a protein ID not found in the designated structure database, such as: 'log a WARNING message containing the protein ID' and 'automatically route the protein to the sequence-only fallback model'?",
+    "source": "gemini"
+  },
+  {
+    "id": 9,
+    "category": "error-handling",
+    "question": "Does the plan specify the mechanism for handling out-of-memory errors, including: 1) the name of the exception to be caught (e.g., 'tf.errors.ResourceExhaustedError'), and 2) the automated recovery action (e.g., 'reduce batch size by 50% and retry up to 3 times')?",
+    "source": "gemini"
+  },
+  {
+    "id": 10,
+    "category": "error-handling",
+    "question": "Does the plan define a retry policy for failed network requests (e.g., to download a structure), specifying the exact number of retries (e.g., 3) and the backoff strategy (e.g., 'exponential backoff starting at 1 second')?",
+    "source": "gemini"
+  },
+  {
+    "id": 11,
+    "category": "cost-and-resources",
+    "question": "For the minimal (laptop, no GPU) configuration, does the plan specify the target maximum RAM usage in GB (e.g., '< 8 GB') and the target processing time per protein in seconds (e.g., '< 10 seconds/protein')?",
+    "source": "gemini"
+  },
+  {
+    "id": 12,
+    "category": "cost-and-resources",
+    "question": "For the full (workstation, GPU) configuration, does the plan specify the target GPU VRAM usage in GB (e.g., '< 12 GB') and a target throughput in proteins per hour (e.g., '> 10,000 proteins/hour')?",
+    "source": "gemini"
+  },
+  {
+    "id": 13,
+    "category": "cost-and-resources",
+    "question": "Does the plan provide a cost estimate in USD for processing the 200K UHGP catalog on a cloud provider, which includes: 1) the specific instance type (e.g., 'g4dn.xlarge' on AWS), 2) the cost per hour, and 3) the total estimated run time in hours?",
+    "source": "gemini"
+  },
+  {
+    "id": 14,
+    "category": "implementation-sequencing",
+    "question": "Does the plan provide a numbered list of at least 5 major implementation tasks, where each task results in a specific, deliverable artifact (e.g., 'Task 1: Create a CLI using `argparse` with `predict` and `download-models` sub-commands', 'Task 2: Implement AlphaFold DB client class')?",
+    "source": "gemini"
+  },
+  {
+    "id": 15,
+    "category": "implementation-sequencing",
+    "question": "Does the plan identify at least three specific files or modules from the original `DeepFRI/` codebase that will be refactored, and for each, describe the primary change (e.g., 'Refactor `predict.py` to separate model loading from the prediction loop')?",
+    "source": "gemini"
+  },
+  {
+    "id": 16,
+    "category": "implementation-sequencing",
+    "question": "Does the plan define at least two distinct project milestones, with each milestone listing the specific features that will be completed and the acceptance criteria for each (e.g., 'Milestone 1: CLI with sequence-only model operational; Acceptance: processes 100 proteins without error on CPU')?",
+    "source": "gemini"
+  },
+  {
+    "id": 17,
+    "category": "testing-and-validation",
+    "question": "Does the plan name a specific, publicly available benchmark dataset (e.g., 'CAFA3 benchmark proteins', 'a curated subset of Swiss-Prot') that will be used to calculate and report performance metrics (e.g., Fmax, AUPRC)?",
+    "source": "gemini"
+  },
+  {
+    "id": 18,
+    "category": "testing-and-validation",
+    "question": "Does the plan describe an end-to-end integration test that uses a specific small input FASTA file (e.g., 10 sequences) and specifies the exact expected output file content (or a hash of it) to assert against?",
+    "source": "gemini"
+  },
+  {
+    "id": 19,
+    "category": "testing-and-validation",
+    "question": "Does the plan state a target code coverage percentage (e.g., '80%') and list at least three specific non-trivial functions that will have unit tests, along with the condition they will test (e.g., '`test_fasta_parser` for handling multi-line sequences')?",
+    "source": "gemini"
+  },
+  {
+    "id": 20,
+    "category": "operational-concerns",
+    "question": "Does the plan specify the exact package name to be registered on PyPI (e.g., `deepfri-scale`) and provide the full, exact command-line invocation a user would run to predict a file (e.g., `deepfri predict --input proteins.fasta --output results.tsv`)?",
+    "source": "gemini"
+  },
+  {
+    "id": 21,
+    "category": "operational-concerns",
+    "question": "Does the plan list the exact major dependencies and their version constraints (e.g., `tensorflow>=2.8`, `biopython~=1.79`) that will be included in the `install_requires` section of the packaging file (e.g. `setup.py`)?",
+    "source": "gemini"
+  },
+  {
+    "id": 22,
+    "category": "operational-concerns",
+    "question": "Does the plan define at least three distinct log messages with their severity levels (e.g., 'INFO: Processing batch X of Y', 'WARNING: Could not find structure for P12345') that will be printed to standard error during a run?",
+    "source": "gemini"
+  },
+  {
+    "id": 23,
+    "category": "domain-specific",
+    "question": "Does the plan specify the exact interpretability method to be used (e.g., 'Integrated Gradients', 'Grad-CAM') and define the output format for the results (e.g., 'a JSON file mapping residue index to an attribution score')?",
+    "source": "gemini"
+  },
+  {
+    "id": 24,
+    "category": "domain-specific",
+    "question": "Does the plan specify the exact Gene Ontology evidence code (e.g., 'IEA: Inferred from Electronic Annotation') that will be assigned to all predictions in the output file?",
+    "source": "gemini"
+  },
+  {
+    "id": 25,
+    "category": "domain-specific",
+    "question": "Does the plan specify at least two concrete performance optimization techniques to be implemented for the TensorFlow inference pipeline, such as 'using `tf.data.Dataset.prefetch()`' or 'enabling XLA compilation with `tf.function(jit_compile=True)`'?",
+    "source": "gemini"
+  },
+  {
+    "id": 26,
+    "category": "domain-specific",
+    "question": "Does the plan describe a homology-based structure transfer step, specifying the exact tool for sequence alignment (e.g., 'MMseqs2'), the sequence identity threshold (e.g., '>50%'), and the alignment coverage threshold (e.g., '>80%')?",
+    "source": "gemini"
+  }
+]

@@ -1,0 +1,184 @@
+{
+  "plan": "star-c3-simple",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies using AWS Step Functions for orchestration and AWS Batch for compute, with dependencies expressed as state transitions in the Step Functions state machine."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan specifies instance type \"r6i.4xlarge\" with \"16\" vCPUs and \"128 GB\" RAM for the alignment stage, and states that \"Spot instances\" will be used."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan recommends distributing the index via \"S3 download per job\" and estimates the performance impact as a startup overhead of \"~30–60 seconds\" per job."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan describes concurrency control using the AWS Batch compute environment `maxvCpus` (set to 2000) and a Step Functions Map state with `max concurrency = 50`, and it calculates a resulting number of concurrent jobs (e.g., 125)."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan defines a detailed S3 bucket layout with more than three prefixes but only specifies a storage class (\"S3-IA\") for the `logs/` category, omitting it for others like `fastq/` or `counts/`."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan provides storage volume estimates for each data category (e.g., `fastq/` at \"~17 TB\") and specifies that intermediate FASTQ files are deleted \"per-sample after Stage 2 succeeds\"."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies that FASTQ files are stored persistently on S3 between the download and alignment stages, while also specifying the use of local instance storage (NVMe or EBS gp3) as temporary scratch space."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies both a scripted cleanup step (`aws s3 rm` in `align.sh`) triggered \"after successful alignment\" and a backup S3 lifecycle rule that deletes objects under the `fastq/` prefix \"after 7 days\"."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan defines a numeric threshold of \"≥ 60% Uniquely mapped reads\" and states this is checked in a `SampleQualityGate (Lambda)` step by parsing STAR's `Log.final.out` file."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan's table in Section 8.1 lists multiple failure scenarios such as \"SRA download timeout\" (detected by non-zero exit, recovered by automatic retry, 3 max retries) and \"STAR out-of-memory\" (detected by exit code 137, recovered by retry on a larger instance, 1 max retry)."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan specifies that Spot interruptions are handled by having \"AWS Batch\" re-queue the job, which is \"retried from scratch\" according to the configured \"AWS Batch retry strategy\" with 3 attempts."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies that contaminated samples are detected post-alignment by checking for a low mapping rate (e.g., \"<20%\"), with a `FilterSamples (Lambda)` step selecting only `PASS` samples before the DESeq2 normalization step."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan specifies multiple minimums (e.g., \"<50\" or \"<30\") and states that if a tissue has fewer than this number of passing samples, it will be flagged, an alert will be issued, and the SRA query may be expanded."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan provides a worked cost estimate in the \"Compute Costs\" table in Section 11.1, which multiplies instance price per hour, average time per sample, and the total number of samples to produce a total dollar figure of \"~$1,231\" for compute."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan's \"Storage Costs\" table in Section 11.2 provides a cost calculation for the largest data categories, including \"S3: FASTQ intermediates\" (~17 TB for ~3 days resulting in a ~$30 cost) and \"S3: STAR index\" (~30 GB permanent resulting in a $0.69/month cost)."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan estimates a total wall-clock time of \"~24 hrs\" under an \"Expected\" scenario, which assumes 125 concurrent STAR jobs and a per-sample alignment time of 25 minutes."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan explicitly states in Section 1 that \"All infrastructure is deployed in us-east-1 (co-located with NCBI SRA data on S3)\" to eliminate data transfer costs."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan provides an implementation timeline by week and a testing plan by phase, but it does not provide a numbered sequence of *implementation* phases where each phase has a validation criterion that must pass before proceeding."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan specifies the STAR index is pre-built as \"Stage 0\" on an \"r6i.8xlarge\" instance using the exact `STAR --runMode genomeGenerate` command with all required parameters listed."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan describes a `PrepareManifest` Lambda function that runs before any download jobs, which queries SRA, filters the results, and prepares a manifest of \"up to 400 candidate samples,\" aligning with the specified sequence."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan's Step Functions state machine diagram clearly shows that the `Stage3_Normalization` step is triggered by a state transition only after the `Map State` for sample processing and the `FilterSamples` lambda have completed."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan does not name any specific scripts from an existing `star_pipeline/` to be reused or modified; instead, it provides entirely new scripts while noting differences from unspecified \"original HPC scripts\"."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan's \"Phase 2: Integration Test\" defines a small-scale run with \"10 samples / 2 tissues\" and lists success criteria such as \"DESeq2 produces a valid output matrix,\" while the \"Phase 1\" test specifies comparing results against the \"original HPC run\"."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan specifies multiple quantitative validation checks in Section 12.5, including comparing tissue expression profiles against GTEx (requiring a \"Spearman r > 0.7\") and verifying that \"tissue-specific genes show expected expression patterns\"."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan's \"Phase 2: Integration Test\" describes an end-to-end test of the complete Step Functions workflow, which processes samples through all stages and validates that \"DESeq2 produces a valid output matrix with correct dimensions\"."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "While the plan mentions comparing \"output metrics\" against an HPC run, it does not define a direct comparison of the full gene count files as a primary validation criterion nor does it specify a required tolerance for such a comparison."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan's monitoring strategy in Section 15 names specific AWS services including CloudWatch Logs and DynamoDB, and lists more than three tracked metrics such as \"job queue depth,\" \"average mapping rate,\" and \"QC pass rate\"."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan specifies using a \"DynamoDB table `atlas-sample-tracker`\" to track per-sample status, which enables resumability by performing an \"idempotency check at container startup\" to skip already-completed samples."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan specifies separate IAM execution roles for each stage with scoped S3 permissions, includes access to the `sra-pub-run-odp` bucket, and mentions that an NCBI API key can be stored in AWS Secrets Manager if needed."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The `align.sh` script in Section 3.3 provides the exact STAR command including all the required parameters: `--runThreadN $(nproc)`, `--readFilesCommand zcat`, `--outSAMtype None`, `--quantMode GeneCounts`, and paths to the genome index and input files."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "While the plan correctly specifies using `--split-files` for fasterq-dump and providing both R1 and R2 files to STAR, it does not describe how orphan or singleton reads are handled."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The `normalize.R` script in Section 3.4 shows how count files are combined into a matrix using `do.call(cbind, ...)`, specifies that column 2 of `ReadsPerGene.out.tab` is used, and calls the specific functions `DESeqDataSetFromMatrix`, `estimateSizeFactors`, and `counts(normalized = TRUE)`."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "The plan acknowledges the strandedness detection problem but states it will default to using the unstranded column and that per-sample auto-detection \"should be implemented as a future improvement,\" so it does not contain a mechanism to determine strandedness."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "The \"Version Pinning\" manifest in Section 13.2 explicitly specifies the exact version numbers: SRA Toolkit \"3.0.7\", STAR \"2.7.11b\", and R/DESeq2 \"4.3.2\"/\"1.42.0\"."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan's `download_and_convert.sh` script specifies the `--split-files`, `--threads $(nproc)`, and `--temp` parameters for fasterq-dump, and Section 5.1 estimates the disk space needed as \"~150 GB\" for large samples."
+    }
+  ],
+  "score": 29,
+  "total": 35,
+  "percentage": 82.9
+}

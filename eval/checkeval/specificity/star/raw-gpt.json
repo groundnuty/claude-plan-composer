@@ -1,0 +1,86 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify the exact AWS services to be used (e.g., AWS Batch, ECS) along with their configuration parameters including vCPU and memory allocation?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan include specific configuration details for auto-scaling rules, specifying trigger metrics like CPU utilization percentage and minimum and maximum instance counts?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 3,
+    "category": "data-management",
+    "question": "Does the plan specify the exact S3 bucket names and directory structures for storing raw, intermediate, and final processed data, including lifecycle policies for deletion?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 4,
+    "category": "data-management",
+    "question": "Does the plan provide a detailed mapping of the data flow between stages, including the exact file types and formats expected at each stage (e.g., SRA → FASTQ → GeneCounts → TSV)?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 5,
+    "category": "error-handling",
+    "question": "Does the plan define at least 3 specific error scenarios with exact mitigation strategies, such as retries with exponential backoff for failed downloads, and the maximum retry count?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 6,
+    "category": "error-handling",
+    "question": "Does the plan specify exact quality thresholds like minimum mapping rates that trigger error handling actions, such as sample rejection or reprocessing?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 7,
+    "category": "cost-and-resources",
+    "question": "Does the plan include a detailed cost breakdown, showing calculations for compute time (in hours) multiplied by instance cost (per hour) and the number of instances for each pipeline stage?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 8,
+    "category": "cost-and-resources",
+    "question": "Does the plan specify the exact amount of storage required in GB for each S3 bucket, including temporary storage for intermediate files?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 9,
+    "category": "implementation-sequencing",
+    "question": "Does the plan specify a clear sequence of steps with exact dependencies listed, such as 'step 1: download SRA data before step 2: convert to FASTQ'?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 10,
+    "category": "testing-and-validation",
+    "question": "Does the plan describe a testing strategy including exact sample sizes and specific tissue types for initial pipeline validation?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 11,
+    "category": "operational-concerns",
+    "question": "Does the plan specify exact monitoring tools and metrics to be used (e.g., CloudWatch metrics for CPU, memory usage) to ensure pipeline health and predict failures?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 12,
+    "category": "operational-concerns",
+    "question": "Does the plan detail the mechanism for maintaining and updating the STAR genome index across workers, specifying how and where the index is stored and distributed?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 13,
+    "category": "domain-specific",
+    "question": "Does the plan detail the exact criteria for sample selection from the NCBI SRA, specifying attributes such as 'Illumina platform, human origin, and file size range 200 MB–30 GB'?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 14,
+    "category": "domain-specific",
+    "question": "Does the plan specify how DESeq2 normalization will be applied, including the exact parameters used in the size factor estimation for normalized count generation?",
+    "source": "gpt-4o"
+  }
+]

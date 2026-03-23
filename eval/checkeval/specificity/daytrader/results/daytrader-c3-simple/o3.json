@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-c3-simple",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "While five microservices are named and their owned entities are listed, the plan does not list for EACH service its explicit API protocol and the precise set of peer services it calls."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Only a generic Istio DestinationRule example is given—no VirtualService/Gateway objects with percentage-based traffic-split rules for the strangler cut-over."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The DestinationRule shows consecutive5xxErrors etc., but it lacks a timeout value, half-open retry interval, and separate numeric settings for both order-processing and quote-retrieval services."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Kafka is named with topics (e.g., 'quote-price-changes'), partitioning by symbol hash, replication.factor = 3 on 3 brokers per region, and MirrorMaker multi-region replication to keep intra-region latency <100 ms."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "OpenTelemetry and Jaeger/Tempo and a 1-5 % tail-based sampling rate are mentioned, but no explicit library name (e.g., opentelemetry-javaagent) or description of context propagation across async Kafka boundaries."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 4.1 maps each service to its own PostgreSQL instance and explicitly associates DayTrader tables like quoteejb, accountejb, orderejb, holdingejb with the respective service."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Data migration uses Debezium CDC for Quote, synchronous cut-over for write tables, and explains that this avoids referential-integrity issues during the transition."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Specific PII fields are listed, EU data kept in an EU-West PostgreSQL via row-level partitioning, and a right-to-erasure event lists every affected service and store."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The buy-order saga sequence (OrderCreated → BalanceReserved → …) and compensations for insufficient funds and holding-creation failure are described explicitly."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The adapter lists field widths and SFTP transfer but does not give a concrete cron expression for the batch schedule timing."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Failure scenarios are discussed conceptually, but none give a numeric maximum recovery time."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "A dead-letter topic and manual dashboard are mentioned, but the plan never states how users are notified of incomplete orders."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Probe paths are provided, yet no numeric values such as initialDelaySeconds, periodSeconds, or failureThreshold are specified."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan notes the need for reconciliation but gives no concrete method (e.g., checksum frequency) or procedure when a mismatch is found."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Table 8.6 gives CPU and memory requests/limits (e.g., Quote 500m/2000m, 512Mi/1Gi) for multiple services with load-based justification."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "A monthly dollar total is supplied, but there are no node instance types or node counts per region backing the cost figure."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "HPA rules list metrics such as CPU > 60 % for Quote and Kafka-lag > 1000 for Order along with min and max replica counts."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Timeline phases are dated but the number of engineers and their roles are never enumerated."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Phases 0-6 are numbered, name the component extracted, list prerequisites, and give acceptance criteria like 'route 100 % of /quotes traffic'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Phase 1 explicitly extracts the Market Data (Quote) Service first, justified by its clear boundary and 40 % traffic share."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Rollback criteria such as 'latency regression >200 %' and 'error rate >1 %' plus steps to revert gateway routing are spelled out for every phase."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 1 includes a two-week parallel run with shadow traffic comparing monolith and service responses before full cut-over."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Although Order Service dependencies are mentioned in prose, no diagram or tabular mapping of exact calls and returned data is provided."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Unit, integration (Testcontainers), contract (Pact) and chaos testing with specific tools and pipeline stages are itemized in section 12."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Targets like Quote reads /sec 500 000 and Order peak 10 000 /sec with latency goals versus monolith baselines are given in sections 8.2–8.3."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Contract tests will use Pact for Order→Quote and Account→Order pairs, and CI is said to fail on contract breakage."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Chaos experiments include killing Quote pods and partitioning Kafka with expected graceful degradation described."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Logging stack Loki/ELK is named, five metrics are listed, and numeric alert thresholds such as p99 > 200 ms and DLQ depth > 0 are provided."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "CI/CD mentions image registry, rolling updates plus canary steps (5 %→25 %→50 %) and independent per-service Helm charts."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Secret management uses Vault with CSI and service-to-service auth is enforced by Istio mTLS and SPIFFE IDs."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan notes partitioning orders by accountID for ordering but does not describe a FIFO guarantee mechanism across buy/sell order matching."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "It states the TradeScenarioServlet and resetTrade functions remain as separate admin endpoints to preserve benchmarking capabilities."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Account balance consistency is handled either by local JPA transaction (2-service) or a saga with fund-reservation and compensation steps when split."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "The settlement adapter uses Spring-like batch via K8s CronJob, maps order events to fixed-width fields, and notes a snapshot to handle in-flight orders at batch start."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "A detailed latency budget table sums to ~31 ms intra-region (<100 ms) for quote propagation across the defined hops."
+    }
+  ],
+  "score": 22,
+  "total": 35,
+  "percentage": 62.9
+}

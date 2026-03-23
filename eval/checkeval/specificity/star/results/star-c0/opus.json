@@ -1,0 +1,184 @@
+{
+  "plan": "star-c0",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies AWS Batch for compute orchestration and AWS Step Functions for workflow coordination, with job dependencies expressed via both Step Functions state transitions (per-tissue parallel map with sequential stages) and Batch native `dependsOn` (shown in the boto3 example where alignment depends on download job ID, and normalization depends on all alignment job IDs)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan specifies r6i.4xlarge (Spot) for STAR alignment with 16 vCPUs, 128 GB RAM (with 120 GB allocated to the job definition), explicitly noting this is sufficient to hold the ~32 GB genome index plus working memory."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan specifies downloading the index from S3 to /dev/shm (shared memory) on each worker, with an estimated download time of ~2-3 minutes; it also describes a Launch Template optimization to download once per instance at boot, and discusses alternatives (custom AMI, FSx for Lustre) with performance tradeoffs."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies up to 50 concurrent alignment jobs, controlled via Step Functions Map state MaxConcurrency (50 for Stage 2) and AWS Batch compute environment maxvCpus limiting total cluster size."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan defines at least 5 distinct S3 prefix paths (reference/, fastq/, counts/, normalized/, logs/) but does not assign specific S3 storage classes (Standard, Intelligent-Tiering, Glacier) to each category at creation time; it only mentions transitioning logs/ to Glacier after 30 days."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan provides a storage table estimating FASTQ at ~17 TB peak, gene counts at ~7 GB, normalized matrices at ~1 GB, STAR index at 30 GB, and states FASTQs are deleted after alignment (within the Stage 2 job) and logs transition to Glacier after 30 days. BAMs are explicitly not retained."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies that FASTQ files are stored persistently (temporarily) on S3 under the fastq/ prefix after Stage 1, and during processing are stored on local EBS scratch (/scratch) with 500 GB EBS for download jobs and 200 GB EBS for alignment jobs."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies that FASTQs are deleted from S3 within the Stage 2 alignment job script (`aws s3 rm --recursive s3://…/fastq/{SRR_ID}/`) after successful alignment, plus a safety net S3 lifecycle policy that auto-deletes objects under the fastq/ prefix older than 7 days."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan specifies a 60% uniquely mapped reads threshold below which samples are excluded from normalization, checked by parsing STAR's Log.final.out ('Uniquely mapped reads %') and also enforced in the DESeq2 R script filtering on mapping_rate >= 60."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan specifies at least 5 failure scenarios with detection/response/retries: (1) NCBI timeout → prefetch exit code ≠ 0 → 3 retries; (2) STAR OOM → exit code 137 → log and skip; (3) Spot interruption → Batch detects termination → automatic re-queue; (4) corrupt FASTQ → STAR error on input → mark failed; (5) low mapping rate <60% → parse Log.final.out → flag as QC-fail."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan states Spot interruptions are handled by AWS Batch automatic re-queue to a new instance, with retry count of 2 for alignment jobs, noting 'STAR is deterministic so re-run is safe' — meaning jobs are retried from scratch, not checkpointed."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies that non-human data is detected post-alignment via mapping rate <10% (flagged as 'likely non-human'), and samples with mapping rate <60% are excluded before DESeq2 normalization; the QC metrics table also checks unmapped reads percentage (≤30% for 'too short') and multi-mapped reads (≤20%)."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The DESeq2 R script explicitly checks `if (nrow(passing_samples) < 50)` and stops with an error, and section 8.3 states 'If fewer than 100 samples pass, consider lowering the mapping rate threshold to 50% or adding more accessions to the manifest.'"
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 9.1 provides worked cost estimates: Stage 1: 7,250 × (20/60) hr × $0.10 = ~$242; Stage 2: 7,250 × (30/60) hr × $0.30 = ~$1,088; Stage 3: 20 × (10/60) hr × $0.32 = ~$1.07; totaling ~$1,332 for compute."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 9.2 provides storage cost estimates: FASTQ at ~2 TB average for ~1 week at $0.023/GB = ~$11; gene counts 7 GB, index 30 GB, and matrices 1 GB all at $0.023/GB = <$1 each; total storage ~$13."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 10.4 states the full run expected wall-clock time is 24-48 hours; per-sample times are given as ~20 min download, ~30 min alignment, ~10 min normalization per tissue; concurrency is 100 for downloads and 50 for alignment."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan explicitly states 'All compute runs in us-east-1 to minimize data transfer costs (SRA data is hosted there)' and section 9.3 confirms 'SRA downloads from NCBI AWS (S3 in us-east-1): $0 (same region, public data)'."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The testing strategy provides numbered phases (Phase 1-4) with specific components, dependencies on prior phases, and validation criteria: Phase 1 single-sample smoke test, Phase 2 single-tissue pilot (~400 samples) with specific success criteria, Phase 3 multi-tissue scale test (5 tissues), Phase 4 full run."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 3.1 specifies the STAR index must be built before alignment jobs, provides the exact command with --runMode genomeGenerate, --sjdbOverhang 100, --genomeFastaFiles, --sjdbGTFfile, and --limitGenomeGenerateRAM, run on an r6i.4xlarge instance with 16 threads, taking ~45-60 minutes."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 3.1 (Stage 0) describes: (1) querying NCBI SRA using esearch/efetch for candidate accessions per tissue, (2) filtering by organism/platform/layout/strategy criteria, (3) selecting up to 400 accessions per tissue, writing manifests to S3 before any download jobs are submitted."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan specifies DESeq2 runs per tissue only after all Stage 2 jobs complete, with the mechanism shown in both the Step Functions design ('Stage 3 depends on all Stage 2 jobs for that tissue completing') and the boto3 code (`dependsOn=[{'jobId': jid} for jid in align_job_ids.values()]`)."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan mentions adapting the original HPC workflow and notes differences (e.g., fasterq-dump vs fastq-dump, DESeqDataSetFromMatrix vs tximport), but does not name specific scripts from the star_pipeline/ directory or describe modifications to specific script files."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Phase 1 specifies a single-sample smoke test with one small SRA accession (~500 MB), and Phase 2 specifies a single-tissue pilot with ~400 samples; success criteria include mapping rate checks, valid ReadsPerGene.out.tab format, DESeq2 producing valid output, and QC filtering yielding 100-200 passing samples. However, there is no explicit comparison against known reference or original HPC pipeline output in the test phases."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan mentions validating matrix dimensions (genes × samples) and checking QC pass rates, but does not specify quantitative validation checks on the final normalized matrices such as expected number of genes detected, coefficient of variation thresholds, PCA clustering, or housekeeping gene expression ranges."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Phase 1 (Single-Sample Smoke Test) describes processing one sample through all three stages (download, alignment, normalization) both locally and on AWS Batch, verifying that ReadsPerGene.out.tab has expected format and S3 outputs are present."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not define a direct comparison of output gene counts from the AWS pipeline against counts generated by the reference HPC scripts, nor does it specify a required tolerance for such comparison."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 5.4 specifies CloudWatch Logs for container stdout/stderr, CloudWatch Metrics for custom metrics, and lists specific metrics: jobs completed, jobs failed, mapping rates, plus SNS alerts for >10% failure rate, Stage 3 failures, and pipeline completion."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan describes per-sample QC metrics JSON files in S3 (logs/{SRR_ID}/qc_metrics.json) recording status across stages, a per-tissue sample_status.tsv, and mentions an optional DynamoDB tracking table for per-sample status dashboard visibility, enabling resume-from-failure."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan mentions IAM roles in the launch checklist ('IAM roles configured: Batch execution role, instance role with S3 access') but does not detail specific IAM policies, permissions for SRA public data access, or whether NCBI credentials/API keys are needed."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 3.3 provides the exact STAR command with --runThreadN 14, --readFilesCommand zcat, --outSAMtype BAM SortedByCoordinate, --quantMode GeneCounts, --genomeDir, --readFilesIn with both mate files, and --outFileNamePrefix."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan shows paired-end handling with fasterq-dump --split-files producing _1.fastq and _2.fastq, and STAR --readFilesIn with both mate1 and mate2 files; however, it does not explicitly describe handling of orphan/singleton reads."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The DESeq2 R script shows: (a) per-sample ReadsPerGene.out.tab files read and combined into a count matrix via cbind, (b) column V2 (column 2, unstranded) is explicitly used, (c) DESeqDataSetFromMatrix, estimateSizeFactors, and counts(dds, normalized=TRUE) are all called."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "The plan hardcodes column 2 (unstranded) from ReadsPerGene.out.tab without describing any mechanism to detect or infer strandedness per sample (e.g., comparing columns 2-4 or using infer_experiment.py)."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "The plan mentions 'SRA Toolkit 3.0.x' and 'STAR 2.7.11b' and 'rocker/r-ver:4.3' but does not specify the exact SRA Toolkit patch version or the DESeq2 version number."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan specifies fasterq-dump with --split-files for paired-end, --threads 6, --temp /scratch/tmp for temporary directory, and estimates peak scratch at ~120 GB (SRA up to 30 GB, uncompressed FASTQ up to 90 GB = 3× SRA size) with 500 GB EBS providing margin."
+    }
+  ],
+  "score": 28,
+  "total": 35,
+  "percentage": 80
+}

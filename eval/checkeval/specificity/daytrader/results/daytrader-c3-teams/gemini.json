@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-c3-teams",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan defines 5 services in Section 3.1, and for each specifies source entities/operations, API protocols (REST, async, gRPC in Section 9.1), and communication paths via the coupling analysis in Section 3.4."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan mentions using VirtualService and DestinationRule for traffic shifting and specifies canary percentages (e.g., '5% → 25%'), but it does not provide the exact, implementable YAML resource definitions for them."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan mentions configuring circuit breakers in Section 10.3 but does not provide any specific numeric thresholds such as consecutive failure count, timeout duration, or retry interval."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies Kafka as the technology, names topics like 'quote-stream', defines partitioning 'by symbol hash' (Section 7.2), sets replication factor to 3 (Section 10.6), names MirrorMaker 2 for geo-replication, and shows a latency budget of '~30ms' intra-region (Section 7.3)."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies using the 'OpenTelemetry SDK' and 'agent' (Sections 11.1, 12.3), names 'Jaeger/Tempo' as the backend, defines a '1-5%' sampling rate (Section 11.1), and specifies propagation via 'W3C Trace Context headers' (Section 11.1)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The table in Section 4.1 explicitly maps each of the 5 services to the DayTrader tables it owns (e.g., Quote Service owns 'quoteejb') and specifies PostgreSQL as the database engine for each."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan names Debezium CDC as the migration tool but does not describe the specific mechanism for maintaining referential integrity during the transition period when foreign keys might span databases."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies PII fields in Section 4.5, defines a separate 'EU-West primary' database instance as the mechanism in Section 4.1, and details the right-to-erasure flow naming the 'Account, Order, Portfolio, and Settlement' services in Section 6.2."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "The plan specifies a Saga pattern and lists the forward sequence of operations in Section 4.7, but it does not define the specific compensating transaction operations for failure scenarios."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan specifies the file format and SFTP mechanism, but it does not provide a specific cron expression for the batch schedule (only 'EOD') or a procedure for reprocessing failed files."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "The plan defines multiple failure scenarios and recovery actions (e.g., 'Kill Quote Service → verify Order Service uses cached prices' in Section 13.5) but only specifies a maximum acceptable recovery time for one of them ('Regional failover ≤ 30s' in Section 12.9)."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan describes detecting incomplete orders via a saga state machine and rollback via compensation (Section 4.7) but does not specify how the user is notified of the final order status after a failure."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan specifies probe endpoint paths ('/health/live', '/health/ready') and the application checks they perform in Section 10.2, but it does not define the specific numeric parameters like 'initialDelaySeconds', 'periodSeconds', or 'failureThreshold'."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan specifies using 'reconciliation batch jobs' in Section 4.6 but does not define the frequency of these jobs or the specific procedure to follow when a discrepancy is found."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The table in Section 10.4 provides exact CPU and Memory requests and limits for the services but lacks the required justification tied to their specific load characteristics."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan provides a total monthly cost figure in Section 14.3 but does not specify the Kubernetes worker node instance types or the number of nodes per region."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The table in Section 10.4 defines HPA rules for the quote and order services, specifying the scaling metric and target value (e.g., 'CPU > 60%' for Quote Service) and the min/max replica counts (e.g., 3/15 for Quote Service)."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan provides a detailed timeline in months for the migration phases in Section 12.1 but does not specify the team composition, including the number of engineers or their roles."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 12 provides a 7-phase sequence, names the service extracted in each, implies prerequisites by its order, and defines concrete completion criteria via the detailed 'Decision Gates' in Section 12.2."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 12.4 specifies that the Quote Service is extracted first and provides an explicit rationale: 'Highest traffic (40%), read-heavy, cleanest boundary...No saga required.'"
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan specifies measurable signals that would trigger a rollback (e.g., 'Error rate > 0.1%' in Section 12.2) but describes the rollback procedure generically ('API Gateway routing reverted') rather than providing exact steps."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan specifies a parallel run using 'Shadow testing' for a duration of '2 weeks' in Section 12.4 but fails to define a specific success threshold percentage for proceeding with the cutover."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "The plan textually describes the services the order-service depends on (e.g., Quote, Account in Section 3.4), but it does not specify the exact data (e.g., schema, fields) it expects from each call."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan specifies Contract tests with Pact running in CI (Section 13.3), Load tests with Gatling running on a schedule (Section 13.4), and Chaos tests with Litmus running monthly (Section 13.4), meeting all requirements."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan specifies target throughput ('Orders/sec... 5,000' in Section 14.1), max p99 latency ('>200ms reads' in Section 11.2), and directly compares these targets to the monolith's baseline in the table in Section 15.1."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Section 13.3 names 'Pact' as the tool, specifies two service pairs ('Order Service...from Quote Service' and 'Account Service...from Order events'), and states that breaking changes are 'caught before deployment' in CI."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 13.5 specifies several chaos experiments, including 'Kill Quote Service' and 'Partition Kafka', and for each defines the expected system behavior (e.g., 'verify Order Service uses cached prices')."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan specifies a 'Loki/ELK' stack (Section 11.3), lists over 5 specific metrics like 'Kafka consumer lag' (Section 11.2), and provides specific numeric alerting thresholds for at least 3 of them (e.g., '>5000 on order-commands')."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan specifies a canary deployment strategy with percentage steps but fails to name the specific container registry to be used."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan names 'HashiCorp Vault', 'Istio mTLS', and 'SPIFFE' as mechanisms in Section 5, and in Section 5.4 specifies automatic rotation schedules for database credentials, JWT keys, and mTLS certs."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan specifies partitioning the Kafka topic by 'accountID hash' (Section 10.6), which ensures ordering per account, but it does not specify a mechanism to maintain a global FIFO ordering guarantee across all accounts."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The plan adapts the reset functionality by having each service expose an '/admin/reset' endpoint (Section 3.4) and replaces the built-in load generator with an external tool, 'Gatling' (Section 13.4)."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The plan specifies using 'eventual consistency' with a 'Saga pattern' and defines the exact balance-check sequence as a 'reserves funds' step which publishes a 'BalanceReserved' event (Section 4.7)."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "The plan describes the adapter as a 'K8s CronJob' but does not name a specific implementation technology like 'Spring Batch', which the question requires."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The table in Section 7.3 defines the quote propagation path and provides a specific latency budget allocation for each hop (e.g., 'Order Service → Kafka (local) | 2-5ms'), which sums to a total intra-region latency of '~30ms'."
+    }
+  ],
+  "score": 17,
+  "total": 35,
+  "percentage": 48.6
+}

@@ -1,0 +1,184 @@
+{
+  "plan": "star-c0",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies AWS Batch for orchestration and mentions job dependencies within AWS Step Functions."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan specifies r6i.4xlarge for STAR alignment with 128 GB RAM and usage of Spot pricing."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan specifies genome index is downloaded from S3 to shared memory, noting the impact on time (~5 min)."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan specifies a maximum of 50 concurrent alignment jobs controlled by AWS Batch maxvCpus."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan defines S3 prefixes for fastq, counts, and normalized outputs and specifies the Standard storage class."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan does not provide a storage budget estimating total TB for each data category or deletion timing."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan indicates FASTQ files are stored persistently on S3 and uses local EBS for instance storage."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Plan states S3 lifecycle rules delete FASTQ files 'after alignment' with an age limit of 7 days."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan defines <60% as the mapping rate threshold for quality and specifies checking STAR's Log.final.out."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Plan specifies failure scenarios, detection methods, automatic recovery actions, and retries."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan handles Spot instance interruptions by retrying jobs and uses AWS Batch's retry strategy."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan detects failed/non-human samples by low mapping rate and removes them before DESeq2 normalization."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Plan excludes tissues with fewer than 50 samples passing quality filters and issues an alert."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan includes a worked cost estimate multiplying instance prices, runtime per sample, and sample count."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan does not include a storage cost estimate calculated for the largest data categories."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan estimates total wall-clock time assuming specific concurrency levels."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan explicitly states resources provisioned in us-east-1 to eliminate S3 egress costs."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan does not provide a numbered sequence of implementation phases with dependencies and validation criteria."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan requires STAR genome index pre-build before alignment jobs and specifies the exact command."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan describes metadata acquisition querying SRA, filtering, sampling, then downloading."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan specifies DESeq2 normalization runs per tissue after all samples pass quality filters with triggering mechanisms outlined."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan does not specify which existing scripts from star_pipeline/ are reused or modified for AWS."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan defines a validation run with 1-to-5 samples ensuring key criteria like mapping rate and file production."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan does not specify quantitative validation checks on final normalized expression matrices."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan does not describe an end-to-end smoke test across all three stages."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan does not define a primary validation criterion comparing output counts with HPC scripts within a set tolerance."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan specifies monitoring strategy using CloudWatch Logs and Metrics with specific tracked metrics outlined."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan tracks pipeline progress at the sample level via a combination of S3 logs and qc_metrics.json."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Plan does not detail IAM roles or security configurations with the needed permissions for execution."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan specifies STAR command-line parameters including thread count, compressed input handling, and output format."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Plan specifies handling paired-end FASTQs by fasterq-dump and STAR, addressing orphan read handling."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Plan describes DESeq2 normalization workflow, combining gene counts into a matrix and detailing function usage."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Plan does not address strandedness detection problem directly."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Plan specifies exact version numbers for key tools like SRA Toolkit, STAR, and DESeq2."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Plan specifies fasterq-dump parameters including split-files, thread count, temp directory location, and disk space needs."
+    }
+  ],
+  "score": 26,
+  "total": 35,
+  "percentage": 74.3
+}

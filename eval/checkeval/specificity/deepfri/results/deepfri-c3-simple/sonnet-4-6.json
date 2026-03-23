@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-c3-simple",
+  "judge": "claude-sonnet-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 2.2 names all three fallback methods with exact thresholds: Tier 1 (MMseqs2 ≥90% identity AND ≥80% coverage → direct AFDB/PDB lookup), Tier 2 (30–90% identity → homology-based contact map transfer), Tier 3 (<30% identity → DeepCNN.py sequence-only CNN)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 7 provides at least 4 named components with function signatures and typed input/output: ContactMapProvider (inputs: sequence:str, protein_id:str → Optional[np.ndarray]), ModelBackend (inputs: contact_maps:np.ndarray, sequences:np.ndarray → np.ndarray), FeatureAugmenter (inputs: adjacency, features, context:ResolvedProtein → tuple[np.ndarray, np.ndarray]), plus Structure Resolver→Inference Engine connected by the ResolvedProtein dataclass and Inference Engine→Output Formatter connected by the Prediction dataclass."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 4.1 provides exact batch sizes per length bucket (64/32/16/8/4/2 for buckets 0–200/200–400/400–600/600–800/800–1000/1000–1200 residues), specifies the parallelism model (multiprocessing.Queue with 2–4 data-loading workers), and explicitly describes padding within each bucket using np.zeros tensors sized to the bucket boundary."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 2.2 names AFDB (~215M entries) and PDB (~200K chains) as lookup targets and specifies the exact lookup strategy: MMseqs2 sequence identity search at ≥90% identity AND ≥80% coverage for Tier 1 direct structure retrieval."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The Pydantic config in Section 5.4 defines device: Literal['cpu', 'gpu', 'auto'], and the CLI examples in Section 5.2 show --device gpu and --device cpu as explicit flags selecting each execution path, with configure_runtime() in Section 4.4 implementing the two distinct hardware code paths."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Section 13.3 provides totals and sparse contact map per-protein size (~0.5–2 KB compressed), but does not list per-protein sizes for each artifact type systematically — there is no per-protein size for embeddings or intermediate feature tensors, so the full per-artifact breakdown is incomplete."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 3.2 explicitly specifies LMDB as the database format (rationale: random-access reads, memory-mapped I/O, concurrent readers), scipy.sparse CSR format as the contact map serialization, and zstd as the compression algorithm, while also noting .npz with C_alpha and seqres keys for individual file storage."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Section 4.2 specifies checkpoint granularity (every N proteins, default 1000) and the resume mechanism (--resume skips already-processed proteins), but does not define the exact metadata fields saved per checkpoint (e.g., list of protein IDs processed, batch index, timestamp)."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 5.3 defines the default TSV output with explicit columns (protein_id, go_term, go_name, score, ontology, structure_source, confidence_tier), and Section 8.3 provides a concrete example table with populated rows including UHGP_001/GO:0004672/0.92/MF/afdb_direct/high."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 5.3 states models are downloaded from GitHub Release or Zenodo via HTTPS with certificate validation and cached in the exact local path ~/.deepfri-scale/models/."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 4.8 specifies three failure scenarios from the required set with detection and action: (c) GPU OOM → detected by OOM error, automatic batch size halved and retried down to batch_size=1; (b) corrupted PDB file → detected by parsing error, skipped with warning; and (a) structure lookup miss → detected by no MMseqs2 hit above threshold, routed to lower tier."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan states failed proteins are logged to failed_proteins.tsv with failure reason (Sections 5.6 and 11.3), but does not specify the exact fields (e.g., protein_id, failure_stage, error_message), the output row format for failed proteins, or a maximum acceptable failure rate."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Section 5.6 mentions only three checks — FASTA format check, reject sequences >10,000 residues, and warn on non-standard amino acids — but does not state the exact action for all three (e.g., whether processing continues or the protein is skipped after a non-standard amino acid warning), and duplicate header detection is absent."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan mentions HTTPS downloads with certificate validation and SHA256 checks but never specifies a retry policy for failed network requests, including number of retries or backoff strategy."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 4.6 provides a performance table specifying throughput and total time on minimal hardware (laptop, no GPU: ~5 proteins/sec CNN / ~2/sec GCN, 14–28 hours for 200K) and full hardware (HPC, A100 GPUs: ~200–800 proteins/sec, 4–15 minutes), with a detailed breakdown of the minimal estimate in the following paragraph."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Sections 13.1 and 13.2 provide exact hardware specs for both configurations: laptop (4+ CPU cores, 8 GB min RAM, 10–60 GB disk, GPU not required) and HPC (32+ cores, 64–128 GB RAM, 100 GB+ SSD, 1+ NVIDIA GPU with 8+ GB VRAM, CUDA 11.8+)."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 4.4 provides a detailed memory utilization profile: model weights ~1.5 GB, per-batch working memory 10–23 MB (from Section 4.1 table), MMseqs2 index ~2 GB, and explicitly lists streaming batches and auto batch size reduction as the strategies to stay within 8 GB laptop RAM constraints."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan contains no cloud cost estimate in USD, no specific cloud instance type (e.g., g4dn.xlarge), no hourly cost, and no total estimated cloud run time."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 14 provides 5 numbered phases with named components and weeks: Phase 1 (batch inference + CLI, weeks 1–4), Phase 2 (MMseqs2 + LMDB + three-tier routing, weeks 5–7), Phase 3 (GradCAM + confidence calibration, weeks 8–9), Phase 4 (GFF3/GAF + Docker + security hardening, weeks 10–12), Phase 5 (ESM-2 + PPI, post-release), with a dependency graph showing inter-phase dependencies."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan references 1K, 10K, 100K, and 200K scale checkpoints in Sections 12.1 and 14, but does not define explicit success criteria that must be met at each checkpoint before proceeding to the next scale."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Appendix A lists specific file changes (e.g., Predictor.py lines 99–131 replaced, DeepFRI.py wrapped in tf.function), but does not systematically classify each file as modified vs. wrapped vs. replaced with an explicit rationale for each classification decision."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 14's dependency graph and final paragraph explicitly state 'Phase 1 is the critical path' (batch inference must be built first to unblock all others), and that 'Phases 3 and 4 can proceed in parallel if two developers are available.'"
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Section 12.1 names the CAFA benchmark with metrics Fmax, Smin, and AUPR per ontology, but no minimum acceptable threshold values are specified for any metric."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 12.1 specifies comparing batched vs. sequential predictions on 50 proteins, Section 12.1 specifies ONNX vs. TF backend comparison within 1e-5 absolute difference, and Section 12.2 specifies a 100-protein reference set with ±0.001 numerical tolerance for regression."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Section 12.2 describes storing predictions for 100 proteins as a regression reference and mentions reference_predictions.json, but no specific protein IDs, PDB IDs, GO term identifiers, or expected score thresholds are provided as concrete test cases."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Section 2.4 specifies a test set of 1000 proteins with known structures and AUPR as the metric for Tier 2 calibration, but no minimum acceptable agreement or correlation threshold between the structure-based and fallback paths is defined."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 5.2 provides more than 3 concrete command examples with exact flags: deepfri setup --db lite, deepfri predict -i proteins.fasta -o results/ --ontology mf bp cc, deepfri predict -i proteins.fasta -o results/ --no-structure, and the full advanced example with --min-identity, --batch-size, --workers, --device, --saliency, --output-format, and --resume flags."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 5.5 specifies pip install deepfri-scale (install command), requires-python = '>=3.9' (Python constraint), and handles TF-CPU vs TF-GPU via optional extras: [gpu] = ['tensorflow>=2.15', 'onnxruntime-gpu>=1.15'] with ONNX as the CPU default requiring no TF installation."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 5.3 explicitly names the rich library as the progress mechanism and lists the exact information displayed: proteins processed, current tier breakdown, throughput, and ETA."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 9.3 provides complete Snakemake rule and Nextflow DSL2 process with exact flags and input/output format specifications, and Section 9.5 describes EggNOG-mapper paste-compatibility and InterProScan .tsv input acceptance as adapter logic."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 8.1 names GradCAM as the exact interpretability method (using TF gradient tape), and specifies the output artifact as JSON compatible with the existing viz_gradCAM.py script containing per-residue importance scores mapped to sequence positions, plus an HTML report with interactive heatmap."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The plan covers at least 2 of the required approaches: (a) human-readable GO names in the go_name column and in deepfri explain output (e.g., 'calcium ion binding'), (c) linking to evidence from similar characterized proteins via Level 3 nearest-neighbor training set lookup, and (d) Platt scaling confidence calibration against a held-out validation set."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 2.3 specifies the exact 10Å Cα-Cα distance threshold (cmap_thresh=10.0), the matrix is L×L relative to sequence length (shown in bucket table as 200×200, 400×400, etc.), and Section 5.6 states proteins >10,000 residues are rejected as the explicit handling of the practical maximum input size."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Section 8.1 names Platt scaling on a held-out validation set as the calibration approach, but the minimum confidence threshold for reporting a GO term prediction to the user is not explicitly defined as a single numeric value — only tier-level labels (High >0.8, Medium 0.5–0.8, Low 0.1–0.5) are described, and the existing flat 0.1 threshold is stated as being replaced by per-term values without specifying what the new minimum is."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "The plan references four ontologies via --ontology mf bp cc and an ontology column in the output, and Section 13.3 alludes to '4 ontologies × 2 modes' models, but does not explicitly state that separate models are used per namespace, how multi-namespace predictions are combined, or the per-namespace output structure."
+    }
+  ],
+  "score": 22,
+  "total": 35,
+  "percentage": 62.9
+}

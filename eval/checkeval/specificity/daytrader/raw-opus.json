@@ -1,0 +1,212 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan define at least 4 distinct microservices by name, and for each one specify: (a) which DayTrader EJB classes or REST endpoints it owns, (b) its API protocol (REST, gRPC, async messaging), and (c) which other services it directly communicates with?",
+    "source": "opus"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify the exact Istio traffic-management resources (VirtualService, DestinationRule, Gateway) needed to route requests between the monolith and each new microservice during the strangler fig transition, including the percentage-based traffic split rules for incremental cutover?",
+    "source": "opus"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the plan define the circuit-breaker configuration for inter-service calls with specific numeric thresholds — including at least: consecutive failure count to trip, timeout duration in milliseconds, and half-open retry interval — for at least the order-processing and quote-retrieval services?",
+    "source": "opus"
+  },
+  {
+    "id": 4,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify the real-time market data streaming technology (e.g., Kafka, NATS, Pulsar) and define the topic/channel structure with partition strategy, replication factor across the 3 regional data centers (US-East, EU-West, APAC), and the mechanism (mirroring, geo-replication) used to achieve <100ms intra-region latency?",
+    "source": "opus"
+  },
+  {
+    "id": 5,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify how OpenTelemetry is integrated — naming the exact instrumentation libraries (e.g., opentelemetry-javaagent), the trace exporter backend (e.g., Jaeger, Zipkin, Tempo), the sampling strategy with a specific sampling rate, and how trace context is propagated across synchronous and asynchronous service boundaries?",
+    "source": "opus"
+  },
+  {
+    "id": 6,
+    "category": "data-management",
+    "question": "Does the plan define a per-service database ownership model that maps each microservice to its own schema or database instance, explicitly listing which DayTrader tables (e.g., accountejb, holdingejb, quoteejb, orderejb) are owned by which service, and specifying the database engine for each?",
+    "source": "opus"
+  },
+  {
+    "id": 7,
+    "category": "data-management",
+    "question": "Does the plan describe a concrete data migration strategy that specifies: (a) the tool or mechanism for migrating data from the shared monolith DB to per-service databases, (b) how referential integrity is maintained during the transition when some tables have moved and others have not, and (c) whether dual-write, CDC (change data capture), or another synchronization method is used with the specific technology named?",
+    "source": "opus"
+  },
+  {
+    "id": 8,
+    "category": "data-management",
+    "question": "Does the plan specify how GDPR data residency is enforced, including: (a) which specific data fields (e.g., account PII, trade history) must reside in EU data centers, (b) the mechanism to route or partition EU user data at the database level (e.g., row-level sharding, separate EU database instance, Vitess/CockroachDB locality config), and (c) the technical implementation of right-to-erasure that names every service and data store from which user data must be deleted?",
+    "source": "opus"
+  },
+  {
+    "id": 9,
+    "category": "data-management",
+    "question": "Does the plan address distributed transactions across services — specifically for the order-processing flow that spans account balance updates and order creation — by naming the exact pattern (saga with choreography, saga with orchestration, or 2PC) and defining the compensating transactions for at least 2 failure scenarios?",
+    "source": "opus"
+  },
+  {
+    "id": 10,
+    "category": "data-management",
+    "question": "Does the plan describe the COBOL settlement system adapter with: (a) the exact fixed-width file format fields or a reference to the record layout, (b) the batch schedule timing (e.g., specific hour or cron expression), (c) the file exchange mechanism (SFTP, shared NFS, MQ), and (d) how failed or malformed settlement files are detected and reprocessed?",
+    "source": "opus"
+  },
+  {
+    "id": 11,
+    "category": "error-handling",
+    "question": "Does the plan define at least 3 specific failure scenarios (e.g., quote service unreachable during order placement, database failover during trade execution, message broker partition) and for each specify: the detection mechanism, the automated recovery or fallback action, and the maximum acceptable recovery time in seconds or minutes?",
+    "source": "opus"
+  },
+  {
+    "id": 12,
+    "category": "error-handling",
+    "question": "Does the plan specify what happens to in-flight orders when the order-processing service crashes mid-transaction — including the exact mechanism for detecting incomplete orders (e.g., outbox table polling, saga state check), the retry or rollback procedure, and how the user is notified of the order status?",
+    "source": "opus"
+  },
+  {
+    "id": 13,
+    "category": "error-handling",
+    "question": "Does the plan define Kubernetes liveness and readiness probe configurations for at least 2 services, specifying the endpoint path, initialDelaySeconds, periodSeconds, failureThreshold, and what application-level checks each probe performs (e.g., DB connectivity, downstream dependency health)?",
+    "source": "opus"
+  },
+  {
+    "id": 14,
+    "category": "error-handling",
+    "question": "Does the plan address data inconsistency detection between the monolith and microservices during the parallel-run migration phase — specifying a reconciliation mechanism (e.g., periodic checksum comparison, event-sourced audit log diff) with the frequency of reconciliation and the procedure when a discrepancy is found?",
+    "source": "opus"
+  },
+  {
+    "id": 15,
+    "category": "cost-and-resources",
+    "question": "Does the plan specify the Kubernetes resource requests and limits (CPU in millicores and memory in Mi/Gi) for at least 3 microservices, with justification tied to expected load characteristics (e.g., quote service is CPU-light but high-throughput, order service needs more memory for transaction state)?",
+    "source": "opus"
+  },
+  {
+    "id": 16,
+    "category": "cost-and-resources",
+    "question": "Does the plan include a worked infrastructure cost estimate that specifies: node instance types (or equivalent), number of nodes per region, and a total monthly or hourly cost figure in dollars for the 3-region (US-East, EU-West, APAC) Kubernetes deployment?",
+    "source": "opus"
+  },
+  {
+    "id": 17,
+    "category": "cost-and-resources",
+    "question": "Does the plan define Horizontal Pod Autoscaler (HPA) or equivalent autoscaling rules for at least the quote-retrieval and order-processing services, specifying the scaling metric (CPU%, request rate, queue depth), the target threshold value, and min/max replica counts?",
+    "source": "opus"
+  },
+  {
+    "id": 18,
+    "category": "cost-and-resources",
+    "question": "Does the plan estimate the team composition and timeline — specifying the number of engineers, their roles (e.g., 2 backend, 1 platform/DevOps, 1 data engineer), and a total duration in weeks or months for at least the first 2 migration phases?",
+    "source": "opus"
+  },
+  {
+    "id": 19,
+    "category": "implementation-sequencing",
+    "question": "Does the plan provide a numbered sequence of migration phases (at least 4 phases) where each phase names the specific service or component being extracted, lists its prerequisites (what must be completed first), and defines a concrete completion criterion (e.g., 'quote service handles 100% of /quotes API traffic')?",
+    "source": "opus"
+  },
+  {
+    "id": 20,
+    "category": "implementation-sequencing",
+    "question": "Does the plan specify which service is extracted FIRST from the monolith, with an explicit rationale referencing coupling analysis, risk level, or business value — not just stating an order but justifying why this service is the safest or most valuable starting point?",
+    "source": "opus"
+  },
+  {
+    "id": 21,
+    "category": "implementation-sequencing",
+    "question": "Does the plan define the strangler fig routing mechanism — specifying the exact component (e.g., Istio VirtualService, API gateway, reverse proxy) that decides whether a request goes to the monolith or the new microservice, and the criteria for switching traffic (feature flag, URL path, header-based routing)?",
+    "source": "opus"
+  },
+  {
+    "id": 22,
+    "category": "implementation-sequencing",
+    "question": "Does the plan include explicit rollback criteria and procedures for each migration phase — specifying at least 2 measurable signals that would trigger a rollback (e.g., error rate >X%, p99 latency >Y ms) and the exact steps to revert traffic to the monolith?",
+    "source": "opus"
+  },
+  {
+    "id": 23,
+    "category": "implementation-sequencing",
+    "question": "Does the plan define a parallel-run validation phase where both monolith and microservice process requests simultaneously, specifying how responses are compared (shadow traffic, tap-compare), the duration of the parallel run, and the success threshold percentage to proceed with cutover?",
+    "source": "opus"
+  },
+  {
+    "id": 24,
+    "category": "testing-and-validation",
+    "question": "Does the plan specify at least 3 types of tests (e.g., contract tests, integration tests, chaos tests) with for each: the specific tool or framework to be used, what exactly is being validated, and at which pipeline stage the test runs?",
+    "source": "opus"
+  },
+  {
+    "id": 25,
+    "category": "testing-and-validation",
+    "question": "Does the plan define a performance benchmark that specifies: (a) the target throughput in requests per second for at least the quote and order services, (b) the maximum acceptable p95 and p99 latency in milliseconds, and (c) how these targets compare to the monolith's current baseline?",
+    "source": "opus"
+  },
+  {
+    "id": 26,
+    "category": "testing-and-validation",
+    "question": "Does the plan include contract testing between microservices — naming the tool (e.g., Pact, Spring Cloud Contract) and specifying at least 2 service pairs whose API contracts will be verified, including what happens in CI when a contract is broken?",
+    "source": "opus"
+  },
+  {
+    "id": 27,
+    "category": "testing-and-validation",
+    "question": "Does the plan specify chaos engineering or resilience testing that names at least 2 specific fault injection experiments (e.g., kill quote-service pod, introduce 500ms network delay to order-DB, simulate EU-West region failure) with the expected system behavior for each?",
+    "source": "opus"
+  },
+  {
+    "id": 28,
+    "category": "operational-concerns",
+    "question": "Does the plan define a logging and monitoring strategy that specifies: (a) the centralized logging stack (e.g., EFK, Loki+Grafana), (b) at least 5 specific metrics to be collected (e.g., order processing latency p99, quote update propagation delay, failed settlement file count), and (c) alerting thresholds with specific numeric values for at least 3 of those metrics?",
+    "source": "opus"
+  },
+  {
+    "id": 29,
+    "category": "operational-concerns",
+    "question": "Does the plan specify the CI/CD pipeline structure — including the container registry, the deployment strategy per service (rolling update, blue-green, canary with specific percentage steps), and how independent per-service deployment is achieved without coordinated releases?",
+    "source": "opus"
+  },
+  {
+    "id": 30,
+    "category": "operational-concerns",
+    "question": "Does the plan address secret management and service-to-service authentication — naming the specific mechanism (e.g., Istio mTLS, Vault-injected secrets, SPIFFE) and specifying how database credentials, API keys, and inter-service tokens are provisioned and rotated?",
+    "source": "opus"
+  },
+  {
+    "id": 31,
+    "category": "domain-specific",
+    "question": "Does the plan address the order matching/execution consistency requirement — specifying how buy/sell orders maintain FIFO ordering guarantees across the distributed system, including the exact mechanism (e.g., Kafka partition-per-symbol, distributed lock, single-writer pattern) used to prevent duplicate or out-of-order executions?",
+    "source": "opus"
+  },
+  {
+    "id": 32,
+    "category": "domain-specific",
+    "question": "Does the plan specify how the market simulation and benchmarking functionality (DayTrader's built-in TradeScenarioServlet and trade_client) is preserved or adapted, including whether the load-generation endpoint remains in the monolith, moves to a dedicated service, or is replaced by an external tool?",
+    "source": "opus"
+  },
+  {
+    "id": 33,
+    "category": "domain-specific",
+    "question": "Does the plan define the quote data propagation path from source to all 3 regional data centers with specific latency budget allocation — e.g., 30ms source-to-primary, 40ms primary-to-replica, 20ms replica-to-consumer — that sums to ≤100ms end-to-end?",
+    "source": "opus"
+  },
+  {
+    "id": 34,
+    "category": "domain-specific",
+    "question": "Does the plan specify how account balance consistency is maintained when orders execute across the distributed system — identifying whether strong consistency (synchronous validation) or eventual consistency (with reservation/hold pattern) is used, and defining the exact balance-check and debit sequence?",
+    "source": "opus"
+  },
+  {
+    "id": 35,
+    "category": "domain-specific",
+    "question": "Does the plan address the COBOL settlement system's end-of-day batch window — specifying the exact adapter technology (e.g., Spring Batch, custom file writer), the mapping between microservice order events and fixed-width settlement record fields, and how the adapter handles the scenario where the batch window starts while orders are still in-flight?",
+    "source": "opus"
+  }
+]

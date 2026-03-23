@@ -1,0 +1,80 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify a mechanism for handling proteins with unknown 3D structures by naming the exact method, e.g., homology modeling or sequence-based predictions, and detailing the processing pipeline for each method?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan define a modular architecture for the GCN that includes specific interfaces or APIs for integrating additional features such as protein-protein interaction data, naming each module and its input/output requirements?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 3,
+    "category": "data-management",
+    "question": "Does the plan specify the exact database or storage solution for protein structure data, including access methods and redundancy strategies, and quantify the expected storage requirement in terabytes?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 4,
+    "category": "data-management",
+    "question": "Does the plan list specific file formats (e.g., PDB, FASTA) for input and output data, and describe data conversion tools to be used with maximum conversion latency specified in milliseconds?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 5,
+    "category": "error-handling",
+    "question": "Does the plan define at least three specific error scenarios in the prediction pipeline, each with detection and logging mechanisms, and specify a recovery action with a maximum recovery time in seconds?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 6,
+    "category": "cost-and-resources",
+    "question": "Does the plan include a detailed cost analysis for processing 200K proteins, breaking down costs by computation time (in node-hours), storage (in terabytes/month), and software licensing (in dollars), with a total estimated cost?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 7,
+    "category": "implementation-sequencing",
+    "question": "Does the plan outline a step-by-step implementation sequence with at least five steps, where each step names the specific components or services to modify, such as 'GCN model refactoring’?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 8,
+    "category": "testing-and-validation",
+    "question": "Does the plan specify a validation approach involving a named benchmark dataset (e.g., EBI Metagenome), with defined metrics such as accuracy or F1-score, and a target threshold to be met?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 9,
+    "category": "testing-and-validation",
+    "question": "Does the plan include at least three specific test cases for CLI functionality, where each test specifies the exact command input, expected output format, and timing constraints?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 10,
+    "category": "operational-concerns",
+    "question": "Does the plan require detailed installation steps and a documented CLI example that lists exact commands for setup and execution on both minimal and full environments?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 11,
+    "category": "operational-concerns",
+    "question": "Does the plan detail the deployment procedure on a high-performance computing (HPC) system, including required configuration files and environment variables?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 12,
+    "category": "domain-specific",
+    "question": "Does the plan include a strategy for explaining AI predictions, such as feature importance using SHAP values, and specify a method for biologists to manually verify these feature contributors?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 13,
+    "category": "domain-specific",
+    "question": "Does the plan specify compatibility and integration steps with existing tools like EggNOG-mapper or HUMAnN, naming specific file formats or interfaces for data exchange?",
+    "source": "gpt-4o"
+  }
+]

@@ -1,0 +1,231 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "category": "architecture-decisions",
+      "question": "Does the plan specify the exact AWS compute service (e.g., AWS Batch, ECS, EKS, Step Functions, or EC2 with a custom scheduler) used to orchestrate the three pipeline stages (download, alignment, normalization), and describe how job dependencies between stages are expressed (e.g., Batch job dependencies, Step Functions state transitions, or Airflow DAG edges)?",
+      "source": "merged"
+    },
+    {
+      "id": 2,
+      "category": "architecture-decisions",
+      "question": "Does the plan specify the exact EC2 instance type (e.g., r6i.8xlarge) or container resource allocation for the STAR alignment step, stating the RAM in GB (must be ≥32 GB to hold the human genome index), vCPU count, and whether Spot or On-Demand pricing is used?",
+      "source": "merged"
+    },
+    {
+      "id": 3,
+      "category": "architecture-decisions",
+      "question": "Does the plan specify how the STAR genome index (~30 GB) is distributed to alignment workers, naming the exact mechanism (e.g., pre-baked into an AMI/container image, downloaded from S3 at job start, mounted via FSx for Lustre, or shared via EFS), and state the expected time or performance impact of index loading?",
+      "source": "merged"
+    },
+    {
+      "id": 4,
+      "category": "architecture-decisions",
+      "question": "Does the plan specify the maximum number of concurrent alignment jobs (a numeric value or formula based on vCPU/Spot limits) and describe how concurrency is controlled (e.g., AWS Batch compute environment maxvCpus, ECS service desired count, or a custom semaphore)?",
+      "source": "merged"
+    },
+    {
+      "id": 5,
+      "category": "data-management",
+      "question": "Does the plan define the S3 bucket layout with at least 3 distinct prefix paths (e.g., raw FASTQ, alignment outputs, normalized matrices) and specify the S3 storage class (e.g., Standard, Intelligent-Tiering, Glacier) for each category of data?",
+      "source": "merged"
+    },
+    {
+      "id": 6,
+      "category": "data-management",
+      "question": "Does the plan include a storage budget that estimates the total volume in TB for each data category (raw SRA/FASTQ files, BAM/SAM alignment outputs, gene count files, normalized matrices) and states when intermediate files (FASTQ, BAM) are deleted relative to pipeline completion?",
+      "source": "merged"
+    },
+    {
+      "id": 7,
+      "category": "data-management",
+      "question": "Does the plan specify whether FASTQ files are stored persistently or streamed/piped directly from fasterq-dump to STAR, and if stored, whether on local instance storage (NVMe), EBS (stating volume type and size in GB), EFS, or S3?",
+      "source": "opus"
+    },
+    {
+      "id": 8,
+      "category": "data-management",
+      "question": "Does the plan specify the exact S3 lifecycle rules or scripted cleanup steps that delete intermediate files (FASTQ, unsorted BAM), stating the trigger condition (e.g., after successful gene count extraction, after N days, or after normalization completes)?",
+      "source": "merged"
+    },
+    {
+      "id": 9,
+      "category": "error-handling",
+      "question": "Does the plan define a specific mapping rate threshold (a numeric percentage, e.g., <60% uniquely mapped reads) below which a sample is classified as low-quality and discarded, and state where this threshold is checked (e.g., from STAR's Log.final.out or ReadsPerGene.out.tab)?",
+      "source": "merged"
+    },
+    {
+      "id": 10,
+      "category": "error-handling",
+      "question": "Does the plan specify at least 3 distinct failure scenarios (e.g., SRA download timeout, STAR out-of-memory, Spot instance interruption, corrupt FASTQ, low mapping rate) and for each one state: (a) how it is detected, (b) the automated recovery action, and (c) the maximum number of retries?",
+      "source": "merged"
+    },
+    {
+      "id": 11,
+      "category": "error-handling",
+      "question": "Does the plan describe how Spot instance interruptions are handled during the STAR alignment step, specifying whether jobs are retried from scratch or checkpointed, and naming the mechanism (e.g., AWS Batch retry strategy with attempts count, or a custom interruption handler using the 2-minute Spot warning)?",
+      "source": "opus"
+    },
+    {
+      "id": 12,
+      "category": "error-handling",
+      "question": "Does the plan specify how failed or contaminated samples (non-human data passing metadata filters) are detected post-alignment (e.g., by checking percentage of unmapped reads, unexpected chromosome distributions, or cross-species contamination metrics) and removed before the DESeq2 normalization step?",
+      "source": "opus"
+    },
+    {
+      "id": 13,
+      "category": "error-handling",
+      "question": "Does the plan specify what happens when a tissue type has fewer than a minimum number of samples (stating that minimum, e.g., <50 or <100) passing quality filters — whether the tissue is excluded, additional samples are fetched, or a warning is issued?",
+      "source": "opus"
+    },
+    {
+      "id": 14,
+      "category": "cost-and-resources",
+      "question": "Does the plan include a worked cost estimate for compute that multiplies: (instance price per hour) × (estimated hours per sample for each stage) × (number of samples ≈7,250) to produce a total dollar figure for the full pipeline run?",
+      "source": "merged"
+    },
+    {
+      "id": 15,
+      "category": "cost-and-resources",
+      "question": "Does the plan include a storage cost estimate that calculates: (total TB stored) × (S3 price per TB/month) × (estimated storage duration in months) for at least the two largest data categories (e.g., FASTQ intermediates and BAM files), producing a dollar figure?",
+      "source": "merged"
+    },
+    {
+      "id": 16,
+      "category": "cost-and-resources",
+      "question": "Does the plan estimate the total wall-clock time to process all ~7,250 samples, stating assumptions about concurrency level (number of parallel workers) and per-sample processing time for each stage (download, alignment, normalization)?",
+      "source": "opus"
+    },
+    {
+      "id": 17,
+      "category": "cost-and-resources",
+      "question": "Does the plan explicitly state that all compute and storage resources will be provisioned in the us-east-1 AWS region to eliminate S3 data transfer costs for accessing the NCBI SRA open dataset, or if compute is placed in a different region, estimate the egress cost for ~17 TB?",
+      "source": "merged"
+    },
+    {
+      "id": 18,
+      "category": "implementation-sequencing",
+      "question": "Does the plan provide a numbered sequence of implementation phases where each phase names the specific components to build, their dependencies on prior phases, and a validation criterion that must pass before proceeding to the next phase?",
+      "source": "merged"
+    },
+    {
+      "id": 19,
+      "category": "implementation-sequencing",
+      "question": "Does the plan specify that the STAR genome index must be pre-built before any alignment jobs run, naming the exact command (STAR --runMode genomeGenerate with --sjdbOverhang, --genomeFastaFiles, and --sjdbGTFfile parameters) and the instance type or resource allocation for the index build step?",
+      "source": "opus"
+    },
+    {
+      "id": 20,
+      "category": "implementation-sequencing",
+      "question": "Does the plan describe the exact order of metadata acquisition steps: (1) querying SRA for candidate accessions per tissue, (2) filtering by organism/platform/layout criteria, (3) sampling 200–400 accessions per tissue, before any download jobs are submitted?",
+      "source": "opus"
+    },
+    {
+      "id": 21,
+      "category": "implementation-sequencing",
+      "question": "Does the plan specify that DESeq2 normalization runs per tissue type only after all samples for that tissue have completed alignment and quality filtering, and describe the mechanism that triggers normalization (e.g., a Batch dependency on array job completion, a Step Functions aggregation state, or a file-count check in S3)?",
+      "source": "merged"
+    },
+    {
+      "id": 22,
+      "category": "implementation-sequencing",
+      "question": "Does the plan specify which existing scripts from star_pipeline/ are reused, adapted, or replaced, naming at least 2 specific scripts and describing what modifications are needed for AWS execution (e.g., replacing SLURM directives with Batch job definitions, changing file paths from local to S3)?",
+      "source": "opus"
+    },
+    {
+      "id": 23,
+      "category": "testing-and-validation",
+      "question": "Does the plan define a small-scale validation run specifying the exact number of test samples (e.g., 5–10 per tissue for 2–3 tissues), the success criteria (e.g., mapping rate >X%, gene count files produced, DESeq2 completes without error), and how results are compared against a known reference or the original HPC pipeline output?",
+      "source": "merged"
+    },
+    {
+      "id": 24,
+      "category": "testing-and-validation",
+      "question": "Does the plan specify at least 2 quantitative validation checks on the final normalized expression matrices (e.g., expected number of genes detected >N, coefficient of variation within tissue <X%, PCA clustering by tissue type, or comparison of housekeeping gene expression levels against known ranges)?",
+      "source": "opus"
+    },
+    {
+      "id": 25,
+      "category": "testing-and-validation",
+      "question": "Does the plan describe an end-to-end smoke test that processes at least one sample through all three stages (download → alignment → normalization) and verifies the output file exists with expected format (e.g., TSV with gene IDs as rows and expression values as columns)?",
+      "source": "merged"
+    },
+    {
+      "id": 26,
+      "category": "testing-and-validation",
+      "question": "Does the plan define the primary validation criterion as a direct comparison of the output gene counts from the AWS pipeline against the counts generated by the reference HPC scripts for a test sample, specifying the required tolerance (e.g., 'must be identical')?",
+      "source": "gemini"
+    },
+    {
+      "id": 27,
+      "category": "operational-concerns",
+      "question": "Does the plan specify a monitoring and logging strategy that names the exact AWS services used (e.g., CloudWatch Logs, CloudWatch Metrics, or a custom dashboard) and lists at least 3 specific metrics tracked (e.g., jobs completed/failed, average alignment time, queue depth, Spot interruption count)?",
+      "source": "merged"
+    },
+    {
+      "id": 28,
+      "category": "operational-concerns",
+      "question": "Does the plan describe how pipeline progress is tracked at the sample level (e.g., a DynamoDB table, S3 manifest, or database recording each sample's status across stages) to enable resume-from-failure without reprocessing completed samples?",
+      "source": "opus"
+    },
+    {
+      "id": 29,
+      "category": "operational-concerns",
+      "question": "Does the plan specify IAM roles or security configurations, including at least: (a) an execution role for the compute service with S3 read/write permissions, (b) access to SRA public data, and (c) whether any credentials or API keys are needed for NCBI access?",
+      "source": "opus"
+    },
+    {
+      "id": 30,
+      "category": "domain-specific",
+      "question": "Does the plan specify the exact STAR command-line parameters for alignment, including at minimum: --runThreadN (thread count), --readFilesCommand (for compressed input), --outSAMtype (output format), --quantMode GeneCounts, and the paths to the genome index directory and input FASTQ files?",
+      "source": "merged"
+    },
+    {
+      "id": 31,
+      "category": "domain-specific",
+      "question": "Does the plan specify whether paired-end FASTQ files are handled correctly by providing both R1 and R2 files to STAR (via --readFilesIn mate1 mate2) and to fasterq-dump (via --split-files or --split-3), and describe how orphan/singleton reads are handled?",
+      "source": "opus"
+    },
+    {
+      "id": 32,
+      "category": "domain-specific",
+      "question": "Does the plan describe the DESeq2 normalization workflow, specifying: (a) how per-sample gene count files from STAR (ReadsPerGene.out.tab) are combined into a count matrix, (b) which column of ReadsPerGene.out.tab is used (column 2 for unstranded, 3 or 4 for stranded), and (c) the specific DESeq2 functions called (e.g., DESeqDataSetFromMatrix, estimateSizeFactors, counts(normalized=TRUE))?",
+      "source": "merged"
+    },
+    {
+      "id": 33,
+      "category": "domain-specific",
+      "question": "Does the plan address the strandedness detection problem — specifying how the pipeline determines whether each sample is unstranded, forward-stranded, or reverse-stranded (e.g., by comparing columns 2–4 of STAR's ReadsPerGene.out.tab or using a tool like infer_experiment.py) to select the correct count column?",
+      "source": "opus"
+    },
+    {
+      "id": 34,
+      "category": "domain-specific",
+      "question": "Does the plan specify the exact version numbers of the key bioinformatics tools to be used, including SRA Toolkit (e.g., v3.0.0), STAR aligner (e.g., v2.7.10a), and R/DESeq2?",
+      "source": "gemini"
+    },
+    {
+      "id": 35,
+      "category": "domain-specific",
+      "question": "Does the plan specify the fasterq-dump parameters including --split-files (for paired-end), the number of threads (--threads or -e), temporary directory location (--temp), and estimated disk space needed for decompression (typically 4–8× the compressed SRA file size)?",
+      "source": "opus"
+    }
+  ],
+  "generatedBy": [
+    "opus",
+    "gpt",
+    "gemini"
+  ],
+  "mergedBy": "opus",
+  "totalItems": 35,
+  "categories": [
+    "architecture-decisions",
+    "cost-and-resources",
+    "data-management",
+    "domain-specific",
+    "error-handling",
+    "implementation-sequencing",
+    "operational-concerns",
+    "testing-and-validation"
+  ]
+}

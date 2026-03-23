@@ -1,0 +1,184 @@
+{
+  "plan": "star-c3-simple",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies AWS Step Functions for orchestration and AWS Batch for job execution, with job dependencies expressed as Step Functions state transitions (Stage1_Download → Stage2_Alignment → SampleQualityGate within a Map state, then FilterSamples → Stage3_Normalization)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan specifies r6i.4xlarge (16 vCPUs, 128 GB RAM) for STAR alignment using Spot instances, with detailed memory analysis explaining that STAR needs ~32 GB for the genome index plus 5–15 GB for per-read buffers, and 128 GB provides headroom."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan specifies S3 download per job as the default mechanism (~30–60 seconds overhead at 5–10 Gbps), with a detailed comparison table of four alternatives (S3 download, EBS snapshot AMI, EFS, FSx for Lustre) including startup overhead and cost, and recommends upgrading to EBS snapshot if >50 concurrent workers."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies max concurrency of 50 samples per tissue via Step Functions Map state, total peak of 1,000 jobs (20 tissues × 50), controlled by AWS Batch compute environment maxvCpus set to 2,000 for alignment (up to 125 concurrent alignment jobs at 16 vCPUs each), with a throughput table at different vCPU scales."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan defines at least 6 distinct S3 prefix paths (reference/, index/, fastq/, counts/, logs/, normalized/, manifests/) but does not specify the S3 storage class for each category — no mention of Standard, Intelligent-Tiering, or Glacier for any prefix."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan provides a storage sizing table estimating ~17 TB for gzipped FASTQ intermediates, ~2 GB for gene count files, ~30 GB for STAR index, ~500 MB for final outputs, ~5 GB for logs, and states FASTQ files are deleted per-sample after Stage 2 succeeds with a 7-day S3 lifecycle safety net."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies FASTQ files are stored on S3 as an intermediate (uploaded after fasterq-dump and pigz compression), with local scratch on instance storage (c6id.xlarge with 118 GB NVMe for download, 300 GB EBS gp3 for alignment), and discusses a merged download+alignment option that would eliminate S3 FASTQ storage."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies two cleanup mechanisms: (1) the Stage 2 align.sh script deletes FASTQ from S3 after successful alignment ('aws s3 rm ... --recursive'), and (2) S3 lifecycle rules auto-delete objects under fastq/ after 7 days as a safety net."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan defines a ≥60% uniquely mapped reads threshold from Log.final.out, checked in the SampleQualityGate Lambda after Stage 2, below which a sample is marked as LOW_QUALITY and excluded from normalization. Additionally, <20% is flagged as likely non-human contamination."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan specifies detailed failure taxonomy tables for each stage with >5 distinct scenarios including: SRA download timeout (detected by non-zero exit, retry 3x with backoff), STAR out-of-memory (exit code 137, retry 1x on larger r6i.8xlarge instance), Spot instance preemption (detected by Batch, automatic re-queue), single-end instead of paired-end (missing _2.fastq, skip), low mapping rate <60% (parsed from Log.final.out, exclude from normalization), and fasterq-dump disk full (non-zero exit, retry 1x on c6id.2xlarge)."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan states Spot interruptions are handled by AWS Batch automatic re-queue to a new instance (jobs retried from scratch, not checkpointed), with Batch retry strategy set to 3 attempts, and notes that idempotency checks at container startup prevent duplicate output. The DynamoDB status shows the sample returning to processing state."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies that very low mapping rate (<20% uniquely mapped) flags samples as 'likely non-human contamination' and excludes them, and that >30% reads mapped to multiple loci suggests rRNA contamination. Additionally, the quality gate checks multiple metrics from Log.final.out before samples are included in DESeq2 normalization."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan specifies in Section 8.5 that if <50 samples pass quality filtering, the tissue is flagged as underrepresented with options to expand the SRA query or relax thresholds; if <100 but >50 pass, all are used with a quality warning; and Section 8.1 Stage 3 states that <30 passing samples triggers an alert."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 11.1 provides a worked compute cost estimate: e.g., Stage 2 alignment at $0.35/hr Spot × (25 min / 60) × 7,250 samples = ~$1,057, Stage 1 download at $0.07/hr × (20 min / 60) × 7,250 = ~$169, totaling ~$1,231 for compute."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 11.2 provides storage cost estimates: FASTQ intermediates at ~17 TB for ~3 days average costing ~$30 (prorated), EBS gp3 at ~300 GB × 50 concurrent for ~1 week costing ~$60, gene count files at ~2 GB permanent costing $0.05/month, with a storage total of ~$95."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 5.3 provides a throughput table: at 2,000 vCPUs (125 concurrent STAR jobs), throughput is ~300 samples/hr, total wall-clock ~24 hrs. Section 18 provides per-sample timing breakdowns for each stage (download: 1–60 sec prefetch + 1–30 min fasterq-dump; alignment: 3–45 min STAR). Section 12.4 estimates 24–48 hours for the full production run."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan explicitly states 'All infrastructure is deployed in us-east-1 (co-located with NCBI SRA data on S3)' in Section 1, and Section 7.3 confirms SRA → EC2 transfers are $0 (free in-region) using s3://sra-pub-run-odp/ via S3 VPC Gateway Endpoint."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 12 provides numbered test phases (Phase 1–4) with specific components, dependencies (Phase 2 depends on Phase 1 containers working, Phase 3 depends on Phase 2 integration success), and validation criteria (e.g., Phase 1: mapping rate >50%, gene count files with ~60K rows; Phase 2: DynamoDB tracking, quality gate, FASTQ cleanup all working). Section 17 provides a weekly implementation timeline with dependencies."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 4 specifies STAR --runMode genomeGenerate with --sjdbOverhang 100, --genomeFastaFiles, --sjdbGTFfile, and --runThreadN 16, to be run on an r6i.8xlarge (32 vCPU, 256 GB RAM) instance, noting it takes ~1–2 hours and the resulting index is ~27–31 GB."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 9 describes SRA query strategy using Entrez/E-utilities filtering by organism (Homo sapiens), platform (Illumina), layout (paired), and strategy (RNA-Seq), then filtering by file size (200 MB–30 GB). Section 2.1 shows PrepareManifest runs before ProcessSamples. Section 8.5 describes selecting 200–400 samples per tissue. The implementation timeline (Week 1) places sample curation before infrastructure setup."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 2.1 shows the Step Functions state machine where Stage3_Normalization runs after the Map state (ProcessSamples) completes and FilterSamples Lambda selects passing samples. The FilterSamples step aggregates results from all sample processing, and Stage 3 runs per-tissue only after all samples have been processed and quality-filtered."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan references the original HPC scripts: (1) star_index.slurm — noting it omits --sjdbGTFfile which is a correctness bug that is fixed; (2) the original R script that uses Salmon/tximport with DESeqDataSetFromTximport() — replaced with DESeqDataSetFromMatrix() since STAR GeneCounts is used instead. The plan also notes the original HPC script used fastq-dump, upgraded to fasterq-dump, and that --soloType CB_UMI_Simple (single-cell mode) is replaced with --quantMode GeneCounts for bulk RNA-seq."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 12.1–12.2 defines Phase 1 (1 sample) and Phase 2 (10 samples across 2 tissues, 5 per tissue), with success criteria including mapping rate >50%, gene count files with ~60K rows, DESeq2 completing without error, and comparison against original HPC run output. Phase 2 includes known-bad samples to test error handling."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 12.4 specifies validating normalized count matrices have expected dimensions (~60,000 genes × 100–200 samples), no NaN/Inf values, all values ≥ 0. Section 12.5 specifies biological validation: housekeeping gene expression checks (GAPDH, ACTB), tissue-specific marker verification (ALB in liver, TTN in heart), and GTEx correlation (Spearman r > 0.7). Section 12.3 checks size factor distributions (0.5–2.0 range)."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 12.1 (Phase 1) and 12.2 (Phase 2) describe end-to-end tests processing samples through all three stages (download → alignment → normalization), with Phase 2 running the complete Step Functions workflow and validating DESeq2 produces a valid output matrix with correct dimensions. The output format is specified as TSV with gene IDs as rows in the normalize.R script (write.table with col.names=NA produces gene IDs as row names)."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Phase 1 testing mentions comparing STAR output metrics to 'those from the original HPC run (if available)' but does not define a required tolerance level (e.g., 'must be identical'). The comparison is conditional ('if available') rather than a firm primary validation criterion."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 15 names CloudWatch Logs for container stdout/stderr, CloudWatch Alarms for failure rate >20%, AWS Batch dashboard, Step Functions console, and DynamoDB dashboard. Specific metrics tracked include: job queue depth, running/failed/succeeded counts, failure rate per tissue, per-tissue completion percentage, average mapping rate, QC pass rate, and cost thresholds ($1,000, $2,000, $3,500)."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 2.4 describes a DynamoDB table 'atlas-sample-tracker' that records per-sample status across stages (stage1_status, stage2_status, mapping_rate, qc_pass, stage3_included), enabling resumability where re-running the pipeline skips already-completed samples via idempotency checks at container startup."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 10.2 defines three separate per-stage IAM roles: sra-download-role (S3 PutObject on fastq/*, GetObject on sra-pub-run-odp), star-alignment-role (S3 GetObject on fastq/* and index/*, PutObject on counts/*), and deseq2-normalization-role. Section 10.4 mentions NCBI API key stored in Secrets Manager if needed. S3-hosted SRA data access is covered via the sra-pub-run-odp bucket permission."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The align.sh script shows the exact STAR command with --runThreadN $(nproc), --readFilesCommand zcat, --outSAMtype None, --quantMode GeneCounts, --genomeDir, and --readFilesIn with both paired-end FASTQ files specified."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The align.sh script provides both R1 and R2 files to STAR via '--readFilesIn $SCRATCH/${SRR_ID}_1.fastq.gz $SCRATCH/${SRR_ID}_2.fastq.gz'. The download script uses 'fasterq-dump --split-files' and checks for both _1.fastq and _2.fastq files, exiting with an error if _2.fastq is missing ('Sample may be single-end'). Orphan/singleton reads are handled by marking the sample as SKIPPED."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The normalize.R script shows: (a) per-sample ReadsPerGene.out.tab files read and combined into a count matrix via do.call(cbind, count_list), (b) column V2 (column 2, unstranded) is used with a note explaining columns 2/3/4, and (c) specific DESeq2 functions: DESeqDataSetFromMatrix(), estimateSizeFactors(), counts(dds, normalized=TRUE)."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The plan addresses strandedness in the normalize.R strandedness note: 'Default to column 2 (unstranded) is the safest choice for heterogeneous SRA data. A more robust approach would auto-detect strandedness per sample by comparing column sums (if column 4 dominates, the library is reverse-stranded).' It acknowledges this as a current limitation and future improvement, and is also listed in the Risk Register as a medium-likelihood, critical-impact risk."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 13.2 pipeline-manifest.json specifies: SRA Toolkit 3.0.7, STAR 2.7.11b, R 4.3.2, DESeq2 1.42.0. The Dockerfiles also pin these versions explicitly."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The download script uses fasterq-dump with --split-files for paired-end, --threads $(nproc), --temp '$SCRATCH/tmp' for temporary directory. Section 5.1 discusses disk space: c6id.xlarge provides 118 GB NVMe, with a note that for the largest samples (30 GB SRA → ~150 GB temp + uncompressed FASTQ), c6id.2xlarge (237 GB NVMe) should be used, implying ~4–5× decompression ratio."
+    }
+  ],
+  "score": 33,
+  "total": 35,
+  "percentage": 94.3
+}

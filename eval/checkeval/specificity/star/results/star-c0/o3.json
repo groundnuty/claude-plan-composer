@@ -1,0 +1,184 @@
+{
+  "plan": "star-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Uses AWS Batch with Step Functions; job dependencies are expressed via Batch dependsOn and Step Functions state transitions."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "STAR alignment runs on r6i.4xlarge Spot instances (16 vCPUs, 128 GB RAM) explicitly stated."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Genome index is downloaded from S3 to /dev/shm per worker with an expected 2–3 minute load time discussed."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan caps alignment at 50 concurrent jobs and controls it with Step Functions MaxConcurrency and Batch maxvCpus."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Bucket prefixes are listed but storage classes for fastq, counts, and normalized data are not explicitly assigned."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Table estimates TB size for FASTQ (17 TB), counts (7 GB), etc., and states FASTQ are deleted after alignment."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "FASTQ files are stored temporarily in S3 (fastq/ prefix) after fasterq-dump rather than streamed."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "FASTQs are deleted by the alignment job after success and a lifecycle rule auto-deletes fastq/ objects older than 7 days."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Samples with uniquely mapped reads < 60 % from STAR Log.final.out are classified as low-quality and excluded."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Tables list at least three failures (rate-limit, OOM, Spot interruption) with detection, automatic retries, and retry counts."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Spot interruptions are handled by AWS Batch re-queuing the job from scratch via its retry strategy."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Non-human contamination is detected by mapping rate <10 % and such samples are flagged and dropped before normalization."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Normalization script aborts if fewer than 50 passing samples remain for a tissue."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Compute cost is calculated as price × hours × 7,250 samples for each stage and totaled (~$1,332)."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Storage cost multiplies TB stored (17 TB) by $0.023/GB-month to give ~$11 plus other categories."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Total wall-clock of 24–48 h is estimated using 100 download and 50 alignment workers and per-sample times."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "States that all compute and storage run in us-east-1 to avoid S3 data-transfer charges."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "No numbered implementation phases with build dependencies and validation gates are provided; only testing phases are listed."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Index build step is detailed with STAR --runMode genomeGenerate command and r6i.4xlarge instance."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Stage 0 lists querying SRA, metadata filtering, then sampling up to 400 accessions before downloads start."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "DESeq2 job depends on completion of all Stage 2 jobs in Step Functions/Batch dependency graph."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan references 'original HPC script' but does not name or detail specific star_pipeline/ scripts to adapt."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Small-scale validation uses a single sample; it does not specify 5–10 samples per tissue for 2–3 tissues."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "No quantitative checks such as PCA or gene count thresholds on the final matrices are described."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Phase 1 smoke test runs one sample through all stages and verifies ReadsPerGene.out.tab is produced."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "There is no stated comparison of AWS gene counts against the reference HPC output."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Monitoring uses CloudWatch Logs/Metrics and tracks jobs completed/failed, mapping rates, and queue depth."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Describes a (optional) DynamoDB tracking table recording per-sample status for resume-from-failure."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Operational checklist includes Batch execution/instance IAM roles with S3 access and notes SRA is public so no credentials needed."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "STAR command shows --runThreadN, --readFilesCommand zcat, --outSAMtype BAM SortedByCoordinate, --quantMode GeneCounts, etc."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "While paired-end inputs are given, the plan does not mention how orphan/singleton reads are handled."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "DESeq2 script combines column 2 of ReadsPerGene.out.tab, creates DESeqDataSetFromMatrix, estimateSizeFactors, and outputs normalized counts."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Strandedness detection is not discussed; pipeline assumes unstranded counts (column 2) for all samples."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "STAR version 2.7.11b is given but SRA Toolkit is '3.0.x' and no explicit DESeq2 version number is provided."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "fasterq-dump command includes --split-files, --threads 6, --temp, and disk space estimates (~120 GB scratch)."
+    }
+  ],
+  "score": 26,
+  "total": 35,
+  "percentage": 74.3
+}
