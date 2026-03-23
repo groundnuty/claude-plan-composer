@@ -157,6 +157,10 @@ export { measureDiversity } from "./evaluate/diversity.js";
 export { measureProvenance } from "./evaluate/provenance.js";
 export type { ProvenanceResult } from "./evaluate/provenance.js";
 
+// Deliberation density
+export { measureDeliberation } from "./evaluate/deliberation.js";
+export type { DeliberationResult } from "./evaluate/deliberation.js";
+
 // Gemini cross-family judge
 export {
   geminiJudge,
