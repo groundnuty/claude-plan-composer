@@ -123,6 +123,8 @@ function buildEvalPassesInstructions(config: MergeConfig): string {
 ## Repeated Evaluation (eval_passes=${config.evalPasses})
 
 For each pairwise comparison, repeat the debate ${config.evalPasses} times.
+For each pass: shut down the current advocates (shutdown_request), create fresh ones.
+Do NOT use TeamDelete between passes.
 After all passes, determine the winner per dimension using ${config.evalConsensus} vote:
 - If ${config.evalConsensus} === "majority": the plan that wins the most passes wins the dimension
 - If ${config.evalConsensus} === "median": take the median score across passes
@@ -229,12 +231,20 @@ The overall winner advances to the next pair.
 
 ## Execution
 
-For each pair in order:
+Create ONE team using TeamCreate. Then for each pair in order:
 
-1. Create a team with 2 advocates (one for each plan in the pair)
+1. Spawn 2 advocates (one for each plan in the pair) using the Agent tool
 2. Run all ${debateRounds} debate rounds
 3. Declare the dimension winners and overall winner
-4. The winner advances to the next pair (or is the final winner)
+4. Send a shutdown message to BOTH advocates from this pair:
+   Use SendMessage with \`{"type": "shutdown_request"}\` to each advocate.
+   Wait for them to confirm shutdown before proceeding.
+5. Do NOT use TeamDelete between pairs — the team persists across all pairs.
+   Only the advocates change; the team stays alive.
+6. The winner advances to the next pair (or is the final winner)
+
+CRITICAL: Do NOT call TeamDelete until the FINAL synthesis is written.
+Between pairs, shut down advocates with shutdown_request, then spawn fresh ones.
 
 ## Final Synthesis
 
