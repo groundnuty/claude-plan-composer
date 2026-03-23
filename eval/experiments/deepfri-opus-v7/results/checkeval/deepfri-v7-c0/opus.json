@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v7-c0",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies a tiered fallback: Tier 1-3 use MMseqs2 homolog search with sequence identity ≥50% and coverage ≥90% thresholds for contact map transfer from structural databases (PDB100, AlphaFold DB, ESM Atlas); Tier 4 is a CNN fallback (sequence-only branch using Nx26 one-hot encoded sequence) for proteins below those thresholds."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan names specific modules (mmseqs.py, alignment.py, contact_map_utils.pyx, predict.pyx, pipeline.py, database.py, bio_utils.py, go_propagation.py, cli.py) with input/output data structures (QueryFile, Database dataclass, MMseqsResult, AlignmentResult, ContactMap NxN matrix, prediction vector) and describes the pipeline flow connecting them, though formal function signatures are partially specified via code examples rather than complete API contracts."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan mentions chunk-based processing (10,000-50,000 proteins per chunk), sorting by sequence length for uniform memory allocation, and per-protein inference with model reuse, but does not specify exact batch sizes for GPU inference, padding/bucketing strategy for variable-size protein graphs, or a concrete data-parallel multi-GPU model."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan names four specific databases (PDB100/ColabFold, afdb_swissprot_v4/AlphaFold DB, esmatlas_v2023_02/ESMFold Atlas, highquality_clust30) and specifies MMseqs2 lookup with sensitivity=5.7, e-value≤1e-3, sequence identity ≥50%, query/target coverage ≥90%, top-5 hits by bitscore, with PyOpal selecting the best alignment."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Plan describes CPU-only (onnxruntime) and GPU (onnxruntime-gpu with CUDAExecutionProvider) paths with automatic CUDA detection via provider order, but does not define an explicit command-line flag like '--no-gpu' or '--device cpu' for the user to select CPU-only mode; it relies on automatic provider fallback."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan provides total storage estimates for databases (e.g., weights ~500MB, PDB100 ~2GB, afdb_swissprot_v4 ~3GB) and intermediate files (~5-10GB), but does not provide per-protein size breakdowns for contact maps, embeddings, or raw sequences, nor a total disk footprint specifically for the 200K UHGP protein artifacts."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies TSV for primary output (results.tsv), numpy sparse arrays via np.argwhere for contact maps, io.StringIO buffers with --skip-matrix flag to avoid disk writes, and mentions prediction matrices at ~50MB per ontology mode; however, it does not explicitly name a compression algorithm like gzip/lz4, so the rationale is partially addressed through the --skip-matrix optimization rather than compression."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions chunk-based processing (write intermediate results to disk between chunks of 10K-50K proteins) and a --remove-intermediate flag, but does not specify checkpoint granularity, metadata saved per checkpoint, or a resume mechanism to avoid reprocessing completed proteins."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan specifies the exact output columns for results.tsv: 'protein, network_type, prediction_mode, go_term, score, go_name, aligned, target_id, db_name, query_identity, query_coverage, target_coverage' in TSV format, though no explicit example row is provided."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Plan specifies a 'get-models' CLI command ('mdeepfri get-models -o ~/mdeepfri_weights/ -v 1.1') for downloading model weights, and mentions bundled binaries at '{package_root}/../mmseqs/bin/mmseqs' and '{package_root}/../foldcomp_bin', though the exact model weight URL and default cache path are specified via CLI output directory rather than a hardcoded ~/.cache path."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan defines: (a) PDB formatting inconsistencies (~10% failure rate) caught via IndexError, falling through to predicted DBs or CNN; (b) FoldComp header inconsistencies requiring sed correction; (c) non-standard amino acids handled via 193-entry substitution table; (d) selenoprotein removal before alignment; (e) gzip vs bgzip re-encoding — each with specific detection and recovery actions, covering structure lookup failures, contact map generation failures, and corrupt input handling."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan does not specify the exact output produced for proteins that fail all processing paths (no mention of null-score rows or error codes), does not define a failure log format with specific fields, and does not state a maximum acceptable failure rate."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Plan references input validation via load_query_file with min_length=30 and max_length=5000, selenocysteine (U) removal, and non-standard amino acid substitution (193-entry table), but does not explicitly list duplicate header detection; it covers at least 3 concrete checks (sequence length bounds, invalid amino acid characters including selenocysteine, non-standard AA handling) with specified actions."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan does not specify a retry policy with exact retry count or backoff strategy for failed network requests such as model or database downloads."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan provides throughput estimates: minimal laptop (4 cores, 16GB RAM, no GPU) at ~0.4-0.9 sec/protein totaling ~24-48 hours for 200K; standard workstation (16 cores, 64GB RAM) at ~0.1-0.2 sec/protein totaling ~6-12 hours; full HPC (32 cores, A100 GPU, 128GB RAM) at ~0.04-0.07 sec/protein totaling ~2-4 hours."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan specifies minimal laptop: 4+ cores, 16GB RAM minimum, 2.5GB disk minimum (up to 15GB with databases), GPU not required; full workstation/HPC: 16-64 cores, 64-128GB RAM, 50-100GB disk, NVIDIA GPU with ≥8GB VRAM (A100, V100, RTX 3090+ named), Linux x86_64."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Plan states a single ONNX instance requires ~2GB VRAM for GPU and mentions chunk-based processing and --skip-matrix to manage memory, but does not provide per-protein or per-batch peak RAM usage for CPU inference, nor an explicit memory budget strategy to stay within 16GB laptop RAM."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan does not provide any cloud cost estimate in USD, does not name a specific cloud instance type, cost per hour, or total estimated run time on a cloud provider."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan provides 6 numbered phases: Phase 1 (Core Pipeline, Weeks 1-3) with ONNX conversion, Cython modules, MMseqs2, FoldComp, PyOpal, pipeline orchestration; Phase 2 (CLI/Packaging, Weeks 3-4); Phase 3 (Interpretability, Weeks 4-6); Phase 4 (Workflow Integration, Weeks 6-8); Phase 5 (Optimization/Validation, Weeks 8-10); Phase 6 (Extensibility, Weeks 10-12), each with explicit dependencies on prior phases."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan specifies performance benchmarking at 1K, 10K, 100K, and 200K proteins with wall-clock time, peak memory, disk I/O, and GPU utilization; validation includes a 5K random UHGP subset (concordance ≥70% at score≥0.2), CAFA-style evaluation (Fmax ≥0.5 for MF-GO), and the full 200K UHGP run in Phase 5 with explicit success criteria before proceeding."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan names specific source files to be ported/wrapped: Predictor.py (GradCAM class), DeepFRI.py (model architecture, line 78 Add layer), layers.py (MultiGraphConv), pipeline.py, mmseqs.py, alignment.py, predict.pyx, contact_map_utils.pyx, bio_utils.py, viz_gradCAM.py — indicating which are reimplemented as Cython modules (predict.pyx, contact_map_utils.pyx) versus ported (GradCAM from Predictor.py for on-demand TF-based saliency) versus wrapped (MMseqs2 as external binary)."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan identifies Phase 1 (Core Pipeline) as the critical path that must be built first to unblock all other phases, and explicitly states that Phase 4 (Workflow Integration) has 'Dependencies: Phase 2' meaning it can be developed concurrently with Phase 3 (Interpretability), which also depends only on Phase 2."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan names CAFA-style evaluation on held-out PDB proteins (≤30% identity to training set) with protein-centric Fmax (target ≥0.5 for MF-GO) and term-centric AUPR; also names OligoMM reference genomes and a 5K UHGP random subset with concordance targets (≥70% at score≥0.2, ≥73% at score≥0.5 per Maranga et al.)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan mentions validating against original DeepFRI predictions on experimentally determined structures for OligoMM genomes, but does not specify a numerical tolerance (e.g., ±0.001), exact comparison method, or test set size for verifying equivalence between scaled pipeline and single-protein predictions."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan describes integration tests with '10 known PDB proteins with experimentally validated GO terms' but does not name specific proteins, PDB IDs, expected GO terms, or exact score thresholds as concrete regression test cases."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions CNN fallback integration tests ('10 proteins with no structural homologs → CNN predictions produced') but does not describe a validation comparing GCN and CNN paths on the same proteins with a specific agreement metric or threshold."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan provides at least 6 concrete CLI examples with exact flags: 'mdeepfri predict-function -i proteins.fasta -o results/ -w weights/ -p mf -p bp -p cc -t 4', 'mdeepfri get-models -o weights/ -v 1.1', 'mdeepfri search-databases -i proteins.fasta -o search_results/ -d path -t 16', 'mdeepfri make-cmaps -i structures/ -o cmaps/ -t 6.0', plus a detailed defaults table for all parameters."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan specifies 'pip install mdeepfri' as the installation method, Python >=3.11 <3.13, and addresses TensorFlow dependency by converting to ONNX with onnxruntime (CPU) or onnxruntime-gpu (GPU, Linux x86_64 only); also provides Docker container and lists all dependencies including Cython build requirements."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan specifies 'Progress bars via tqdm for all long-running operations' and 'Logging with timestamps: [YYYY-MM-DD HH:MM:SS] module.function LEVEL: message' with a --debug flag for verbose logging."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan describes integration with eggNOG-mapper (concordance comparison on protein ID column, ~70% concordance reporting), Nextflow (complete process definition with container directive), Snakemake (complete rule definition), and shows the workflow positioning alongside InterProScan, Prodigal, and other tools with TSV format compatibility."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Plan names GradCAM on GCN nodes as the exact method, describes the 5-step computation (gradient model → gradients of GO term prediction → weight feature map channels → sum → normalize to [0,1]), and specifies output as per-residue saliency vectors in JSON format (_saliency_maps.json), plus PyMOL scripts with B-factor column alteration and seaborn heatmap images."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Plan specifies: (a) GO term propagation via true-path rule with obonet/networkx mapping GO terms up the hierarchy; (b) confidence stratification (≥0.5 high confidence, 0.2-0.5 standard, 0.1-0.2 low confidence per DeepFRI and Maranga thresholds); (c) structural evidence reporting linking to template PDB/AlphaFold accession for verification; (d) Information Content reporting per GO term based on UniProt frequency for specificity calibration."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Plan specifies contact map threshold of 6 Å for C-alpha distance (with CLI parameter -a/--angstrom-contact-thresh defaulting to 6.0), NxN binary matrix relative to sequence length, and references min_length=30 and max_length=5000 in load_query_file, though it does not explicitly state the model's maximum input size or a chunking/sliding window strategy for proteins exceeding that limit."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Plan provides confidence score tiers (≥0.5 high, 0.2-0.5 standard, 0.1-0.2 low) and mentions Information Content reporting, but does not specify any calibration method (Platt scaling, isotonic regression, temperature scaling) or a calibration dataset; the raw GCN output scores appear to be used directly."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Plan specifies separate prediction modes for MF, BP, CC (and EC) selectable via '-p mf -p bp -p cc' flags, mentions separate ONNX models per mode ('GCN and CNN, for each of MF/BP/CC/EC'), states models are loaded per-mode and deleted after use, and the output TSV includes a 'prediction_mode' column plus separate prediction_matrix_{mode}.tsv files per namespace."
+    }
+  ],
+  "score": 23,
+  "total": 35,
+  "percentage": 65.7
+}
