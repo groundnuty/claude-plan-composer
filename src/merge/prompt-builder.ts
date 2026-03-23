@@ -3,6 +3,8 @@ import type { MergeConfig } from "../types/config.js";
 import type { EvalResult } from "../types/evaluation.js";
 import type { ComparisonTables, DimensionTable } from "../types/comparison-tables.js";
 
+export { buildPairwiseTeamLeadPrompt } from "./pairwise-team-lead.js";
+
 /** System prompt enforcing TeamCreate usage for agent-teams merge */
 export const AGENT_TEAMS_SYSTEM_PROMPT =
   "You MUST use the TeamCreate tool for multi-agent work. " +

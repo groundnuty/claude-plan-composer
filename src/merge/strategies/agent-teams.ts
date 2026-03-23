@@ -10,6 +10,7 @@ import { SessionProgress } from "../../pipeline/progress.js";
 import type { OnStatusMessage } from "../../monitor/types.js";
 import type { MergeStrategy } from "../strategy.js";
 import { buildTeamLeadPrompt, AGENT_TEAMS_SYSTEM_PROMPT } from "../prompt-builder.js";
+import { buildPairwiseTeamLeadPrompt } from "../pairwise-team-lead.js";
 
 export class AgentTeamsStrategy implements MergeStrategy {
   readonly name = "agent-teams" as const;
@@ -21,12 +22,9 @@ export class AgentTeamsStrategy implements MergeStrategy {
     evalResult?: EvalResult,
     onStatusMessage?: OnStatusMessage,
   ): Promise<MergeResult> {
-    const prompt = buildTeamLeadPrompt(
-      plans,
-      config,
-      mergePlanPath,
-      evalResult,
-    );
+    const prompt = config.comparisonMethod === "pairwise"
+      ? buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath, evalResult)
+      : buildTeamLeadPrompt(plans, config, mergePlanPath, evalResult);
     const logPath = mergePlanPath.replace(/\.md$/, ".log");
     const phase = onStatusMessage?.currentPhase?.();
     const logger = new NdjsonLogger(logPath, phase);
