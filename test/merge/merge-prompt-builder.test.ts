@@ -12,6 +12,7 @@ import {
   buildTeamLeadPrompt,
   buildRefinementPhase,
   computeRefinementLogPath,
+  resolveDebateRounds,
 } from "../../src/merge/prompt-builder.js";
 import type { ComparisonTables } from "../../src/types/comparison-tables.js";
 import {
@@ -911,6 +912,76 @@ describe("buildTeamLeadPrompt", () => {
     const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
     expect(prompt).toContain("Do NOT end your session after creating the team or dispatching advocates");
     expect(prompt).toContain("wait for responses, then synthesize");
+  });
+
+  // --- Multi-round debate tests (#332) ---
+
+  it("includes Round 1 and Round 2 instructions", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("Round 1");
+    expect(prompt).toContain("Round 2");
+  });
+
+  it("includes 'MUST complete all' debate rounds instruction", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toMatch(/MUST complete all \d+ debate rounds/);
+  });
+
+  it("includes 'MUST use TeamCreate'", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("MUST use the TeamCreate tool");
+  });
+
+  it("includes constitution rules in advocate definitions", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    // Constitution appears in advocate defs (Quality principles)
+    expect(prompt).toContain("Quality principles you must follow:");
+    // First constitution rule appears after advocate instructions
+    expect(prompt).toContain(config.constitution[0]);
+  });
+
+  it("includes output_goal in advocate definitions", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("The final merged plan must include these deliverables:");
+    expect(prompt).toContain(config.outputGoal);
+  });
+
+  it("includes 'Wait for ALL advocates to respond'", () => {
+    const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
+    expect(prompt).toContain("Wait for ALL advocates to respond");
+  });
+
+  it("with debateRounds=5 produces 5 round instructions", () => {
+    const config5 = makeDefaultMergeConfig({ debateRounds: 5 });
+    const prompt = buildTeamLeadPrompt(plans, config5, mergePlanPath);
+    expect(prompt).toContain("Round 1");
+    expect(prompt).toContain("Round 2");
+    expect(prompt).toContain("Round 3");
+    expect(prompt).toContain("Round 4");
+    expect(prompt).toContain("Round 5");
+    expect(prompt).not.toContain("Round 6");
+    expect(prompt).toContain("5 debate rounds");
+  });
+});
+
+describe("resolveDebateRounds", () => {
+  it("defaults to dimensions.length + 2 when not specified", () => {
+    const config = makeDefaultMergeConfig();
+    // Default has 6 dimensions, so 6 + 2 = 8
+    const result = resolveDebateRounds(config);
+    expect(result).toBe(config.dimensions.length + 2);
+  });
+
+  it("uses explicit debateRounds when specified", () => {
+    const config = makeDefaultMergeConfig({ debateRounds: 5 });
+    expect(resolveDebateRounds(config)).toBe(5);
+  });
+
+  it("uses dimensions.length + 2 for custom dimensions", () => {
+    const config = makeDefaultMergeConfig({
+      dimensions: ["Security", "Performance", "Readability"],
+    });
+    expect(resolveDebateRounds(config)).toBe(5);
   });
 });
 
