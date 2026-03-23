@@ -1,0 +1,159 @@
+{
+  "plan": "daytrader-full-harness",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan details libraries, frameworks, and services like Kafka, PostgreSQL, and Redis for each service."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan compares technologies like gRPC vs REST and justifies choices based on performance."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan identifies invalidating assumptions, such as latency limits, with alternatives like deploying regional services."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies APIs, including method names and endpoint paths for each new service (e.g., Account, Quote)."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies concrete resource allocations, such as CPU and memory limits for each service deployment."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "The plan mentions configurations like timeouts and retries but does not always provide specific numeric values."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies throughput targets, like 5000 orders per second, driving configuration choices."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not specify exact names or formats for environment variables and secrets."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan lists specific failure modes and concrete actions, such as a fallback to polling when regional Kafka is down."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not specify exact error or status codes returned to clients for predictable failures."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan describes treatment of in-flight data and idempotency mechanisms like idempotency keys."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies concrete handling for poison messages, such as retries and alerting mechanisms for failed records."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The cost analysis does not contain detailed price breakdowns or projected costs with unit prices."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not estimate costs for different usage scenarios to show scaling costs."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan does not quantify the cost contribution of major components to enable prioritized optimization."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan describes autoscaling rules, data retention settings, and their impact on cost management with examples of savings."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan defines a sequence of implementation phases with explicit completion criteria and gates."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan specifies which tasks can be parallelized, like the overlapping of phases 2a and 2b."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Each phase has clear, verifiable completion criteria, like performance validation metrics and reconciliation."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies which files and components to create or modify during each implementation step."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan defines specific test cases with inputs, expected outputs, and criteria focused on critical business logic."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan includes end-to-end tests that trace entire service flows, such as the buy order saga."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies acceptance criteria, including latency and error rate thresholds."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not provide a protocol for handling test failures, including reproduction and resolution."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan names metrics to collect, like service latency, and specifies thresholds and action steps."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The plan describes on-call procedures with notification and escalation paths for alert resolutions."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies structured log formats and retention policies to facilitate effective operation support."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan states assumptions, like data throughput expectations, and describes what drives design changes if assumptions fail."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan acknowledges trade-offs, such as choosing eventual consistency over strict consistency for certain operations."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan identifies future work and known limitations like APAC latency acceptance."
+    }
+  ],
+  "score": 23,
+  "total": 30,
+  "percentage": 76.66666666666667
+}
