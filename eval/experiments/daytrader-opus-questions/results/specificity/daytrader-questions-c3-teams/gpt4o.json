@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-questions-c3-teams",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan defines 6 distinct services: Account, Quote, Order, Portfolio, Market Data, and API Gateway, along with their responsibilities and communication patterns."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan specifies Istio traffic management with VirtualService for traffic routing based on user hash and percentage-based traffic splits for canaries."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan details circuit-breaker configurations with specific thresholds using Resilience4j for services including quote and account, covering failure rates and timeouts."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Kafka is defined as the real-time market data streaming technology, with partition strategy, replication factor, and mirroring for <100ms intra-region latency."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "OpenTelemetry integration is specified including the use of the OpenTelemetry SDK, trace sampling rates, and trace propagation across service boundaries."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Each service is mapped to its own database, with explicit tables and engines noted, such as PostgreSQL for Account and Redis for Quote Service."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan includes a data migration strategy with Debezium CDC, data reconciliation, and explicit tools for maintaining referential integrity and dual-write strategies."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan enforces GDPR data residency with regional database instances, network policies, and provides mechanisms for right-to-erasure across services."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan describes the Saga pattern for buy orders with service operation sequences and compensating transactions for account balance and portfolio creation."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "COBOL settlement adapter details include the file format, schedule, exchange mechanism (SFTP), and reprocessing strategy for failed files."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan defines failure scenarios with specific mitigations and recovery times for Quote Service downtime and Order Service issues."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan discusses service crashes and retries, but lacks explicit mechanisms for detecting in-flight orders or user notification specifics."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Kubernetes probe configurations are specified for Quote and Order services, including health endpoints and timing parameters."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Data inconsistency detection is described with reconciliation processes using CDC and checksums to handle parallel-run discrepancies."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan specifies CPU and memory values for services, justified by expected load characteristics such as high memory for the Quote Service."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While the infrastructure plan mentions Kubernetes deployment, no explicit cost estimate or breakdown in dollars is provided."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Autoscaling rules with metrics and target thresholds are specified for the Quote and Order Services, including min/max replicas."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The team composition and timeline are provided, specifying roles such as backend and DevOps engineers, with planned durations for phases."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "A migration sequence with numbered phases is detailed, including prerequisites and completion criteria for service extractions."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The extraction order for Quote Service references its low coupling and performance criticality, justifying it as the first extraction step."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Rollback criteria and procedures are specified with signals such as error rates and latency thresholds to revert traffic to the monolith."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan includes a parallel-run validation phase with shadow traffic and success thresholds for cutover decisions."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "A dependency diagram maps the Order service to its interactions with Account, Portfolio, and Quote services, including data exchange details."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Three test types are specified using specific tools for contract, integration, and chaos testing at various stages of the pipeline."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Performance benchmarks define specific throughput and latency targets for Quote and Order services, compared to the monolith baseline."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Contract testing with tools like Pact is specified for service API verification between pairs such as Order and Quote services."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Chaos testing includes fault injection experiments targeting services and infrastructure, with expected system behaviors."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Logging and monitoring strategy specifies a centralized stack and metrics with alerting thresholds on specified values."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "CI/CD pipeline structure is defined with deployment strategies like blue-green and independence in per-service deployments."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Secret management with Vault and mTLS is addressed, with provisioning and rotating methods for sensitive data."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Order execution uses Kafka partitioning and saga patterns to maintain ordering and consistency, preventing duplicate executions."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Market simulation and benchmarking are mentioned, preserving functionality with considerations for transitions to dedicated services."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Account balance consistency during order execution uses strong consistency checks and reservation patterns in transactions."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "COBOL integration with batch mapping, schedule timing, and error handling is defined for managing end-of-day settlement processes."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Quote data propagation specifies latency budgets for regional data centers ensuring sub-100ms end-to-end latency."
+    }
+  ],
+  "score": 33,
+  "total": 35,
+  "percentage": 94.3
+}
