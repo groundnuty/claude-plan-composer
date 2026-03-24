@@ -1,0 +1,35 @@
+{
+  "run": 1,
+  "planALabel": "C0-v8",
+  "planBLabel": "C3-v8",
+  "response": {
+    "planA": {
+      "completeness": 8,
+      "actionability": 8,
+      "consistency": 9,
+      "coverageBreadth": 7,
+      "technicalDepth": 8,
+      "scientificRigor": 8,
+      "scalabilityDesign": 8,
+      "costAwareness": 8,
+      "reproducibility": 7,
+      "riskMitigation": 7
+    },
+    "planB": {
+      "completeness": 9,
+      "actionability": 9,
+      "consistency": 8,
+      "coverageBreadth": 9,
+      "technicalDepth": 9,
+      "scientificRigor": 9,
+      "scalabilityDesign": 9,
+      "costAwareness": 8,
+      "reproducibility": 9,
+      "riskMitigation": 9
+    },
+    "overallPreference": "B",
+    "reasoning": "Plan B subsumes nearly all of Plan A's content while adding substantial value in several dimensions: tiered identity thresholds with quantified trade-offs, quality-aware two-pass database search with a composite Q-score, Protocol-based extension points with frozen dataclasses, security hardening for untrusted input, long-insertion masking strategy, and more rigorous testing (property-based tests, fuzz testing, adversarial inputs). Plan A is cleaner and more focused, but Plan B's additional depth on confidence stratification, synthetic contact handling, and provenance tracking better serves a production metagenomics pipeline where predictable quality at scale is paramount."
+  },
+  "rawText": "```json\n{\n  \"planA\": {\n    \"completeness\": 8,\n    \"actionability\": 8,\n    \"consistency\": 9,\n    \"coverageBreadth\": 7,\n    \"technicalDepth\": 8,\n    \"scientificRigor\": 8,\n    \"scalabilityDesign\": 8,\n    \"costAwareness\": 8,\n    \"reproducibility\": 7,\n    \"riskMitigation\": 7\n  },\n  \"planB\": {\n    \"completeness\": 9,\n    \"actionability\": 9,\n    \"consistency\": 8,\n    \"coverageBreadth\": 9,\n    \"technicalDepth\": 9,\n    \"scientificRigor\": 9,\n    \"scalabilityDesign\": 9,\n    \"costAwareness\": 8,\n    \"reproducibility\": 9,\n    \"riskMitigation\": 9\n  },\n  \"overallPreference\": \"B\",\n  \"reasoning\": \"Plan B subsumes nearly all of Plan A's content while adding substantial value in several dimensions: tiered identity thresholds with quantified trade-offs, quality-aware two-pass database search with a composite Q-score, Protocol-based extension points with frozen dataclasses, security hardening for untrusted input, long-insertion masking strategy, and more rigorous testing (property-based tests, fuzz testing, adversarial inputs). Plan A is cleaner and more focused, but Plan B's additional depth on confidence stratification, synthetic contact handling, and provenance tracking better serves a production metagenomics pipeline where predictable quality at scale is paramount.\"\n}\n```",
+  "model": "claude-opus-4-6"
+}

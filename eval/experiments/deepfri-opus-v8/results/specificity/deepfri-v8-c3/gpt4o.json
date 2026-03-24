@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v8-c3",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "The plan mentions CNN fallback but does not specify exact contact map prediction method or threshold."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan details five stages: HomologSearch, StructureRetrieval, ContactMapAlign, Inference, ResultAggregator with input/output formats and protocols."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan specifies the exact batch size and length-sorted batching for efficient batch processing."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan defines exact databases (PDB, AlphaFold, ESMFold) and lookup strategies using MMseqs2."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan doesn't specify a command-line flag to select the CPU-only path."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The storage estimate for the entire dataset is outlined with specific sizes for each database/ontology."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies output formats (TSV, JSON, GFF3) and compression rationale."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan lacks details on checkpoint granularity or resume mechanisms."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "The plan does not provide a defined output format for GO term annotations with explicit example."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan specifies '~/.cache/deepfri/models/' as the cache location for weights."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Though the plan mentions error scenarios, it doesn't define detection or recovery mechanisms for each scenario."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "It lacks specifics on the output or logging for proteins failing all processing paths."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan specifies concrete checks, such as sequence length validation and handling non-standard residues."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan specifies retry policy with exact number of retries and backoff strategy."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan provides throughput estimates for different hardware configurations."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan specifies hardware requirements including RAM, GPU constraints, and CPU cores for both configurations."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan includes a detailed memory budget and strategy for large proteins using memory-mapped files."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "There is no cost estimate for processing the 200K catalog on a cloud provider."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Phases are explicitly numbered with specific tasks and dependencies described."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "It defines scale checkpoints and provides criteria that must be met before progressing."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan specifies which modules to modify or wrap, providing reasons for those decisions."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan identifies critical paths and tasks that can be parallelized."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies a benchmark dataset for biological validation with exact metrics and thresholds."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan describes validation procedure with an emphasis on numerical tolerance comparison."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "No specific regression tests with exact inputs and outputs are detailed."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Plan describes fallback path validation against the structure-based path with criteria for comparison."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The CLI interface is detailed with three command examples and default behavior."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan specifies the installation methods and strategies for package dependencies, including TensorFlow."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Details the use of tqdm progress bar for reporting job progress."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "It describes integration with tools such as Snakemake and Nextflow in detail."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The interpretability mechanism involving GradCAM and JSON output is specified."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Enrichment of GO term predictions with human-readable descriptions and ontology mapping is addressed."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Contact map representation is covered in detail, including distance thresholds and handling long proteins."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Confidence score calibration methods and thresholds for reporting are specified."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Strategy for handling GO namespaces with output structure consideration is included."
+    }
+  ],
+  "score": 27,
+  "total": 35,
+  "percentage": 77.1
+}

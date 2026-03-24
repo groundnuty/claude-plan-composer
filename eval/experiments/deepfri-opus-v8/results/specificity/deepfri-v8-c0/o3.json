@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v8-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 1.1 details a tiered fallback: MMseqs2 transfer if identity ≥ 50% & coverage ≥ 90%, otherwise a CNN sequence-only branch."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The Component Architecture names Search, Structure, Alignment, Prediction modules and lists their Input→Output interface objects (e.g., AlignmentModule returns AlignedContactMap)."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "§3.3 gives concrete batch sizes (GPU starts at 64, CPU 16), describes length-sorted padding, and states multiprocessing vs GPU data-parallel execution."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan searches PDB100, AlphaFold-SwissProt, and ESMFold via MMseqs2 at ≥50 % identity and ≥90 % coverage."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "CLI flag `--device cuda` (or default CPU) plus ONNX Runtime provider selection define separate CPU and GPU execution paths."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan lists total database sizes but gives no per-protein artifact size or 200 K dataset disk total."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "No explicit file format or compression algorithm is named for saved contact maps/intermediates."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Checkpoint frequency, metadata contents, and resume logic are never described."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Although columns for TSV are listed, the plan lacks an explicit sample record as required."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Model download is mentioned but no concrete URL or local cache path like '~/.cache/...' is specified."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "It covers (a) structure miss→CNN fallback, (b) malformed PDB/contact map failure→search next db, (c) GPU OOM for long proteins→dynamic batch_size=1, each with detection and action."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Handling of proteins that fail every path and the format of failure logs/rows is not defined."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "§6.3 lists FASTA checks: valid alphabet, length 30–5000, selenocysteine filtering, deduplication, with reject or warn actions."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Retry logic is mentioned but no fixed retry count or back-off timing is provided."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Throughput table quantifies proteins/sec and total hours for laptop vs workstation and HPC configurations."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "§9.1 & 9.2 list exact CPU cores, RAM, disk, and GPU VRAM for both laptop and HPC setups."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Memory budgets are stated: 2 GB VRAM per model, contact map size example (2000²=16 MB) and strategy of sequential ontology loading and dynamic batching."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "No cloud instance type, hourly price, or total USD cost estimate is included."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Five numbered phases (Phase 1–5) list concrete tasks and note dependencies like 'Phase 2 depends on Phase 1 complete'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Validation checkpoints at 1 K, 10 K, 50 K, and full 200 K proteins with runtime and completeness criteria are outlined in §8.2."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan speaks of ONNX conversion but never names existing DeepFRI files/classes to modify, wrap, or replace."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "It does not explicitly identify the critical-path component or name concurrently parallelizable tasks."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Benchmark set of 14,895 bacterial proteins with F-max ≥0.5/0.4 thresholds is specified for biological validation."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Unit test states ONNX vs TF predictions must differ by <0.01 on a 100-protein set."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Regression tests reference '50 diverse proteins' but give no concrete protein IDs or expected GO scores."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "While it says GCN should 'outperform' CNN, it lacks a stated metric threshold or designated test set where both paths run."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Three explicit CLI examples are shown and default behaviors (e.g., automatic database download) are described."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Packaging via PyPI with `pip install mdeepfri`, Python ≥ 3.9, and optional extras 'gpu'/'cpu' for ONNX Runtime are detailed."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Progress bars via `tqdm`/Click and INFO logs of proteins processed and ETA are specified."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Integration with EggNOG-mapper, GFF3 for genome browsers, and workflow managers like Snakemake/Nextflow is explained with format compatibility."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Plan adopts GradCAM on graph nodes and outputs per-residue importance scores, optionally in JSON."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "GO term name/definition, ontology hierarchy, IC score, and analogous SwissProt proteins are all provided for context."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Contact map uses 6 Å Cα threshold; matrix size is L×L; proteins >2000 residues handled singly to avoid OOM."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Confidence calibration is described qualitatively but no formal method (e.g., Platt scaling) or calibration dataset is named."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Separate ONNX models for MF, BP, CC, EC are run sequentially and the output TSV includes an 'ontology' column per namespace."
+    }
+  ],
+  "score": 22,
+  "total": 35,
+  "percentage": 62.9
+}

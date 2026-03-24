@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v8-c0",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies homology-based contact map transfer with exact thresholds: sequence identity ≥50% and coverage ≥90%, with CNN fallback for unmatched proteins"
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 7.1 names 4 modules (Search, Structure, Alignment, Prediction) with specific input/output interfaces like 'AlignmentHit(query_id, target_id, identity, coverage, db_source)'"
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan specifies batch_size=64 for GPU proteins <500 residues, batch_size=16 for CPU, length-sorted batching with padding to max within batch, and multiprocessing.Pool parallelism"
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan names PDB100, AlphaFold SwissProt, ESMFold clusters databases with MMseqs2 search at ≥50% identity and ≥90% coverage thresholds"
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Plan mentions automatic GPU detection and shows '--device cuda' flag but does not specify the exact flag for CPU-only mode"
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan provides total disk footprint (~35-40 GB) but does not specify per-protein artifact sizes for contact maps, embeddings, or raw sequences"
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Plan mentions FoldComp compression for databases but does not specify file formats for storing intermediate contact maps and results"
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan does not define a checkpointing strategy with granularity, metadata, or resume mechanism for interrupted 200K-protein runs"
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 6.1 specifies TSV format with exact columns: protein_id, go_term, go_name, score, evidence_source, ontology"
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions automatic model download but does not specify the exact cache directory path or URL mechanism"
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Plan mentions several failure scenarios but does not specify detection mechanisms and automated recovery actions for at least 3 specific failure types"
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan does not specify exact output for failed proteins, failure log format, or maximum acceptable failure rate"
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 6.3 lists 4+ validation checks: valid FASTA format, selenocysteine filtering with warning, length limits (30-5000 residues), and deduplication"
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan mentions retry logic with exponential backoff in risk mitigation but does not specify exact retry count or timing"
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 3.5 provides specific throughput: 1-2 proteins/sec on laptop (8 cores, 16GB), 7-14 proteins/sec on workstation (16 cores, 1 GPU 8GB)"
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Sections 9.1 and 9.2 specify exact requirements: laptop (4+ cores, 8-16GB RAM, 40GB disk, GPU optional), HPC (32+ cores, 64-128GB RAM, ≥8GB VRAM)"
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 9.3 specifies ~2GB VRAM per model, ~4GB RAM for CPU inference, and 2000-residue protein contact map = 4MB with dynamic batch sizing strategy"
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan does not provide cloud cost estimates with specific instance types or USD pricing"
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 10 provides 5 numbered phases with specific components like 'implement MMseqs2 wrapper' and dependencies listed"
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan mentions 1K, 10K, 50K protein checkpoints but does not specify success criteria that must be met at each checkpoint"
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan mentions converting TensorFlow to ONNX but does not specify which existing DeepFRI source files must be modified vs wrapped"
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan mentions MMseqs2 search as dominant cost but does not identify critical path for development or parallel tasks"
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 8.2 names specific benchmark: 14,895 proteins from 10 bacteria with exact metrics F-max ≥0.5 for MF, ≥0.4 for BP"
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 8.1 specifies comparison against original TensorFlow model on 100 proteins with <0.01 difference tolerance"
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Section 8.4 mentions pinning 50 proteins with expected predictions but does not provide specific examples with exact inputs/outputs"
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions comparing GCN vs CNN performance but does not specify test set or agreement thresholds for fallback validation"
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 4.2 shows 3+ command examples with exact flags: basic prediction, database specification, and full control with multiple parameters"
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 4.3 specifies PyPI via pip, Python ≥3.9, and conditional ONNX Runtime dependencies instead of TensorFlow with platform-specific handling"
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Plan mentions tqdm/click progress bars but does not specify what information is displayed (proteins processed, time remaining, throughput)"
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 6.2 specifies integration with Nextflow/Snakemake (with example code) and EggNOG-mapper (matching column format)"
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "Plan names GradCAM method and describes per-residue importance but does not specify the exact output artifact format for biologists"
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Section 5.2 covers GO term names/definitions, hierarchy (parent/child terms), analogous known proteins from SwissProt, and Section 5.4 discusses confidence calibration"
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Plan specifies 6Å contact threshold but does not state maximum input size limit or how longer proteins are handled"
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Plan mentions composite confidence scoring but does not specify exact calibration method (Platt scaling, etc.) or calibration dataset"
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "Plan mentions 4 separate models (MF, BP, CC, EC) and output includes ontology field but does not specify how multi-namespace predictions are combined"
+    }
+  ],
+  "score": 16,
+  "total": 35,
+  "percentage": 45.7
+}

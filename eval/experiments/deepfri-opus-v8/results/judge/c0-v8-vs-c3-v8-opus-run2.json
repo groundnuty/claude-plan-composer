@@ -1,0 +1,35 @@
+{
+  "run": 2,
+  "planALabel": "C3-v8",
+  "planBLabel": "C0-v8",
+  "response": {
+    "planA": {
+      "completeness": 10,
+      "actionability": 9,
+      "consistency": 9,
+      "coverageBreadth": 10,
+      "technicalDepth": 10,
+      "scientificRigor": 9,
+      "scalabilityDesign": 10,
+      "costAwareness": 9,
+      "reproducibility": 9,
+      "riskMitigation": 10
+    },
+    "planB": {
+      "completeness": 7,
+      "actionability": 7,
+      "consistency": 8,
+      "coverageBreadth": 6,
+      "technicalDepth": 7,
+      "scientificRigor": 7,
+      "scalabilityDesign": 7,
+      "costAwareness": 7,
+      "reproducibility": 6,
+      "riskMitigation": 7
+    },
+    "overallPreference": "A",
+    "reasoning": "Plan A is substantially more comprehensive, incorporating security hardening, Protocol-based extensibility, tiered identity thresholds with quantified trade-offs, quality-aware two-pass database search, long-insertion masking for synthetic contacts, JSON over pickle for safety, model provenance manifests with SHA-256 verification, and property-based testing — all absent or underspecified in Plan B. Plan B reads as a solid but conventional engineering plan, while Plan A reflects multi-dimensional critical analysis (security, maintainability, performance, scientific rigor) synthesized into a coherent architecture with explicit disagreement resolutions and unique insights per dimension."
+  },
+  "rawText": "```json\n{\n  \"planA\": {\n    \"completeness\": 10,\n    \"actionability\": 9,\n    \"consistency\": 9,\n    \"coverageBreadth\": 10,\n    \"technicalDepth\": 10,\n    \"scientificRigor\": 9,\n    \"scalabilityDesign\": 10,\n    \"costAwareness\": 9,\n    \"reproducibility\": 9,\n    \"riskMitigation\": 10\n  },\n  \"planB\": {\n    \"completeness\": 7,\n    \"actionability\": 7,\n    \"consistency\": 8,\n    \"coverageBreadth\": 6,\n    \"technicalDepth\": 7,\n    \"scientificRigor\": 7,\n    \"scalabilityDesign\": 7,\n    \"costAwareness\": 7,\n    \"reproducibility\": 6,\n    \"riskMitigation\": 7\n  },\n  \"overallPreference\": \"A\",\n  \"reasoning\": \"Plan A is substantially more comprehensive, incorporating security hardening, Protocol-based extensibility, tiered identity thresholds with quantified trade-offs, quality-aware two-pass database search, long-insertion masking for synthetic contacts, JSON over pickle for safety, model provenance manifests with SHA-256 verification, and property-based testing — all absent or underspecified in Plan B. Plan B reads as a solid but conventional engineering plan, while Plan A reflects multi-dimensional critical analysis (security, maintainability, performance, scientific rigor) synthesized into a coherent architecture with explicit disagreement resolutions and unique insights per dimension.\"\n}\n```",
+  "model": "claude-opus-4-6"
+}
