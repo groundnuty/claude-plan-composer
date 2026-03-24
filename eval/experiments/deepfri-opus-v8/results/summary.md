@@ -83,12 +83,39 @@ C3 > C0 across all 5 judges. Delta: +3.4 avg (/35).
 
 87.1% agreement at 4/5 or better. Zero splits.
 
+## C3-simple vs C3-teams (Merge Strategy Comparison)
+
+### Likert Judge Results
+
+| Judge | C3-simple | C3-teams | Delta | Winner | Bias |
+|-------|-----------|----------|-------|--------|------|
+| Sonnet | 92.0 | 83.0 | -9.0 | C3-simple | None |
+| Opus | 86.0 | 89.0 | +3.0 | C3-teams | None |
+
+**Judges disagree**: Sonnet prefers simple by 9 pts, Opus prefers teams by 3 pts.
+This is consistent with prior findings (v5, v7) that merge strategy has marginal effect.
+
+### Specificity CheckEval — C3-teams (35 items, 5 judges)
+
+| Plan | Score | % |
+|------|-------|-----|
+| C3-teams | 22/35 | 62.9% |
+
+| Plan | Sonnet | Opus | Gemini | GPT-4o | o3 | Avg |
+|------|--------|------|--------|--------|-----|-----|
+| C3-teams | 20 | 24 | 22 | 18 | 22 | 21.2 |
+
+Comparison with C3-simple: 23/35 (65.7%) vs 22/35 (62.9%). Delta: -1 item. Essentially equivalent.
+
+Inter-judge agreement: 60.0% unanimous, 28.6% at 4/5, 11.4% at 3/5, zero splits.
+
 ## Human Evaluation Copies
 
 | File | Source |
 |------|--------|
 | plan-A.md | C3-simple merged (stripped [Source:] tags) |
 | plan-B.md | C0 baseline |
+| plan-C.md | C3-teams merged (stripped [Source:] tags) |
 
 ## Cost
 
@@ -97,14 +124,17 @@ C3 > C0 across all 5 judges. Delta: +3.4 avg (/35).
 | Lens generation | ~$0.10 |
 | C0 generation | $0.69 |
 | C3 generation (4 lenses) | $3.16 |
-| Merge + refinement | $3.97 |
-| Likert judges (8 runs) | ~$2.00 |
-| CheckEval (10 runs) | ~$3.00 |
-| **Total** | **~$12.92** |
+| Simple merge + refinement | $3.97 |
+| Teams merge + refinement | $19.07 |
+| Likert judges (12 runs total) | ~$3.50 |
+| CheckEval (15 runs total) | ~$5.00 |
+| **Total** | **~$35.49** |
 
 ## Conclusion
 
 1. **C3 > C0 confirmed** — multi-lens plans outperform single-shot by +18-23.5 on Likert, +3.4 on CheckEval
 2. **Policy B >= Policy A** — removing solution code does not degrade plan quality; may even improve it
-3. **All 5 judges agree** — zero split votes, 87% at 4/5+ agreement
-4. **No position bias** — consistent across all position-randomized Likert runs
+3. **Simple ~= Teams** — merge strategy has marginal effect (Sonnet: simple +9, Opus: teams +3; CheckEval: 23 vs 22/35)
+4. **Teams costs 5x more** — $19.07 vs $3.97 for merge, with no quality gain
+5. **All 5 judges agree** — zero split votes, 87-89% at 4/5+ agreement
+6. **No position bias** — consistent across all position-randomized Likert runs
