@@ -1,0 +1,184 @@
+{
+  "plan": "star-v8-c3-teams",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan chooses EC2 Spot instances in AutoScaling Groups orchestrated by SQS double-queues and explains stage triggering via DynamoDB/Lambda for normalization."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "STAR runs on r7a.2xlarge (8 vCPU, 64 GiB RAM) Spot instances as detailed in §4.1."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Genome index is served from an EC2-hosted NFS share; workers mount it and load in ~8.3 min (§7.1)."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Concurrency is fixed at 45 small-file + 5 large-file workers (50 aligners) via ASG Desired counts (§5.5)."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Bucket layout lists gene_counts/, logs/, normalized/, reference/, metadata/ prefixes and applies Glacier transition to gene_counts and log expiration (§12.2–12.3)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Estimates 17 TB SRA, ~130 TB FASTQ, <50 GB GeneCounts, and notes FASTQ/BAM deletion after alignment (§12.4)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "FASTQ files live only on encrypted GP3 EBS (200 / 550 GB) and are deleted post-alignment; they are not persisted to S3 (§12.4)."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "While lifecycle rules for gene_counts and logs are given, no rule or scripted step is defined to delete intermediate FASTQ or BAM in S3 because those files are never uploaded."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Tissue-specific thresholds such as final mapping rate < 50 % or early-stop threshold 30 % are spelled out (§6.2, §11.1)."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Table in §13.1 lists >3 scenarios (network timeout, OOM, Spot interruption, corrupt FASTQ) with detection, action, and retry counts."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "§13.2 describes polling the 2-minute Spot notice, aborting job, returning SQS message, and AutoScaling replacement with implicit retry."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Low mapping rate, early-stopped samples, and >60 % multi-mapping are flagged and excluded before DESeq2 (§11.1)."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "If a tissue has <100 good samples the pipeline ‘flags for manual review’ (§11.1 Per-tissue sample count row)."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Compute estimate multiplies 1,102.5 instance-hours × $0.27 to reach ~$298 and totals cost across 7,250 samples (§18.1)."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Storage costs are computed as (GiB × $/GiB-month × hours/730) for EBS and S3 (§18.2)."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Wall-clock time of ~22 h at 50 workers and scaling table (11 h–44 h) given with concurrency assumptions (§18.6)."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan repeatedly states everything is in us-east-1 ‘to eliminate cross-cloud and cross-region egress’ (§1, §2.1)."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Timeline table lists Week 1–3 phases with specific deliverables and validation gates (§23)."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "STAR index build command with --runMode genomeGenerate, --sjdbOverhang, etc., on an r7a.4xlarge is provided (§19.1)."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan mentions metadata pre-filters but never outlines the explicit three-step sequence of querying, filtering, then sampling 200–400 accessions per tissue."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Normalization triggers after DynamoDB shows tissue target reached, via Lambda/controller (§6.3)."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Apart from adapting one DESeq2 R script, it does not name specific star_pipeline/ scripts nor detail their AWS modifications."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Phase 1 smoke test processes 5 known-good SRAs with specific success criteria like mapping rate > 50 % (§21.1)."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Validation includes gene count >60 k rows and PCA outlier detection >3 SD, satisfying two quantitative checks (§11.1, §21.3)."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Single-sample smoke test runs end-to-end (download→alignment→upload) and checks GeneCounts file in S3 (§21.1)."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "No step specifies comparing AWS GeneCounts against the original HPC counts with an explicit tolerance."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Monitoring section lists CloudWatch Logs/Metrics and tracks queue depth, jobs processed, Spot interruption count, etc. (§16.2)."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "DynamoDB table schema captures per-sample stage statuses to enable resume-from-failure (§10)."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "IAM roles include worker execution role with S3 read/write, SQS consume, DynamoDB write, and note no credentials needed for SRA (§9.1)."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "STAR command with --runThreadN, --readFilesIn, --outSAMtype None, --quantMode GeneCounts, and genomeDir path is shown (§6.2)."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "fasterq-dump uses --split-files and STAR receives _1.fastq _2.fastq mates, addressing paired-end handling (§6.1, §6.2)."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "DESeq2 section describes building count matrix from ReadsPerGene column chosen per strand and calls DESeqDataSetFromMatrix, estimateSizeFactors, counts(normalized=TRUE) (§6.3)."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Plan maps strandedness via pre-defined tissue_config but does not describe any algorithm or tool to detect strandedness automatically."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Explicit versions: SRA Toolkit 3.1.1, STAR 2.7.10b, R 4.3.2, DESeq2 1.42.0 (§6.1, §6.2, §14.1)."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "fasterq-dump parameters include --split-files, --threads 4, --temp directory, and disk space calculations for 7.5× expansion (§4.3, §6.1)."
+    }
+  ],
+  "score": 30,
+  "total": 35,
+  "percentage": 85.7
+}

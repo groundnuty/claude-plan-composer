@@ -1,0 +1,184 @@
+{
+  "plan": "star-v8-c3-teams",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies SQS-driven polling with two SQS Standard queues (small-files, large-files) coordinating EC2 Spot workers in AutoScaling Groups, with DynamoDB tracking per-sample status across stages; Stage 3 normalization is triggered by the Python controller querying DynamoDB for tissue completion — job dependencies are expressed via DynamoDB status checks rather than native service dependency primitives."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan specifies r7a.2xlarge (8 vCPU, 64 GiB RAM) with Spot pricing (~$0.24–0.30/hr), with detailed memory budget analysis showing 29.5 GiB for index + 2–6 GiB working memory + 1–3 GiB OS, and explains why 64 GiB is necessary (32 GiB insufficient, 128 GiB diminishing returns)."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan specifies a c6in.xlarge NFS server hosting the 29.5 GiB STAR index on encrypted GP3 EBS, with workers mounting it read-only and running 'STAR --genomeLoad LoadAndExit' taking ~8.3 minutes for 50 concurrent workers; cross-AZ transfer cost estimated at $14.75."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan specifies 50 concurrent workers (45 small-file + 5 large-file) with ASG configs (small: min 0, desired 45, max 55; large: min 0, desired 5, max 10), and concurrency is controlled via ASG desired/max capacity and SQS message distribution."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan defines S3 bucket layout with prefixes: gene_counts/{tissue}/, logs/, normalized/, reference/, and metadata/; specifies S3 Standard for active data, Glacier transition after 90 days for gene_counts/, and deletion after 365 days for logs/."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan estimates ~130 TB FASTQ (not persisted), ~50 GiB for GeneCounts+logs on S3, and states FASTQ files are deleted immediately after alignment, SRA files deleted after conversion; intermediate files never leave EBS and are cleaned per-sample within the worker loop."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies FASTQ files are stored on local encrypted EBS GP3 volumes (200 GiB for small-file workers, 550 GiB for large-file workers) with explicit disk space analysis for fasterq-dump temporary space requirements; FASTQ files are not streamed but stored locally then deleted after STAR alignment."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Plan specifies S3 lifecycle rules: gene_counts/ transitions to GLACIER after 90 days, logs/ expires after 365 days (JSON policy provided); intermediate FASTQ and SRA files are deleted on EBS within the worker loop immediately after each processing step (not via lifecycle rules but scripted cleanup steps with explicit triggers)."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan specifies tissue-specific mapping rate thresholds (default 50% min_final_mapping_rate, lymphocytes 40%) checked post-alignment, plus early stopping at 30% (or 15% for lymphocytes) after 10% of reads processed using STAR's Log.progress.out; samples below final threshold are marked LOW_QUALITY and excluded from normalization."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 13.1 lists 10+ failure scenarios with detection method, response, and retry policy: prefetch network timeout (non-zero exit, retry 3× with backoff), fasterq-dump disk full (exit code + disk check, requeue to large-file queue), STAR OOM (exit 137/SIGKILL, requeue to r7a.4xlarge), Spot interruption (2-min warning, message returns to SQS), corrupt SRA (validation, re-download once), NFS mount failure (retry 3×, self-terminate), plus more."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 13.2 details Spot interruption handling: background process polls metadata endpoint every 5 seconds, on notice kills running processes, does NOT delete SQS message (so it returns via visibility timeout for retry on a new instance), writes SPOT_INTERRUPTED to DynamoDB, ASG requests replacement; jobs retry from scratch (no checkpointing of STAR alignment), with 138 interruptions observed across 7,216 files = 2.9% waste."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies multi-mapping rate >60% flags for contamination review (Section 11.1), early stopping detects non-mRNA data, uniquely mapped reads <1 million excludes for insufficient coverage, and PCA outlier detection (>3 SD from tissue mean) removes outliers before DESeq2 normalization."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 11.1 states 'Per-tissue sample count < 100 good samples → Flag for manual review' and Section 24 Risks states 'If >50% samples fail quality filters → Expand to 600 samples per tissue'; the tissue_config.json specifies target_samples per tissue (e.g., 150 for liver, 200 for lymphocytes)."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 18.1 provides a worked compute cost estimate: 1,102.5 node-hours × $0.27/hr Spot = ~$298 for EC2 workers, plus NFS server (24h × $0.36 = $9), OOM retries (20h × $0.60 × 0.5 = $6), normalization (20 tissues × 0.5h × $0.23 = $2), controller ($1), totaling ~$316 compute and ~$376 overall for ~7,250 samples."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 18.2 calculates EBS storage: (9,000 + 2,750) GiB × $0.08/GiB-month × (22/730) = ~$28, and S3 GeneCounts+logs at ~50 GiB × $0.023/GiB-month = ~$1; total storage ~$30. FASTQ intermediates are explicitly not persisted (estimated ~130 TB × ~$3,000/month if they were)."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 18.6 provides wall-clock estimates: ~22 hours with 50 workers, ~44 hours with 25 workers, ~11 hours with 100 workers, based on 1,102.5 total node-hours; per-sample timing is derived from the validated experiment of 7,216 files across 50 r7a.2xlarge instances."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 2.1 states 'The NCBI SRA repository is hosted on AWS in us-east-1' and the architecture deploys in us-east-1; Section 18.3 confirms SRA download via S3 VPC Endpoint in same region costs $0 and explicitly notes that without this, NAT Gateway charges would be ~$765; the S3 VPC Gateway Endpoint eliminates cross-region transfer."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 21 provides four numbered testing phases (smoke test, integration test, medium-scale validation, full-scale execution) with specific components, dependencies (Phase 4 has explicit go/no-go criteria from Phase 3), and validation criteria (e.g., <5% OOM rate, Spot interruption <10%, per-sample cost within 20% of target, ≥80 passing samples per tissue)."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 19.1 provides the exact STAR --runMode genomeGenerate command with --runThreadN 16, --genomeFastaFiles Homo_sapiens.GRCh38.dna.toplevel.fa, --sjdbGTFfile Homo_sapiens.GRCh38.111.gtf, --sjdbOverhang 100, --limitGenomeGenerateRAM 60000000000, to be run on a single r7a.4xlarge (128 GiB RAM)."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 5.3 shows the Python controller first queries NCBI SRA metadata to select SRA IDs, then populates SQS queues; Section 11.1 specifies metadata pre-filters (Human, Illumina, paired-end, 200 MB–30 GB) and single-cell exclusion before Stage 1; tissue_config.json specifies target_samples per tissue (150–200), implying sampling from candidates."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 6.3 states 'Normalization runs after all per-sample alignments complete for a given tissue type' and 'A Lambda function or the Python controller queries DynamoDB to check if a tissue has reached its target of 100–200 successfully aligned samples' using the tissue-stage2_status GSI."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan mentions adapting from 'DESeq2/salmon_deseq_tximport_export_atlas.R' (noting the tximport→GeneCounts change) and references container images named 'star-pipeline/stage1-download' etc., but does not name or describe specific scripts from the star_pipeline/ directory that are reused/adapted or detail SLURM-to-AWS modifications for existing scripts."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Phase 1 (Section 21.1) processes 5 known-good SRA IDs (one per tissue), verifying mapping rate >50%, GeneCounts has ~60,000 gene rows, S3 upload succeeds, DynamoDB entries created, and early stopping triggers on a known-bad SRA ID; Phase 3 processes 200–500 SRA IDs across all 20 tissues with DESeq2 normalization validation; Phase 2 includes cross-architecture reproducibility comparison."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Plan specifies: GeneCounts should have ~60,000 gene rows (Phase 1), PCA outlier detection >3 SD from tissue mean excludes samples (Section 11.1), total counts <5th percentile excluded, zero counts across all genes excluded, and regression testing requires Pearson r ≥ 0.99 for gene count correlation between versions; mapping rate distributions checked per tissue in Phase 3."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Phase 1 (Section 21.1) is an explicit smoke test processing 5 SRA IDs through download→alignment→S3 upload, verifying prefetch/fasterq-dump produce valid paired-end FASTQs, STAR completes with >50% mapping rate, GeneCounts has ~60,000 gene rows, and S3 upload succeeds; Phase 3 additionally runs DESeq2 normalization end-to-end."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan defines regression testing for version upgrades (Pearson r ≥ 0.99 between old and new tool versions) and cross-architecture reproducibility checks, but does not specify a direct comparison of AWS pipeline gene counts against the original HPC/SLURM pipeline output with a stated tolerance as the primary validation criterion."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 16.2 specifies CloudWatch Metrics and Alarms with specific metrics: SQS queue depth, SQS oldest message age (>2h threshold), DLQ messages >0, worker count vs target, CPU utilization <20%, custom SamplesProcessed throughput, custom MappingRate per-sample QC, and orphaned EBS volume count; structured JSON logging to CloudWatch Logs is detailed in Section 16.3."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 10 details a DynamoDB table 'transcriptomics_atlas_samples' tracking per-sample status (sra_id as PK) with stage1_status, stage2_status, stage3_status fields, worker IDs, timestamps, and quality flags; Section 10.2 shows idempotent conditional writes so workers skip COMPLETED samples, enabling resume-from-failure without reprocessing."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 9.1 provides the full PipelineWorkerRole IAM policy with S3 PutObject, SQS consume, DynamoDB read/write, CloudWatch publish, and KMS decrypt permissions; Section 6.1 states prefetch accesses public SRA data without authentication (no NCBI API tokens required), with optional NCBI API key stored in Secrets Manager; Section 9.2 defines the minimal NFS server role."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 6.2 provides the exact STAR command: --runThreadN 8, --genomeDir /mnt/nfs/star_index, --genomeLoad LoadAndKeep, --readFilesIn with both R1 and R2 FASTQ paths, --quantMode GeneCounts, --outSAMtype None, --outFileNamePrefix with sample-specific path; --readFilesCommand is absent because FASTQs are uncompressed from fasterq-dump."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 6.2 shows STAR command with '--readFilesIn /scratch/fastq/${SRA_ID}_1.fastq /scratch/fastq/${SRA_ID}_2.fastq' (both R1 and R2), and Section 6.1 uses 'fasterq-dump --split-files' to produce paired-end files; however, the plan does not explicitly address orphan/singleton read handling."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Section 6.3 provides the R script showing: count files collected per tissue from ReadsPerGene.out.tab, combined via build_count_matrix() with strandedness parameter selecting the correct column (Section 6.2 maps unstranded→column 2, forward→3, reverse→4), then DESeqDataSetFromMatrix(), estimateSizeFactors(), and counts(dds, normalized=TRUE) producing the final TSV."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 6.2 specifies recording all four columns of ReadsPerGene.out.tab and selecting the strand column during normalization based on the 'strandedness' field in DynamoDB, with a table mapping unstranded→column 2, forward→3, reverse→4; tissue_config.json includes per-tissue strandedness settings (e.g., 'unstranded' for liver, 'reverse' for lymphocytes)."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 14.1 pins SRA Toolkit 3.1.1, STAR 2.7.10b, R 4.3.2, and DESeq2 1.42.0 (via renv lockfile), with explicit container image tags (v1.0.0) stored in Amazon ECR."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 6.1 shows 'fasterq-dump --split-files --threads 4 --temp /scratch/tmp/ --outdir /scratch/fastq/', and the plan provides detailed disk space analysis: fasterq-dump temp space roughly equals output FASTQ size, with examples (30 GiB SRA → 480 GiB peak including temp, 10 GiB SRA → 160 GiB peak), driving the 200/550 GiB EBS sizing."
+    }
+  ],
+  "score": 33,
+  "total": 35,
+  "percentage": 94.3
+}

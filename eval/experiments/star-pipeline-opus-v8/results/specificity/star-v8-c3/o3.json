@@ -1,0 +1,184 @@
+{
+  "plan": "star-v8-c3",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan chooses EC2 Spot workers orchestrated by two SQS queues and a Python controller that triggers Stage-3 only after DynamoDB shows Stage-2 completion, explicitly detailing job-dependency handling."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "STAR runs on r7a.2xlarge Spot instances (8 vCPU, 64 GiB RAM) as listed in §4.1 with a Spot price of ~$0.28 / h."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 9.1 explains the STAR index is served via an NFS share on a c6in.xlarge instance, mounted read-only by workers; load time (~8.3 min) is stated."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Auto-Scaling Groups are capped at 45 small-queue + 5 large-queue workers (total 50 concurrent alignments) and concurrency is controlled by ASG desired/max counts."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Bucket layout shows prefixes gene_counts/, logs/, normalized/ and lifecycle rules move gene_counts to GLACIER after 90 days while logs expire after 365 days."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Although 17 TB SRA input and ~130 TB potential FASTQ are mentioned, the plan does not give TB figures for BAM (none), normalized matrices, or total per-category storage budget."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "FASTQ files live only on the worker’s 550 GB GP3 EBS and are deleted after STAR, with no persistent S3 upload except optionally for debugging."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Scripted cleanup deletes SRA after conversion and FASTQ after STAR; S3 lifecycle rules are shown for other intermediates (e.g., gene_counts to Glacier)."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Early stop triggers if mapping < 30 % after 10 % reads and final acceptance requires ≥50 % (tissue-specific overrides given)."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Table 12.1 enumerates at least eight failures (network timeout, OOM, Spot interruption, corrupt SRA, low mapping, etc.) with detection, response and retry counts."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Workers poll the Spot interruption notice endpoint, kill jobs, let the SQS message re-queue and DynamoDB mark status ‘SPOT_INTERRUPTED’; retries occur automatically."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Samples with mapping rate below thresholds or >50 % multi-mapping are flagged LOW_QUALITY or EARLY_STOPPED and excluded before DESeq2 (§10.1)."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Gate table notes a per-tissue minimum of 100 passing samples; if fewer, a manual review flag is raised."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Compute estimate multiplies 1,102.5 node-hours × $0.28 to get ~$309 and adds other stage/hour costs to reach a total ~$408."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Storage estimate calculates 50×550 GB EBS pro-rated and 50 GB S3 at $0.023/GB-month, producing dollar figures."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Scaling table projects 50 workers finishing 7,250 samples in ~22 h based on per-sample runtime and concurrency."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan repeatedly states all resources are in us-east-1 to avoid SRA egress fees; alternative regions would incur ~$1,530."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Timeline table lists week-level phases with deliverables and go/no-go validation for each."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 16.1 gives the exact STAR --runMode genomeGenerate command and says it runs on an r7a.4xlarge (128 GiB RAM)."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Python controller step list: (1) query SRA metadata, (2) size filter & queue routing, (3) launch workers, matching required order."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Normalization is triggered when DynamoDB shows target sample count per tissue, via Lambda/controller after all alignments complete (§7.3)."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "It cites adapting star.slurm (replace SLURM with EC2/SQS) and modifying R script salmon_deseq_tximport_export_atlas.R for GeneCounts input."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Phase 2 test queues exactly 50 samples with explicit success criteria (early-stop cases, mapping rates, etc.)."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan lacks two quantitative checks on final normalized matrices (e.g., PCA or CV); it only mentions producing the matrix without quality metrics."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Phase 1 smoke test processes one sample end-to-end and verifies GeneCounts file, mapping rate and uploads."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "No section states that AWS counts must match HPC counts identically or within a stated tolerance for primary validation."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "CloudWatch dashboard tracks metrics such as queue depth, instances running, Spot interruptions, mapping rate and samples/hour (§18.1)."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "DynamoDB table transcriptomics_atlas_samples stores per-sample stage status enabling resume-from-failure logic."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Section 13 details IAM roles: PipelineWorkerRole with S3 put-only, SQS receive/delete, DynamoDB gets/updates, plus KMS access."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Exact STAR command includes --runThreadN 8, --readFilesIn mate1 mate2, --quantMode GeneCounts, --outSAMtype None, etc. (§7.2)."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "fasterq-dump is invoked with --split-files and STAR receives both *_1.fastq and *_2.fastq paths, explicitly handling paired-end data."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "DESeq2 section shows combining ReadsPerGene columns into a count matrix, choosing column by strandedness, then calling DESeqDataSetFromMatrix and estimateSizeFactors."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Strandedness is chosen via tissue_config.json mapping to STAR column 2/3/4, describing how correct column is selected per sample."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Versions are pinned: STAR 2.7.10b, SRA Toolkit 3.1.1, R 4.3.2, DESeq2 1.42.0 in §14.2 and §15.1."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "fasterq-dump command includes --split-files, --threads 6, --temp /scratch/tmp and disk space peak (~550 GB) is calculated in §4.3."
+    }
+  ],
+  "score": 32,
+  "total": 35,
+  "percentage": 91.4
+}
