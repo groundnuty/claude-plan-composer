@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-v8-c3-teams",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 4.1 names Account, Quote, Trading and Settlement Adapter services, lists their owned DayTrader classes/end-points, Section 5.1 states each call’s protocol (REST, gRPC, Kafka) and the same table shows which other services each one calls."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Only a simple VirtualService example with path routing is shown; no Gateway list and no percentage-based traffic-split rules are provided for incremental cut-over."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Table in 5.7 sets 500 ms timeout, ‘5 failures in 10 s’ trip, and ‘30 s half-open’ for Trading→Quote (order path) and Trading→Account, satisfying numeric circuit-breaker details."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Kafka and 32-partition by-symbol strategy and MirrorMaker are described, but the topic’s replication factor across the three regions is never given explicitly."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 12.6 states use of the opentelemetry-java agent, exports to Jaeger/Tempo, propagates traceparent over HTTP and Kafka headers, and samples at 10 % (100 % on error)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 6.1 ‘Database-per-Service’ maps exact tables (quotes, orders, holdings, etc.) to each service and specifies PostgreSQL as the engine for every service."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Phase 1–3 migration uses Debezium CDC for dual-write, nightly checksum reconciliation to keep referential integrity, and names the expand-contract pattern for sync."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "GDPR section lists PII fields (password_hash, address, email, credit_card), forces EU users to EU-West DB via Istio header routing, and describes a right-to-erasure saga with key-deletion per service."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Buy flow in 5.5 enumerates CreateOrder, DebitBalance, PublishEvent and shows compensations for ‘balance insufficient’ and ‘Quote Service unavailable’ scenarios."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 11.2 gives fixed-width positions 001-012 OrderID etc., 17:00 ET batch timing, SFTP transfer, and error handling for malformed files."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Failures like Kafka outage and Quote Service down are mentioned but maximum recovery times are not specified for three distinct scenarios."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan says local ACID rollback if Trading crashes but never describes a detector (e.g., outbox poll) for incomplete orders or how the user is notified."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 12.3 supplies readiness and liveness probe YAML with /health paths, initialDelaySeconds 10/30, periodSeconds 5/10 and describes DB/Kafka checks."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Migration phases call for nightly checksum reconciliation jobs and daily balance comparisons; actions on divergence are to alert and block cut-over."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Table 12.1 sets CPU 500m/1000m 512Mi/1Gi for Quote, 1000m/2000m 1Gi/2Gi for Trading, 250m/500m for Account with justification tied to workload (e.g., Trading write-heavy)."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Capacity planning lists CPUs/RAM but nowhere are node types, node counts, or dollar cost figures calculated."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "HPA YAML for Quote Service sets CPU 60 %, 3–20 replicas, and separate text lists Trading Service scaling on Kafka lag and CPU with 3–10 replicas."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Risk section notes ‘hire SREs’ but gives no engineer counts, role breakdown, or calendar duration per team phase."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 13 spells out Phases 0–4, each with prerequisites and cut-off criteria like ‘route /quotes to microservice’ or ‘100 % traffic to Trading Service’."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Phase 1 extracts Quote Service first and explicitly justifies it by its zero inbound FKs and simplicity of `QuoteDataBean` reads."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan describes percentage traffic ramps but never lists concrete error-rate or latency thresholds that would trigger rollback nor the exact steps to revert."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Trading extraction uses a ‘shadow mode’ where both monolith and microservice run for 4+ weeks with nightly reconciliations before cut-over."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Buy flow diagram lists Trading Service calling Account and Quote plus data (price, user) expected from each, fulfilling a dependency map."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Testing section lists component benchmarks (JMeter), contract tests with Pact, integration load tests, and chaos tests, and notes they run in CI levels 1-4."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Table 14 sets throughput (50 k RPS quote, 5 k TPS order) and p95/p99 latency goals versus current monolith baseline."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Section 15.2 states Pact contract tests between Trading↔Account and Trading↔Quote and that CI fails if the contract is broken."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Chaos plan includes killing Quote pods and partitioning Kafka cluster with expected behaviors (circuit-breaker fallback, continued local transactions)."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "It names Loki/Grafana and metrics like ‘order latency p99’, but no alert thresholds (e.g., `>500 ms`) are provided for at least three metrics."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "CI/CD mentions GitHub Actions and ArgoCD but omits container registry name and specific rolling/blue-green/canary step definitions."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Vault dynamic secrets and Istio STRICT mTLS are detailed, including example Vault policies and certificate rotation schedules."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Order FIFO is guaranteed by partition-per-symbol Kafka topic so each symbol has a single ordered log, preventing out-of-order execution."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan never references DayTrader’s TradeScenarioServlet or how market simulation load generation will be preserved."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Balance resides in Trading Service and is debited in the same local ACID transaction with orders, giving strong consistency before holdings creation."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Adapter timing (17:00 ET) is given but the plan does not explain how it handles trades that are still in-flight when the batch window starts."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 8.2 presents a latency budget table allocating 2-5 ms produce, 70-90 ms US-EU replication etc., summing to ≤100 ms for EU and declaring APAC over."
+    }
+  ],
+  "score": 24,
+  "total": 35,
+  "percentage": 68.6
+}

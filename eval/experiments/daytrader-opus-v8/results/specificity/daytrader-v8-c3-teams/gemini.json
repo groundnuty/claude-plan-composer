@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-v8-c3-teams",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan defines Account, Quote, Trading, and Settlement services, mapping each to specific source classes (e.g., Trading Service owns `buy`, `sell`), defining API protocols (e.g., gRPC for Trading → Quote), and specifying communication paths (e.g., Trading Service calls Quote and Account services)."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan provides a `VirtualService` example for routing a URI prefix and separately mentions a percentage-based traffic shift, but it does not provide the specific Istio `VirtualService` configuration with `weight` rules to implement this incremental cutover."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan provides a table in section 5.7 and a sample Istio `DestinationRule` that specify timeout (500ms), failure threshold (`consecutiveErrors: 3`), and a half-open retry interval (`baseEjectionTime: 30s`) for the Trading to Quote service call."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies Apache Kafka as the technology, defines the `quote-updates` topic with a 32-partition strategy, names MirrorMaker 2 for geo-replication across the 3 data centers, and provides a latency analysis showing intra-region latency is ~7-13ms."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies using the \"OpenTelemetry Java agent\", names \"Jaeger/Tempo\" as the trace backend, defines a sampling rate of \"10% for normal traffic, 100% for errors\", and states that context is propagated via the `traceparent` header in Istio and Kafka."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan defines a per-service database model in section 6.1, mapping services like Trading Service to its own tables (`orders`, `holdings`), Account Service to its tables (`account_profiles`), and specifies PostgreSQL as the database engine for all."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan outlines a 3-phase migration using Debezium for CDC and a dual-write period, and addresses referential integrity by proposing a shared `KEYGENEJB` database during the transition to preserve foreign keys."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies that PII fields require residency, which is enforced via per-region database instances with routing based on a JWT `region` claim, and details a right-to-erasure process that specifies actions for each service, including crypto-shredding for Kafka."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "While the plan specifies a \"local-first transaction with async side effects\" pattern, it explicitly designs the system to avoid distributed compensating transactions by placing balance, order, and holding writes within a single local ACID transaction."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "While the plan specifies the fixed-width file format, SFTP mechanism, and error handling, it only gives an example batch time (\"e.g., 17:00 ET\") and not a specific cron expression for the schedule."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "While the plan lists several failure scenarios, it only provides a complete set of detection, recovery, and maximum recovery time details for one scenario (the 500ms timeout and 30s recovery for the quote service circuit breaker)."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan states that crashes mid-transaction are handled by a local ACID rollback but does not specify a mechanism for detecting incomplete orders (as it's designed to prevent them) or how the user is notified of the order's final status after a crash."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "While the plan specifies probe paths and what they check (e.g., DB connectivity for readiness), and provides YAML with `initialDelaySeconds` and `periodSeconds`, it omits the required `failureThreshold` configuration value."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan specifies that a \"reconciliation job compares row counts and checksums nightly\" during the migration and that the procedure upon finding a discrepancy is to \"alert on divergence\"."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 12.1 provides a table with exact CPU and Memory values for both 'requests' and 'limits' for 5 microservices, with justifications provided elsewhere (e.g., Trading Service is write-heavy and needs more memory for transaction state)."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan provides a total resource estimate (~43 CPU, ~113Gi RAM) but does not specify node instance types, the number of nodes per region, or provide any cost estimate in dollars."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan provides a detailed HPA configuration for the Quote Service specifying min/max replicas (3/20), CPU utilization (60%), and request rate (1000 RPS) as scaling metrics, and also defines a Kafka consumer lag metric for the Trading Service."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "While the plan provides a detailed timeline in weeks for each migration phase, it does not specify the team composition in terms of the number of engineers or their specific roles."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan details a 5-phase migration sequence, where each phase names the service being extracted (e.g., \"Phase 1: Extract Quote Service\") and defines concrete completion criteria like \"quote latency (target: p50 <1ms, p99 <5ms)\"."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies that the Quote Service is extracted first and provides a clear rationale based on coupling analysis: it has \"zero inbound FK relationships\" and no transactional coupling, making it the safest starting point."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan does not specify any measurable signals (e.g., error rate > X%, latency > Y ms) that would trigger a rollback, nor does it explicitly define the procedural steps to revert traffic to the monolith."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "While the plan specifies a \"Shadow mode\" for the Trading Service to run in parallel for \"4+ weeks\", it does not specify *how* the results are compared nor does it define a success threshold percentage required to proceed with the cutover."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies the Trading Service's dependencies in section 5.5, noting it calls the Quote Service for the price and the Account Service to validate the user, and section 5.1 provides a table of these communication paths."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "While the plan describes several types of tests (component, integration, chaos, contract) and names some tools (Pact, JMeter), it does not specify at which pipeline stage these tests run."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan provides a \"Performance Acceptance Criteria\" table with specific throughput (e.g., 5,000 TPS for buy/sell) and p95/p99 latency targets (e.g., <50ms p95 for buy/sell), and compares these to the monolith's current baseline latency listed in section 2.6."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Although the plan names Pact as the tool and specifies testing contracts between the Trading service and both the Account and Quote services, it fails to describe what happens in the CI pipeline when a contract is broken."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies at least three chaos engineering experiments, such as \"Kill Quote Service pods during trading load\", and defines the expected system behavior for each, like \"verify circuit breaker + stale cache\"."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "While the plan specifies a Loki+Grafana logging stack and lists over 5 key metrics to monitor (e.g., cache hit rates, streaming latency), it does not define specific numeric alerting thresholds for these metrics."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan does not name a specific container registry and does not define a standard deployment strategy (e.g., rolling update, blue-green) for routine service updates post-migration."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan specifies using HashiCorp Vault for secret management and Istio mTLS with SPIFFE identities for service-to-service authentication, and includes a detailed table defining how secrets like database credentials are provisioned (dynamic secrets) and rotated (every 1 hour)."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan specifies that the `trade-events` Kafka topic is partitioned \"By symbol\", a specific mechanism that leverages Kafka's per-partition ordering guarantee to ensure FIFO processing for all orders related to the same stock symbol."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan does not mention the original `TradeScenarioServlet` or `trade_client` and fails to specify whether this built-in benchmarking functionality is preserved, adapted, or explicitly replaced."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The plan specifies a strong consistency model by placing the account balance in the Trading Service to be updated within the same local ACID transaction as the order, and it defines the exact sequence as a balance check followed by a balance debit."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "The plan does not name a specific adapter technology (e.g., Spring Batch), and critically, it does not describe how the adapter handles the scenario where the batch window begins while some orders are still in-flight."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan provides a \"Latency Budget Analysis\" table in section 8.2 that breaks down the quote propagation path into specific segments (e.g., Kafka produce, MirrorMaker replication) and allocates a latency budget in milliseconds to each."
+    }
+  ],
+  "score": 19,
+  "total": 35,
+  "percentage": 54.3
+}

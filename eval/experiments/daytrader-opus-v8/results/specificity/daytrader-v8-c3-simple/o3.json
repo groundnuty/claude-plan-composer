@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-v8-c3-simple",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 3.1 lists Account, Quote, Trading, and Settlement Adapter services, maps each to specific DayTrader DataBean/EJB entities, the communication-pattern table names their REST/gRPC or Kafka protocols, and explicitly shows which services call which (e.g., “Trading → Quote gRPC”)."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Only a generic VirtualService example is given; it lacks a full set of VirtualService/DestinationRule/Gateway resources with percentage-based splits for every microservice during cut-over."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "§8.5 gives numeric circuit-breaker values (timeout 500 ms, consecutiveErrors 5, baseEjectionTime 30 s, half-open 30 s) for Trading → Quote (order path) and Gateway → services (quote retrieval hot path)."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Kafka and MirrorMaker 2 are named and partitions per symbol are described, but no replication-factor number for the three regions is provided."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "OpenTelemetry Collector, Jaeger/Tempo and Grafana are mentioned, but no library name (e.g., opentelemetry-javaagent) nor any concrete sampling rate or context-propagation details are specified."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Table 10.1 assigns each service its own PostgreSQL database and Section 3.1/2.2 maps QuoteDataBean (quoteejb), OrderDataBean/ HoldingDataBean (orderejb/holdingejb), etc., to the owning service."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Debezium CDC and dual-write are named, but the plan never states how referential integrity across split tables is preserved while some remain in the monolith."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "§13 lists EU-resident PII fields, routes EU traffic to EU-West via header/JWT region claim, uses separate EU DB instances, and describes a right-to-erasure saga naming every affected service and store."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "§4 details a choreography-based saga with the Buy flow sequence and gives compensating actions for failures like Quote outage and Kafka publish failure."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "§15.2 shows a fixed-width layout with positions 001-100, §15.1 schedules the batch at 17:00 ET over SFTP, and §15.4 explains detection/retry for failed or malformed files."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Failure scenarios are discussed but no maximum recovery time (e.g., ‘within 60 s’) is ever stated."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan says 'DB rolls back uncommitted transaction' if Trading crashes, but gives no mechanism for detecting half-finished orders or notifying the user."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "§16.2 supplies explicit liveness/readiness probe YAML (paths /health/live & /ready, initialDelaySeconds 10/30, periodSeconds 5/10) to be applied to all services."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "§11.1 describes nightly checksum reconciliation jobs during shadow/dual-write phases to detect divergence and alert on mismatch."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Resource table 16.1 gives exact CPU/memory requests & limits for Quote, Trading and Account services and earlier scaling-profile notes explain the rationale (read-heavy, transaction state, etc.)."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While §21.2 totals CPU/RAM, there is no mention of node instance types, node counts per region, or any dollar cost figure."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "16.1 defines HPAs: Quote Service (CPU > 60% & 1000 RPS, min 3/max 20) and Trading Service (CPU > 70%, Kafka lag > 1000, min 3/max 10)."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The timeline lists phase durations but nowhere states how many engineers or their roles are assigned."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "Phases 0-4 are listed but lack explicit completion criteria like 'quote service handles 100 % of /quotes'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Phase 1 extracts the Quote Service first and justifies it as a 'leaf service with zero inbound dependencies' and lowest GDPR risk."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Rollback is mentioned generically ('route 100 % back to monolith') but no concrete trigger metrics (e.g., error rate > 2 %) are provided."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Shadow mode for Trading is described but no explicit success threshold percentage or fixed duration is given for the parallel run."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The communication-pattern table lists Trading Service calls to Quote (price lookup) and consumes AccountRegistered events, effectively detailing its exact dependencies and data expectations."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "§18 defines component benchmarks, integration load tests, Pact contract tests, and chaos tests, naming Pact for contracts and specifying what each test validates and when it runs (CI vs load stage)."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Performance acceptance criteria table sets target RPS and p95/p99 latencies for quote and buy/sell and compares them to current monolith latencies noted in §2.3."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Independent-modifiability section states Pact contracts between Trading↔Quote and Trading↔Account with CI breakage on contract violation."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Chaos experiments include 'kill Quote Service pods' and 'partition Kafka cluster', each with the expected behavior (circuit-breaker fallback, event replay)."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Observability stack lists Loki, Prometheus and several metrics, but no alert thresholds with numeric trigger values are defined."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "CI/CD mentions GitOps with ArgoCD and rolling updates, but gives no container registry name or detailed blue-green/canary percentage steps per service."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "§6 details Vault-based secret injection, Istio mTLS for service auth, rotation intervals (e.g., DB creds every 1 h) and SPIFFE identities."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan removes DB row locks but never specifies any FIFO or single-writer mechanism ensuring order execution ordering across services."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "There is no mention of TradeScenarioServlet, trade_client, or how benchmark simulation will be preserved after decomposition."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "§4.1 states balance, orders and holdings stay in one local ACID transaction in Trading Service, using a conditional UPDATE to deduct funds before order creation for strong consistency."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Although the adapter design and schedule are given, the plan does not address what happens if the batch window opens while trades are still in flight."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "§12.2 gives per-segment latency figures (2-5 ms produce, 2-5 ms consume, 40-60 ms US→EU, etc.) that sum to under 100 ms for US/EU paths, explicitly mapping source-to-primary, replication and consumer legs."
+    }
+  ],
+  "score": 19,
+  "total": 35,
+  "percentage": 54.3
+}

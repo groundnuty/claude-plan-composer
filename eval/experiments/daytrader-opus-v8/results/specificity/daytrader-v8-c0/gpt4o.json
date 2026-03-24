@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-v8-c0",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan defines 5 microservices, detailing ownership of EJB classes, API protocols, and direct communications."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Plan does not detail Istio traffic-management resources or percentage-based traffic split rules."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan specifies circuit-breaker configurations for order-processing with specific numeric thresholds."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan specifies Kafka with partition strategy and <100ms latency, detailing the mechanism for achieving it."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan includes OpenTelemetry integration with specific libraries, exporters, and sampling strategy for trace context propagation."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan describes per-service database ownership but lacks explicit mapping of DayTrader tables to microservices."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan outlines data migration strategy with dual-write and CDC for consistency, specifically naming the technology."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Plan specifies GDPR residency enforcement with data fields, routing mechanisms, and technical implementation for right-to-erasure."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan specifies a Saga pattern for buy order process and lists compensating actions for failure scenarios."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Plan describes settlement system adapter with fields, batch timing, file mechanism, and error handling."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Plan mentions failure scenarios but does not specify detection mechanisms, recovery actions, or recovery time."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan does not specify mechanisms for detecting incomplete orders or procedures for handling them if service crashes."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Plan defines liveness and readiness probes for services with endpoint paths and timings."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan mentions dual-write and reconciliation but lacks specific reconciliation mechanisms or procedures for discrepancies."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan specifies scaling and general characteristics but does not provide specific CPU and Memory values for the services."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan does not include infrastructure cost estimate details for node instance types or cost figures."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan defines HPA for some services with scaling metric, target threshold, and replica counts."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan has team composition and timeline specifying roles and duration for initial migration phases."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan outlines migration phases with specific services and components, prerequisites, and completion criteria."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan extracts Quote Service first, with rationale based on coupling analysis and business value."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan specifies rollback criteria and signals for each phase with detailed steps for reverting traffic to the monolith."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan fails to mention a parallel-run validation phase with specific shadow traffic or comparison mechanisms."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Plan does not include a dependency diagram or table mapping the order-service to services it will call."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan describes various testing strategies but lacks specific frameworks or stages for each test type."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan includes a performance benchmark with throughput and latency targets compared to the monolith baseline."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Plan specifies contract testing between microservices and names the tool to verify API contracts."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions chaos engineering but does not specify fault injection experiments or expected behaviors."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan defines a logging and monitoring strategy with specific metrics and alerting thresholds."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan specifies CI/CD pipeline structure with container registry, deployment strategy, and independent deployments."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan describes secret management and inter-service authentication with mechanisms for credential and token management."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Plan specifies order execution consistency with mechanisms to ensure FIFO ordering across distributed systems."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "Plan does not specify how market simulation and benchmarking functionality will be adapted or preserved."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Plan addresses account balance consistency with reservation pattern and specific debit sequence."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Plan addresses COBOL batch window with exact adapter technology, mapping, and batch window considerations."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Plan specifies quote data propagation with detailed latency budget allocation end-to-end."
+    }
+  ],
+  "score": 23,
+  "total": 35,
+  "percentage": 65.7
+}
