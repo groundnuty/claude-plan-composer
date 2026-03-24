@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v8-c3-teams",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies 50% sequence identity threshold, 90% coverage threshold, CNN fallback for unmatched proteins, and 30% threshold available via --identity 0.3"
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan names five stages (HomologSearch, StructureRetrieval, ContactMapAlign, Inference, ResultAggregator) with detailed frozen dataclasses specifying input/output formats and Protocol interfaces with function signatures"
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan specifies exact batch sizes (GPU: 64, CPU: 16), dynamic batch size computation table by protein length, multiprocessing.Pool with configurable threads, and length-sorted batching strategy"
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan names three databases (PDB100, AlphaFold SwissProt, ESMFold clust30) with MMseqs2 search parameters: --min-seq-id 0.5 -c 0.9 -s 5.7"
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies --device flag with cpu/gpu options and hardware-adaptive execution with ONNX Runtime providers"
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan lacks concrete per-protein storage estimates for 200K UHGP proteins broken down by artifact type (contact maps, embeddings, sequences)"
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Plan mentions scipy.sparse.csr_matrix and output formats but lacks specific intermediate file formats or compression algorithms with rationale"
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions streaming output but lacks detailed checkpointing strategy specifying granularity, metadata, and resume mechanism"
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan specifies FunctionPrediction dataclass fields: query_id, go_term, go_name, score, model_type, ontology, confidence_tier, saliency_residues"
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan lacks specific URLs or cache directory paths for model weight downloads"
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan defines structure lookup miss→CNN fallback, contact map generation failure→AlphaFold fallback, corrupt input sequence→7-layer validation with specific recovery actions"
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan lacks specific failure output format, failure log structure, and maximum acceptable failure rate"
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Plan specifies seven validation layers including amino acid alphabet validation, sequence length bounds (<10 reject, >5000 reject), and duplicate detection with specific actions"
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan mentions resumable downloads but lacks specific retry count and backoff strategy details"
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan provides time ranges (24-48h laptop, 1-3h HPC) but lacks specific throughput rates in proteins per second and named GPU models"
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan specifies laptop (4+ cores, 16GB RAM, 50GB disk, GPU optional) and HPC (16-32+ cores, 32-64+GB RAM, 100GB disk, 4+GB VRAM)"
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan provides concrete memory budget with peak 12GB laptop, 4GB ONNX inference, and contact map memory table by protein length"
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan lacks cloud cost estimates with specific instance types, hourly costs, and runtime estimates"
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan provides six numbered phases (Foundation, Core Pipeline, Scale and Performance, Interpretability, Packaging, Validation) with specific numbered components and explicit dependencies"
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan mentions various test scales but lacks incremental checkpoint strategy with specific success criteria for proceeding"
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan mentions ONNX conversion but lacks specification of which existing DeepFRI files need modification/wrapping/replacement"
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan lists phase dependencies but lacks explicit critical path identification and parallelizable task specification"
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan specifies reference genome benchmark with 14,895 proteins from 10 bacteria, UniProt comparison, and target Fmax ≥0.50 for MF"
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Plan specifies validation against TensorFlow originals on 100-protein test set requiring <0.01 max absolute difference per output logit"
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions 100 diverse proteins as fixtures but lacks concrete examples with specific protein IDs and expected GO terms"
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions CNN-only test but lacks specific validation strategy comparing GCN and CNN paths with metrics and thresholds"
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan provides multiple command examples: mdeepfri predict-function -i proteins.fasta -o results/ and full parameter examples with specific flags"
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan specifies pip install mdeepfri, Python 3.9+ requirement, and conditional packaging with onnxruntime-gpu vs onnxruntime"
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Plan mentions progress reporting and streaming output but lacks specific mechanisms like tqdm or displayed information details"
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan describes integration with EggNOG-mapper, InterProScan, Nextflow with concrete example, and EggNOG-compatible TSV format"
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Plan specifies Grad-CAM and perturbation-based saliency methods producing per-residue importance scores as output artifact"
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Plan specifies GO term names and definitions from OBO file, Information Content scores, and analogous known protein references"
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Plan specifies 6 Angstrom C-alpha distance threshold, NxN matrix dimensions, and >5000 residue rejection with chunking for >2000"
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Plan mentions confidence tiers and composite scores but lacks specific calibration methods like Platt scaling or minimum reporting thresholds"
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Plan specifies sequential ontology model execution with separate models for MF, BP, CC, EC and ontology field in output dataclass structure"
+    }
+  ],
+  "score": 20,
+  "total": 35,
+  "percentage": 57.1
+}

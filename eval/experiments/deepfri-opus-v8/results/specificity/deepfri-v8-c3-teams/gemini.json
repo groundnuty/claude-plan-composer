@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v8-c3-teams",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies the fallback is a \"CNN fallback (sequence-only)\" and the trigger is failing to find a structural homolog above the configurable identity threshold (default 50%, adjustable to 30%)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan specifies a five-stage architecture with named components (e.g., `HomologSearch`, `Inference`) and defines their I/O formats (e.g., `HomologHit` dataclass) and interfaces (e.g., `HomologSearcher` Protocol)."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan specifies length-sorted batching, a dynamic batch size strategy with concrete examples (e.g., 64 for proteins <500 residues on GPU), and a multiprocessing model for alignment."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan names PDB100, AlphaFold SwissProt, and ESMFold clust30 as databases and specifies the lookup strategy as `MMseqs2 search` with a 50% identity and 90% coverage threshold."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan describes automatic detection of CPU/GPU paths via ONNX Runtime providers and specifies the user-controllable command-line flag `--device` with options `cpu/gpu`."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "The plan estimates the size of the initial sequence database (~200MB) but does not provide a concrete storage estimate per artifact type (e.g., contact map, embedding) or a total disk footprint for the 200K protein intermediates."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan specifies in-memory data structures like `scipy.sparse.csr_matrix` but does not define the file format (e.g., HDF5, .npz) or compression algorithm for storing intermediate results like contact maps on disk."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not describe a checkpointing strategy for the 200K-protein pipeline, failing to specify the granularity, metadata saved, or mechanism to resume a failed run."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan specifies TSV, JSON, and GFF3 as output formats and lists the exact fields to be included, such as 'GO term', 'Confidence score', 'Confidence tier', and 'Evidence source tag'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan specifies a manifest for verifying model integrity but does not describe a URL-based download mechanism or a local user cache directory (e.g., `~/.cache/`) for model weights."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan specifies handling for structure lookup miss (fallback to CNN), contact map generation failure (reroute to next DB), and corrupt input sequences (7 layers of validation and rejection/sanitization)."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan does not specify the output format for failed proteins, the format of a failure log, or a maximum acceptable failure rate for the entire run."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 8.1 specifies seven validation layers, including checks for a valid amino acid alphabet, sequence length bounds (<10 or >5000 rejected), and duplicate header detection."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan mentions \"exponential backoff\" in a risk table but does not specify the exact number of retries or other parameters like the initial backoff delay for failed network requests."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan provides a \"Performance Targets\" table in Section 3.7 specifying the total wall-clock time for 200K proteins on both a minimal CPU-only laptop (~24-48 hours) and a full GPU-enabled HPC node (~1-3 hours)."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Sections 10.1 and 10.2 specify minimum hardware requirements with exact numbers for both a laptop (16 GB RAM, 50 GB disk, 4+ cores) and a workstation (32-64+ GB RAM, 100 GB disk, 4+ GB VRAM GPU)."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan provides a memory budget in Section 10.3 with a peak usage estimate (~12 GB for a laptop) and specifies concrete strategies like chunk-based distance computation and sequential model loading to manage memory."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan does not provide a cost estimate in USD for processing the dataset on a cloud provider, nor does it specify an instance type or cost per hour."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 11 provides a detailed 7-phase implementation plan, where each phase (e.g., 'Phase 2: Core Pipeline') lists specific components to build and states its dependencies on prior phases."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies an incremental validation strategy through performance benchmarks at scales of 1K, 10K, and 200K proteins, with concrete success criteria like processing 10K proteins in under 10 minutes on a GPU."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan proposes a full rewrite with a new architecture and does not analyze the original DeepFRI source code to specify which files will be modified, wrapped, or replaced."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "While the plan provides a phased sequence implying a critical path, it does not explicitly name the first critical component or identify a specific task that can be developed in parallel with it."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan defines a biological validation strategy using a \"Reference genome benchmark\" dataset of 14,895 proteins and specifies the Fmax metric with minimum thresholds of ≥0.50 for MF and ≥0.40 for BP."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan specifies validating the ONNX conversion by comparing predictions against the TensorFlow original on a 100-protein test set, requiring a maximum absolute difference of less than 0.01 per output logit."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan describes a regression testing strategy using 100 pinned proteins but does not provide any concrete examples of a test with a specific input protein and its expected output GO term and score."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not describe a validation test comparing the CNN fallback path against the GCN path on the same set of proteins with a specified comparison metric or agreement threshold."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 4.2 provides multiple concrete command-line examples, including `mdeepfri predict-function -i proteins.fasta -o results/` and a full example with over 10 specific flags like `--threads 16`."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan specifies installation via `pip install mdeepfri`, a Python 3.9+ version constraint, and a strategy for handling the ONNX dependency via extras (`mdeepfri[cpu]` and `mdeepfri[gpu]`)"
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "While the plan mentions \"tqdm integration\", it does not provide specific details on the information that will be displayed in the progress report, such as proteins processed or estimated time remaining."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan specifies integration with EggNOG-mapper by providing an \"EggNOG-compatible TSV\" output format for drop-in replacement, and also shows integration with Nextflow/Snakemake via a process definition."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan names perturbation-based saliency (and Grad-CAM) as the interpretability method and defines the output artifact as a `SaliencyResult` dataclass containing per-residue importance scores in a NumPy array."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The plan specifies contextualizing GO terms by providing human-readable names and definitions from an OBO file and by listing analogous, well-characterized SwissProt proteins as reference points."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The plan specifies a 6 Ångström Cα-Cα distance threshold for contacts, an NxN matrix size relative to sequence length, and that proteins longer than 5000 residues are rejected."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "The plan describes a composite confidence score but does not specify if raw GCN output scores are calibrated using a standard method (e.g., Platt scaling) on a specific dataset, nor does it define a minimum score threshold for reporting predictions."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan specifies that separate models are used for each GO namespace (MF, BP, CC), loaded and run sequentially, and that the output `FunctionPrediction` record includes a field specifying the ontology."
+    }
+  ],
+  "score": 22,
+  "total": 35,
+  "percentage": 62.9
+}

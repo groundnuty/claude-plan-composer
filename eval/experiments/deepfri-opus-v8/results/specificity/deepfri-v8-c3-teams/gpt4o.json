@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v8-c3-teams",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Fallback strategy uses homology-based contact map transfer with ≥50% identity as the threshold."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan describes a modular architecture with components like HomologSearch, StructureRetrieval, specifying inputs and outputs."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan discusses batching and device configurations but does not specify a concrete batch size for proteins per batch."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan mentions leveraging databases like PDB and AlphaFold but does not specify lookup strategies or coverage thresholds."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan does not specify distinct execution paths or exact command-line flags for CPU-only vs. GPU hardware."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "The plan does not provide specific storage estimates for each protein artifact or the total disk footprint."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies output formats like TSV, JSON, and GFF3 for results, but not specifically for contact maps."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not define a checkpointing strategy for the pipeline with specific metadata or resume mechanisms."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan specifies output formats and fields but lacks an explicit row example for GO term annotations."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan does not specify a URL-based download mechanism or local cache directory path for model weights."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "The plan discusses some failure modes but does not specify detection mechanisms or automated actions for each scenario."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan does not specify handling failed proteins, output for failures, or a maximum acceptable failure rate."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan specifies several input validation checks like amino acid alphabet validation and sequence length bounds."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan does not define a retry policy or backoff strategy for failed network requests."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan provides throughput estimates with specific times for both minimal (CPU-only) and full (GPU) configurations."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan specifies the minimum hardware requirements for both laptop and workstation configurations, including RAM, disk, and CPU details."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "While RAM requirements are discussed, the plan does not specify peak RAM usage or detailed memory strategies for inference."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan does not provide a cost estimate in USD, instance types, or total run time for cloud processing."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan includes a sequence of implementation phases with specific components to build and their dependencies."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies implementation milestones and success criteria at different protein scale checkpoints."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan does not specify existing source files or modules to be modified, wrapped, or replaced."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "It identifies critical path components like validation and MMseqs2 and indicates parallelizable tasks."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "The plan mentions benchmarks but does not provide specific datasets or evaluation metrics for biological validation."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not specify how to validate scaled pipeline predictions against original DeepFRI predictions."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan describes regression tests with specific proteins and expected prediction outputs to detect breakage."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not explicitly describe how fallback paths are validated against structure-based paths."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies CLI design with concrete command examples and default behavior descriptions."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan specifies package installation via pip, but it lacks detail on managing TensorFlow dependencies."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan does not specify the mechanism or information for reporting progress during large jobs."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan specifies integration with tools like EggNOG-mapper and compatibility with standard formats."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan outlines interpretability via perturbation-based saliency for GCN predictions."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The plan includes GO term descriptions and integration with existing annotations for biologists."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The plan specifies contact map representation and policies for proteins exceeding model size."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "The plan does not mention confidence score calibration methods or datasets for GO term predictions."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan describes handling three GO namespaces with confidence stratification and combined outputs."
+    }
+  ],
+  "score": 18,
+  "total": 35,
+  "percentage": 51.4
+}
