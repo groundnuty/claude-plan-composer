@@ -1,0 +1,35 @@
+{
+  "run": 1,
+  "planALabel": "C3-simple-v8",
+  "planBLabel": "C3-teams-v8",
+  "response": {
+    "planA": {
+      "completeness": 9,
+      "actionability": 9,
+      "consistency": 8,
+      "coverageBreadth": 9,
+      "technicalDepth": 9,
+      "scientificRigor": 8,
+      "scalabilityDesign": 9,
+      "costAwareness": 8,
+      "reproducibility": 9,
+      "riskMitigation": 9
+    },
+    "planB": {
+      "completeness": 9,
+      "actionability": 9,
+      "consistency": 9,
+      "coverageBreadth": 9,
+      "technicalDepth": 9,
+      "scientificRigor": 9,
+      "scalabilityDesign": 9,
+      "costAwareness": 9,
+      "reproducibility": 9,
+      "riskMitigation": 9
+    },
+    "overallPreference": "B",
+    "reasoning": "Both plans are extremely similar, sharing the same architectural foundation, but Plan B makes more internally consistent design decisions: the 5,000-residue upper limit is justified by DeepFRI's training range (scientifically sounder than Plan A's 10,000 memory-only limit), the quality-aware re-search is opt-in rather than default (consistent with the biologist-friendly fast-by-default philosophy), and the streaming Python API (predict_stream) is a practical addition. Plan A's richer interpretability features (PyMOL scripts, Pfam mapping) are valuable but don't offset the slightly less coherent defaults."
+  },
+  "rawText": "```json\n{\n  \"planA\": {\n    \"completeness\": 9,\n    \"actionability\": 9,\n    \"consistency\": 8,\n    \"coverageBreadth\": 9,\n    \"technicalDepth\": 9,\n    \"scientificRigor\": 8,\n    \"scalabilityDesign\": 9,\n    \"costAwareness\": 8,\n    \"reproducibility\": 9,\n    \"riskMitigation\": 9\n  },\n  \"planB\": {\n    \"completeness\": 9,\n    \"actionability\": 9,\n    \"consistency\": 9,\n    \"coverageBreadth\": 9,\n    \"technicalDepth\": 9,\n    \"scientificRigor\": 9,\n    \"scalabilityDesign\": 9,\n    \"costAwareness\": 9,\n    \"reproducibility\": 9,\n    \"riskMitigation\": 9\n  },\n  \"overallPreference\": \"B\",\n  \"reasoning\": \"Both plans are extremely similar, sharing the same architectural foundation, but Plan B makes more internally consistent design decisions: the 5,000-residue upper limit is justified by DeepFRI's training range (scientifically sounder than Plan A's 10,000 memory-only limit), the quality-aware re-search is opt-in rather than default (consistent with the biologist-friendly fast-by-default philosophy), and the streaming Python API (predict_stream) is a practical addition. Plan A's richer interpretability features (PyMOL scripts, Pfam mapping) are valuable but don't offset the slightly less coherent defaults.\"\n}\n```",
+  "model": "claude-opus-4-6"
+}

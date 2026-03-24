@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v8-c3-teams",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 1.1 describes a primary homology-based contact-map transfer used when MMseqs2 finds a hit ≥50 % identity, otherwise proteins are routed to the 'CNN fallback (sequence-only)' path, with the 50 % (configurable to 30 %) threshold explicitly named."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan defines five named modules (HomologSearch, StructureRetrieval, ContactMapAligner, Inference, ResultAggregator) and shows for each the dataclass input/output fields and the Protocol function signatures linking them."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 3.3 gives concrete batch sizes (e.g., length <500 → batch 64 on GPU), states length-sorted batching to reduce padding, and says multiprocessing pool across CPU cores with dynamic batch-size computation."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "It names three databases—PDB100, AlphaFold SwissProt and ESMFold clust30—and specifies the lookup command `mmseqs search --min-seq-id 0.5 -c 0.9` for each tier."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Hardware-adaptive code chooses CUDAExecutionProvider when available and users can override via `--device cpu|gpu`, giving distinct CPU-only and GPU execution paths."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Although memory per protein is discussed, the document never totals on-disk storage for 200 K contact maps/embeddings nor states per-protein artifact sizes."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Contact maps are described as in-memory `scipy.sparse.csr_matrix`, but no on-disk file format or compression algorithm is specified for saving them."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "No checkpointing frequency, metadata list, or resume logic for the 200 K-protein run is described."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "While a `FunctionPrediction` dataclass is shown, the plan never lists the exact TSV column order nor gives an example annotation row."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Model manifests are verified locally but the plan does not state a download URL nor a cache path such as `~/.cache/...`."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "It details PDB parsing failure (re-search against predicted DB), contact-map alignment timeout (falls back to CNN), and GPU provider absence (graceful CPU fallback), each with detection and action."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan says failed proteins are 'warned' or 'rejected', but does not define a null-row output schema or failure log with protein_id/error_code nor a max failure rate."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 8.1 lists concrete FASTA checks: valid amino-acid alphabet, sequence length bounds (<10 rejected, >5000 rejected), duplicate header detection, and the corresponding actions (reject, warn, deduplicate)."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Although resumable downloads and 'exponential backoff' are mentioned, no numeric retry count or backoff schedule is given."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Performance tables state 200 K proteins in 24–48 h on a 4-core laptop and 1–3 h on a 32-core + GPU node, giving concrete wall-clock throughput estimates for the minimal and full configs."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 10.1/10.2 lists laptop requirements (4 cores, 16 GB RAM, 50 GB disk, GPU optional) and workstation requirements (16–32 cores, ≥8 GB VRAM GPU, 32–64 GB RAM, 100 GB disk)."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Tables under 3.4 give peak RAM per protein length and outline sparse matrices, chunked computation, and sequential-ontology loading to keep laptop peak below 16 GB."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Nowhere does the document quote a cloud instance type, hourly USD price, or resulting cost for the 200 K run."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Implementation Sequencing lists Phases 1–6 (plus optional 7) with numbered tasks such as 'Phase 2: MMseqs2 integration' and dependencies on prior phases."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Scale validation checkpoints are given: 100-protein conversion test, 10 K subsample benchmark, and full 200 K UHGP run with explicit success metrics."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan talks about converting TF models to ONNX but never names existing DeepFRI source files (e.g., Predictor.py) to modify, wrap, or replace."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Although dependencies are described, the plan does not explicitly label a single critical-path component and a concurrently parallelizable task."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Biological validation uses a 14,895-protein reference genome set with target Fmax ≥0.50 (MF) and ≥0.40 (BP) specified."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 3.1 requires ONNX predictions to match TensorFlow within <0.01 max absolute difference on a 100-protein test set."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Regression tests pin 100 proteins but do not state concrete expected GO terms or numeric score thresholds for any individual protein."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "While a 'CNN-only test' is mentioned, no metric comparing CNN vs GCN on the same proteins or minimum agreement threshold is defined."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "CLI section gives three full command examples including flags like `--threads 16`, showing default-only and advanced invocations."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Packaging is via PyPI with `pip install mdeepfri`, Python 3.9+ is stated, and GPU vs CPU wheels are handled through `onnxruntime-gpu` vs `onnxruntime` extras."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Logging module uses `tqdm` bars and structured logs to report proteins processed, ETA, and throughput, explicitly named in Section 2.4 and 4.5."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Integration section details EggNOG-compatible TSV output and Nextflow/Snakemake wrappers with concrete script snippets."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Interpretability section specifies Grad-CAM/perturbation saliency producing per-residue importance arrays written via `SaliencyResult` dataclass."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Predictions are enriched with GO term names/definitions and Information Content and list 2–3 analogous SwissProt proteins for context."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Contact maps use a 6 Å Cα threshold and rules for proteins >2000 residues (chunking) or >5000 (rejection) are spelled out."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "A 'composite confidence score' is described but no calibration technique such as Platt scaling or isotonic regression is specified."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Separate ONNX models are loaded one ontology at a time (MF, BP, CC, EC) and combined at aggregation, satisfying per-namespace handling."
+    }
+  ],
+  "score": 22,
+  "total": 35,
+  "percentage": 62.9
+}
