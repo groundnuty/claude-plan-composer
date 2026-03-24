@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-v8-c3-simple",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan defines 4 core services by name in section 3.1, maps them to EJB entities, specifies their API protocols in section 8.1 (REST, gRPC, Kafka), and describes their interactions in section 4.2."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan describes a traffic splitting strategy with percentages in section 17.2, but does not provide the specific Istio VirtualService YAML configuration with 'weight' attributes to implement it."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan specifies a detailed circuit-breaker configuration for the quote-retrieval service in section 8.5, but does not provide a specific, non-generic configuration for the order-processing service."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan specifies Kafka and MirrorMaker 2, a topic structure, partition strategy, and geo-replication in section 12, but it does not specify the topic's intra-region replication factor."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan names an exporter backend (Jaeger/Tempo) in section 16.5 but does not specify the instrumentation libraries, the sampling strategy, or a specific sampling rate."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan maps each of the 4 core services to its own PostgreSQL database instance (section 10.1) and explicitly lists which entities/tables each service owns (sections 3.1 and 10.2)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies using Debezium CDC for migration in section 11.1, describes how referential integrity is maintained for primary keys in section 10.3, and names CDC and dual-write as the synchronization methods."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies PII fields in section 13.2, describes a per-region database instance mechanism in section 13.1, and details a right-to-erasure implementation using hard deletes, pseudonymization, and crypto-shredding."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "The plan names a Saga pattern and lists the sequence of operations in section 4.2 but explicitly designs the flow to avoid compensating transactions for the core financial part and therefore does not define any."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan details the fixed-width file format with over 3 fields and their positions in section 15.2, gives a specific schedule time ('17:00 ET'), names the mechanism (SFTP), and describes error handling for malformed files."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "The plan defines several specific failure scenarios and their recovery actions in sections 4.4 and 18.1 but does not specify the maximum acceptable recovery time for any of them."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan specifies in section 4.4 that the database transaction will roll back if the service crashes, but it does not describe how the user is notified of the order's final status."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan specifies probe paths, delays, periods, and application-level checks in section 16.2 but omits the required 'failureThreshold' parameter from the configuration."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan specifies in section 11.1 a reconciliation mechanism using 'row counts and checksums', a frequency of 'nightly', and the procedure of alerting on divergence."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan provides exact CPU and Memory requests and limits for 5 microservices in section 16.1, but it does not include the required justification for why those specific values were chosen."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan provides a total resource estimate in section 21.2 but does not specify node instance types, the number of nodes per region, or a total cost in dollars."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan defines HPA rules for the Quote and Trading (order-processing) services in section 16.1, specifying metrics (CPU%, RPS, Kafka lag), target thresholds (60%, 1000 RPS), and min/max replica counts (3/20, 3/10)."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan provides a detailed timeline in weeks for all migration phases in section 17.1, but it does not specify the team composition, including the number of engineers or their roles."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "The plan provides a 5-phase sequence with service names and prerequisites in section 17.1, but it does not define a concrete, measurable completion criterion for any of the phases."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies in section 17.1 that the Quote Service is extracted first and provides a detailed rationale based on it being a 'Leaf service with zero inbound data dependencies' and having the 'lowest GDPR risk'."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan specifies a rollback procedure in section 17.2 ('routing 100% back to monolith') but does not define any measurable signals, such as error rate or latency thresholds, that would trigger it."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan specifies a 'shadow mode' comparison method and a '4+ weeks' duration in sections 17.1-17.2, but it does not define a success threshold percentage to proceed with the cutover."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 4.2's 'Buy Flow' description explicitly states that the Trading Service makes a 'sync gRPC call to Quote Service' and expects to receive a 'quote price', serving as a dependency mapping."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan specifies contract tests using Pact running in CI (section 19), vulnerability scanning using Trivy in CI/CD (section 23), and chaos engineering tests (section 18.1), meeting the requirement for 3 test types."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan provides a performance benchmark in section 18.2 with specific target throughput (e.g., '5,000 TPS' for orders), p95/p99 latency (e.g., '<50ms'/'<100ms'), and includes the monolith's baseline latency in section 2.3 for comparison."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The plan specifies using Pact for contract testing in section 19, names two service pairs (Trading-Quote and Trading-Account), and states the tests run in CI to 'detect breaking changes before deployment'."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 18.1 specifies three chaos engineering experiments, including 'Kill Quote Service pods' with the expected behavior being to 'verify circuit breaker + stale cache'."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan specifies a logging stack (Loki) and lists over 5 specific metrics in section 16.5, but it does not define alerting thresholds with specific numeric values for any of them."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan explains how independent deployment is achieved conceptually with contract tests and versioned events in section 19, but it fails to name a container registry or specify a deployment strategy like rolling update or canary."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan specifies using HashiCorp Vault and Istio mTLS, and section 6.1 provides a detailed table on how database credentials, JWT keys, and mTLS certificates are provisioned and rotated with specific time intervals."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan focuses on processing individual orders and does not address maintaining a FIFO order book or specify a mechanism like a distributed lock or single-writer pattern to prevent out-of-order executions."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan does not mention the DayTrader-specific `TradeScenarioServlet` or `trade_client` components or describe how their market simulation and load-generation functionality will be preserved or adapted."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The plan specifies strong consistency for balance updates by using a local ACID transaction in the Trading Service and provides the exact conditional SQL UPDATE statement used for the balance-check and debit sequence in section 4.2."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "The plan describes the COBOL adapter's function in section 15 but does not name a specific adapter technology (like Spring Batch) or specify how it handles in-flight orders when the batch window starts."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 12.2 provides a detailed table allocating the latency budget to specific segments of the propagation path (e.g., 'MirrorMaker 2 US→EU' is 40-60ms) and shows the sum is within the 100ms target for the EU region."
+    }
+  ],
+  "score": 16,
+  "total": 35,
+  "percentage": 45.7
+}

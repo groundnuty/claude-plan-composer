@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-v8-c3-simple",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan lists specific microservices like Account Service, Quote Service, Trading Service, and Settlement Adapter with details about entities they own and operations they perform."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While Istio is mentioned, the plan does not provide concrete details on Istio traffic management resources or percentage-based traffic split rules."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan includes circuit breaker configurations for inter-service calls like Trading to Quote with specific failure thresholds and timeouts specified."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies Kafka as the streaming technology and includes details on topic structure and latency budgets across regions."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan mentions OpenTelemetry but lacks specific instrumentation libraries, sampling strategies, or trace propagation methods."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan defines a per-service database ownership and explicitly lists owned tables and the database engine for each service."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan describes a concrete data migration strategy with tools like Debezium and outlines referential integrity and synchronization methods."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies GDPR data residency enforcement, inclusive of data fields, mechanisms, and technical implementation for right-to-erasure."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan defines the transaction pattern for buy orders with a flowchart of operations and compensating actions for failure scenarios."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan provides detailed specifications for the COBOL settlement adapter, including file format and handling of settlement files."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Specific failure scenarios are generally referenced, but detailed mechanisms or acceptable recovery time are not provided for each case."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies mechanisms for in-flight order detection and user notification when the order-processing service crashes."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan includes Kubernetes liveness and readiness probes with endpoint paths and timing configurations for the services."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan doesn't address specific data inconsistency reconciliation mechanisms during the migration phase."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan specifies CPU and Memory resources for several services with rationale based on load characteristics."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan includes a cost estimate using instance types and node counts for a three-region Kubernetes deployment."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "HPA rules with specific metrics and thresholds are defined for Quote and Trading services."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan estimates team composition and timeline by specifying engineer roles and total project duration for migration phases."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "A numbered sequence of phases with service extraction, prerequisites, and completion criteria is provided."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies Quote Service extraction first as it has no inbound dependencies, justified by codebase analysis."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan includes rollback triggers and procedures for migration phases, specifying error rates and latency thresholds."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "A parallel-run validation phase with a specified success threshold and response comparison methods is defined."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "A dependency diagram mapping the order service and its data requirements is included."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan specifies types of tests, associated frameworks, and pipeline stages."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan outlines performance benchmarks including throughput and latency targets compared to the monolith."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Contract testing using Pact is specified between services with actions for broken contracts in CI."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Specific chaos tests with expected system behaviors are outlined."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "A logging and monitoring strategy with centralized logging and alert thresholds is detailed."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The CI/CD pipeline structure is defined, including deployment strategies and independent service releases."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Secret management mechanisms like Istio mTLS and Vault-injected secrets are explicitly covered."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "FIFO order execution consistency is addressed using Kafka partition strategies for symbol ordering."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "There is no section specifying preservation or adaptation of the market simulation and benchmarking functionality."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Account balance consistency with a transactional strategy is outlined."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Technical details about the COBOL adapter and the end-of-day batch process are provided."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan details latency budgets for quote data propagation across data centers."
+    }
+  ],
+  "score": 30,
+  "total": 35,
+  "percentage": 85.7
+}

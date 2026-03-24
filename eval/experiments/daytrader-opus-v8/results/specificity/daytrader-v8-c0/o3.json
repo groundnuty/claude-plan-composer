@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-v8-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Sections 3.2 list five services (Account, Quote, Order, Portfolio, Market Summary) with owned endpoints (e.g., getQuote), state their protocol as REST/Kafka, and name other services/events they communicate with."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Only a single VirtualService example for Quote Service is given; there are no Gateway/DestinationRule definitions or traffic-split percentages for the other services."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "A circuit-breaker DestinationRule is shown for order-service but no timeout/half-open values and nothing is provided for quote-service."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Kafka and MirrorMaker2 are named, but the plan omits concrete partition counts or replication-factor numbers for the ‘quotes’ topic."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "OpenTelemetry Java agent and Jaeger are named, yet no sampling rate (e.g., 10%) is specified."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Table in 4.1 maps each service to its own PostgreSQL/Redis DB and lists which DayTrader tables (`quoteejb`, `accountejb`, etc.) it owns."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 4.4 states migration via Debezium CDC with reconciliation jobs and explains FK denormalisation to keep referential integrity during dual-run."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "§6 names specific PII fields, routes EU users to an EU-West PostgreSQL instance, and details a `UserDeletionRequested`/`UserDataErased` workflow covering all services."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Saga in 4.3 lists ordered steps and compensations like ‘OrderCancelled → Account Service releases reserved funds’ and handling of ‘Account Service failure’."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Adapter notes field names but gives no fixed-width positions/types, nor a cron expression (only ‘16:30 ET’) so format specifics are missing."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Risk register lists generic risks but no detailed detection/recovery actions with max recovery times for concrete failure scenarios."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan mentions transactional outbox and saga but never explains how incomplete orders are detected or how users are notified after a crash."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Probe YAML shows path `/health/ready`, initialDelaySeconds 15, periodSeconds 5, etc., and is declared 'per service', satisfying two-service requirement."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "It references ‘reconciliation jobs’ but gives no frequency or step-by-step procedure for discrepancies."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "CPU and memory requests/limits are never enumerated for any Deployment."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "No cost table or dollar figures for node counts/instance types are provided."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "HPA objects are mentioned yet no metric, threshold or min/max replica numbers are specified."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Team table in 12.1 states sizes (e.g., ‘Platform Team 3-4 engineers’) and the Gantt in 9.1 gives month ranges for the first two phases."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Phases 0-5 are numbered, each lists prerequisite tasks and exit/verification criteria like ‘Quote latency <100 ms p99’."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Phase 1 explicitly extracts Quote Service first, justified as ‘Lowest coupling… No PII (no GDPR complexity).’"
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Rollback section sets measurable triggers (>0.1 % errors, >50 % latency) and details shifting Istio weights back to the monolith."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Shadow traffic is mentioned but there is no stated duration for parallel run nor a formal success threshold other than a one-off 99.9 % comparison."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Buy-order saga (4.3) shows Order Service requesting balance checks from Account Service and using Quote data, explicitly naming those dependencies and data fields."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan contains no dedicated testing section naming tools like JUnit, Pact, etc., for various test types."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "SLIs give latency targets but there are no throughput numbers nor comparison to monolith baselines."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Although OpenAPI is mentioned, no contract-testing framework (e.g., Pact) or service pairs are specified."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "‘Fault isolation verified via chaos testing’ is asserted, but no concrete fault-injection experiments are listed."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Monitoring stack is ELK/Loki + Prometheus, and SLO table gives numeric thresholds (e.g., Quote p99 <50 ms, availability 99.99 %)."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "CI/CD mentions ArgoCD and GitHub Actions but omits deployment strategies (e.g., canary percentages) and per-service independence details."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "mTLS and Keycloak are noted, yet no secret-management solution (Vault, SealedSecrets) or rotation process is described."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan does not discuss FIFO or any mechanism to ensure order execution ordering."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "It briefly says ‘Admin/Benchmark Service migrated last’ but gives no detail on preserving the TradeScenarioServlet or load client."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Saga description reserves funds in Account Service before order confirmation, guaranteeing balance correctness via strong synchronous validation."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Adapter section omits how it copes with orders still in-flight at batch start and lacks the detailed mapping between events and fixed-width record fields."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Table in 5.2 allocates 5 ms + 10 ms + 60-80 ms + 5 ms + 5-10 ms, explicitly summing to <100 ms end-to-end."
+    }
+  ],
+  "score": 14,
+  "total": 35,
+  "percentage": 40
+}
