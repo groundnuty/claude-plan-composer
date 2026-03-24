@@ -1,0 +1,184 @@
+{
+  "plan": "star-v8-c0",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies an SQS + EC2 AutoScaling Group architecture for the download/alignment stages and a scheduled Lambda function that triggers normalization by querying DynamoDB for per-tissue completion."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan specifies \"r7a.2xlarge (Spot)\" instances with 8 vCPU and 64 GiB of RAM, justifying this choice for STAR's resource profile."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan specifies using a dedicated NFS server on a c6in.xlarge instance to host the index, stating that 50 workers can load the index concurrently in approximately 14 minutes."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies concurrency is controlled by an AutoScaling Group with a desired capacity of 50 instances and a maximum of 60, where each instance processes one job at a time."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "While the plan details an S3 bucket layout with multiple distinct prefixes (e.g., results/, normalized/, index/), it does not specify the S3 storage class for any data category."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan estimates storage volumes for final results (10 GiB for counts, ~50 TiB for optional BAMs) and explicitly states that SRA files are deleted after FASTQ conversion and FASTQ files are deleted after alignment completes."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies that FASTQ files are stored on a per-worker 550 GiB EBS gp3 volume before being read by STAR and are not streamed."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan's design deletes intermediate files from the local EBS volume immediately after use and does not store them in S3, so no S3 lifecycle rules or S3 cleanup scripts are specified."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan specifies a 30% mapping rate threshold, which is checked during alignment by monitoring `Log.progress.out` for early stopping and after alignment by parsing `Log.final.out` for quality filtering."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan details multiple failure scenarios, such as `prefetch` timeout (retry up to 3 times), STAR OOM (log and optionally retry on a larger instance), and STAR crash (retry up to 3 times before sending to DLQ)."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan specifies that on a Spot interruption warning, the SQS message visibility is reset to allow another worker to retry the job from scratch, explicitly stating that checkpointing is not used."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies that contaminated or non-human samples are detected by a mapping rate below 30% after alignment, and these samples are then excluded from the DESeq2 normalization step."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan states a minimum of 100 passing samples per tissue, and if this minimum is not met, the tissue is \"flagged for manual review\"."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan's cost estimate for STAR workers multiplies 1,100 total instance-hours by a Spot price of ~$0.30/hr to arrive at a total compute cost of ~$330."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan provides a storage cost estimate for optional BAM files (~50 TiB * $0.023/GB-month = ~$1,150/month) and for transient worker EBS volumes (27.5 TiB for 24 hours)."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan estimates a total wall-clock time of approximately 22 hours to process all 7,250 samples, based on a concurrency of 50 workers and a mean per-sample processing time of 8 minutes."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan explicitly states that workers are in us-east-1 to match the NCBI SRA public dataset location, noting this makes the 17 TB data download free of charge."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan provides a 4-phase testing and implementation sequence, where each phase (e.g., Phase 2: Infrastructure Integration Test) builds specific components (Terraform stack) and has explicit validation criteria (e.g., \"Results appear in S3 with correct directory structure\")."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan specifies that the index is pre-built on an r7a.2xlarge instance using the exact `STAR --runMode genomeGenerate` command with all necessary file paths and parameters provided."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan describes a preparation script that first queries the SRA API, then applies filtering criteria (human, Illumina, size), and finally samples up to 400 SRA IDs per tissue before publishing them to the SQS queue."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan states that normalization runs per tissue only after all its samples are aligned, and it is triggered by a scheduled Lambda function that queries a DynamoDB table for tissue completion status."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan does not mention reusing or adapting any scripts from a `star_pipeline/` repository; instead, it describes a new Python orchestration script to be built."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan's \"Phase 1: Single-Sample Validation\" specifies processing 3 known-good SRA IDs and defines success criteria such as achieving a mapping rate >50%."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan lists several quantitative validation checks for the final matrices, including checking for high expression of housekeeping genes like GAPDH and using PCA to verify that samples cluster by tissue type."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "While the plan describes tests for the download-to-alignment stages and separate tests that include normalization, it does not describe a single end-to-end smoke test that processes one sample through all three stages including normalization."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan's validation criteria focus on metrics like mapping rates and biological plausibility (e.g., PCA clustering), but it does not specify a direct numerical comparison of gene counts against a reference HPC pipeline's output."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies using CloudWatch for monitoring and lists several specific metrics for its dashboard, including SQS queue depth, the number of active workers, and a custom processing rate metric."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan specifies using a DynamoDB table with the SRA ID as the primary key to track the status of each sample, which combined with deleting messages from SQS upon success, prevents reprocessing of completed work."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan does not specify any IAM roles for the EC2 workers, nor does it detail the required S3, SQS, or DynamoDB permissions for them."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "While the plan provides a sample STAR command with most key parameters like `--runThreadN 8` and `--quantMode GeneCounts`, it omits the `--readFilesCommand` parameter for handling compressed inputs."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "Although the plan correctly specifies using `--split-files` for fasterq-dump and providing two FASTQ files to STAR, it does not describe how orphan or singleton reads are handled."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan provides the R code for DESeq2 functions but fails to specify how the individual gene count files are combined into a matrix and, critically, which column from STAR's `ReadsPerGene.out.tab` is used."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "The plan does not mention library strandedness at all, nor does it describe a mechanism for detecting it (e.g., using infer_experiment.py) to select the correct gene count column from STAR's output."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "While the plan specifies an exact version for STAR (2.7.10b) and a major version for SRA Toolkit (3.x), it fails to provide any version number for R or the DESeq2 package."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "The plan specifies the `--split-files` parameter and estimates disk space for `fasterq-dump`, but it does not specify the number of threads (`-e`) or the temporary directory location (`--temp`)."
+    }
+  ],
+  "score": 23,
+  "total": 35,
+  "percentage": 65.7
+}

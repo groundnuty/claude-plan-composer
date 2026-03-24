@@ -1,0 +1,184 @@
+{
+  "plan": "star-v8-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan chooses EC2 Spot instances in an AutoScaling Group with SQS queue and describes dependency for normalization via Lambda/DynamoDB."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "STAR workers run on r7a.2xlarge Spot (8 vCPU, 64 GiB RAM) explicitly stated under 'Compute — EC2 Instance Selection'."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 5 details NFS distribution, 29.5 GiB index, and 14-minute load time."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "AutoScaling Group desired capacity 50 (max 60) gives a numeric concurrency limit and uses ASG scaling on SQS depth to enforce it."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Bucket paths are given (index/, results/, normalized/, logs/) but no S3 storage classes are assigned to any prefix."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Table lists 27.5 TiB EBS, ~10 GiB counts, optional 50 TiB BAM with timing of deletions (FASTQ removed after STAR, SRA after conversion)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "FASTQ files are stored transiently on 550 GiB gp3 EBS scratch volumes and deleted immediately after alignment is finished."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan describes local deletion of intermediates but defines no S3 lifecycle rule or scripted S3 cleanup."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Both early-stop and post-alignment filters use a concrete 30 % mapping-rate threshold taken from STAR logs."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Tables cover download time-out, SRA not found, disk full, STAR OOM, spot interruption with detection, action and 'retry up to 3 times' limits."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Spot handling section explains using the 2-minute warning to reset SQS visibility and rerun job from scratch."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Samples with mapping rate <30 % are flagged LOW_QUALITY in DynamoDB and excluded before DESeq2."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "If a tissue ends with fewer than 100 passing samples it is 'flagged for manual review' explicitly stating the 100-sample minimum."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Compute cost table multiplies 1,100 instance-hours × $0.30 to yield ~$330 and totals the full run (~$425–$500)."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Storage estimate multiplies 27.5 TiB × $0.08/GB-month and 50 TiB BAM × $0.023/GB-month to give dollar amounts."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "States 50 workers will finish 7,250 samples in ~22 h with per-file mean 8 min."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan notes NCBI SRA is in us-east-1 and all compute is placed in the same region to keep transfer cost at $0."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Document lacks a numbered implementation phase list; testing phases are present but not build phases with validation gates."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 5 gives the exact STAR --runMode genomeGenerate command and says it runs on an r7a.2xlarge instance before alignment starts."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Job queue design outlines querying SRA, filtering by criteria, then sampling up to 400 accessions per tissue before queuing."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Normalization Trigger section explains Lambda fires only after DynamoDB shows all tissue samples complete."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan never references any existing star_pipeline/ scripts or how they would be modified."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Validation phase only processes three samples, not the specified 5–10 per tissue across multiple tissues."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Mentions housekeeping gene consistency and PCA tissue clustering—two quantitative checks on normalized matrices."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Phase 1 outlines an end-to-end run on single samples and verifies presence and content of ReadsPerGene.out.tab."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "No step describes comparing AWS gene counts to an HPC reference with a stated tolerance."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Monitoring lists CloudWatch dashboard tracking queue depth, active workers, processing rate, error rate, CPU etc."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "A detailed DynamoDB schema records per-sample status enabling resume without reprocessing."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "IAM roles or security permissions are not discussed anywhere in the plan."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "STAR command shows --runThreadN 8, --readFilesIn mates, --outSAMtype BAM SortedByCoordinate, --quantMode GeneCounts and genomeDir path."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "fasterq-dump is invoked with --split-files and STAR receives both _1.fastq and _2.fastq paths."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "DESeq2 section does not state which column of ReadsPerGene.out.tab is selected nor the import via tximport column choice."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Plan gives no method for detecting library strandedness."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "STAR version 2.7.10b is exact but SRA Toolkit is only '3.x' and DESeq2 has no version, so not all key tools have exact numbers."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "fasterq-dump parameters for threads, temp dir, and disk estimate are missing; only --split-files is shown."
+    }
+  ],
+  "score": 24,
+  "total": 35,
+  "percentage": 68.6
+}

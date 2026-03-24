@@ -1,0 +1,184 @@
+{
+  "plan": "star-v8-c3-teams",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "The plan does not specify an AWS compute service for orchestrating pipeline stages, only an EC2-based architecture with SQS queues."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan specifies r7a.2xlarge with 64 GiB RAM and mentions using Spot Instances for the STAR alignment step."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan details that the STAR genome index is distributed via NFS from an EC2 instance and includes load times."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan specifies 50 concurrent alignment jobs controlled by the EC2 AutoScaling Group capacity."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan describes S3 bucket layout with prefixes for gene_counts, logs, normalized data, and Glacier storage class for gene_counts."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan does not provide storage budget estimates for total volume per data category or intermediate file deletion timing."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies that FASTQ files are temporarily stored on encrypted EBS, not persisted to S3."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions deletion of intermediate files but does not specify exact S3 lifecycle rules or scripted steps for deletion."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan defines a tissue-specific mapping rate threshold, checked during alignment stage monitoring."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Plan lists scenarios such as SRA download timeout, STAR early stopping, and Spot interruptions with detection methods and retry strategies."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan specifies Spot interruption handling using the 2-minute warning and states the jobs are retried from scratch."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan does not detail detection of failed or contaminated samples post-alignment."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan does not specify actions for tissue types with fewer than a minimum number of samples after quality filtering."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan includes a cost estimate for compute based on instance pricing, sample count, and processing time per stage."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan includes storage cost estimates for S3 based on total TB stored and lists costs for the largest data categories."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan estimates wall-clock time with assumptions about concurrency and per-sample processing time for each stage."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan states all resources will be in us-east-1 to eliminate S3 data transfer costs for accessing the NCBI SRA dataset."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan lacks a phased implementation sequence with named components and validation criteria for each phase."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan describes the STAR genome index pre-build step with command-line parameters, including instance type."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan does not describe a specific order for metadata acquisition steps before download jobs begin."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan specifies DESeq2 normalization triggers per tissue after alignment and quality checks are complete, monitored by a Python controller."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan does not mention which existing scripts from star_pipeline/ are reused or adapted for AWS execution."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan defines a small-scale validation run with criteria and comparison against known outputs."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Plan specifies validation checks such as gene detection and PCA clustering on final normalized matrices."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan describes an end-to-end smoke test processing a sample through pipeline stages with output verification."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Plan requires comparison of output gene counts to reference HPC scripts within a specified tolerance."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan outlines a monitoring strategy using CloudWatch and lists specific metrics tracked, such as job completion."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan tracks pipeline progress at the sample level using a DynamoDB table for stage status and resumption."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan specifies IAM roles including an execution role with permissions and security configurations for compute service."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan specifies exact STAR alignment command-line parameters including thread count and output type."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Plan specifies paired-end handling in STAR and fasterq-dump and addresses orphan read handling."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Plan describes DESeq2 workflow for combining gene counts and specifies functions used for normalization."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Plan does not address strandedness detection or method for determining sample-specific strandedness."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Plan specifies tool versions for SRA Toolkit, STAR Aligner, and R/DESeq2 in container images."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "Plan does not detail fasterq-dump parameters such as thread count or estimated disk space for decompression."
+    }
+  ],
+  "score": 25,
+  "total": 35,
+  "percentage": 71.4
+}

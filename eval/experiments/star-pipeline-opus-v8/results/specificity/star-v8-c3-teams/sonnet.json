@@ -1,0 +1,184 @@
+{
+  "plan": "star-v8-c3-teams",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies SQS-driven polling with DynamoDB tracking as orchestration, using EC2 AutoScaling Groups, with job dependencies expressed through DynamoDB status fields like stage1_status, stage2_status"
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan specifies r7a.2xlarge (8 vCPU, 64 GiB RAM) with detailed benchmarking data, using Spot instances, with comprehensive 64 GiB memory budget analysis for 29.5 GiB STAR index"
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan specifies NFS server on c6in.xlarge hosting 29.5 GiB STAR index, with loading taking ~8.3 minutes for 50 concurrent workers from NFS mount"
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan specifies maximum 50 workers (45 small-files + 5 large-files) controlled via AutoScaling Groups with specific min/max values and SQS queue-driven scaling"
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan defines S3 bucket structure with specific prefixes (gene_counts/{tissue}/, logs/, normalized/, reference/, metadata/) and storage classes (GLACIER transition after 90 days, log deletion after 365 days)"
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan mentions storage volumes (~130 TB FASTQ, ~17 TB SRA) but lacks comprehensive TB breakdown for all data categories with specific deletion timing relative to pipeline completion"
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies FASTQ files are not persisted to S3, stored temporarily on encrypted EBS local storage (200/550 GB volumes), and deleted after STAR alignment completes"
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan shows S3 lifecycle policies for long-term archival but lacks specific scripted cleanup steps for intermediate files with defined trigger conditions during pipeline execution"
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan specifies 30% mapping rate threshold globally, 15% for lymphocytes, checked from STAR's Log.progress.out during early stopping and Log.final.out for final validation"
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Plan provides detailed error taxonomy with scenarios including prefetch timeout (retry 3x), STAR OOM (requeue to r7a.4xlarge), Spot interruption (2-min warning, message returns to SQS), each with detection, recovery, and retry limits"
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan describes Spot interruption handling via background process polling metadata endpoint every 5 seconds, jobs retried from scratch through SQS visibility timeout, ASG automatically requests replacement"
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan mentions some quality filters like multi-mapping rate >60% but lacks comprehensive cross-species contamination detection or specific chromosome distribution checks"
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan mentions 100-200 target samples per tissue and flags <100 for manual review but doesn't specify concrete automated action when below minimum threshold"
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan provides detailed compute cost calculation: 1,102.5 node-hours × $0.27/hr = ~$298, breaking down by instance type and duration for 7,250 samples"
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan calculates storage costs: (9,000 + 2,750) GiB × $0.08/GiB-month × (22/730) = ~$28 for EBS, providing methodology and duration"
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan estimates ~22 hours wall-clock time with 50 workers and provides per-sample processing assumptions from benchmarking data"
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan explicitly states all resources in us-east-1 region and calculates elimination of ~$765 NAT Gateway costs by using S3 VPC endpoint for 17 TB SRA downloads"
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan provides timeline table but lacks detailed numbered implementation phases with specific validation criteria that must pass before proceeding to next phase"
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan specifies exact STAR command: --runMode genomeGenerate --sjdbOverhang 100 --genomeFastaFiles --sjdbGTFfile parameters, using r7a.4xlarge instance for index build"
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan mentions metadata querying and filtering but doesn't specify the exact numbered sequence of steps for metadata acquisition before job submission"
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan specifies DESeq2 runs after all per-tissue alignments complete, triggered by Lambda function or controller querying DynamoDB when tissue reaches 100-200 successful samples"
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan mentions adapting from existing R script but lacks systematic description of which star_pipeline/ scripts are reused versus replaced and required AWS modifications"
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan describes Phase 1 test with 5 known-good SRA IDs and Phase 2 with 50 samples, specifying success criteria like >50% mapping rate and ~60,000 gene rows in GeneCounts"
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Plan specifies quantitative checks including gene count correlation (Pearson r ≥ 0.99) for version upgrades and PCA outlier detection (>3 SD from tissue mean)"
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan describes Phase 1 smoke test processing samples through all three stages and verifying GeneCounts output with ~60,000 gene rows in expected TSV format"
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions comparison testing and golden set regression but doesn't specify primary validation as direct comparison with HPC pipeline output with required tolerance"
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan specifies CloudWatch monitoring with exact metrics tracked: SQS queue depth, oldest message age, DLQ messages, worker count, CPU utilization, custom SamplesProcessed and MappingRate"
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan describes comprehensive DynamoDB tracking with per-sample status fields (stage1_status, stage2_status) enabling resume-from-failure without reprocessing completed samples"
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan provides detailed IAM policy with S3 PutObject permissions, SQS ReceiveMessage/DeleteMessage, DynamoDB PutItem/UpdateItem/GetItem, and notes no NCBI API tokens needed for open-access data"
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan specifies exact STAR command with --runThreadN 8, --readFilesIn for paired FASTQ, --quantMode GeneCounts, --outSAMtype None, and genome index paths"
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Plan shows STAR command with both R1 and R2 files (--readFilesIn mate1 mate2) and fasterq-dump --split-files for paired-end conversion, though orphan read handling not explicitly detailed"
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Plan describes DESeq2 workflow building count matrix from ReadsPerGene.out.tab with strandedness-based column selection, using DESeqDataSetFromMatrix, estimateSizeFactors, and counts(normalized=TRUE)"
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Plan shows how to handle different strandedness (mapping columns 2-4 to unstranded/forward/reverse) but doesn't specify how strandedness is initially detected or determined"
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Plan specifies exact versions: SRA Toolkit 3.1.1, STAR 2.7.10b, R 4.3.2, DESeq2 1.42.0 with explicit version pinning in container images"
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Plan specifies fasterq-dump parameters including --split-files, --threads 4, --temp /scratch/tmp/, and estimates disk space needs as 8× SRA file size for decompression"
+    }
+  ],
+  "score": 26,
+  "total": 35,
+  "percentage": 74.3
+}
