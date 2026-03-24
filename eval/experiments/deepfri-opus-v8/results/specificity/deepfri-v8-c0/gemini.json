@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v8-c0",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies that proteins unmatched by homology search (at >50% sequence identity) are routed to DeepFRI's sequence-only \"CNN fallback\" path."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While the plan names four modules and describes their output formats, it does not specify the input format for each or provide a complete interface contract like a function signature."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan specifies length-sorted batching, default batch sizes for CPU (16) and GPU (dynamic, starting at 64), and a parallelism model using `multiprocessing.Pool` for alignment."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies using MMseqs2 to search PDB, AlphaFold SwissProt, and ESMFold with a 50% sequence identity and 90% coverage threshold."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan describes automatic GPU detection with a fallback to CPU but does not specify the exact command-line flag a user would provide to explicitly select the CPU-only path."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "The plan estimates the storage for databases and models (~35-40 GB), but it does not provide a storage estimate for the artifacts generated while processing the 200K UHGP proteins."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan specifies output formats (TSV, JSON) and a format for compressed structures (FoldComp), but it does not specify the file format or compression for intermediate results like generated contact maps."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "The plan does not describe a checkpointing or resume strategy for the main 200K-protein processing pipeline, failing to specify granularity, metadata, or a resume mechanism."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Although the plan names output formats (TSV) and specifies exact columns, it does not provide an explicit example row or record for any of the machine-readable output files."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan states that models are downloaded on the first run but does not specify the URL source or the exact local cache directory path where they will be stored."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan defines handling for structure lookup misses (route to CNN fallback), PDB contact map failures (fallback to predicted structure DBs), and potential GPU OOM (process long proteins with batch_size=1)."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan does not specify the output format for proteins that might fail all paths, nor does it define a failure log format or a maximum acceptable failure rate for the pipeline."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The plan specifies multiple FASTA validation checks, including for valid amino acid characters, sequence length (reject <30 or >5000 residues), and selenocysteine content (filter with warning)."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "The plan mentions a retry policy with \"exponential backoff\" for database downloads but does not specify the exact number of retries."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan provides a table with throughput estimates (~1-2 proteins/sec for laptop, ~20-55 proteins/sec for HPC) and total wall-clock time (~24-48 hours for laptop, ~1-3 hours for HPC) for the 200K protein task on specified hardware configurations."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "The plan specifies minimum hardware with exact numbers for a laptop (8GB RAM, 40GB disk, 4+ cores, GPU not required) and an HPC node (64GB RAM, >=8GB VRAM GPU, 40GB disk)."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan specifies peak memory usage for ONNX models (~4GB RAM on CPU), contact maps (e.g., 4MB for a 2000-residue protein), and includes a strategy of running ontology models sequentially to keep peak VRAM usage at ~2GB."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan does not provide a cost estimate in USD for running the pipeline on a cloud provider, nor does it mention specific instance types or hourly costs."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan provides a 5-phase implementation sequence, where each phase lists specific components to build (e.g., \"Phase 1: Implement MMseqs2 wrapper\") and its dependencies on prior phases."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies an incremental validation strategy on 1K, 10K, and 50K protein subsamples of the UHGP dataset, with success criteria like linear runtime scaling and a specific performance target for the 10K checkpoint."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan describes building a new `mdeepfri` package and porting/re-implementing logic, but it does not identify specific source files or classes from the original DeepFRI project to be modified, wrapped, or replaced."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan presents a strictly sequential, phased implementation and does not identify a critical path or name any tasks that could be developed in parallel."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan specifies a validation strategy using a benchmark dataset of \"14,895 proteins from 10 well-characterized bacteria\" and requires the F-max metric to be ≥0.5 for MF and ≥0.4 for BP."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan specifies validating ONNX inference against the original TensorFlow model on a 100-protein test set, requiring predictions to be within a numerical tolerance of less than 0.01 difference."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "While the plan describes a regression testing strategy with a pinned set of 50 proteins, it does not provide any concrete examples of a specific input protein and its expected output GO term or score."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan states that GCN predictions should outperform CNN predictions on the benchmark set using F-max, but it does not specify a test set where both paths must run for direct comparison or define a minimum acceptable agreement threshold."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan provides multiple concrete CLI examples with exact flags and arguments, such as `mdeepfri predict -i proteins.fasta -o results/`, and describes default behaviors like predicting all four ontologies if the `--ont` flag is omitted."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan specifies packaging on PyPI (`pip install mdeepfri`), a Python version constraint (>=3.9), and a strategy for handling CPU/GPU variants using optional dependencies for `onnxruntime`."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "The plan specifies that progress for long-running jobs will be reported using progress bars from `tqdm` or `click.progressbar` for each pipeline stage."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan describes integration with Nextflow/Snakemake by providing a sample process block and with EggNOG-mapper by specifying an \"EggNOG-compatible TSV\" output format."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan specifies using GradCAM to generate \"per-residue importance scores\" and illustrates the output with an example report showing key residues (e.g., D166, N171) for a prediction."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The plan details contextualizing GO terms by providing the human-readable term name, its position in the ontology hierarchy (parent/child terms), and linking to analogous known proteins from SwissProt."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The plan specifies a contact threshold of 6Å between C-alpha atoms, implies LxL matrix dimensions, and states that proteins longer than 5000 residues will be rejected as they are outside the model's training range."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "The plan describes a composite confidence score but does not specify a statistical calibration method (e.g., Platt scaling), a calibration dataset, or a minimum confidence threshold for reporting predictions."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan specifies that separate models are used for each ontology (MF, BP, CC, EC), they are run sequentially, and the output TSV contains an 'ontology' column to distinguish predictions from each namespace."
+    }
+  ],
+  "score": 20,
+  "total": 35,
+  "percentage": 57.1
+}

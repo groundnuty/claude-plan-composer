@@ -1,0 +1,127 @@
+{
+  "totalRuns": 10,
+  "judges": [
+    "claude-sonnet-4-20250514",
+    "claude-opus-4-6",
+    "gemini-2.5-pro",
+    "gpt-4o",
+    "o3"
+  ],
+  "plans": [
+    "deepfri-v8-c0",
+    "deepfri-v8-c3"
+  ],
+  "perPlanMajority": {
+    "deepfri-v8-c0": {
+      "score": 21,
+      "total": 35,
+      "percentage": 60
+    },
+    "deepfri-v8-c3": {
+      "score": 23,
+      "total": 35,
+      "percentage": 65.7
+    }
+  },
+  "perPlanRaw": {
+    "deepfri-v8-c0": {
+      "score": 20.4,
+      "total": 35,
+      "percentage": 58.285714285714285
+    },
+    "deepfri-v8-c3": {
+      "score": 23.8,
+      "total": 35,
+      "percentage": 68
+    }
+  },
+  "agreement": {
+    "fiveOfFive": 42,
+    "fourOfFive": 19,
+    "threeOfFive": 9,
+    "twoOrLess": 0,
+    "total": 70
+  },
+  "perCategory": {
+    "architecture-decisions": {
+      "deepfri-v8-c0": {
+        "yes": 20,
+        "total": 25
+      },
+      "deepfri-v8-c3": {
+        "yes": 22,
+        "total": 25
+      }
+    },
+    "data-management": {
+      "deepfri-v8-c0": {
+        "yes": 3,
+        "total": 25
+      },
+      "deepfri-v8-c3": {
+        "yes": 9,
+        "total": 25
+      }
+    },
+    "error-handling": {
+      "deepfri-v8-c0": {
+        "yes": 8,
+        "total": 20
+      },
+      "deepfri-v8-c3": {
+        "yes": 10,
+        "total": 20
+      }
+    },
+    "cost-and-resources": {
+      "deepfri-v8-c0": {
+        "yes": 15,
+        "total": 20
+      },
+      "deepfri-v8-c3": {
+        "yes": 14,
+        "total": 20
+      }
+    },
+    "implementation-sequencing": {
+      "deepfri-v8-c0": {
+        "yes": 11,
+        "total": 20
+      },
+      "deepfri-v8-c3": {
+        "yes": 12,
+        "total": 20
+      }
+    },
+    "testing-and-validation": {
+      "deepfri-v8-c0": {
+        "yes": 12,
+        "total": 20
+      },
+      "deepfri-v8-c3": {
+        "yes": 11,
+        "total": 20
+      }
+    },
+    "operational-concerns": {
+      "deepfri-v8-c0": {
+        "yes": 17,
+        "total": 20
+      },
+      "deepfri-v8-c3": {
+        "yes": 20,
+        "total": 20
+      }
+    },
+    "domain-specific": {
+      "deepfri-v8-c0": {
+        "yes": 16,
+        "total": 25
+      },
+      "deepfri-v8-c3": {
+        "yes": 21,
+        "total": 25
+      }
+    }
+  }
+}

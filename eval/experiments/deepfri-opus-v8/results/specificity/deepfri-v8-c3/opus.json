@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v8-c3",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies three fallback tiers: Tier A (≥50% identity) uses GCN directly, Tier B (30–50% identity) uses GCN with quality flag, Tier C (<30% identity) uses CNN fallback; additionally specifies optional Foldseek with ProstT5-predicted 3Di sequences for Tier C proteins, and routing to CNN when synthetic_contact_fraction >0.50."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan names five stages (HomologSearch, StructureRetriev, ContactMapAlign, Inference, ResultAggregator) with typed frozen dataclasses (HomologHit, StructureRecord, AlignedContactMap, FunctionPrediction) specifying exact fields, plus Protocol-based interfaces (HomologSearcher.search, ContactMapAligner.align_and_transfer, Predictor.predict_batch, OutputFormatter.format) with full function signatures."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan specifies length-sorted batching with concrete batch sizes (GPU: 64 for <500 residues down to 1 for >2000; CPU: 16 down to 1), a dynamic batch size formula based on memory, multiprocessing with configurable workers via --threads, and proteins sorted by length to minimize padding waste."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan names PDB100, AlphaFold SwissProt v4, and ESMFold highquality_clust30 as the database hierarchy, with MMseqs2-based sequence search using configurable identity (default 50%) and coverage (default 0.9) thresholds, plus a shrinking-query strategy that searches databases in priority order."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Plan describes GPU auto-detection that gracefully falls back to CPU and a --device flag (cpu/gpu/auto), but does not define two distinct execution paths with different logic; it's the same pipeline with automatic provider selection, not a separate CPU-only mode triggered by a specific flag like --no-gpu."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan provides per-database storage (PDB100 ~3GB, AlphaFold ~5GB, ESMFold ~15GB, MMseqs2 indices ~2GB each, ONNX models ~8GB total, ~35-40GB total) and per-protein memory for contact maps/adjacency matrices (e.g., 300 residues: 720KB, 1000: 8MB, 2000: 32MB), though estimates are for in-memory not on-disk per-protein artifacts."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies scipy.sparse.csr_matrix for contact maps (sparse binary NxN), JSON for error-ID lists and residue substitution tables (with rationale: JSON is data-only, cannot execute code unlike pickle), YAML for database configuration, and JSON for model manifests and output; rationale includes security (no pickle) and random access needs."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan mentions streaming output via --chunk-size and error logging per failed protein, but does not define a checkpoint strategy with granularity, metadata saved per checkpoint, or a resume mechanism to avoid reprocessing completed proteins."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan specifies TSV output with exact columns (protein_id, GO_term, go_name, score, evidence_source, ontology, template_id, identity, confidence_tier) plus JSON and GFF3 formats, with explicit example rows shown for each format including EggNOG-compatible TSV headers."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions `mDeepFRI get-models` and `mDeepFRI setup-database` commands for downloading, and references model manifest with SHA-256 verification, but does not specify a concrete URL for model weights or an exact local cache directory path like ~/.cache/deepfri/models/."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan addresses: (a) structure lookup miss via shrinking-query fallback to next database then CNN; (b) contact map generation failure via gap fraction tracking and routing to CNN when synthetic_contact_fraction >0.50; (c) GPU OOM via CPU fallback for proteins >5000 residues and batch_size=1 for >2000; (d) corrupt input via FASTA validation rejecting <10 or >10000 residues; (e) PDB extraction failures via error-ID pre-filtering and fallback to predicted databases."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan mentions error logging with protein ID and failure reason, and the aggregated quality report shows counts of warnings, but does not specify an exact output row for failed proteins (e.g., null scores with error code), a structured failure log format with specific fields, or a maximum acceptable failure rate percentage."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Plan lists concrete FASTA validation checks: valid amino acid alphabet (IUPAC only), minimum length <10 rejected and >10000 rejected, selenocysteine U removal, duplicate ID deduplication, header sanitization for path traversal characters, null byte rejection, non-ASCII rejection, and stop codon truncation — each with specified actions."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Risk register mentions 'Resumable downloads with SHA-256 verification; retry with exponential backoff' for PDB download failures, but does not specify the exact number of retries or the starting backoff interval."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan specifies laptop (4 cores): ~24-48 hours total for 200K proteins broken down by stage (search 8-12h, alignment 6-10h, inference 8-16h); workstation (16+ cores, GPU): ~1.5-4 hours total (search 30-60min, alignment 30-60min, inference 15-60min); also gives per-core alignment scaling table."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Plan specifies laptop: 4 cores, 16GB RAM (8GB minimum), 40GB disk, GPU not required, Python 3.11-3.12; workstation: 16+ cores, 32-64GB RAM, 50GB disk, NVIDIA GPU ≥4GB VRAM (RTX 3060+, V100, A100), CUDA 11.8+."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan provides detailed memory budget table: per-protein adjacency+distance memory (300 residues: 720KB, 1000: 8MB, 2000: 32MB), ONNX model ~2GB VRAM or ~4GB CPU RAM, FoldComp cache ~350MB, peak laptop total ~12GB; strategies include sparse representation, chunked distance computation (500×500 chunks), explicit gc.collect(), and sequential ontology model loading."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan provides hardware specs and wall-clock estimates but does not mention any cloud provider instance type, cost per hour, or total USD cost estimate."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan defines 6 phases with 22+ numbered milestones: Phase 1 (Weeks 1-4) builds input validation, dataclasses, ONNX conversion, MMseqs2 integration, contact map alignment, batch inference; Phase 2 (Weeks 5-7) adds FoldComp caching, parallelization, overlapped fallback; etc., with explicit dependencies (e.g., Phase 2 builds on Phase 1's end-to-end pipeline)."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan specifies validation at multiple scales: 10K UHGP subsample (Phase 2, <1 hour on workstation), 14,895-protein reference genome benchmark (Fmax ≥0.50 MF), and full 200K UHGP (Phase 5), plus 1K CPU benchmark (<5 min) and 10K GPU benchmark (<10 min), with specific success criteria at each."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan mentions converting TensorFlow 1.x models to ONNX and references 'trained_models/DeepFRI-MERGED_GraphConv_gcd_512-512-512_fcd_1024_ca_10.0_mf' path, but does not name specific existing DeepFRI source files (e.g., Predictor.py) or specify which are modified, wrapped, or replaced."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Phase 1 identifies ONNX model conversion (Week 1-2) and inter-stage dataclasses (Week 1) as foundational; input validation (Week 1) can be built concurrently with ONNX conversion since they have no dependency; MMseqs2 integration (Week 2-3) depends on dataclasses but not on ONNX conversion, enabling parallel development."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan names a reference genome benchmark of 14,895 proteins from 10 well-characterized bacteria compared to UniProt annotations, targeting Fmax ≥0.50 for MF and ≥0.40 for BP; also specifies cross-tool concordance with EggNOG-mapper (>0.3 Jaccard for MF terms) on 10K proteins."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Plan specifies validating ONNX conversion against TensorFlow originals on a 100-protein test set requiring <0.01 max absolute difference per output logit, and regression tests pinning 100 diverse proteins with rtol=1e-5 tolerance across code changes."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions pinning 100 diverse proteins as regression fixtures verified within rtol=1e-5, but does not provide concrete examples with specific protein IDs, PDB IDs, expected GO terms, or expected scores."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan describes CNN fallback and confidence tiers, and mentions a CNN-only test with 1,000 proteins verifying Tier C labeling, but does not specify a test set where both GCN and CNN paths run on the same proteins with a metric and threshold for comparing agreement between the two paths."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan provides multiple concrete CLI examples: basic 'mDeepFRI predict-function -i proteins.fasta -o results/', advanced with flags '--min-identity 0.3 --coverage 0.9 --sensitivity 5.7 --threads 16 --batch-size 128 --saliency --output-format tsv json gff3 --device gpu --fast', setup commands, and validate-input; describes defaults when flags omitted."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan specifies 'pip install mdeepfri' (CPU) and 'pip install mdeepfri[gpu]' (GPU) via PyPI, Python >=3.11,<3.13, with onnxruntime vs onnxruntime-gpu handled via optional-dependencies extras [gpu] and [cpu], Docker images for both CPU and GPU, and bundled MMseqs2 binaries with --use-system-mmseqs fallback."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan shows tqdm progress bars per stage with proteins processed counts and elapsed time (e.g., '[Stage 1/5] Searching PDB100... ████ 200000/200000 [03:22]'), displaying stage number, database name, progress count, and wall-clock time."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan describes integration with EggNOG-mapper (TSV output format compatible, cross_reference_predictions function), Nextflow (complete process definition with conda/container), Snakemake (complete rule definition), and mentions InterProScan cross-referencing; specifies exact input/output format compatibility."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Plan names perturbation-based saliency (masking residues in contact map) as the primary method and Grad-CAM as alternative, producing per-residue importance scores with output as JSON including top_saliency_residues mapped to sequence positions, plus PyMOL script for visualization; also cross-references with UniProt active sites and Pfam domains."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Plan specifies: (a) GO term name and definition from bundled OBO file, (b) GO term hierarchy with parent/child terms showing ontology position plus Information Content scores, (c) analogous known proteins (2-3 well-characterized SwissProt proteins), and (d) confidence tiers calibrated against structural evidence quality. Covers all four listed options."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Plan specifies 6 Ångström Cα-Cα distance threshold (squared threshold 36Å² to avoid sqrt), contact map dimensions NxN where N is sequence length, and proteins >10000 residues rejected at input validation; proteins >5000 processed on CPU only; >2000 processed with batch_size=1; chunked distance computation for large proteins."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Plan describes a composite confidence score combining model prediction score, evidence source tier weight, sequence identity, and pLDDT, but does not mention formal calibration methods (Platt scaling, isotonic regression, temperature scaling) or a calibration dataset; no minimum confidence threshold for reporting is specified."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Plan specifies four ontology models (MF, BP, CC, EC) processed sequentially with separate ONNX models per ontology, loaded one at a time for memory efficiency; --ontology flag accepts one or more codes; output includes ontology field per prediction; CNN fallback impact analyzed separately per namespace (MF most impacted, BP less, CC least)."
+    }
+  ],
+  "score": 25,
+  "total": 35,
+  "percentage": 71.4
+}

@@ -1,0 +1,184 @@
+{
+  "plan": "deepfri-v8-c3",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 2.1 defines Tier C (<30 % identity) triggering 'CNN fallback', while ≥30 % uses GCN, explicitly naming ESMFold/PDB paths."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 3 lists five named modules and shows dataclass I/O contracts (e.g., HomologHit → StructureRecord) with function signatures."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 6.4 gives default batch sizes (GPU 64, CPU 16) and a formula that adjusts batch size by protein length with length-sorted bucketing."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 4.1 names PDB100, AlphaFold-SwissProt, ESMFold and uses MMseqs2 search with ‘--min-identity’ (default 0.5) and coverage 0.9."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "CLI examples show `--device cpu` versus `--device gpu`, establishing distinct CPU-only and GPU paths."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "Plan lists total database sizes but never states per-protein artifact sizes or a GB total for the 200 K contact maps/embeddings."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Contact maps are only described as in-memory scipy CSR objects; no on-disk file format or compression algorithm is specified."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "No checkpointing frequency, metadata, or resume logic is described for the 200 K-protein run."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 11.2 provides TSV columns and an explicit example row with protein_id, GO_term, score, etc."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Model download is invoked by `mDeepFRI get-models` but no concrete URL or local cache path such as `~/.cache/...` is given."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Risk register lists PDB extraction failure, GPU provider unavailable, and download failure with corresponding fallbacks (re-search, CPU fallback, retries)."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan logs failures to `errors.log` but never defines an output row schema for failed proteins or a maximum allowed failure rate."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 9.1 lists checks for invalid amino acids, length <10 or >10 000, duplicate IDs, etc., and states whether sequences are rejected or truncated."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "It mentions 'retry with exponential backoff' but gives neither a retry count nor back-off timing parameters."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 13.1/13.2 gives total wall-clock times for 200 K proteins on laptop (24-48 h) and workstation (1.5-4 h), allowing throughput inference."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Tables in 13.1 and 13.2 specify laptop: 4 cores, 16 GB RAM, 40 GB disk, GPU optional; workstation: NVIDIA ≥4 GB VRAM, 32-64 GB RAM, 50 GB disk."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 6.6 provides memory table (e.g., 3000-residue protein needs ~72 MB) and strategies like sparse CSR and batch_size=1 to stay under 16 GB."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "No cloud instance type, hourly cost, or total USD estimate is supplied."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 14 lists Phases 1–5 with numbered weeks and the specific modules to build in each phase."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Validation milestones include 100-protein ONNX parity, 10 K subsample throughput, and full 200 K UHGP run with stated success targets."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan converts TF models to ONNX but never names original DeepFRI files like 'Predictor.py' that will be modified or wrapped."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Although phases are listed, the document never singles out a 'critical path' component nor points out concurrently parallelizable tasks."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Integration test 12.4 defines a 14 895-protein bacterial benchmark with Fmax ≥0.50 MF and ≥0.40 BP as acceptance thresholds."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "ONNX conversion step requires predictions on a 100-protein set to match TensorFlow within <0.01 max absolute difference."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Unit tests are generic; no concrete protein ID/GO score expectations like 'protein X must hit GO:0003677 ≥0.85' are provided."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan lacks a test comparing CNN fallback outputs against GCN outputs on the same proteins with a stated agreement metric."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 10.2 shows three full CLI examples with flags such as `--threads 16 --device gpu` and documents defaults."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Packaging section supplies `pip install mdeepfri[gpu]`, notes Python 3.11-3.12, and separates onnxruntime-gpu via extras."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Progress is displayed via tqdm bars per stage showing proteins processed and timing (example given in 10.3)."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 11.1/11.3 describes adapters for EggNOG-mapper and InterProScan outputs and gives Snakemake/Nextflow snippets."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Interpretability section specifies Grad-CAM-style saliency with per-residue importance exported in JSON under 'top_saliency_residues'."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Predictions include GO term name/definition and ontology hierarchy plus analogous SwissProt proteins, satisfying two contextual elements."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 5.3 fixes contact threshold at 6 Å, explains NxN matrix, and states proteins >2000 residues are chunked or >5000 routed to CPU."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "While a 'composite confidence score' is outlined, no explicit calibration method (Platt, isotonic, temperature) or threshold is given."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Four separate ONNX models per ontology are loaded sequentially, and output records include the ontology tag, showing distinct MF/BP/CC handling."
+    }
+  ],
+  "score": 23,
+  "total": 35,
+  "percentage": 65.7
+}

@@ -1,0 +1,26 @@
+model: opus
+max_turns: 200
+timeout_ms: 10800000
+strategy: simple
+merge_stages: 1
+typed_resolution: false
+refinement: true
+project_description: "DeepFRI protein function prediction scalability redesign for metagenomics"
+role: "an expert bioinformatics software architect who understands both ML pipeline optimization AND biologist end-user needs"
+dimensions:
+  - name: Architecture and Scalability
+    weight: 3
+  - name: Usability and Biologist Experience
+    weight: 3
+  - name: ML Pipeline Optimization
+    weight: 2
+  - "Integration and Extensibility"
+  - "Testing and Validation"
+constitution:
+  - "Every technology choice must be justified with rationale"
+  - "Every parameter must have a specific value with justification"
+  - "Error handling must address known edge cases from the rationale documents"
+  - "The plan must work for both laptop (CPU-only) and HPC (multi-GPU)"
+  - "Performance targets must be quantified"
+  - "All trade-offs must be explicitly acknowledged"
+  - "The plan must be executable by an autonomous agent — no ambiguity"
