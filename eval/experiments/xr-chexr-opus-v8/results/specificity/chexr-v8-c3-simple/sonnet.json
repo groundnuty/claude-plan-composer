@@ -1,0 +1,189 @@
+{
+  "plan": "chexr-v8-c3-simple",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "While the plan describes middle-server and Quest 3 responsibilities, it doesn't explicitly map the 4 pipeline stages (SPARQL, RDF, Onto, XR) to server vs client execution with justifications for each placement."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Transport protocol (WebSocket/REST) and serialization format (MessagePack) are specified, but the specific payload schema for graph data responses with field names and types for nodes and edges is not provided."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "While memory budget is discussed (~25 KB to ~500 bytes per node reduction), the plan doesn't provide the specific current memory footprint calculation or detailed projection at thousands of nodes as requested."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan specifies Force-Directed 3D with Barnes-Hut (O(n log n) complexity) and Semantic Clusters, with server vs client execution details and performance data showing 8ms/iteration for 3,000 nodes on server."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies >50 edges threshold triggers edge bundling, visual aggregation with pie chart rings showing relationship type distribution, and users tap pie chart segments to expand relationship types."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan defines LOD strategy with thresholds: <3m (80 tris icosphere), 3-12m (20 tris icosphere), 12-30m (2 tris billboard), >30m (culled)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies server-side (Redis) and client-side caches, LRU/TTL eviction policies (1-24 hour TTLs), 256 MB RAM cache limit, and key structures like 'sparql:{endpoint}:{query_hash}'."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan specifies chunk size (20 entities per page) and client-side streaming mechanism, but doesn't clearly state the ordering/priority criterion for which nodes are sent first."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan names specific CIDOC CRM relationships (P14_carried_out_by, P94_has_created, P53_has_former_or_current_location) and defines relationship weights (P14: 1.0, P94: 0.9, default: 0.5)."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Plan specifies prefetching N-hop neighborhoods and SubjectFrame summaries, with trigger conditions (hover >500ms, node selection, pattern-based), and 64 MB storage budget."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Plan describes UI feedback (pulsing ring, progress indicators) and partial results display, but doesn't specify a timeout threshold in seconds for query abandonment."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "While the plan mentions various error conditions throughout, it doesn't clearly enumerate 3 distinct failure scenarios with all required details (detection mechanism, fallback behavior, cached data substitution)."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "While offline-first design is mentioned with cached data access, specific details about VR reconnection status signaling and reconciliation strategy are not provided."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan specifies draw calls (150-200 VR, 100-150 MR) and triangles (1.0-1.5M VR), but doesn't allocate specific texture memory and C# heap memory limits for graph data structures."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan states passthrough mode reduces GPU headroom by 20-40% and adds 2.5W thermal load, with specific simplifications: max nodes 3,000→2,000, max labels 30→20, LOD distances reduced."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan provides payload sizes (1.5 KB for 20 nodes, 40 KB for layout recomputation) but doesn't specify expected queries per minute or minimum network bandwidth requirements."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Plan mentions hardware requirements ('4+ GB RAM machine' or 'researcher's laptop') but doesn't provide specific cloud cost estimate with provider, instance type, and calculated dollar amount."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan provides 22-week timeline but doesn't specify total engineering effort in person-weeks broken down by major components."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan provides 6 phases (Phase 0-5) with specific components (interface extraction, GPU instancing, layout systems), dependencies shown in dependency graph, and completion milestones stated."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan mentions 'server work is independent of client rendering work' but doesn't detail specific parallel tracks with named tasks and integration points."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Phase 0 milestone describes interface boundaries and semantic compaction but doesn't specify which existing components from ~2,700 lines of C# are modified versus replaced."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan specifies Force-Directed first, then Semantic Clusters, with rationale that force-directed is 'the default for general exploration' and semantic clusters 'map directly to CIDOC CRM classes'."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan defines specific thresholds: ≥72 FPS, <2 seconds first visible result, <500ms layout switch, <2 GB memory after 30 min, with OVR Metrics Tool for measurement."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan doesn't describe a specific load test with concurrent virtual users, requests-per-second, and p95 response time targets."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan lists 3 tasks (find publications by Author X, compare networks, switch layouts) but only specifies maximum time for one task (3 minutes for finding publications)."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan doesn't specify graph readability metrics like edge crossing count or node overlap percentage with acceptable thresholds for layout algorithm quality evaluation."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Plan provides specific test cases like Layout_SeparatesOverlappingNodes (tests minimum separation distance) and Layout_PreservesPinnedNodePositions with expected inputs/outputs."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Plan mentions Docker and 'docker-compose up' but doesn't specify automation tools, target environments, or specific deployment commands/scripts."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Plan doesn't specify Quest 3 application distribution and update mechanisms for non-technical scholars."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Plan doesn't describe specific monitoring metrics, tools, or alerting rules with thresholds for middle-server observability."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "While audit logging is mentioned, no specific example log message with structured key-value pairs is provided."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Plan describes collapsing event intermediaries (Person → Creation Event → Book becomes Person → authored → Book) with user ability to expand compacted relationships to see full event chain."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "While temporal and spatial facets are mentioned in classification, specific distinct visual encoding methods (timeline axis, geographic minimap) are not described."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Plan describes ring around expanded nodes where 'filled portion = shown_connections / total_connections' using COUNT query for total, with expansion interaction to reveal hidden relationships."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "Plan describes tutorial format (3-5 minutes) and skills taught (navigation, node expansion, wrist menu) but doesn't specify UI elements highlighted or exact instructional text sequences."
+    },
+    {
+      "id": 36,
+      "answer": "NO",
+      "justification": "Plan mentions navigation aids like minimap (wrist-mounted) and breadcrumb trails but doesn't describe specific VR interactions (controller button, gesture, gaze) that activate each mechanism."
+    }
+  ],
+  "score": 13,
+  "total": 36,
+  "percentage": 36.1
+}

@@ -1,0 +1,189 @@
+{
+  "plan": "chexr-v8-c0",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan details a 6-layer pipeline explicitly assigning SPARQL queries to the middle-server and the RDF, Onto, and XR stages to the Quest 3, with rationales provided in tables."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan specifies the transport (WebSocket/REST) and serialization (MessagePack/CBOR), but it does not provide a specific payload schema with field names and types for graph data responses."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan decides to keep SubjectFrame but does not state its current memory footprint per node or project its total memory usage at scale to compare against Quest 3's available RAM."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan names four algorithms but only provides the computational complexity and max node count for the force-directed algorithm, failing to provide these specific details for each one."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan specifies the exact threshold of '500+ edges', the strategy of showing the top-K edges (K=20), and how users access more by expanding edge groups by type via a ring menu."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan's LOD table defines three specific distance thresholds (< 3m, 3-10m, > 10m) and details exactly what is rendered for nodes, labels, and edges at each tier."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "The plan specifies cache locations, eviction policies (LRU, TTL), and client-side size (200 MB), but it does not define the cache key structure (e.g., SPARQL query hash)."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies a chunk size of '20 entities per page', an ordering criterion based on 'relationship type priority' and 'degree centrality', and a client-side 'Load more' button."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "The plan names relationship categories like 'SPATIO_TEMPORAL' and 'AUTHORSHIP' but does not define a default ranking or visibility rule for each category, stating the default is 'all shown'."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "The plan states what data is prefetched and under which trigger conditions but specifies the budget in concurrent requests ('Maximum 3') rather than a storage budget in MB on the Quest 3."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "The plan specifies UI feedback ('pulsing ring') and the display of partial results, but it does not define an automatic timeout threshold in seconds for abandoning a long query."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "The plan describes one failure scenario ('middle server is unreachable') with its fallback behavior but fails to specify the required minimum of three distinct scenarios."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan states users can explore cached data but does not describe a specific UI element to signal reconnection status or a reconciliation strategy for when the connection is restored."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan's budget tables provide specific limits for draw calls ('< 150'), triangle count ('< 500K'), texture memory ('128 MB'), and C# heap memory ('256 MB')."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan states the concrete overhead of passthrough mode as reserving '~50 draw calls' and specifies rendering simplifications like reducing the max total nodes from 3,000 to 2,000."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan provides a final bandwidth requirement ('< 1 Mbps') but does not specify the underlying estimations for payload size in KB or the expected queries per minute."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "The plan mentions a 'cloud VM' as a possibility but does not specify a cloud provider, instance type, number of instances, or a calculated monthly dollar cost."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan provides a schedule in weeks for different phases but does not specify the number of people, and therefore does not state the total engineering effort in person-weeks."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan provides 5 numbered phases, each naming components to build, listing dependencies in a table, and concluding with a concrete 'Milestone' as a completion criterion."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan's implementation tables include a 'Parallelizable' column and explicitly name parallel workstreams for Phase 1 ('server team', 'client team') converging at 'Integration testing'."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan defines the first milestone's feature set but uses generic terms like 'Refactor Unity client' without specifying which of the existing C# components are modified versus replaced."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan specifies the implementation order for the four layout algorithms in the Phase 3 schedule but does not provide a rationale for prioritizing the force-directed layout first."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "The plan defines numeric thresholds for FPS, frame time, and memory usage but does not specify the test dataset or SPARQL endpoint to be used for measurement."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan describes 'Stress testing' in terms of node count on the client but does not specify a server load test with a target number of concurrent users or requests-per-second."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan mentions 'User testing with heritage scholars' but does not define a UAT protocol with specific tasks for them to perform or maximum time allowed for completion."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not name any specific graph readability metrics (e.g., edge crossing count, node overlap) or state acceptable thresholds to evaluate layout algorithm quality."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan does not specify a regression testing strategy or provide any named test cases with their expected inputs and outputs to ensure existing functionality remains intact."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan specifies using a 'Docker container' but does not name the automation tool, target environments (e.g., staging, production), or a specific deployment command."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan does not name a delivery channel (e.g., Meta Quest Store, SideQuest) or describe the update mechanism for distributing the application to scholars."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan does not describe monitoring for the middle-server, failing to specify what metrics are collected, the tools used, or any alerting rules."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan does not define any logging requirements or provide an example of a structured log message with the required key-value pairs."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan does not describe how CIDOC CRM's event-centric model is visualized, failing to specify if event nodes are shown, collapsed, or abstracted."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "The plan specifies a 'Temporal Timeline' layout for visualizing time but does not name a distinct visual encoding for space, such as a geographic minimap or spatial clustering."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "The plan specifies a 'ring indicator' as the UI element, states that the total count is obtained via a 'COUNT' query, and identifies the 'Load more' button as the interaction to reveal hidden data."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan describes a 'First-launch tutorial' with a 5-step sequence, including instructional text like 'Pinch to select' and teaching skills such as node expansion and filtering."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "The plan specifies three concrete navigation aids (Minimap, Breadcrumb Trail, History Panel) and for each describes the VR interaction that activates it, such as 'Pinch a location on the minimap to teleport'."
+    }
+  ],
+  "score": 11,
+  "total": 36,
+  "percentage": 30.6
+}

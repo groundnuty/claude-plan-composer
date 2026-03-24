@@ -1,0 +1,189 @@
+{
+  "plan": "chexr-v8-c3-simple",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies responsibilities across pipeline stages for the middle-server and Quest 3 client, providing detailed justification for each placement in Section 1.2."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The API contract is defined with transport protocol (REST + WebSocket), serialization format (MessagePack with JSON fallback), and specific payload schema details found in Section 8.1 and 8.2."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "The plan does not evaluate SubjectFrame's memory footprint per node or its viability at 10× scale."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Two candidate layout algorithms, Force-Directed and Semantic Clusters, are specified in Section 6.3, including computational complexity and server/client execution details."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan details strategies for hub nodes with 500+ edges in Section 7.1 with specific thresholds and rendering strategies."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan specifies a level-of-detail (LOD) strategy with three distance thresholds and rendering details for each in Section 6.2"
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Caching strategy is defined in Section 10.3 with details on where caches live, eviction policies, and cache key structures."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Pagination scheme details are included in Section 10.1, specifying chunk sizes, ordering criteria, and client-side request mechanisms."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 2.3 details a relationship filtering/prioritization pipeline by naming CIDOC CRM relationship types and default rankings."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The offline/prefetch strategy with data prefetch triggers and storage budget is defined in Section 4.4."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan describes interactivity during SPARQL queries with specific UI feedback and timeout behaviors in Section 10.1."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Three distinct failure scenarios are specified in Section 9.1, detailing their detection and fallback mechanisms."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 9.1 describes handling network disconnection during gameplay with reconnection status indicators and data caching strategies."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Quest 3 resource budget specifics, including limits for draw calls, triangle count, and memory, are specified in Section 3.1."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan addresses passthrough mode overhead and rendering adaptations, providing detailed calculations in Section 3.6."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan does not specify concrete bandwidth requirements between the middle-server and Quest 3."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "There is no monthly cost estimate for the middle-server defined in the plan."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Total engineering effort is not specified in person-weeks, nor is it broken down by components."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Implementation sequences with specific phases and components to build are detailed in Section 14."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan identifies parallel implementation tasks and specifies integration points where they converge, as detailed in Section 14."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The first demonstrable milestone with specific features and component details is not specified."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The order and rationale for implementing layout algorithms are specified in Section 6.3."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Performance benchmarks with numeric thresholds are found in Section 16."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan specifies a load test for the middle-server in Section 8.3, detailing concurrent users and response time targets."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "A User Acceptance Testing protocol is detailed in Section 12.6, specifying tasks for heritage scholars."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Graph readability evaluation metrics with acceptable thresholds are specified in Section 6.6."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan defines a regression testing strategy with specific test cases to ensure functionality continuity detailed in Section 12.5."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan does not describe deployment automation for the middle-server."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Distribution and update mechanisms for the Quest 3 application are described in Section 18.2."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Monitoring specifications for the middle-server, including metrics, tools, and alerts, are detailed in Section 9.4."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Logging requirements with an example log message and key-value pairs are included in Section 9.4."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Visualization of the CIDOC CRM event-centric model is described, including display details and user toggling options in Section 5.2."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Spatio-temporal relationship visualization strategies with visual encodings are named in Section 5.2."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "The completeness indicator for node relationships is specified in Section 11.1."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Onboarding tutorial details, format, and skills taught are outlined in Section 13.4."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Navigation aids for 3D graphs including minimaps, breadcrumb trails, and others are described in Section 13.3."
+    }
+  ],
+  "score": 30,
+  "total": 36,
+  "percentage": 83.3
+}

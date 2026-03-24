@@ -1,0 +1,35 @@
+{
+  "run": 1,
+  "planALabel": "C3-simple-v8",
+  "planBLabel": "C3-teams-v8",
+  "response": {
+    "planA": {
+      "completeness": 9,
+      "actionability": 9,
+      "consistency": 9,
+      "coverageBreadth": 9,
+      "technicalDepth": 9,
+      "scientificRigor": 9,
+      "scalabilityDesign": 9,
+      "costAwareness": 9,
+      "reproducibility": 8,
+      "riskMitigation": 9
+    },
+    "planB": {
+      "completeness": 9,
+      "actionability": 9,
+      "consistency": 9,
+      "coverageBreadth": 9,
+      "technicalDepth": 9,
+      "scientificRigor": 9,
+      "scalabilityDesign": 9,
+      "costAwareness": 9,
+      "reproducibility": 9,
+      "riskMitigation": 9
+    },
+    "overallPreference": "B",
+    "reasoning": "Both plans are remarkably similar in substance and quality, sharing the same core architectural decisions. Plan B edges ahead through better structural organization: CompactedSubjectFrame as a formal data model extension integrates semantic compaction more cleanly into the architecture, the explicit parallel scheduling of Phases 1-2 yields a tighter 20-week timeline, the 6-level testing pyramid with dedicated security and performance regression tiers is more rigorous, and the formal ADR section improves reproducibility. Plan B's 30-minute session design with 15-minute comfort checkpoints is also more realistic than Plan A's hard 15-minute limit."
+  },
+  "rawText": "```json\n{\n  \"planA\": {\n    \"completeness\": 9,\n    \"actionability\": 9,\n    \"consistency\": 9,\n    \"coverageBreadth\": 9,\n    \"technicalDepth\": 9,\n    \"scientificRigor\": 9,\n    \"scalabilityDesign\": 9,\n    \"costAwareness\": 9,\n    \"reproducibility\": 8,\n    \"riskMitigation\": 9\n  },\n  \"planB\": {\n    \"completeness\": 9,\n    \"actionability\": 9,\n    \"consistency\": 9,\n    \"coverageBreadth\": 9,\n    \"technicalDepth\": 9,\n    \"scientificRigor\": 9,\n    \"scalabilityDesign\": 9,\n    \"costAwareness\": 9,\n    \"reproducibility\": 9,\n    \"riskMitigation\": 9\n  },\n  \"overallPreference\": \"B\",\n  \"reasoning\": \"Both plans are remarkably similar in substance and quality, sharing the same core architectural decisions. Plan B edges ahead through better structural organization: CompactedSubjectFrame as a formal data model extension integrates semantic compaction more cleanly into the architecture, the explicit parallel scheduling of Phases 1-2 yields a tighter 20-week timeline, the 6-level testing pyramid with dedicated security and performance regression tiers is more rigorous, and the formal ADR section improves reproducibility. Plan B's 30-minute session design with 15-minute comfort checkpoints is also more realistic than Plan A's hard 15-minute limit.\"\n}\n```",
+  "model": "claude-opus-4-6"
+}

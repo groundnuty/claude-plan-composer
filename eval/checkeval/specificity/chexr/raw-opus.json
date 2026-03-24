@@ -1,0 +1,212 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify the exact responsibilities split between a middle-server and the Quest 3 client, listing for each of the 4 pipeline stages (SPARQL, RDF, Onto, XR) whether it executes on the server, the headset, or both, with a justification for each placement?",
+    "source": "opus"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan define the API contract between the middle-server and the Quest 3 client, including at least: the transport protocol (e.g., WebSocket, REST, gRPC), the serialization format (e.g., JSON, FlatBuffers, protobuf), and the specific payload schema for graph data responses (field names and types for nodes and edges)?",
+    "source": "opus"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the plan evaluate whether SubjectFrame remains viable at 10× scale by stating its current memory footprint per node (or a measured/estimated value in bytes), projecting total memory at thousands of nodes, and comparing that against the Quest 3's available application RAM (~6 GB usable), concluding with a keep/refactor/replace decision and the specific alternative if replacing?",
+    "source": "opus"
+  },
+  {
+    "id": 4,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify at least two candidate graph layout algorithms by name (e.g., force-directed with Barnes-Hut, hierarchical Sugiyama, radial tree) for 3D visualization, and for each state: the computational complexity, whether it runs on server or client, and the maximum node count it supports at 72 FPS on Quest 3?",
+    "source": "opus"
+  },
+  {
+    "id": 5,
+    "category": "architecture-decisions",
+    "question": "Does the plan describe how hub nodes with 500+ edges are handled, specifying the exact threshold (number of edges) that triggers a different rendering strategy, what that strategy is (e.g., edge bundling, aggregation into meta-edges, pagination of edges), and how users access the hidden/aggregated edges?",
+    "source": "opus"
+  },
+  {
+    "id": 6,
+    "category": "data-management",
+    "question": "Does the plan define a caching strategy that specifies at least: where caches live (server-side, client-side, or both), the eviction policy (e.g., LRU, LFU, TTL with a specific duration), the maximum cache size in MB for the Quest 3 client, and what the cache key structure is (e.g., SPARQL query hash, node URI)?",
+    "source": "opus"
+  },
+  {
+    "id": 7,
+    "category": "data-management",
+    "question": "Does the plan specify a pagination or chunked-loading scheme for large query results, including: the chunk size (number of nodes/triples per request), the ordering/priority criterion for which nodes are sent first (e.g., by degree centrality, by relationship type, by distance from focus node), and the client-side mechanism for requesting the next chunk?",
+    "source": "opus"
+  },
+  {
+    "id": 8,
+    "category": "data-management",
+    "question": "Does the plan describe a relationship filtering/prioritization pipeline that names the specific CIDOC CRM relationship types (e.g., P14_carried_out_by, P94_has_created, P53_has_former_or_current_location) or relationship categories (spatio-temporal, authorship, provenance, citation) and defines a default ranking or visibility rule for each category before data reaches the renderer?",
+    "source": "opus"
+  },
+  {
+    "id": 9,
+    "category": "data-management",
+    "question": "Does the plan specify an offline or prefetch strategy that states: what data is prefetched (e.g., N-hop neighborhood, top-K connected nodes), the trigger condition for prefetching (e.g., user gazes at a node for >1 second, user selects a node), and the storage budget in MB allocated for prefetched data on the Quest 3?",
+    "source": "opus"
+  },
+  {
+    "id": 10,
+    "category": "error-handling",
+    "question": "Does the plan define how the VR experience remains interactive during SPARQL queries that take 2–90 seconds, specifying: the exact UI feedback shown to the user during loading (e.g., a progress indicator, a placeholder skeleton graph), whether partial results are displayed before the full response arrives, and the timeout threshold in seconds after which the query is abandoned with a user-visible message?",
+    "source": "opus"
+  },
+  {
+    "id": 11,
+    "category": "error-handling",
+    "question": "Does the plan specify at least 3 distinct failure scenarios (e.g., SPARQL endpoint unreachable, server out of memory, malformed RDF response) and for each state: the detection mechanism, the fallback behavior visible to the user, and whether cached data is served as a substitute?",
+    "source": "opus"
+  },
+  {
+    "id": 12,
+    "category": "error-handling",
+    "question": "Does the plan address network disconnection during a VR session, specifying: whether the user can continue exploring cached graph data, how the system signals reconnection status in VR (specific UI element described), and the reconciliation strategy when the connection is restored (e.g., re-sync, diff-merge)?",
+    "source": "opus"
+  },
+  {
+    "id": 13,
+    "category": "cost-and-resources",
+    "question": "Does the plan specify the middle-server hardware requirements, including at least: CPU cores, RAM in GB, and expected concurrent user count, with a rationale tying these to the graph processing workload (e.g., 'layout computation for 5,000 nodes requires X GB')?",
+    "source": "opus"
+  },
+  {
+    "id": 14,
+    "category": "cost-and-resources",
+    "question": "Does the plan include a Quest 3 resource budget that allocates specific limits for: GPU draw calls per frame (target number), triangle count per frame, texture memory in MB, and C# heap memory in MB for graph data structures, summing to within the Quest 3's hardware envelope?",
+    "source": "opus"
+  },
+  {
+    "id": 15,
+    "category": "cost-and-resources",
+    "question": "Does the plan state the additional overhead of passthrough (mixed reality) mode in concrete terms (e.g., percentage of GPU budget consumed, FPS reduction, or specific rendering features that must be disabled) and specify what graph rendering simplifications are applied when passthrough is active?",
+    "source": "opus"
+  },
+  {
+    "id": 16,
+    "category": "cost-and-resources",
+    "question": "Does the plan estimate bandwidth requirements between the middle-server and Quest 3, specifying the payload size in KB for a typical graph response (e.g., 500 nodes with edges), the expected queries per minute during active exploration, and the minimum network bandwidth required?",
+    "source": "opus"
+  },
+  {
+    "id": 17,
+    "category": "implementation-sequencing",
+    "question": "Does the plan provide a numbered sequence of at least 5 implementation phases where each phase names the specific components or modules to build (e.g., 'Phase 2: Implement server-side graph cache using Redis with LRU eviction'), lists its dependencies on prior phases, and states a concrete completion criterion?",
+    "source": "opus"
+  },
+  {
+    "id": 18,
+    "category": "implementation-sequencing",
+    "question": "Does the plan identify which implementation tasks can be parallelized by at least two team members or workstreams, naming the specific tasks in each parallel track and the integration point where they converge?",
+    "source": "opus"
+  },
+  {
+    "id": 19,
+    "category": "implementation-sequencing",
+    "question": "Does the plan specify what the first demonstrable milestone is, including: the exact feature set it delivers (e.g., 'middle-server returns paginated graph data for 1,000 nodes; Quest 3 client renders them with force-directed layout at 72 FPS'), and which existing components (from the ~2,700 lines of C#) are modified versus replaced in that milestone?",
+    "source": "opus"
+  },
+  {
+    "id": 20,
+    "category": "implementation-sequencing",
+    "question": "Does the plan specify the order in which the multiple layout algorithms are implemented, with a rationale for why the first algorithm is prioritized (e.g., 'force-directed first because it handles the general case of heterogeneous CIDOC CRM relationships without requiring hierarchy detection')?",
+    "source": "opus"
+  },
+  {
+    "id": 21,
+    "category": "testing-and-validation",
+    "question": "Does the plan define specific performance benchmarks with numeric thresholds, including at least: target FPS (≥72) at a stated node count (e.g., 2,000 nodes), maximum frame time in ms, maximum memory usage in MB on Quest 3, and the test dataset or SPARQL endpoint to be used for measurement?",
+    "source": "opus"
+  },
+  {
+    "id": 22,
+    "category": "testing-and-validation",
+    "question": "Does the plan describe a load-testing methodology that specifies: how synthetic graph datasets of 1,000+ nodes are generated or sourced, what metrics are captured (e.g., FPS, frame time p99, memory, query latency), and at what node/edge counts the tests are run (at least 3 scale points)?",
+    "source": "opus"
+  },
+  {
+    "id": 23,
+    "category": "testing-and-validation",
+    "question": "Does the plan include a usability validation approach for heritage scholars that specifies: the number of test participants, at least 2 concrete tasks they will perform (e.g., 'find all books published by author X and their co-authors within 2 hops'), and the success criteria (e.g., task completion time, error rate)?",
+    "source": "opus"
+  },
+  {
+    "id": 24,
+    "category": "testing-and-validation",
+    "question": "Does the plan specify how layout algorithm quality is evaluated, naming at least 2 graph readability metrics (e.g., edge crossing count, node overlap percentage, stress minimization value) and stating acceptable thresholds for each?",
+    "source": "opus"
+  },
+  {
+    "id": 25,
+    "category": "operational-concerns",
+    "question": "Does the plan describe how the middle-server is deployed, specifying: the hosting model (cloud provider and service, on-premises, or institutional IT), the deployment mechanism (e.g., Docker container, Kubernetes, bare VM), and how the server is updated without interrupting active VR sessions?",
+    "source": "opus"
+  },
+  {
+    "id": 26,
+    "category": "operational-concerns",
+    "question": "Does the plan specify how the Quest 3 application is distributed and updated for non-technical scholars, naming the delivery channel (e.g., Meta Quest Store, sideloading via SideQuest, MDM) and the update mechanism (automatic or manual, with version compatibility checks against the middle-server)?",
+    "source": "opus"
+  },
+  {
+    "id": 27,
+    "category": "operational-concerns",
+    "question": "Does the plan describe monitoring or observability for the middle-server, specifying at least: what metrics are collected (e.g., query latency, cache hit rate, active connections), the monitoring tool or approach, and at least one alerting rule with a specific threshold (e.g., 'alert if p95 query latency > 10s')?",
+    "source": "opus"
+  },
+  {
+    "id": 28,
+    "category": "domain-specific",
+    "question": "Does the plan describe how CIDOC CRM's event-centric model (where relationships pass through temporal events like E7_Activity or E12_Production) is visualized, specifying whether event nodes are shown, collapsed, or abstracted, and how the user can toggle between the direct-relationship view and the full event-mediated view?",
+    "source": "opus"
+  },
+  {
+    "id": 29,
+    "category": "domain-specific",
+    "question": "Does the plan specify how spatio-temporal relationships are visualized distinctly from other relationship types, naming the visual encoding for at least time (e.g., timeline axis, color gradient mapped to date range) and space (e.g., geographic minimap, spatial clustering), and how users switch between spatio-temporal and structural graph views?",
+    "source": "opus"
+  },
+  {
+    "id": 30,
+    "category": "domain-specific",
+    "question": "Does the plan describe a completeness indicator that shows users what fraction of a node's relationships are currently visible versus total, specifying: the exact UI element (e.g., a ring fill around the node showing 34/120 edges loaded), how the total count is obtained (e.g., COUNT query to SPARQL endpoint), and what interaction reveals the hidden relationships?",
+    "source": "opus"
+  },
+  {
+    "id": 31,
+    "category": "domain-specific",
+    "question": "Does the plan specify an onboarding or tutorial mechanism for heritage scholars with no VR experience, describing at least: the format (e.g., in-VR guided tutorial, tooltip overlays, video), the number of steps or estimated duration, and at least 2 specific skills taught (e.g., 'how to expand a node's relationships', 'how to filter by relationship type')?",
+    "source": "opus"
+  },
+  {
+    "id": 32,
+    "category": "domain-specific",
+    "question": "Does the plan describe navigation aids for dense 3D graph space, specifying at least 3 concrete mechanisms from: minimap with current viewport indicator, breadcrumb trail of visited nodes, bookmarking/pinning of nodes, search-by-label with fly-to animation, fisheye or semantic zoom — and for each, describe the VR interaction (controller button, gesture, or gaze) that activates it?",
+    "source": "opus"
+  },
+  {
+    "id": 33,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify a level-of-detail (LOD) strategy for graph rendering that defines at least 3 distance thresholds (in meters or logical units) and for each threshold states what is rendered (e.g., 'beyond 5m: node rendered as colored dot, no label, no edges; 2-5m: node with label, bundled edges; <2m: full detail with relationship type labels and interactive handles')?",
+    "source": "opus"
+  },
+  {
+    "id": 34,
+    "category": "cost-and-resources",
+    "question": "Does the plan specify GPU instancing or batching for node and edge rendering, stating: the rendering technique (e.g., GPU instancing, indirect draw calls, ECS with Burst), the expected draw call count at 2,000 nodes versus the current approach, and whether Unity's SRP Batcher or a custom pipeline is used?",
+    "source": "opus"
+  },
+  {
+    "id": 35,
+    "category": "testing-and-validation",
+    "question": "Does the plan specify a regression testing strategy that ensures existing functionality (current CIDOC CRM queries, SubjectFrame pipeline, prefetching) continues to work after the architecture changes, naming at least 2 specific test cases with their expected inputs and outputs?",
+    "source": "opus"
+  }
+]

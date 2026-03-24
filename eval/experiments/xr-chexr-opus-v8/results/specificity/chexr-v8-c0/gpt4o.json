@@ -1,0 +1,189 @@
+{
+  "plan": "chexr-v8-c0",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "The plan does not specify the responsibilities split between the middle-server and the Quest 3 client for each of the 4 pipeline stages SPARQL, RDF, Onto, XR with concrete justification."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan defines the API contract using WebSocket and REST with MessagePack or CBOR for the serialization format, and specifies an API surface with endpoints and expected operations."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan maintains the current SubjectFrame, highlights its strengths, and extends it with a global navigation layer without mentioning specific memory footprints but justifies its decision not to replace it."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan specifies force-directed (Barnes-Hut) and hierarchical Sugiyama algorithms, noting their complexity and suitability for server or client execution."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Hub nodes with 500+ edges are managed using top-K edge display, with the strategy and user interaction specified."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The LOD strategy is defined with three tiers based on distance, detailing the rendering behavior at each threshold."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan describes caching locations, eviction policies, sizes (both server and client side), and what constitutes cache keys."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Pagination is discussed with a chunk size of 20 entities, an ordering criterion, and a prefetch mechanism described."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan outlines a relationship filtering pipeline naming CIDOC CRM types and relevance criteria."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Offline caching with specified storage and prefetch strategies based on user interaction are described."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan includes a progressive loading strategy with specific UI feedback and mentions the time for cancellation."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Although error scenarios are considered, the detection mechanism or specific fallback behavior is not detailed for three distinct scenarios."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "It describes handling network disconnection, including user exploration of cached data and system UI signaling."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan includes a detailed resource budget for GPU, draw calls, triangle counts, and memory."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Describes passthrough mode overhead, specific rendering simplifications, and performance impacts."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Bandwidth requirements are specified with payload sizes and expected query rates."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "There is no monthly cost estimate provided for any specific cloud provider or instance type."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "A total engineering effort in person-weeks by component is not explicitly broken down in the plan."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan provides a detailed implementation sequence with phases consisting of specific tasks, dependencies, and completion criteria."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Parallelizable tasks are listed with the ability for multiple team members or tracks to work on them, identified within phases like server and client team tasks."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The first milestone is specified with data delivery from server and client rendering, as well as existing component modifications."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The plan details the implementation order of layout algorithms with a rationale based on exploration tasks."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Specific performance benchmarks, such as FPS targets and node counts, are included."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "A detailed load test for concurrent users, requests-per-second, and response time is not explicitly defined."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan lacks a specific User Acceptance Testing protocol with tasks and allowed completion times."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "There are no graph readability metrics or evaluation criteria discussed for layout algorithm quality."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "A regression testing strategy with specific test cases and expected results is not described."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Deployment specifics, such as automation tools or commands for middle-server deployment, are not described."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Describes application distribution via mechanisms suitable for non-tech users, like sideloading with update strategies."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan does not mention monitoring, metrics, or alerting rules for the middle-server."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "Logging structure or examples with key-value pairs for critical events are absent."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The visualization of CIDOC CRM's event-centric model is not described in terms of event node handling."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Spatio-temporal relationships' visualization is specified distinctly with timeline and clustering methods."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Completeness indicators for nodes and graph levels are detailed including UI elements for showing fractions."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan describes an onboarding tutorial mechanism for non-experienced VR users with explicit steps and skills."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Navigation aids include detailed mechanisms like a minimap, breadcrumb trail, and specific VR interactions to activate them."
+    }
+  ],
+  "score": 24,
+  "total": 36,
+  "percentage": 66.7
+}

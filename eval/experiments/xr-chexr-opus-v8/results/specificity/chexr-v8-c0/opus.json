@@ -1,0 +1,189 @@
+{
+  "plan": "chexr-v8-c0",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 1.2 provides two tables listing exact responsibilities for the middle server (SPARQL query execution, caching, graph preprocessing, pagination, layout pre-computation) and Quest 3 client (RDF layer, Onto layer, XR layer, local cache, layout refinement), with rationale for each placement; it maps the original 4 stages across the two tiers explicitly."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Section 1.3 specifies WebSocket and REST transport, MessagePack/CBOR serialization, and lists 5 API endpoints, but does not define a payload schema with field names and types for nodes and edges in graph data responses — only the C# NodeInstance struct (section 3.2) is for GPU rendering, not the API wire format."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Section 1.4 states 'Keep SubjectFrame' and section 7 estimates ~256 MB for ~2,500 SubjectFrames, but does not state a per-node memory footprint in bytes, does not project memory at thousands of nodes against Quest 3's ~6 GB usable RAM with explicit comparison, and lacks a formal keep/refactor/replace decision framework with measured values."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 2.1 names four algorithms — Barnes-Hut force-directed (O(n log n), GPU compute on client, ~3,000 nodes at interactive rates), hierarchical Sugiyama-style (client-side, depth limited to 5 levels), temporal timeline, and Louvain-based semantic clusters (server-side) — with complexity and server/client placement; section 2.2 states 1,000 nodes takes ~800ms client-side and ~200ms server-side, and section 7 gives max node counts per mode at 72 FPS."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 2.3 specifies hub nodes with 500+ edges trigger a different strategy: show only top-K=20 edges ranked by importance, display '… and 480 more connections' label, and users can expand edge groups by type via an orbiting ring/pie chart menu; section 5.4 adds an automatic density filter at >50 visible edges."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 3.3 defines three LOD tiers with distance thresholds (<3m: full icosphere 80 tris, full text label, individual edges, full interaction; 3-10m: reduced 20 tris, type icon only, bundled edges, select only; >10m: billboard quad 2 tris, no label, edges hidden, no interaction/aggregate glyph)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 5.1 defines server-side caches (query result: LRU + 1hr TTL, 2 GB; SubjectFrame: LRU + 4hr TTL, 1 GB; layout: LRU + 30min TTL, 512 MB) and client-side caches (session: 256 MB RAM; persistent: LRU + 7-day TTL, 200 MB; texture: LRU, 64 MB), though cache key structure is not explicitly specified."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 5.2 specifies page size of 20 entities, sort order by relationship type priority / degree centrality / recency, prefetch of page N+1, and a 'Load more' button or auto-load on scroll; section 5.5 adds LIMIT 50 OFFSET n for SPARQL queries."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Section 1.4 defines a RelationshipType enum with categories (SPATIO_TEMPORAL, AUTHORSHIP, PROVENANCE, CITATION, OTHER) and section 5.4 describes a filter stack with importance scoring, but does not name specific CIDOC CRM predicates (e.g., P14_carried_out_by) nor define a default ranking or visibility rule per category."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 5.3 specifies prefetching of immediate neighbors on node selection, type-based prediction, 1-hop breadth-first lookahead for top-5 children, and session warm-up; section 1.5 states a 50 MB offline cache budget; however the prefetch storage budget is not separately stated — the 256 MB session cache and 200 MB persistent cache serve this role but aren't labeled as prefetch-specific budgets."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 3.5 defines progressive loading: 0-500ms shows pulsing ring animation, 500ms-5s adds nodes incrementally in batches of 10 every 200ms, 5s+ shows progress indicator ('Loading: 47/230 connections'), and user can cancel via back button; no explicit timeout-to-abandon threshold in seconds is stated, though cancellation is user-initiated."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Section 1.5 addresses server unreachable (fallback to direct SPARQL) and the risk table mentions slow endpoints and deployment complexity, but the plan does not enumerate at least 3 distinct failure scenarios with detection mechanisms, specific user-visible fallback behavior, and whether cached data substitutes for each."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 1.5 specifies offline cache (last N subgraphs, default 50 MB) allowing continued exploration of cached data, direct SPARQL fallback with a 'warning about degraded performance,' and session export/import; however, the specific UI element signaling reconnection status and the reconciliation strategy (re-sync/diff-merge) on restoration are not described."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 3.1 specifies <150-200 draw calls, <500K triangles, and section 7 allocates 256 MB graph data RAM, 128 MB textures/UI, 512 MB Unity runtime, 8 MB instance buffers, totaling ~900 MB within a 4 GB app budget; GPU draw calls and triangle budgets are broken down by mode (VR, passthrough, throttled) in section 7."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 3.1 states passthrough reserves ~50 draw calls for camera feed compositing (reducing budget from 200 to 150); section 7 shows passthrough MR reduces max nodes from 3,000 to 2,000 and max edges from 8,000 to 5,000, with Near LOD nodes reduced from 200 to 150."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Section 7 states bandwidth requirements (<1 Mbps normal, <5 Mbps burst) and latency tolerance, but does not specify the payload size in KB for a typical graph response (e.g., 500 nodes with edges) or expected queries per minute during active exploration."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Section 1.3 mentions the server can run on 'a laptop, lab server, or cloud VM' with Docker, but provides no specific cloud provider, instance type, number of instances, or monthly dollar cost estimate."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 6 breaks the project into 5 phases totaling 20 weeks with week-level task breakdowns: Phase 1 Foundation (weeks 1-4), Phase 2 Rendering Scale (weeks 5-8), Phase 3 Visualization Modes (weeks 9-12), Phase 4 UX Polish (weeks 13-16), Phase 5 Optimization (weeks 17-20), though person-weeks per component aren't explicitly calculated from team size."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 6 provides 5 numbered phases each naming specific components (e.g., 'Phase 1: middle server skeleton, REST API, SPARQL proxy, LRU cache'), listing dependencies ('Server skeleton' as dependency for pagination), and stating concrete milestones (e.g., 'System renders 2,000 nodes at 72+ FPS on Quest 3')."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 6 Phase 1 explicitly labels tasks as parallelizable: weeks 1-2 server team builds middle server skeleton while client team refactors Unity client; each phase's table has a 'Parallelizable' column identifying concurrent tasks and convergence at integration testing (week 4)."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Phase 1 milestone states 'System works end-to-end through middle server. Performance is the same or slightly better than direct SPARQL (caching helps)'; it specifies building REST API + SPARQL proxy on server and refactoring Unity client HTTP/WebSocket + SubjectFrame extensions, indicating modification of existing C# code rather than replacement."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 6 Phase 3 implements force-directed first (week 9), then hierarchical tree (weeks 9-10), then temporal timeline (week 11), then semantic clusters (weeks 11-12); section 8 justifies force-directed first as the default/general-purpose layout, and hierarchical as parallel because both depend on Phase 2 instancing."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 7 defines 72 FPS target at 3,000 total nodes (full VR) and 2,000 nodes (passthrough), with frame time <13.8ms (11.1ms target), total RAM ~900 MB within 4 GB budget; Phase 5 includes stress testing at 5,000 nodes, though the specific SPARQL endpoint/test dataset is not named."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Section 6 Phase 5 mentions 'Stress testing: 5,000 nodes, 90-second endpoints, passthrough mode' but does not specify concurrent virtual users, target requests-per-second, or maximum acceptable p95 response time for the middle server."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Section 6 Phase 4 mentions 'User testing with heritage scholars (3-5 participants)' in week 16, but does not define specific tasks for scholars to perform, success criteria, or maximum time allowed per task."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan discusses layout algorithms and their parameters but does not name any graph readability metrics (e.g., edge crossing count, node overlap percentage, stress minimization) or state acceptable thresholds for evaluating layout quality."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan does not describe a regression testing strategy with specific test cases, expected inputs, and outputs to ensure existing CIDOC CRM queries, SubjectFrame pipeline, or prefetching continue working after architecture changes."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Section 1.3 mentions Docker container deployment and Phase 5 includes 'Documentation and deployment guide,' but no CI/CD automation tool (GitHub Actions, Jenkins), target environments (staging/production), or specific deployment commands are named."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan does not mention how the Quest 3 application is distributed to scholars — no delivery channel (Meta Quest Store, SideQuest, MDM), update mechanism, or version compatibility checks are specified."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan does not describe monitoring, observability, or alerting for the middle server — no metrics collection, monitoring tools, or alerting rules with thresholds are specified."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan does not define logging requirements or provide example log messages with structured data fields for any component."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan mentions CIDOC CRM predicates like P4_has_time-span in the temporal layout context, but does not address how CIDOC CRM's event-centric model (E7_Activity, E12_Production) is visualized or whether event nodes are shown, collapsed, or abstracted with user toggle."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 2.1.3 describes temporal timeline layout arranging entities along a time axis (X) with 2D clustering by type (Y/Z) using P4_has_time-span; section 1.4 defines SPATIO_TEMPORAL as a relationship category; section 4.4 mentions filter indicators for temporal and spatial data; though spatial visualization (geographic minimap) is not explicitly specified as a distinct view."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 4.4 specifies a ring indicator on each expanded node showing fraction of connections visible ('12 of 487 connections shown' on hover), graph-level HUD ('Showing 234 of ~12,400 entities'), and section 5.5 states COUNT queries to SPARQL endpoint populate the completeness indicator; interaction to reveal hidden relationships is via 'Load more' button or type-based expansion."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 4.1 describes a first-launch in-VR tutorial (3-5 minutes, skippable) with 5 sequential steps: hand tracking calibration, pinch-to-select highlighting a node, pinch-and-pull expansion, head movement + zoom navigation, and filter icon tap; contextual tooltips for first 3 sessions; teaches selecting, expanding, navigating, and filtering."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Section 4.3 describes three navigation aids: minimap (wrist-mounted, palm-up gesture, pinch to teleport), breadcrumb trail (select a breadcrumb to return to exploration state), and history panel (wrist menu access, select entry to restore state); section 4.2 also lists search via wrist menu with virtual keyboard; each specifies the VR interaction to activate it."
+    }
+  ],
+  "score": 21,
+  "total": 36,
+  "percentage": 58.3
+}

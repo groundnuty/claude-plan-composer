@@ -1,0 +1,110 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify the exact server architecture for the proposed middle-server layer, including the server type, CPU, memory specifications, and network bandwidth requirements?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan detail the communication protocol and data format (e.g., JSON, protobuf) used for interactions between the Quest 3 client and the proposed middle-server layer?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the plan outline the exact query management strategies at the middle-server layer, including query queuing, batching, and caching mechanisms?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 4,
+    "category": "data-management",
+    "question": "Does the plan specify the caching strategy, including cache size limits, eviction policy, and data freshness criteria for SPARQL query responses?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 5,
+    "category": "data-management",
+    "question": "Does the plan detail the prefetching strategy, specifying the conditions under which data is prefetched and the types of relationships prioritized for prefetching?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 6,
+    "category": "data-management",
+    "question": "Does the plan articulate a pagination approach for node data, including the number of nodes per page and the method for user navigation between pages?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 7,
+    "category": "error-handling",
+    "question": "Does the plan specify at least three failure scenarios related to SPARQL endpoint connectivity, detailing for each: the detection mechanism, the retry logic, and fallback measures?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 8,
+    "category": "error-handling",
+    "question": "Does the plan include a timeout strategy for SPARQL queries, detailing the threshold duration, handling behavior post-timeout, and user notification mechanisms?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 9,
+    "category": "cost-and-resources",
+    "question": "Does the plan include a detailed resource usage estimate, listing the expected CPU, memory, and bandwidth utilizations for each component of the architecture at peak load?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 10,
+    "category": "cost-and-resources",
+    "question": "Does the plan provide a worked example of cost calculation including all server and storage costs, based on usage statistics and billed rates, to sustain the scaled system architecture?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 11,
+    "category": "implementation-sequencing",
+    "question": "Does the plan specify an enumerated sequence of development tasks, each task detailing the module or component to be developed, dependencies, and expected time for completion?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 12,
+    "category": "implementation-sequencing",
+    "question": "Does the plan detail integration dependencies, specifying required integrations with existing systems or APIs, their sequence, and testing prerequisites?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 13,
+    "category": "testing-and-validation",
+    "question": "Does the plan outline specific performance test scenarios including node quantity, query complexity, and VR rendering benchmarks to confirm system scaling?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 14,
+    "category": "testing-and-validation",
+    "question": "Does the plan declare a set of usability test cases specifying user tasks, metrics for interaction latency, and methods to confirm the intuitiveness in dense graph navigation?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 15,
+    "category": "operational-concerns",
+    "question": "Does the plan specify maintenance procedures for data integrity checks and updates, including specific schedules for routine validation, and emergency response protocols?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 16,
+    "category": "operational-concerns",
+    "question": "Does the plan include a monitoring strategy listing the exact metrics to be monitored (CPU, memory, latency, etc.), thresholds for alerts, and notification methods?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 17,
+    "category": "domain-specific",
+    "question": "Does the plan propose exact methods for visualizing multiple types of relationships (spatio-temporal, authorship, etc.), detailing algorithms, user toggles, and visualization parameters?",
+    "source": "gpt-4o"
+  },
+  {
+    "id": 18,
+    "category": "domain-specific",
+    "question": "Does the plan describe the method for preserving user exploration history, specifying how the system records, stores, and allows users to review paths?",
+    "source": "gpt-4o"
+  }
+]

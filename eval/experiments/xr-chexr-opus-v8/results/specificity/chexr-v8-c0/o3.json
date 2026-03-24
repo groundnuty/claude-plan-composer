@@ -1,0 +1,189 @@
+{
+  "plan": "chexr-v8-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 1.2 explicitly maps SPARQL to the middle-server and RDF, Onto and XR to the Quest 3 with reasons like ‘offloads 2-90 s blocking queries from headset’."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Plan lists REST/WebSocket and MessagePack/CBOR but gives no concrete field names or type schema for nodes/edges."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "SubjectFrame is kept, but no byte-per-node footprint or RAM projection is provided."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Only the force-directed layout states O(n log n), server/client split and 3 000-node limit; the other algorithms lack complexity or FPS limits."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "‘Hub Nodes (500+ edges)’ section sets the 500-edge threshold, shows just top-K=20 edges and explains the ring/pie chart reveal mechanism."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "LOD table defines three explicit distance bands (<3 m, 3-10 m, >10 m) and what is rendered for nodes, labels and edges in each."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Cache tables state sizes and LRU/TTL but never describe the cache key (e.g., query hash or URI)."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Pagination Strategy fixes page size at 20, orders by relationship priority/degree, and the client loads further pages via a 'Load more' or auto-scroll."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Relationship filter names broad categories but gives no default visibility/ranking rule per category or specific CIDOC predicates."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Prefetch section lists what is fetched (SubjectFrames, 1-hop neighbours), the triggers (selection, type pattern) and a 50 MB offline cache budget."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Progressive loading describes animations and partial results but no fixed timeout after which the query is abandoned."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan mentions risks but does not spell out three concrete failure scenarios with detection and fallback logic."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Offline mode is described, yet no UI indicator or re-sync strategy for transient network loss is specified."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Rendering Budget table gives numerical limits for draw calls (<150/200), triangles (<500 K) and app memory (<4 GB)."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "It states passthrough ‘reserves ~50 draw calls’ and the Node-Budget table lowers detailed-node limits when passthrough is active."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Network section quotes ongoing bandwidth (<1 Mbps) but gives no payload size per graph or queries-per-minute figure."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "No cloud provider, instance type or dollar calculation for server cost is included."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Phases are dated in weeks but there is no person-week allocation per component."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Five numbered phases each list concrete tasks, dependencies and a milestone completion criterion."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Task tables contain a ‘Parallelizable’ column marking which items can be done concurrently by different teams."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "First milestone only says ‘System works end-to-end’ without enumerating exact feature set or which of the 2 700 lines are altered."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Although layouts are ordered in Phase 3, no rationale is provided for implementing force-directed first."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "FPS and memory targets appear, but no test dataset or SPARQL endpoint for benchmarking is named."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "There is no middle-server load-test plan with concurrent users, RPS or p95 latency."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "User testing is mentioned, but no explicit scholar tasks or time limits are listed."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan lacks any metrics like edge crossings or stress for judging layout quality."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "No regression test cases ensuring old CIDOC CRM queries still work are provided."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Deployment only says 'Docker container'—no automation tool, target env or command is given."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Distribution/update path for the Quest app (e.g., Quest Store or SideQuest) is never discussed."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Monitoring or alert rules for the server are not described."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "There is no example structured log entry with key-value pairs."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "Visualization of CIDOC CRM’s event-centric model (E7/E12) is not addressed at all."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Temporal timeline is covered, but no distinct spatial encoding or switching mechanism between spatial and structural views is defined."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 4.4 details a ring fill showing '12 of 487 connections', sourced from a COUNT query and expanded on interaction."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "First-launch tutorial lists five concrete steps (select, expand, navigate, zoom, filter) teaching at least two skills."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Navigation aids include a wrist minimap (pinch to teleport), breadcrumb trail (select to return) and search fly-to, each with specific VR gestures."
+    }
+  ],
+  "score": 12,
+  "total": 36,
+  "percentage": 33.3
+}

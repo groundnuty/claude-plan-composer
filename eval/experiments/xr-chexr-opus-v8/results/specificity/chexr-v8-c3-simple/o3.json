@@ -1,0 +1,189 @@
+{
+  "plan": "chexr-v8-c3-simple",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "Section 1.2 lists general duties of the middle-server and Quest 3 but never maps each of the four pipeline stages (SPARQL, RDF, Onto, XR) to server/headset with per-stage rationale."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "The plan names WebSocket + REST and MessagePack/JSON (§8.1-8.2) but does not present a concrete node/edge payload schema with field names and types for the server API."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Although it states SubjectFrame will be kept and mentions total RAM budgets (§10.5), it never gives a per-node memory figure or a 10×-scale projection against the Quest 3’s ~6 GB limit."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Force-Directed includes O(n log n), server/client split and 3,000-node FPS (§6.4), but the second candidate (Semantic Cluster/Louvain) lacks an explicit complexity statement and no 72-FPS ceiling is provided for it."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "§7 sets a concrete threshold ('hub nodes with > 50 visible edges') and details bundling, pie-chart ring, and tap-to-expand access for the hidden edges."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "LOD table in §3.2 gives three explicit distance bands (<3 m, 3–12 m, 12–30 m) and states exactly what is rendered at each tier (different meshes/billboards or culled)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "§10.3–10.4 specify server Redis caches (TTL, keys) and client RAM/flash caches (256 MB + 64 MB, semantic-aware eviction) with key patterns like 'sf:{uri_hash}' and LRU/TTL policies."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Stage 3 of §10.1 fixes the chunk size at 20 entities but gives no ordering/priority rule for which nodes arrive first nor the explicit client request mechanism for the next chunk."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The ontology profile example (§2.3) lists concrete CIDOC CRM predicates such as P14_carried_out_by with numeric weights that drive default visibility."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "§10.2 defines prefetching of neighbor SubjectFrames, triggers (hover > 500 ms, selection, pattern-based) and a 64 MB Quest-side memory budget."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Loading UX (§10.1) describes rings and streamed partial results but never sets a timeout after which the query is aborted."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Failure modes are listed only generically in the risk matrix; no section ties specific detections to user-visible fallbacks or cached-data substitution."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "The offline-first design plus the WebSocket-drop note (§19) explain continued use of cached data, show a green/yellow/red status dot UI, and describe automatic re-queue/re-sync on reconnect."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Table 3.1 gives explicit targets: 150–200 draw calls, 1.0–1.5 M triangles, 32 MB textures, and ≤~5 GB C# heap (app RAM available 5.5 GB)."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "§3.6 states passthrough cuts GPU headroom 20–40 %, lists reduced node/edge/label limits, and tighter LOD distances when MR is active."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While §8.2 mentions typical payload sizes (1.5 KB, 40 KB), it never multiplies them by query rate to derive a KB/s bandwidth or minimum network speed."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "No cloud-provider, instance type, or dollar calculation for running the middle-server is provided anywhere in the plan."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The timeline gives calendar weeks per phase but not total person-weeks per component or an engineering-effort table."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Implementation Sequence lists Phases 0–5 (six phases) with named modules, dependency arrows, and milestone completion criteria for each."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "It explicitly says Phases 0–1 can run in parallel, separating 'server work (compaction, API)' from 'client rendering work', converging at the end-to-end pipeline milestone."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Although milestones are described, the first demo doesn’t state which of the existing 2,700 C# lines are modified vs. replaced."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "§6.3 specifies force-directed first, semantic clusters second, and explains the rationale that two well-tested layouts outweigh four fragile ones."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Performance Validation table (§16) sets numeric thresholds: ≥72 FPS at 3,000 nodes, <13.89 ms frame time, <2 GB memory, dataset length and tools for measurement."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "No load-test scenario with virtual user count, requests-per-second, or p95 latency target is included."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "VR play-testing protocol (§12.6) lists five concrete scholar tasks like 'Find all publications by Author X' with success times e.g., 'within 3 minutes'."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan never names readability metrics such as edge-crossing count or stress; unit tests only check node separation distance."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Regression strategy lists unit/integration/visual tests but no explicit test cases ensuring existing SubjectFrame pipeline or prefetching continue to work."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Deployment mentions Docker compose but no automation tool like GitHub Actions or the exact deployment script name."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "There is no section on distributing or updating the Quest 3 application via Quest Store, SideQuest, or MDM."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "While endpoint health dots are discussed, there is no monitoring stack or alert rule such as 'alert if p95 latency > 10 s'."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "Logging is mentioned conceptually (§12.7) but no sample log entry with key-value pairs (trace_id, duration, etc.) is provided."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "§5.2 explains collapsing event intermediaries (E7_Activity) into direct edges and allowing users to expand back to the full event chain."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "The plan lacks any distinct visual encoding for spatio-temporal data such as color gradients or minimaps."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "§11.1 describes a node ring showing shown/total edges using COUNT queries, plus interaction to reveal hidden relationships."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "§13.4 sets an in-VR guided tutorial with 4 steps (navigation, expand nodes, wrist menu filters, completeness indicators) teaching skills like expanding a node and filtering."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Phase 4 lists minimap (wrist-mounted), breadcrumb/history panel, and wrist-menu filters/bookmarks, each tied to specific VR interactions (wrist menu, panel, etc.)."
+    }
+  ],
+  "score": 17,
+  "total": 36,
+  "percentage": 47.2
+}

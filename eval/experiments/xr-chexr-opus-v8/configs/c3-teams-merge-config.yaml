@@ -1,0 +1,29 @@
+model: claude-opus-4-6[1m]
+max_turns: 300
+timeout_ms: 10800000
+strategy: agent-teams
+merge_stages: 1
+typed_resolution: false
+refinement: true
+project_description: "CheXR VR knowledge graph visualization for dense cultural heritage ontologies"
+role: "an expert VR systems architect specializing in real-time 3D graph visualization and semantic data on standalone XR headsets"
+dimensions:
+  - name: Architecture and Scalability
+    weight: 3
+  - name: Visualization and User Experience
+    weight: 2
+  - name: Performance and Quest 3 Optimization
+    weight: 2
+  - Data Management and Caching
+  - Testing and Deployment
+advocate_instructions: >
+  Champion your plan's unique contributions. Identify at least 4 weaknesses
+  in your own plan and at least 4 strengths in competing plans.
+constitution:
+  - "Architecture decisions must address the 10× scale gap (hundreds → thousands of nodes)"
+  - "Visualization strategies must be justified with human perception and VR interaction research"
+  - "Every recommendation must include rationale"
+  - "Resolve conflicts between lens perspectives explicitly"
+  - "The plan must be executable by an autonomous agent — no ambiguity"
+  - "Every technology choice must be justified with trade-off analysis"
+  - "Performance targets must be quantified for Quest 3 hardware (72+ FPS, 12GB RAM)"
