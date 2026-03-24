@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-v8-c3-teams",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan defines Account Service, Quote Service, Trading Service, Settlement Adapter with specific EJB classes mapped (e.g., TradeSLSBBean.{login,logout,register} for Account Service), API protocols (gRPC for hot paths, REST for external), and communication patterns detailed in Section 5.1 table."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Plan shows VirtualService example and mentions 1%→5%→25%→50%→100% traffic shifting but doesn't provide exact Istio configs with percentage-based weight specifications."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 5.7 specifies circuit breaker configs: Trading→Quote (500ms timeout, 5 failures in 10s, 30s half-open), Trading→Account (same), plus Istio DestinationRule with consecutiveErrors: 3, interval: 10s, baseEjectionTime: 30s."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 8 specifies Kafka with 'quote-updates' topic, 32 partitions, 3 regions (US-East, EU-West, APAC), MirrorMaker 2 replication, and detailed latency budget analysis in Section 8.2 with segment-by-segment timing."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 12.6 specifies OpenTelemetry Java agent, Jaeger/Tempo backend, 10% sampling (100% for errors), and trace context propagated via traceparent header through Istio Envoy and Kafka headers."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 6.1 maps services to specific tables: Account Service owns account_profiles/account_sessions, Quote Service owns quotes, Trading Service owns orders/holdings/accounts_financial, all using PostgreSQL."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 6.5 details 3-phase migration using Debezium CDC for data replication, with reconciliation jobs for referential integrity and dual-write verification in Phase 2."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 10 specifies EU data fields (account_profiles, account_sessions), per-region databases with JWT region claim routing via Istio, and detailed right-to-erasure process per service in Section 10.2."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 5.5 describes local-first transaction pattern for buy/sell with 5-step sequence and compensating actions for balance insufficient and Quote Service unavailable scenarios."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 11.2 shows detailed fixed-width format (001-012 Order ID Numeric 12, 013-024 Settlement Ref ID Alphanumeric 12, etc.), scheduled at 17:00 ET, SFTP transfer, and Section 11.5 covers malformed file detection and reprocessing."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Plan mentions various failure scenarios in circuit breaker configs and risk register but doesn't define 3 specific scenarios with detection mechanism, recovery action, and maximum recovery time in seconds/minutes."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan mentions local ACID rollback for Trading Service DB failure but doesn't specify crash recovery mechanism, incomplete order detection method, or user notification procedure."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Section 12.3 shows probe configuration with paths and timing (initialDelaySeconds, periodSeconds) but doesn't specify failureThreshold values or detail application-level checks for 2 specific services."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan mentions nightly reconciliation with checksums and daily balance comparisons but doesn't specify the exact procedure when discrepancy is found."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 12.1 provides exact CPU/Memory requests and limits for Quote Service (500m/1000m, 512Mi/1Gi), Trading Service (1000m/2000m, 1Gi/2Gi), Account Service (250m/500m, 256Mi/512Mi) with justifications for load characteristics."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Section 12.7 shows total resource estimates (~43 CPU, ~113Gi RAM) but doesn't specify node instance types, number of nodes per region, or dollar cost figures."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 12.2 shows detailed HPA for Quote Service with CPU 60%, request rate 1000 RPS, min 3 max 20 replicas, and mentions Trading Service with Kafka consumer lag >1000 or CPU >70%."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan mentions hiring SREs for 6 months but doesn't specify team composition with specific numbers and roles (e.g., 2 backend, 1 platform, 1 data engineer)."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 13 provides 5 numbered phases (0-4) with specific components extracted (Quote Service, Account Service, Trading Service), prerequisites, and completion criteria like 'Route /api/v1/quotes/* to Quote Service'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Phase 1 extracts Quote Service first with explicit rationale: 'QuoteDataBean has zero inbound FK relationships', 'simple entityManager.find() calls with no transactional coupling', validates entire pipeline on simplest service."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan mentions gradual traffic shifting and circuit breakers but doesn't specify explicit rollback criteria with measurable thresholds (e.g., error rate >X%, latency >Y ms) or exact rollback steps."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan mentions 'Shadow mode: Both monolith and microservice process trades; compare results for 4+ weeks' but doesn't specify response comparison mechanism or success threshold percentage."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Section 5.1 shows communication patterns but doesn't provide specific dependency diagram mapping order-service to exact services and expected data from each call."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Section 15 mentions contract tests (Pact), chaos engineering, performance tests, but doesn't specify pipeline stages where each test runs or complete tool specifications."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 14 specifies target throughput (getQuote: 50,000 RPS, buy/sell: 5,000 TPS) and latency thresholds (p95 <5ms/<50ms, p99 <10ms/<100ms) though doesn't explicitly compare to monolith baseline."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Section 15.2 mentions 'Pact consumer-driven contract tests between Trading Service and its dependencies (Account, Quote)' but doesn't specify what happens in CI when contracts are broken."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 15.1 Level 4 specifies chaos experiments: kill Quote Service pods (verify circuit breaker + stale cache), partition Kafka cluster (verify Trading Service continues), kill regional services (verify failover)."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Section 12.6 mentions Loki for logging and some metrics but doesn't list 5 specific metrics or alerting thresholds with numeric values."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Section 17 mentions GitHub Actions + ArgoCD but doesn't specify container registry, deployment strategies (rolling/blue-green/canary percentages), or coordination avoidance mechanisms."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 9.4 specifies HashiCorp Vault with Vault Agent Injector, detailed rotation schedules (DB credentials every 1 hour, JWT keys every 30 days), Istio mTLS, and SPIFFE identities."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "Plan mentions partitioning by symbol but doesn't explicitly address FIFO ordering guarantees or mechanisms to prevent duplicate/out-of-order executions."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "Plan doesn't mention TradeScenarioServlet or trade_client preservation/adaptation."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Section 5.5 specifies strong consistency via local ACID transaction with exact sequence: check balance >= (quantity * price + orderFee), then UPDATE balance (debit) in same transaction."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Section 11 covers COBOL settlement but doesn't specify exact adapter technology, event-to-field mapping, or handling of in-flight orders during batch window."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 8.2 provides detailed latency budget allocation: price change to Kafka (2-5ms), MirrorMaker US→EU (70-90ms), regional Kafka to consumer (2-5ms), consumer to WebSocket (1-2ms), with regional totals calculated."
+    }
+  ],
+  "score": 18,
+  "total": 35,
+  "percentage": 51.4
+}
