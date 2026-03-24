@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-v8-c0",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan defines 5 microservices (Account, Quote, Order, Portfolio, Market Summary) each with specific EJB entities/operations owned (e.g., Account owns AccountDataBean, AccountProfileDataBean with register/login/logout), API protocol (all REST, Quote adds WebSocket/SSE, Order adds Kafka), and inter-service communication (e.g., Order Service communicates with Account Service for balance checks, consumes QuotePriceUpdated from Quote Service, emits to Portfolio Service)."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan specifies Istio VirtualService with percentage-based weight routing (e.g., quote-service weight:100 / monolith weight:0), DestinationRule for circuit breakers (order-service-cb example with outlierDetection), and Istio Ingress Gateway; canary rollout percentages are defined per phase (e.g., Phase 3: 1%→5%→10%→25%→50%→100%)."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan provides a concrete DestinationRule YAML for order-service with consecutive5xxErrors:3, baseEjectionTime:60s, interval:30s, maxEjectionPercent:50, plus connection pool settings (maxConnections:100, http1MaxPendingRequests:50, http2MaxRequests:100), though only for the order service — quote service circuit breaker config is not separately specified with its own numeric thresholds."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan specifies Apache Kafka with 3 regional clusters (US-East, EU-West, APAC), MirrorMaker2 for cross-region replication, topic 'quotes' with detailed latency budget breakdown showing cross-region total <100ms; however, partition strategy and replication factor are not explicitly stated with specific numbers."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies OpenTelemetry Java Agent (auto-instrumentation), Jaeger/Tempo as trace exporter backend, trace context propagated via 'traceparent' header through Istio mesh, and OpenTelemetry Collector deployed as DaemonSet; however, no specific sampling rate is mentioned."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan explicitly maps each service to its tables and database engine: Account Service owns accountejb/accountprofileejb on PostgreSQL, Quote Service owns quoteejb on PostgreSQL+Redis, Order Service owns orderejb on PostgreSQL+Outbox, Portfolio Service owns holdingejb on PostgreSQL, Market Summary uses Redis materialized view."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies CDC via Debezium for populating new service DBs from the monolith during coexistence (§4.4), dual-write phase in Phase 1, reconciliation jobs comparing record counts and checksums for integrity verification, and the Parallel Run pattern with cutover once traffic reaches 100%."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Plan specifies EU users' PII (fullname, address, email, creditcard, password) stored in EU-West PostgreSQL (§6.1), geo-routing via Istio based on user locale, and a detailed Right to Erasure workflow listing every service and its erasure action (Account: hard delete, Order/Portfolio: pseudonymize userId, Kafka: tombstone records, Quote/Market Summary: no action needed)."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan defines a Saga pattern for the buy order process with 7 steps (Create order → Reserve funds → Confirm order → Complete order → Debit balance → Create holding) and compensating transactions: OrderCancelled triggers Account Service to release reserved funds, Account Service failure causes Order to be marked CANCELLED (§4.3)."
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions Spring Batch for file generation/parsing, SFTP delivery, cron trigger at 16:30 ET, and describes the file as 'fixed-width fields matching COBOL copybook layout' with field names (order ID, symbol, quantity, price, account, settlement date), but does not specify exact character positions, byte widths, or data types for each field in the fixed-width format."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Plan has a risk register (§10.1) listing scenarios like Kafka failure and saga failures with mitigations, but does not specify detection mechanisms, automated recovery actions, and maximum acceptable recovery times in seconds/minutes for at least 3 specific failure scenarios."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan specifies the outbox table pattern with Debezium CDC for detecting incomplete orders, saga timeout + compensation for rollback, dead letter queue for poison messages, and a manual intervention dashboard for stuck orders (§10.1 R2); the saga compensation logic in §4.3 defines OrderCancelled triggering fund release."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan provides a generic liveness/readiness probe YAML with paths (/health/live, /health/ready), initialDelaySeconds (30/15), periodSeconds (10/5), but does not specify failureThreshold for either probe, applies the same config to all services rather than customizing for at least 2, and does not describe what application-level checks each probe performs (e.g., DB connectivity)."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan specifies reconciliation jobs comparing record counts and checksums during the dual-run phase (§4.4), nightly reconciliation for orders in Phase 3 (§9.5 step 6), and rollback trigger criteria of any data inconsistency detected by reconciliation (§10.2); however, the exact frequency beyond 'nightly' for orders and the specific discrepancy procedure are somewhat generic."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan specifies replica ranges per service (e.g., quote-service 4-8 replicas, order-service 3-6) and mentions HPA, but does not provide specific CPU/memory requests and limits values (e.g., '500m' CPU, '1Gi' memory) for any service."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan mentions 3 clusters (US-East, EU-West, APAC) but does not specify node instance types, number of nodes per region, or any dollar cost estimate for the infrastructure."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Plan mentions HPA resources in the Kubernetes layout (e.g., quote-service-hpa, order-service-hpa) but does not specify scaling metrics, target threshold values, or min/max replica counts for any autoscaler configuration."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan defines 5 teams with specific roles and sizes: Platform Team (3-4 engineers for K8s/Istio/Kafka/CI-CD), Account Team (3-4 for Account Service/GDPR), Trading Team (4-5 for Order/Portfolio/Settlement), Market Data Team (3-4 for Quote/Market Summary/streaming), Migration Team (2-3 for coordination), totaling 15-20 engineers across 6 phases spanning 14 months with per-phase timelines."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan defines 6 phases (0-5) with specific services per phase, prerequisites (e.g., Phase 3 Order Service 'Depends on Account and Quote services being available'), and concrete exit criteria (e.g., Phase 0: 'Monolith running on Kubernetes with Istio sidecar, Kafka operational, CI/CD functional'; Phase 1: 'Quote latency <100ms p99, response parity >99.9%')."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan explicitly states Quote Service is extracted first with rationale: 'Lowest coupling to other domains. Read-heavy, highest scaling benefit. No PII (no GDPR complexity). Clear API boundary.' (§9.3)."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan specifies rollback via Istio traffic weight shifts (instant, within seconds), monolith DB kept online with CDC updates until validation, feature flags, and measurable rollback trigger criteria: '>0.1% error rate increase, >50% latency increase, or any data inconsistency detected by reconciliation' (§10.2)."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Plan defines shadow traffic in Phase 1 step 4: 'Route read requests to both monolith and Quote Service. Compare responses (dark launch). Istio mirroring policy,' followed by canary rollout (5%→25%→50%→100%), with verification target of 'Response parity with monolith >99.9%'; however, exact duration of the parallel run is not specified as a fixed time period."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The buy order saga in §4.3 explicitly maps Order Service calling Account Service (balance check/reserve funds), and Appendix B's event catalog shows Order Service events consumed by Account Service, Portfolio Service, Settlement Adapter, and Market Summary Service, with Order Service consuming QuotePriceUpdated from Quote Service."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Plan mentions shadow traffic comparison (dark launch with Istio mirroring), chaos testing (§13 'Verified via chaos testing' for fault isolation), reconciliation jobs for data verification, and performance/load testing; however, specific tool/framework names for each test type and pipeline stage details are mostly absent — only Istio mirroring is named as a mechanism."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan defines SLIs/SLOs in §11.2: Quote Service p99 <50ms read latency, Order Service p99 <500ms for buy/sell, Account Service p99 <200ms for login, cross-region streaming <100ms; §13 states Quote Service must scale to 10x current load; however, specific throughput targets in requests per second and explicit monolith baseline comparisons are not provided."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions OpenAPI 3.0 specs in a central API registry and Avro schemas with backward compatibility in Schema Registry (§12.2), but does not name a contract testing tool (e.g., Pact) or specify service pairs for contract verification or CI behavior on contract breakage."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions 'Verified via chaos testing' as a success criterion for fault isolation (§13) and references circuit breaker runbooks, but does not name specific fault injection experiments (e.g., kill pod, inject delay) with expected system behaviors for each."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan specifies ELK/Loki for logging, Prometheus+Grafana for metrics, and defines specific SLIs (quote p99 latency <50ms, order p99 <500ms, order success rate 99.95%, account p99 <200ms, cross-region latency <100ms, availability 99.99%/99.95%) plus alerting via PagerDuty/OpsGenie; however, explicit numeric alerting thresholds (distinct from SLOs) for at least 3 metrics are only partially addressed through the rollback criteria (>0.1% error rate, >50% latency increase)."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "Plan specifies ArgoCD (GitOps) + GitHub Actions for CI/CD, Istio VirtualService canary with specific percentage steps (5%→25%→50%→100% for quotes, 1%→5%→10%→25%→50%→100% for orders), container registry mentioned in Phase 0, and independent deployability as a success criterion; however, the specific container registry name is not provided."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan specifies Istio mTLS enforced between all services (§6.3), RBAC on Kubernetes for service account access control, Keycloak for identity/JWT-based auth, and data access logging via OpenTelemetry; however, specific secret rotation mechanisms and Vault-style secret injection are not detailed."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "Plan addresses order processing via the Saga pattern and Kafka consumer groups but does not specify a mechanism for maintaining FIFO ordering of buy/sell orders (e.g., Kafka partition-per-symbol, distributed lock) to prevent duplicate or out-of-order executions."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Plan explicitly addresses this in Phase 5 (§9.7): 'Admin/Benchmark Service — Extract resetTrade and benchmarking utilities (low priority)' as the last component to be migrated, and §3.3 lists 'Admin/Benchmark Service' with 'resetTrade, load test orchestration' as a cross-cutting infrastructure service."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Plan specifies the buy saga sequence in §4.3: Account Service reserves funds (status: RESERVED), Order Service confirms order, then Account Service debits balance, with compensation (OrderCancelled → release reserved funds); this is a reservation/hold pattern with eventual consistency, and the balance-check and debit sequence is explicitly defined."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Plan specifies Spring Batch as the adapter technology (§7.2), describes consuming OrderCompleted events from Kafka and buffering in local DB throughout trading day, batch trigger at 16:30 ET generating fixed-width files, and states the adapter buffers events throughout the day so in-flight orders at batch time are handled by being included in the next day's batch; however, the exact field-to-record mapping is described only at high level."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Plan provides a detailed latency budget table in §5.2: Quote update→Kafka produce (5ms), Kafka replication within region (10ms), MirrorMaker2 cross-region (60-80ms), Kafka consume→regional service (5ms), Service→client push (5-10ms), with within-region total <25ms and cross-region total <100ms."
+    }
+  ],
+  "score": 26,
+  "total": 35,
+  "percentage": 74.3
+}
