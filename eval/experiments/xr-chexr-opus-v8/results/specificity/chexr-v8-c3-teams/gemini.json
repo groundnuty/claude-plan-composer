@@ -1,0 +1,189 @@
+{
+  "plan": "chexr-v8-c3-teams",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan specifies responsibilities in section 2.2, assigning SPARQL execution, RDF parsing, and semantic compaction (Onto) to the server, while rendering (XR) and layout execution are on the client."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan specifies the transport (MessagePack over WebSocket), serialization format (MessagePack, with JSON fallback), and a specific payload schema for deltas in section 2.3."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan provides a memory footprint (~51.2 KB/node), projects it for 5,000 nodes (256 MB), compares it to available RAM (4-5 GB), and concludes with a keep-and-extend decision for SubjectFrame in sections 4.1 and 13.1."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "While the plan names multiple layout algorithms and states the complexity and execution location for one (Force-Directed), it does not state the maximum node count each algorithm supports at 72 FPS."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 8 specifies the exact threshold (>50 edges), the strategies (semantic aggregation, visual bundling into pie charts), and how users access hidden edges (tapping a pie chart segment)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan defines 4 LOD tiers in section 5.2 with specific distance thresholds (<3m, 3-12m, 12-30m, >30m) and states the mesh complexity (e.g., 'Icosphere subdivided 2x') rendered at each."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 9 details a caching strategy for both server and client, specifying eviction policies (LRU, TTLs), max client-side cache sizes (e.g., 256 MB session cache), and specific key structures (e.g., `sf:{uri_hash}:{compaction_version}`)."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies a chunk size (20 entities per page), an ordering criterion (by pre-computed importance score), and the client-side mechanism (using LIMIT/OFFSET in SPARQL queries) in sections 7.1 and 10.1."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan defines relationship categories (Temporal, Spatial, Authorship) and maps specific CIDOC CRM predicates (e.g., P14_carried_out_by) to them with default importance weights (e.g., 1.0) in sections 4.2 and 10.1."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 7.2 specifies what is prefetched (summaries, first page of neighbors), the trigger conditions (hover >500ms, selection), and the storage budget (64 MB) for prefetched data."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 7.1 specifies the UI feedback (pulsing ring, 'Loading: 0 of 487' text), confirms that partial results are displayed, and section 11.8 defines a default 60-second timeout threshold."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan specifies multiple failure scenarios, including 'SPARQL endpoint unreachable' (15.2), 'network disconnection' (9.4), and 'compute shader failure' (6.3), detailing detection, fallback, and use of cache for each."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 9.4 specifies that users can explore cached data, the UI signal for disconnection ('Offline' HUD indicator), and the reconciliation strategy (replay queued requests and resolve conflicts via server timestamp)."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan provides a Quest 3 resource budget with specific limits for draw calls (5-7), triangle count (~62,000), texture memory (32 MB), and C# heap memory (~380 MB) in sections 5.3 and 13.1."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 5.7 states the overhead of passthrough mode in concrete terms (20-40% GPU headroom reduction) and specifies rendering simplifications like reducing max rendered nodes from 3,000 to 2,000."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan estimates payload size and max queries per minute but does not calculate or state the resulting minimum required network bandwidth in Mbps or a similar unit."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "The plan does not specify a cloud provider, instance type, number of instances, or a calculated monthly dollar amount for the middle-server."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The plan provides a timeline in weeks but does not specify the engineering effort in person-weeks or break it down by component."
+    },
+    {
+      "id": 19,
+      "answer": "NO",
+      "justification": "While the plan details implementation phases with tasks and dependencies, it only provides a concrete completion criterion for the first phase (Phase 0), not for the others."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 17 explicitly states that Phase 1 (GPU Instancing) and Phase 2 (Middle Server) run in parallel and shows in a diagram that they converge before Phase 3 begins."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "The plan's first milestone (Phase 0) is a technical refactoring, not a feature delivery, and it does not explicitly catalog which components are modified versus replaced within the milestone description."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 6.2 specifies that Force-Directed and Semantic Cluster layouts are implemented first (Phase 3), with a rationale that force-directed is a good default and semantic clusters are natural for scholars."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "The plan specifies target FPS and memory usage but does not give a maximum frame time in milliseconds or name the specific test dataset to be used for measurement."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not describe a load test for the middle-server or specify targets for concurrent users, requests-per-second, or p95 response time."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan defines high-level user-centric success criteria but does not provide a UAT protocol with a list of at least 3 specific, distinct tasks and a maximum time allowed for each."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not specify how layout quality will be evaluated using graph readability metrics like edge crossing count or node overlap percentage, nor does it state acceptable thresholds."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 16 specifies a multi-level regression testing strategy and provides three specific test case examples with their inputs and expected outputs, such as the `FacetedSubjectFrame_ClassifiesRelationships` unit test."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan mentions Docker deployment but does not specify an automation tool (like GitHub Actions), target environments (like staging), or a deployment script name."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan does not name a delivery channel for the Quest 3 application (e.g., Meta Quest Store, SideQuest) or describe the update mechanism."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "The plan specifies metrics to collect (query latency, cache hit rate), an approach (anomaly detection on audit logs), and an alerting rule ('alert if endpoint returns >10x typical response size') in section 11.9."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 11.9 provides an example of a structured audit log message containing multiple key-value pairs like `user=scholar1@uni.edu`, `endpoint=bnf-data`, and `latency_ms=2340`."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Section 3 specifies that event nodes are collapsed by default and that users can toggle to the full view by tapping an indicator on the simplified relationship to 'unfold' it."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "The plan names 'Temporal Timeline' and 'Geographic' layouts but does not specify the visual encoding for time (e.g., a timeline axis) or space (e.g., a minimap)."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "The plan specifies the UI element (a filled ring around the node), how the total count is obtained (a server-side COUNT query), and the interaction to see more (expanding the node) in sections 12.1 and 7.1."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "While the plan lists topics for an interactive tutorial, it does not describe the sequence with specific UI elements highlighted or the instructional text for each step."
+    },
+    {
+      "id": 36,
+      "answer": "NO",
+      "justification": "The plan lists several navigation aids like a minimap and breadcrumb trail but does not describe the specific VR interaction (e.g., controller button, gesture) that activates each one."
+    }
+  ],
+  "score": 21,
+  "total": 36,
+  "percentage": 58.3
+}

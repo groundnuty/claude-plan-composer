@@ -1,0 +1,108 @@
+model: claude-opus-4-6[1m]
+work_dir: /tmp/chexrish-xr-v8
+max_turns: 300
+timeout_ms: 10800000
+prompt: eval/experiments/xr-chexr-opus-v8/prompt.md
+system_prompt: eval/experiments/xr-chexr-opus-v8/system-prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+variants:
+  - name: security
+    guidance: >
+      You are analyzing this VR knowledge graph system from a **security and data integrity**
+      perspective (ISO 25010: Security). Your primary concern is ensuring data integrity,
+      access control, and safe handling of cultural heritage data across a distributed
+      architecture. Focus on:
+      If a middle-server with API is introduced, how is authentication handled between
+      Quest 3 client and server? How do you prevent unauthorized access to SPARQL endpoints
+      through the API?
+      How do you validate SPARQL query responses before rendering — can a malicious or
+      corrupted endpoint inject data that crashes the Unity client or displays misleading
+      graph structures?
+      How are cached graph fragments secured — if the Quest 3 stores pre-fetched subgraphs
+      locally, how do you prevent data leakage when the headset is shared between scholars?
+      How do you ensure data provenance — when a scholar sees a relationship between entities,
+      can they verify it traces back to the original SPARQL source and hasn't been corrupted
+      by caching, transformation, or rendering?
+      How do you handle access control for different SPARQL endpoints — some cultural heritage
+      databases may require authentication or restrict certain query patterns?
+      How is the SubjectFrame pipeline protected against injection through entity labels or
+      relationship URIs that contain special characters or scripts?
+      Read the actual codebase to identify current data handling and any input validation patterns.
+  - name: maintainability
+    guidance: >
+      You are analyzing this VR knowledge graph system from a **maintainability and extensibility**
+      perspective (ISO 25010: Maintainability). Your primary concern is ensuring the architecture
+      can evolve as ontology types, visualization methods, and VR hardware change. Research current
+      Unity XR best practices and graph visualization libraries before recommending patterns. Focus on:
+      Is SubjectFrame the right abstraction at scale? What alternatives exist (property graphs,
+      hypergraph representations, semantic clusters)? How would you evaluate SubjectFrame vs
+      alternatives without rewriting the entire Onto layer?
+      How do you add new visualization layouts (force-directed, hierarchical, timeline, geographic)
+      without modifying the core rendering pipeline? What plugin or strategy pattern enables
+      user-selectable layouts?
+      How do you support new ontology types beyond CIDOC CRM — if the system needs to visualize
+      biomedical ontologies or legal knowledge graphs in the future, what must be abstracted now?
+      How do you test a VR graph visualization — unit tests for SubjectFrame transformations?
+      Integration tests for SPARQL→rendering pipeline? How do you regression-test that "the graph
+      looks right" after a change?
+      How is the middle-server API designed so that the Unity client can be upgraded independently
+      of the server? What contract or versioning strategy prevents breaking changes?
+      How do you manage the lifecycle of SPARQL endpoint integrations — different endpoints have
+      different schemas, response formats, and availability patterns. How do you add a new endpoint
+      without code changes?
+      Read the actual codebase to understand current component boundaries and identify coupling points.
+  - name: performance
+    guidance: >
+      You are analyzing this VR knowledge graph system from a **performance and scalability**
+      perspective (ISO 25010: Performance Efficiency). Your primary concern is bridging the
+      10× scale gap (degrades at hundreds, needs thousands) on Quest 3 hardware while maintaining
+      72+ FPS. Research current Quest 3 performance guidelines and Unity optimization techniques
+      before recommending specific approaches. Focus on:
+      What is the rendering budget for graph visualization on Quest 3 — how many nodes with edges
+      can you render at 72 FPS? What draw call limit, vertex count, and fill rate constraints apply?
+      How do instancing, LOD, and culling help?
+      How do you handle "hub nodes" with 500+ edges — an author with 500 publications creates 500
+      visual connections. Do you collapse, aggregate, sample, or use progressive disclosure? What's
+      the interaction model?
+      How do you manage the 2-90 second SPARQL query range — progressive loading (show partial
+      results)? Predictive prefetching (guess what the user will click)? Background query queue?
+      How do you keep the VR experience responsive during a 90-second query?
+      What caching strategy works for exploratory use — the user follows relationship chains,
+      backtracks, branches. LRU? Semantic-aware caching (cache subgraphs around frequently visited
+      entities)? How much Quest 3 memory can you dedicate to cache?
+      How does the middle-server reduce client load — pre-compute layout positions server-side?
+      Run SPARQL queries server-side? Paginate results? What's the client-server data format
+      (full graph vs incremental deltas)?
+      How does passthrough (mixed reality) mode affect the performance budget — what rendering
+      overhead does it add, and how do you compensate (fewer nodes, lower LOD, reduced effects)?
+      Read the actual codebase to identify current rendering patterns and performance bottlenecks.
+  - name: critical-review
+    guidance: >
+      You are analyzing this VR knowledge graph system from an **adversarial critical-review**
+      perspective. Your role is to challenge assumptions, identify risks, and question whether
+      the proposed improvements will actually solve the core problem. Research real-world VR
+      application performance data and semantic visualization literature before challenging. Focus on:
+      The core claim is "scale to thousands of nodes on Quest 3" — but is this physically possible
+      at 72 FPS with the Snapdragon XR2 Gen 2? What do actual Quest 3 rendering benchmarks show
+      for complex 3D scenes? Is the 10× scale goal realistic or should the plan focus on smarter
+      filtering instead of brute-force rendering?
+      A middle-server is proposed — but this adds network dependency to a standalone VR headset.
+      What happens when WiFi is slow or unavailable (conference demos, library basements)? Does
+      the system need an offline mode?
+      "User-selectable visualization methods" sounds good but is it feasible — each layout algorithm
+      (force-directed, hierarchical, timeline) requires different data structures and interaction
+      patterns. Can you realistically switch layouts for a 1000-node graph without a multi-second freeze?
+      The target users are non-technical scholars — but the system involves VR headsets, hand tracking,
+      3D spatial navigation, and semantic data models. Is VR the right medium? Would a 2D web
+      interface serve 90% of the use cases with 10% of the complexity?
+      CIDOC CRM is "chaotic and dense" per the team — is the problem actually in the data, not the
+      visualization? Would data preprocessing (relationship ranking, importance scoring, redundancy
+      removal) do more than any rendering optimization?
+      Prior work in semantic data visualization in XR produced "proof of concepts on very limited
+      materials, usually non-reproducible" — what makes this attempt different? What specific
+      technical or methodological advances enable scaling beyond proof-of-concept?
+      SubjectFrame was an arbitrary choice that "might not be optimal" — should the plan invest
+      significant effort redesigning the data model, or is the SubjectFrame good enough and the
+      real bottleneck is elsewhere (rendering, networking, query optimization)?
+      Read the actual codebase to verify claims about the current architecture before proposing changes.

@@ -1,0 +1,189 @@
+{
+  "plan": "chexr-v8-c0",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan specifies exact split: SPARQL queries on middle server (offloads 2-90s blocking queries), RDF layer preserved on Quest 3 (lightweight abstractions), Onto layer on Quest 3 (SubjectFrame entity abstraction), XR layer on Quest 3 (rendering, interaction), with justifications for each placement."
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "Plan mentions WebSocket/REST transport and MessagePack/CBOR serialization, lists API endpoints like 'GET /api/entity/{uri}', but does not specify actual field names and types in payload schemas for nodes and edges."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan decides to keep SubjectFrame and extends it, but does not provide current memory footprint per node in bytes, projection to thousands of nodes, or comparison against Quest 3's ~6GB RAM."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan names Barnes-Hut force-directed (O(n log n)) and Sugiyama hierarchical algorithms, specifies GPU compute shaders handle ~3,000 nodes at interactive rates on XR2 Gen 2, mentions both server pre-computation and client refinement."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan specifies hub nodes with 500+ edges get larger sphere rendering (1.5× radius), show only top-K=20 edges by default, display '...and 480 more connections' label, users can expand edge groups by type."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan defines 3 LOD tiers: Near (<3m) with full icosphere 80 tris and text labels, Mid (3-10m) with reduced 20 tris and type icons only, Far (>10m) with billboard 2 tris and no labels."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "Plan provides detailed cache locations (server/client), eviction policies (LRU, TTL), sizes (2GB, 256MB), but does not specify cache key structure like SPARQL query hash or node URI format."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Plan specifies 20 entities per page, ordering by relationship type priority/entity importance/recency, client requests next chunk via 'Load more' button or auto-load on scroll."
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Plan mentions CIDOC CRM relationship filtering and type rarity scoring but does not name specific relationship types like P14_carried_out_by or P94_has_created."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Plan specifies prefetching SubjectFrames when user selects nodes, maximum 3 concurrent prefetch requests, 200MB storage budget for Quest 3 persistent cache, triggers like user selection and type-based prediction."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Plan describes loading animations (pulsing ring), partial results display, and cancellation via back button, but does not specify timeout threshold in seconds after which queries are abandoned."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan mentions middle server unreachable fallback to direct SPARQL but does not list three distinct failure scenarios with detection mechanisms and specific fallback behaviors."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan states users can continue exploring cached data without network but does not specify how reconnection status is signaled in VR UI or reconciliation strategy when connection restored."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan provides specific Quest 3 budget: <150 draw calls (passthrough), <500K triangles per frame, <13.8ms frame time (72 FPS), <4GB app memory within hardware envelope."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Plan mentions passthrough reserves ~50 draw calls and shows different limits for passthrough vs VR modes, but does not specify what graph rendering simplifications are applied when passthrough is active."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan provides bandwidth requirements (<1 Mbps normal, <5 Mbps bulk) but does not specify payload size in KB for 500 nodes or queries per minute during active exploration."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Plan mentions Docker deployment options (laptop, lab server, cloud VM) but provides no monthly cost estimate with specific cloud provider, instance type, or dollar amounts."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan provides 20-week timeline in phases but does not specify person-weeks broken down by major components like Middle-Server API or Client Integration."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan provides 5 numbered phases (Foundation, Rendering Scale, Visualization Modes, UX Polish, Optimization) with specific tasks, dependencies listed, and concrete milestones like 'System works end-to-end through middle server'."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan identifies parallelizable tasks with 'Yes — server team' and 'Yes — client team' annotations, showing specific parallel tracks like server skeleton + client refactor in Phase 1."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan defines Phase 1 milestone as 'System works end-to-end through middle server' but does not specify exact feature set like node count at 72 FPS or which existing components are modified vs replaced."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan shows implementation order (force-directed week 9, hierarchical weeks 9-10, etc.) but does not provide rationale for why force-directed is prioritized first."
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Plan provides some performance targets (3,000 nodes, 72 FPS) but does not specify test dataset or SPARQL endpoint to be used for measurement validation."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan does not address load testing for the middle server with concurrent virtual users, requests-per-second targets, or p95 response time thresholds."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions user testing with heritage scholars (3-5 participants) but does not specify 3 specific tasks or maximum time limits for UAT protocol."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan does not specify graph readability metrics like edge crossing count or node overlap percentage for evaluating layout algorithm quality."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan does not describe regression testing strategy with specific test cases to ensure existing functionality (CIDOC CRM queries, SubjectFrame pipeline) continues working."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Plan mentions 'Documentation and deployment guide' but does not specify automation tool (GitHub Actions, Jenkins), target environments, or specific deployment commands."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Plan does not address how Quest 3 application is distributed to scholars or update mechanisms (Quest Store, sideloading, version compatibility)."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Plan does not describe monitoring metrics, tools, or alerting rules for the middle server (query latency, cache hit rate, etc.)."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "Plan does not provide example log messages with structured key-value pairs for critical events like failed SPARQL queries."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "Plan does not address how CIDOC CRM's event-centric model with temporal events like E7_Activity is visualized or how users toggle between direct-relationship and event-mediated views."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Plan mentions temporal timeline layout but does not specify visual encoding for time (timeline axis, color gradient) and space (geographic minimap) or view switching mechanisms."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Plan specifies ring indicator around nodes showing fraction of connections visible, '12 of 487 connections shown' text on hover, total count obtained via COUNT queries, expansion interaction reveals hidden relationships."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Plan provides in-VR tutorial format with 5 specific steps: hand tracking calibration, basic node selection (pinch), expansion (pinch and pull), navigation, filtering - teaching specific VR interaction skills."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Plan describes minimap (wrist-mounted, pinch to teleport), breadcrumb trail (select to return to exploration state), history panel (scrollable list), search with virtual keyboard - specifying VR interactions for each mechanism."
+    }
+  ],
+  "score": 12,
+  "total": 36,
+  "percentage": 33.3
+}

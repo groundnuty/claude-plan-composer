@@ -1,0 +1,189 @@
+{
+  "plan": "chexr-v8-c3-simple",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 1.2 explicitly lists responsibilities for Middle Server (SPARQL query execution, semantic compaction, layout computation) and Quest 3 Client (SubjectFrame model, local SQLite, GPU rendering, layout algorithms), with §1.1 showing the 3-tier diagram; the 4 pipeline stages (SPARQL on server, RDF parsing on server via SubjectFrame pre-computation, Onto/SubjectFrame on client, XR rendering on client) are each placed with justifications like 'Running SPARQL queries on the Quest 3 causes 2–90 second blocking.'"
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 8.1–8.2 specifies WebSocket transport with REST endpoints (/api/v1/entity/{uri}, /api/v1/entity/{uri}/neighbors), MessagePack serialization with JSON fallback, and §2.2 defines the payload schema with specific field names and types (NodeRenderData with float3 Position, float Scale, float4 Color, float Importance, uint Flags; RenderableGraph with NativeArray<NodeRenderData> Nodes, NativeArray<EdgeRenderData> Edges)."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 4.3 states unexpanded nodes carry ~500 bytes (RelationshipSummary) vs ~25KB full data; §10.5 provides a complete memory budget showing ~375MB app total against 4,000–5,000MB available; §4.1–4.5 concludes with a 'keep and extend' decision (FacetedSubjectFrame, RelationshipSummary, GraphRegion extensions) rather than replace, with explicit rationale that SubjectFrame is 'correct for local entity exploration.'"
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 6.3 names Force-Directed 3D (Barnes-Hut) and Semantic Clusters (Louvain); §6.4 states Barnes-Hut is O(n log n) per iteration with specific timing (server: 8ms/iteration for 3,000 nodes, Quest 3 GPU: 18ms/iteration); initial layout runs on server (100 iterations ~800ms–3s), refinement on client (2–3 iterations/frame budgeted to 3ms); §3.1 targets 72 FPS; however maximum node count at 72 FPS is stated as 3,000 rendered nodes (§3.2) rather than per-algorithm limits."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 7.1 specifies hub nodes with >50 visible edges trigger edge bundling (Level 2), with the full multi-level strategy: server-side aggregation into RelationshipSummary, visual aggregation with colored pie-chart ring showing type distribution and bundle lines, progressive disclosure via tapping pie segments, and filtering via wrist menu; §3.3 also mentions >50 edges triggers bundling."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 3.2 defines 4 LOD tiers with specific distance thresholds: LOD0 (<3m, 80-tri icosphere for focused exploration), LOD1 (3–12m, 20-tri icosphere for peripheral awareness), LOD2 (12–30m, 2-tri billboard for context/orientation), and Culled (>30m, not rendered); §3.4 adds label visibility rules (within 2m get labels); §3.6 provides adjusted thresholds for MR mode (2.5m/8m/20m)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 10.3 defines server-side Redis cache with LRU and specific TTLs (SPARQL results: 1hr/2GB, SubjectFrame: 4hr/1GB, neighbor count: 24hr/50MB, layout: 30min/512MB) keyed by patterns like 'sparql:{endpoint}:{query_hash}'; §10.4 defines client-side caches with specific sizes (session: 256MB RAM, prefetch: 64MB RAM, persistent: 200MB flash) with semantic-aware eviction (topological distance from focus)."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 10.1 specifies paginated streaming in pages of 20 entities (~1.5KB per page), with priority ordering via COUNT preflight first, then top-K important neighbors sent first (§7.1 specifies K=20 default for hub nodes), and Stage 3–4 progressive loading where the client can interact with already-loaded nodes while requesting more; §10.1 also describes the background query priority queue (P0 user-initiated, P1 prefetch, P2 speculative)."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 2.3 names specific CIDOC CRM relationship types organized by category in the ontology profile YAML: temporal (P4_has_time-span, P82_at_some_time_within), spatial (P53_has_former_or_current_location), authorship (P14_carried_out_by, P94_has_created), provenance (P30_transferred_custody_of), with explicit relationship_weights (P14: 1.0, P94: 0.9, default: 0.5) that define ranking before rendering."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 10.2 specifies prefetch triggers (hover >500ms prefetches summary, selection prefetches first page of neighbors, pattern-based tracking of last 5 expanded entity types), plus backtrack prediction keeping last 10 expanded subgraphs in RAM; §10.4 allocates a 64MB prefetch buffer on Quest 3; the data prefetched includes SubjectFrame summaries and neighbor first pages."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 10.1 defines a 4-stage pipeline: Stage 1 (0–100ms) shows pulsing ring animation and 'Loading connections…' indicator; Stage 2 (100ms–2s) shows count from preflight query ('Loading: 0 of 487'); Stage 3 (2s–30s) streams partial results with nodes animating in; Stage 4 (30s–90s+) continues at lower priority with a 'Stop loading' button; no explicit abandon-timeout is stated but Stage 4 allows user cancellation."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The risk matrix (§15) and various sections identify multiple failure scenarios: server unavailable (mitigation: offline-first with data packs), WebSocket connection drops during sleep/wake (§19: exponential backoff reconnection, request queue persistence), SPARQL endpoint unreachable (§2.4: health monitoring with ASK queries, green/yellow/red status dots), compute shader failure on Adreno (§6.4: CPU fallback), cache corruption (§9.5: SHA-256 verification → evict → fresh query → notify client)."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 1.4 describes offline-first design where users can continue exploring cached/local data (SQLite data packs + session cache); §19 addresses WebSocket drops during sleep/wake with automatic reconnection using exponential backoff and request queue persisting across disconnections with 'optimistic local updates reconciled on reconnect'; §2.4 mentions endpoint health status shown as green/yellow/red dot next to data source names."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 3.1 provides a Quest 3 hardware budget table: 150–200 draw calls/frame (VR), 1.0–1.5M triangles/frame, ~5.5GB usable app RAM (VR); §10.5 provides a complete memory budget totaling ~375MB for app use; §3.2 specifies 3 draw calls for all nodes; §3.4 budgets 6,000 triangles for labels; however texture memory is not explicitly broken out as a separate MB allocation."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 3.6 provides a detailed VR vs MR comparison table showing passthrough reduces max rendered nodes from 3,000 to 2,000, near-LOD nodes from 200 to 120, visible edges from 8,000 to 5,000, labels from 30 to 20, and adjusts LOD thresholds; §3.1 states passthrough reduces available GPU headroom by 20–40% and adds ~2.5W thermal load; §3.6 also notes ~4.5GB usable RAM vs 5.5GB in VR mode."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 8.2 states a typical expansion of 20 new nodes ≈ 1.5KB and layout recomputation for 3,000 positions ≈ 40KB, described as 'within WiFi 6 capabilities'; §10.1 describes paginated streaming of 20 entities per page at ~1.5KB per page; however, specific queries-per-minute during active exploration and minimum bandwidth requirement are not explicitly calculated as aggregate numbers."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Section 8.3 states 'Any machine with 4+ GB RAM and network access. A researcher's laptop suffices' but does not specify a cloud provider, instance type, number of instances, or monthly dollar cost estimate."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Section 14 provides a 22-week phased timeline but does not break down effort in person-weeks per component or specify team size; the phases list calendar weeks but not the number of engineers assigned to each."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 14 provides 6 phases (Phase 0–5) with specific components per phase (e.g., 'Phase 0: Extract ISubjectFrame, IRdfParser, ISparqlClient interfaces; create RenderableGraph; middle server skeleton FastAPI+Redis+Docker; CIDOC CRM semantic compaction'), explicit dependencies ('Phase 2 depends on Phase 0 interfaces and Phase 1 server'), and concrete completion criteria (e.g., 'Milestone: 2,000+ nodes at 72 FPS. No SPARQL on Quest 3. Progressive loading within 2 seconds')."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 14 explicitly states 'Phases 0 and 1 are partially parallelizable: Server work (compaction, API) is independent of client rendering work'; §1.2 notes the web client 'development CAN and SHOULD start as early as Phase 1' as a parallel track; the dependency graph shows Phase 0→Phase 1→Phase 2→Phase 3→Phase 4→Phase 5 with the convergence point being Phase 2 where server and client integrate."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Phase 1 milestone states '2,000+ nodes at 72 FPS. No SPARQL on Quest 3. Progressive loading within 2 seconds'; Phase 0 milestone states 'All layer boundaries have explicit interfaces. Semantic compaction demonstrably reduces CIDOC CRM graphs. Unit tests pass. Behavior identical to before'; the plan specifies existing code is refactored (ISubjectFrame extracted, RenderableGraph replaces direct rendering) rather than replaced wholesale."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 6.3 explicitly states 'Force-directed is the default for general exploration. Semantic clusters map directly to CIDOC CRM classes and give scholars the most natural entry point'; Phase 2 implements force-directed first (week 9) then semantic clusters (week 10); hierarchical and timeline layouts are explicitly deferred to Phase 5+ with the rationale 'Two well-tested layouts deliver more value than four fragile ones.'"
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 16 provides a detailed performance validation table: ≥72 FPS at 3,000 nodes (VR) and 2,000 nodes (MR) measured via OVR Metrics Tool; <2s time to first visible result; memory <2GB after 30-min session; GC spike <3ms; Phase 4 week 20 specifies 'Stress test: 5,000 nodes, 15,000 edges, MR mode, 30-min session'; however no specific SPARQL endpoint or test dataset is named for benchmarking."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "The plan does not define a load test for the middle-server specifying concurrent virtual users, target requests-per-second, or p95 response time thresholds; §8.3 mentions query concurrency limits (20 concurrent SPARQL queries, 60 API requests/min per user) but these are rate limits, not load test specifications."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 12.6 lists specific scholar tasks with criteria: 'Find all publications by Author X' (within 3 minutes), 'Compare publication networks of X and Y' (identifies shared publishers), 'Switch layout views' (smooth transition), 'Navigate back to previously explored entity' (within 30 seconds), 'Explore hub node with 200+ connections' (can filter to useful subset)."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan mentions layout convergence metrics (§6.1 LayoutResult.Energy, §6.4 convergence note about 300–500 iterations) and unit tests check node separation (§12.2), but does not name standard graph readability metrics like edge crossing count, node overlap percentage, or stress minimization, nor does it state acceptable thresholds for such metrics."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Section 12.4 describes visual snapshot regression tests comparing rendered output against stored references (2% pixel-difference threshold), and §12.2 tests layout properties, but no specific test cases are named that verify existing CheXR functionality (current CIDOC CRM queries, SubjectFrame pipeline, prefetching) with defined expected inputs and outputs to ensure backward compatibility."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Section 8.3 mentions Docker ('Single docker-compose up deployment') but does not specify a CI/CD automation tool (e.g., GitHub Actions), target environments (staging vs production), or specific deployment scripts/commands."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan does not specify how the Quest 3 application is distributed to scholars — no mention of Meta Quest Store, SideQuest, MDM, or any update mechanism with version compatibility checks against the middle-server."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Section 2.4 mentions endpoint health monitoring with periodic ASK queries and green/yellow/red status indicators, and §12.7 mentions audit logging, but no monitoring tool is named, no specific server metrics like query latency or cache hit rate are collected via an observability system, and no alerting rules with thresholds are defined."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "Section 12.7 mentions audit logging of 'authentication, queries, access denials, validation failures, cache purges' but provides no example log message with specific structured key-value pairs like trace_id, endpoint_url, or query_duration_ms."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Section 5.1–5.3 explicitly describes how CIDOC CRM's event-centric model (Person → Creation Event → Book via P14/P94) creates structural redundancy; §5.2 specifies compaction rule 1 collapses event intermediaries into direct relationships while preserving event URIs for provenance; §5.4 states the compaction is 'Reversible: User can expand a compacted relationship to see the full event chain' with UI showing 'this relationship was simplified from 3 triples.'"
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Section 2.3 defines temporal and spatial facet categories with specific CIDOC CRM predicates (P4_has_time-span, P53_has_former_or_current_location), and §4.2 creates a FacetedSubjectFrame with facets including Temporal and Spatial, but no specific visual encoding is described for time (no timeline axis or color gradient) or space (no geographic minimap), nor is a mechanism for switching between spatio-temporal and structural views specified."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 11.1 specifies 'Ring around each expanded node: filled portion = shown_connections / total_connections. Total from COUNT preflight query (cached). Ring rendered as part of instanced shader — zero additional draw calls'; §11.2 adds graph-level HUD text ('Showing 234 of ~12,400 entities'); §7.1 Level 3 describes progressive disclosure where tapping pie chart segments reveals hidden relationships."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "Section 13.4 mentions a 3–5 minute onboarding tutorial covering 4 topics (navigation, selecting/expanding nodes, wrist menu, completeness indicators) and contextual tips for first 3 sessions, but does not describe the specific format (in-VR guided tutorial vs video), does not provide a step-by-step sequence naming UI elements highlighted with instructional text, and lacks the specificity of highlighting particular UI elements."
+    },
+    {
+      "id": 36,
+      "answer": "NO",
+      "justification": "Sections 14 (Phase 4, weeks 16–17) mention minimap (wrist-mounted, 10 FPS RenderTexture), breadcrumb trail, and history panel, and §13.5 mentions search tasks, but the plan does not describe VR interactions (controller button, gesture, or gaze) that activate each navigation mechanism, nor does it specify 3+ mechanisms with their activation details."
+    }
+  ],
+  "score": 24,
+  "total": 36,
+  "percentage": 66.7
+}

@@ -1,0 +1,189 @@
+{
+  "plan": "chexr-v8-c3-teams",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 2.2 explicitly maps each pipeline step—SPARQL querying and RDF parsing on the Middle Server, ontology‐level semantic compaction also on the server, and all XR/visualisation work on the Quest 3 client—together with rationales like ‘eliminates query-induced frame drops’ and ‘Vulkan chosen for headset efficiency’."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Wire protocol section names WebSocket with MessagePack (fallback JSON) and gives a concrete NodeDelta payload schema with field names/types."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Although the memory budget table quotes 256 MB for ~5,000 SubjectFrames it never states a per-node byte size nor compares that projection with the Quest 3’s 6 GB, so viability is not quantitatively evaluated."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "The plan names multiple algorithms and gives complexity for force-directed, but it does not give complexity or 72 FPS limits for the semantic-cluster layout nor state node ceilings per algorithm."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "‘Hub nodes with >50 visible edges use edge bundling’ and the aggregation_threshold YAML (50) satisfy the exact threshold, strategy and user expansion method requirements."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "LOD table specifies four explicit distance bands (<3 m, 3–12 m, 12–30 m, culled) and what is rendered at each tier."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 9 details server and client caches, eviction policy (Redis allkeys-lru, client LRU with TTL), max sizes (e.g., 256 MB RAM cache) and cache keys such as sparql:{query_hash}."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Paginated streaming uses pages of 20 entities but no ordering criterion (degree, distance, etc.) or client request mechanism for ‘next’ is specified."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Ontology profile YAML lists concrete CIDOC predicates like P14_carried_out_by with numeric weights, defining relative importance before rendering."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Prefetch strategy states triggers (hover > 500 ms, selection), data scope (SubjectFrame summary / first page), and a 64 MB RAM budget."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Four-stage loading describes pulse ring feedback, incremental display of partial results, and a 60 s per-query timeout before aborting with a message."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "While it mentions endpoint down, network loss, and compute-shader fallback, the plan does not lay out three named failure cases each with explicit detection, user-visible fallback and cache usage."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Offline mode section explains detection (ping timeout > 5 s), VR HUD ‘Offline’ indicator, continued exploration of cached data and reconciliation on reconnection."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Memory budget and draw-call table set concrete limits: 5–7 draw calls, ~62 k tris, 32 MB textures, 380 MB C# heap usage inside 4–5 GB headroom."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Passthrough mode table states a 20-40 % GPU headroom loss and shows reduced node/edge/label counts used when passthrough is active."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although payload sizes (1.5 KB page, 40 KB full layout) are given, the plan provides neither expected queries per minute nor a minimum bandwidth figure."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "No monthly cloud-cost calculation or instance type/pricing appears anywhere in the document."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Timeline lists calendar weeks but never breaks effort into person-weeks for each component."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Phases 0-6 (seven phases) are numbered, list specific modules, show dependencies, and each has a milestone or completion statement like ‘Behavior identical to before.’"
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "It explicitly states Phases 1 and 2 run in parallel and enumerates the distinct task sets in each stream before they merge at Phase 3."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Phase 0 milestone specifies deliverables (TLS, extracted interfaces) and clarifies that existing behaviour stays the same, indicating which code is modified rather than replaced."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "The layout roadmap orders Force-Directed and Semantic-Cluster first with the rationale ‘force-directed is the default for general exploration’ before others are added later."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Performance CI gate table sets numeric targets such as ≥72 FPS with 3,000 nodes, <2 s first result, and <2 GB memory on Quest 3."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "No section specifies concurrent virtual users, RPS, or p95 latency for load testing the middle server."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "User-centric success criteria are broad; there is no UAT script listing at least three concrete scholar tasks with time limits."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The document never names graph readability metrics like edge crossings or sets thresholds for them."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Regression strategy includes concrete unit and integration tests (e.g., FacetedSubjectFrame classification and ExpandNode pipeline) that guard SubjectFrame and prefetch behaviour."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Deployment automation tools or scripts (e.g., GitHub Actions) are not mentioned for the middle server."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Distribution of the Quest 3 app is not discussed; there is no mention of Meta Store, SideQuest, or update mechanism."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "While audit logs are detailed, the plan does not state a monitoring tool (Prometheus, Grafana, etc.) or an alert rule like ‘p95 latency > 10 s’."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Audit-log example shows structured key-value pairs (user, endpoint, latency_ms) for failed and successful events."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Semantic compaction describes collapsing E7/E12 events but allowing users to ‘unfold’ the full event chain, detailing how event-centric CIDOC relationships are visualised."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Although temporal and spatial facets are defined, no concrete visual encoding (e.g., colour gradient for time or mini-map for space) is specified."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Completeness indicator section defines a ring around the node showing shown/total edges sourced from a COUNT query and interaction (‘tap to expand’)."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Onboarding plan gives a 3–5 minute tutorial with five enumerated steps (e.g., node expansion, filter use) teaching at least two skills."
+    },
+    {
+      "id": 36,
+      "answer": "YES",
+      "justification": "Navigation aids list minimap (wrist-mounted), breadcrumb trail and history panel, each with the VR interaction method (wrist menu or panel activation)."
+    }
+  ],
+  "score": 22,
+  "total": 36,
+  "percentage": 61.1
+}

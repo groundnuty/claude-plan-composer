@@ -1,0 +1,189 @@
+{
+  "plan": "chexr-v8-c3-teams",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 2.2 explicitly lists Middle Server responsibilities (SPARQL execution, semantic compaction, layout pre-computation, sanitization) and Quest 3 Client responsibilities (SubjectFrame model, GPU-instanced rendering, local data store, layout algorithms, adaptive quality), with justifications for each placement (e.g., 'eliminates query-induced frame drops' for server-side SPARQL, Python's superior RDF library support, Quest 3's Vulkan for rendering). The four pipeline stages (SPARQL on server, RDF parsing/compaction on server, Onto/SubjectFrame on both, XR on client) are covered with rationale."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 2.3 specifies MessagePack over WebSocket as primary transport (JSON fallback), and provides a concrete NodeDelta payload schema with field names and types (uri: varint_hash, position: float3, type: uint8, label: string_ref, edges_added/removed: [varint_hash]). Section 2.4 defines URL-based versioning with capability negotiation JSON schema including specific field names and types."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 4.1 states SubjectFrame is 'correct for local entity exploration' and is retained. Section 5.1 calculates 5,000 nodes × 48 bytes = 240 KB for instance data. Section 13.1 shows total app memory ~380 MB against 4-5 GB available, with ~3.6-4.6 GB headroom. The decision is keep-with-extensions (FacetedSubjectFrame, RelationshipSummary, CompactedSubjectFrame) rather than replace, with explicit migration strategy in Section 4.6."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 6.2 names Force-Directed 3D (Barnes-Hut) and Semantic Clusters (Louvain) as shipping layouts, plus Hierarchical Tree, Temporal Timeline, and Geographic for later. Section 6.3 provides Barnes-Hut complexity as O(n log n) per iteration with per-platform timing (server: 8ms/iter at 3,000 nodes, Quest 3 GPU: 18ms/iter, Quest 3 CPU: 30ms/iter). Force-directed initial layout runs on server (100 iterations ~800ms), continuous refinement on client. Section 5.3 shows 3,000 nodes at 62,000 triangles (6.2% of budget) sustaining 72 FPS."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 8.1 specifies a multi-level hub node strategy: aggregation_threshold of 50 edges in the ontology profile (Section 3.4), with >50 visible edges triggering edge bundling (Section 5.4). Level 1 sends only top-K=20 edges with super-edges for >50 same-type relations. Level 2 renders pie chart ring with bundled edges. Level 3 allows tapping a pie segment to expand that facet. Level 4 provides per-hub radial menu filtering."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 5.2 defines 4 LOD tiers with specific distance thresholds: LOD0 (<3m) = icosphere 80 tris for focused exploration; LOD1 (3-12m) = icosphere 20 tris for peripheral awareness; LOD2 (12-30m) = billboard 2 tris for context; Culled (>30m) = not rendered. Section 5.5 specifies labels only within 2m for priority, edges culled beyond 15m VR/10m MR."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 9.1 defines server-side Redis cache with LRU eviction (allkeys-lru), specific TTLs (1h for SPARQL results, 4h for SubjectFrames, 24h for counts, 30min for layouts), max sizes (2GB, 1GB, 50MB, 512MB), and key patterns (e.g., 'sparql:{endpoint}:{query_hash}:{min_role}'). Section 9.2 defines client-side caches: session graph 256MB RAM with semantic-aware eviction, prefetch 64MB LRU, persistent 200MB with 7-day TTL, data packs 500MB."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 7.1 specifies paginated streaming in pages of 20 entities (~1.5 KB per page), with COUNT preflight query running first to establish total. Priority: user-initiated expansions first (Section 7.3 P0 queue). Stage 3 streams neighbors with client processing each page in <50ms, nodes animating in staggered 50ms apart. Stage 4 loads remaining at lower priority with a 'Stop loading' button. Section 11.8 caps at 50 pages (1,000 neighbors)."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 4.2 defines RelationshipFacet enum with categories: Temporal (P4_has_time-span, P82_at_some_time_within), Spatial (P53_has_former_or_current_location), Authorship (P14_carried_out_by, P94_has_created), Provenance (P30_transferred_custody_of, P22_transferred_title_of), Citation. Section 10.1 defines relationship_weights in the ontology profile (P14: 1.0, P94: 0.9, default: 0.5) driving importance ranking before rendering."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 7.2 specifies prefetch triggers: hover >500ms prefetches SubjectFrame summary, selection prefetches full first page of neighbors, pattern-based tracking of last 5 expanded entity types. Section 9.2 allocates 64 MB prefetch buffer on Quest 3, caching ~2,500 entities for 2-3 steps of lookahead. Backtrack prediction keeps last 10 expanded subgraphs in RAM."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 7.1 details four loading stages: Stage 1 (0-100ms) shows pulsing ring animation + 'Loading connections...' immediately. Stage 2 (100ms-2s) updates with count. Stage 3 (2s-30s) streams paginated results with user able to interact with already-loaded nodes. Stage 4 (30s-90s+) continues at lower priority with 'Stop loading' button. Section 11.8 specifies per-query timeout default 60 seconds, configurable per endpoint, returning partial results on timeout."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 11.8 covers response with 100,000 triples (max 5,000 SubjectFrames, oldest evicted), infinite pagination (cap at 50 pages), and per-query timeout (60s default, returns partial results). Section 9.4 covers network unavailability (WebSocket fails/ping timeout >5s → offline mode with cached data, HUD indicator). Section 11.9 logs VALIDATION_FAIL for malformed URIs with action=skipped. Section 11.4 handles oversized responses (10MB limit, streaming abort)."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 9.4 specifies: offline detection (WebSocket fail or ping timeout >5s), capability to browse all entities in persistent cache + data packs, HUD indicator 'Offline — exploring cached data', unexpanded nodes show 'cloud' icon, and on reconnection background-sync cache invalidations. Section 9.4's WebSocket resilience subsection adds exponential backoff (1s,2s,4s,8s, max 30s), request queue persistence, and optimistic local updates with server reconciliation by timestamp."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 5.3 provides a draw call budget (5-7 for graph, ~93-143 remaining), triangle count per frame (~62,000 for graph, 6.2% of 1M budget). Section 13.1 itemizes memory: instance buffers 240KB + 300KB, label system 20MB, UI textures 32MB, compute shader 4MB, total app ~380MB. GPU texture memory implicitly covered in UI textures (32MB). These sum within Quest 3's hardware envelope with explicit headroom calculations."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 5.7 states passthrough reduces GPU headroom by 20-40% and provides a concrete comparison table: max nodes 3,000→2,000, near-LOD 200→120, max edges 8,000→5,000, max labels 50→35, edge render distance 15m→10m. Detection via OVRManager.isInsightPassthroughEnabled with immediate parameter switching."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "Section 2.3 specifies typical expansion payload ~1.5 KB (20 new nodes) and layout recomputation ~40 KB (3,000 positions), stating both are 'well within WiFi 6 capabilities.' Section 7.1 specifies pages of 20 entities at ~1.5 KB per page. Section 7.3 defines concurrent query limits. However, explicit queries-per-minute and minimum bandwidth numbers are not stated as specific figures, though payload sizes and concurrency limits effectively bound bandwidth requirements."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "The plan does not provide a monthly cost estimate for the middle server — no cloud provider, instance type, number of instances, or dollar amount is specified. Section 2.2 mentions 'Python FastAPI + Redis' but no hosting specifics or pricing."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Section 17 provides a 20-week timeline with 6 phases and week ranges per phase, but does not break down effort in person-weeks per component. The dependency graph and parallel tracks (Phases 1 and 2 in weeks 3-6) imply at least 2 people, but no explicit person-week estimates are given."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 17 defines 7 phases (0-6) with 20 weeks total: Phase 0 (Weeks 1-2) extracts interfaces + TLS + tests; Phase 1 (Weeks 3-5) GPU instancing; Phase 2 (Weeks 3-6) middle server with compaction; Phase 3 (Weeks 7-10) layouts + hub handling; Phase 4 (Weeks 11-14) caching + security hardening; Phase 5 (Weeks 15-18) UX + navigation; Phase 6 (Weeks 19-20) stress testing. Each has specific tasks, dependencies on prior phases shown in dependency graph, and milestone criteria."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 17 explicitly states 'Phases 1 and 2 run in parallel (weeks 3-6)' with Phase 1 (GPU Instancing on Unity/Quest 3 client) and Phase 2 (Middle Server in Python FastAPI) as independent workstreams. The dependency graph shows they converge at Phase 3 (Layouts + Visualization) which depends on both."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Phase 1 milestone (Weeks 3-5) delivers GPU-instanced rendering of 1,000/2,000/3,000 nodes with profiling on Quest 3. Phase 0 milestone states 'Behavior identical to before' after extracting interfaces. Section 4.6 describes the migration strategy: Phase 1 extracts ISubjectFrame interface (non-breaking), Phase 2 adds FacetedSubjectFrame (additive), Phase 3 adds GraphRegion (new layer). The existing ~2,700 lines are refactored via interface extraction, not replaced."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 6.2 specifies force-directed ships first (Phase 3) along with semantic clusters, with hierarchical/temporal/geographic deferred to Phase 4. Rationale explicitly stated: 'Force-directed is the default for general exploration; semantic clusters map directly to CIDOC CRM classes and give scholars the most natural entry point. Building 4+ good, tested layouts... is a 4-month effort — ship 2 excellent ones first.'"
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 16.2 defines numeric CI gates: ≥72 FPS avg at 3,000 nodes VR and 2,000 nodes MR (no drops <60), <2s first visible result, <500ms layout switch, <2GB memory at 30 min, <3ms GC spikes, >50% cache hit rate, >20 min before thermal throttling. Measured via OVR Metrics Tool in 5-min sessions and Unity/Android profilers."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Section 16 (Phase 6) mentions 'Stress test: 5,000 nodes, 15,000 edges, passthrough, 30-min session' for the client, but does not specify a middle-server load test with concurrent virtual users, target requests-per-second, or p95 response time threshold."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Section 16.3 defines user-centric success criteria (find entity in <5 min, complete research task faster than SPARQL query builder, discover unknown connection) but does not specify a formal UAT protocol with 3+ specific tasks each having maximum time thresholds in seconds. The criteria are milestone gates, not a structured task-based protocol."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Section 16.5 includes a unit test checking node separation distance (>0.5f) but does not name standard graph readability metrics like edge crossing count, node overlap percentage, or stress minimization, nor does it state acceptable thresholds for such metrics."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 16.5 provides concrete test examples: a unit test for FacetedSubjectFrame classification (input: 3 triples with specific CRM predicates, expected output: 1 relationship per facet) and an integration test for ExpandNode pipeline (input: mock server with ex:person1 having 2 relationships, expected output: 3 visible nodes with non-zero positions). Section 16.4 specifies contract tests validating against OpenAPI spec to ensure server-client compatibility."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan mentions Docker deployment (Section 15.1 'IT-managed Docker deployment') and one-click installer options, but does not specify a CI/CD automation tool (e.g., GitHub Actions), staging/production environments, or specific deployment commands/scripts."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Section 15.1 describes three deployment tiers (institutional Docker, researcher one-click installer, demo/offline) but does not specify the Quest 3 application distribution channel (Meta Quest Store, SideQuest, MDM) or update mechanism with version compatibility checks against the middle server."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Section 15.2 describes endpoint health monitoring (ASK queries, response time tracking, up/degraded/down status) and Section 11.9 covers audit logging and anomaly detection rules, but no specific monitoring tool is named (e.g., Prometheus, Grafana) and no alerting rule with a specific threshold like 'alert if p95 > 10s' is defined for server metrics."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 11.9 provides concrete audit log examples with structured key-value data, e.g., '[2026-03-24T18:47:15Z] QUERY user=scholar1@uni.edu endpoint=bnf-data uri=http://data.bnf.fr/ark:/12148/cb119194140 result=200 triples=47 cached=false latency_ms=2340' containing user, endpoint, uri, result code, triple count, cache status, and latency_ms."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Section 3.1 explains CIDOC CRM's event-centric model (Person → Creation Event → Book via P14/P94). Section 3.2 specifies collapsing event intermediaries into direct relationships (Person → authored → Book) with the event URI preserved as provenance. Section 3.4 lists specific event classes collapsed (E7_Activity, E12_Production, E65_Creation). Section 12.3 shows users a compaction indicator (≈ symbol) with 'Tap to expand full chain' to toggle back to the event-mediated view."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Section 4.2 defines Temporal and Spatial facets with specific CIDOC CRM predicates, and Section 8.1 mentions facet-driven filtering and pie chart rings. However, the plan does not specify distinct visual encodings for time (e.g., timeline axis, color gradient) or space (e.g., geographic minimap, spatial clustering). The Temporal Timeline and Geographic layouts are listed in Section 6.2 but deferred to Phase 4 with no visualization details."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 12.1 specifies a ring around each expanded node where filled portion = shown_connections/total_connections, rendered as part of instanced shader (zero additional draw calls), with total obtained from COUNT preflight query (Section 7.1 Stage 2). Section 12.2 adds a graph-level HUD ('Showing 234 of ~12,400 entities'). Section 8.1 Level 3 describes tapping to expand hidden relationships."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "Section 14.3 lists 5 onboarding steps (VR navigation, node selection/expansion, reading relationships, filters/layout switching, entity search) but does not describe specific UI elements highlighted, instructional text shown, or the format (in-VR guided tutorial vs. tooltips vs. video). It only states '3-5 minute interactive tutorial' and '3-5 sessions before productive.'"
+    },
+    {
+      "id": 36,
+      "answer": "NO",
+      "justification": "Section 14.2 lists breadcrumb trail, minimap (wrist-mounted, 128×128 at 10 FPS with viewport highlighted), and history panel, plus spatial audio cues. However, it does not describe the specific VR interactions (controller button, gesture, or gaze) that activate each navigation aid. The minimap is described as wrist-mounted but the activation gesture is not specified."
+    }
+  ],
+  "score": 25,
+  "total": 36,
+  "percentage": 69.4
+}

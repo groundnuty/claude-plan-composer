@@ -1,0 +1,189 @@
+{
+  "plan": "chexr-v8-c3-teams",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "Plan describes server/client responsibilities but doesn't explicitly map to the 4 specific pipeline stages (SPARQL, RDF, Onto, XR) requested in the checklist."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 2.3 specifies MessagePack over WebSocket transport, and provides NodeDelta schema with specific field names and types (uri: varint_hash, position: float3, type: uint8, etc.)."
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan concludes to keep SubjectFrame with extensions but lacks specific memory footprint calculations per node or projections against Quest 3's RAM budget."
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan names Force-Directed (Barnes-Hut, O(n log n)) and Semantic Clusters, provides detailed performance analysis for Force-Directed but lacks computational complexity and performance details for Semantic Clusters."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 8.1 specifies threshold of 50 edges triggers super-edge aggregation strategy, with progressive disclosure via 'tap a pie chart segment to expand that facet.'"
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 5.2 defines 4 LOD tiers with specific distance thresholds: <3m (80 tris), 3-12m (20 tris), 12-30m (2 tris), >30m (culled)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 9 specifies server-side Redis cache with LRU eviction, client-side 256MB session cache with semantic eviction, and cache key patterns like 'sparql:{endpoint}:{query_hash}:{min_role}'."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Plan specifies chunk size of 20 entities but lacks specific ordering/priority criterion for which nodes are sent first and client-side mechanism details."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 10.1 shows specific CIDOC CRM relationship types (P14_carried_out_by, P94_has_created) with weight rankings (1.0, 0.9, default 0.5)."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 7.2 specifies hover prefetch (>500ms trigger), selection prefetch, and 64MB prefetch memory budget."
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Section 7.1 describes UI feedback ('pulsing ring animation', 'Loading: 0 of 487 connections') and partial results display but lacks specific timeout threshold in seconds."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan mentions error handling throughout but doesn't provide a consolidated list of 3 distinct failure scenarios with detection mechanisms and fallback behaviors."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 9.4 specifies users can 'browse all entities in persistent cache + data packs', shows 'Offline — exploring cached data' HUD indicator, and background-sync reconciliation on reconnect."
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Section 5.3 provides specific draw calls (5-7) and triangle counts (~62,000) but lacks specific C# heap memory allocation for graph data structures."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 5.7 states passthrough mode reduces GPU headroom by '20-40%' and provides specific parameter reductions (3,000→2,000 max nodes, 200→120 near-LOD nodes)."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Section 2.3 provides payload sizes (20 nodes ~1.5KB, layout recomputation ~40KB) but lacks queries per minute and minimum bandwidth requirements."
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "Plan doesn't include specific cloud cost estimates with provider, instance types, or calculated dollar amounts."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Section 17 provides timeline in weeks (20 weeks total) but doesn't specify person-weeks or team size breakdown by components."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 17 provides 7 implementation phases (Phase 0-6) with specific components, dependencies shown in dependency graph, and completion milestones like 'All layer boundaries have explicit interfaces.'"
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Plan shows phase-level parallelization (Phase 1 and 2 parallel during weeks 3-6) but doesn't specify task-level team member assignments within phases."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Phase 0 milestone describes technical deliverables ('interfaces', 'TLS active') but doesn't specify user-facing demonstrable features or which components are modified vs replaced."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Section 6.2 specifies Force-Directed first (Phase 3), then Semantic Clusters (Phase 3), with rationale: 'Force-directed is the default for general exploration; semantic clusters map directly to CIDOC CRM classes.'"
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Section 16.2 provides FPS targets (≥72 FPS at 3,000 nodes) and memory limits (<2GB) but lacks maximum frame time in ms and doesn't name a specific test dataset."
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Plan doesn't specify load testing details with concurrent virtual users, requests-per-second, or p95 response times."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Section 16.3 lists 3 tasks for heritage scholars but only provides time limit for one task ('<5 min after onboarding')."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan doesn't specify graph readability metrics like edge crossing count or node overlap percentage with acceptable thresholds."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 16.5 provides specific test examples with inputs and outputs: FacetedSubjectFrame classification test, layout separation test, and ExpandNode pipeline test."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Plan mentions Docker deployment but doesn't specify automation tools, commands, or script names for deployment."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Plan doesn't specify Quest 3 app distribution channels (Meta Quest Store vs sideloading) or update mechanisms for scholars."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Section 15.2 mentions endpoint health monitoring and response time tracking but doesn't specify monitoring tools or specific alerting rules with thresholds."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 11.9 provides specific audit log examples with structured key-value pairs: 'user=scholar1@uni.edu action=login device=quest3-abc123 result=success'."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "Section 3.1-3.2 describes collapsing CIDOC CRM events ('Person → Creation Event → Book' becomes 'Person → authored → Book') with user ability to 'expand any compacted relationship to see the full event chain.'"
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Plan categorizes relationships into Temporal/Spatial facets but doesn't specify visual encodings like timeline axis or geographic minimap, or view switching mechanisms."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 12 specifies 'ring around each expanded node: filled portion = shown_connections / total_connections' with total from COUNT query and progressive disclosure interaction."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "Section 14.3 lists 5 tutorial steps but doesn't specify format (in-VR vs video) or describe which UI elements are highlighted in each step."
+    },
+    {
+      "id": 36,
+      "answer": "NO",
+      "justification": "Section 14.2 lists navigation aids (breadcrumb trail, minimap, history panel, spatial audio) but doesn't specify the VR interactions (controller button, gesture, gaze) that activate each."
+    }
+  ],
+  "score": 14,
+  "total": 36,
+  "percentage": 38.9
+}

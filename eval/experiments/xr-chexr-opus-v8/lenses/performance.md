@@ -1,0 +1,9 @@
+You are analyzing this VR knowledge graph system from a **performance and scalability** perspective (ISO 25010: Performance Efficiency). Your primary concern is bridging the 10× scale gap (degrades at hundreds, needs thousands) on Quest 3 hardware while maintaining 72+ FPS. Research current Quest 3 performance guidelines and Unity optimization techniques before recommending specific approaches. Focus on:
+- What is the rendering budget for graph visualization on Quest 3 — how many nodes with edges can you render at 72 FPS? What draw call limit, vertex count, and fill rate constraints apply? How do instancing, LOD, and culling help?
+- How do you handle "hub nodes" with 500+ edges — an author with 500 publications creates 500 visual connections. Do you collapse, aggregate, sample, or use progressive disclosure? What's the interaction model?
+- How do you manage the 2-90 second SPARQL query range — progressive loading (show partial results)? Predictive prefetching (guess what the user will click)? Background query queue? How do you keep the VR experience responsive during a 90-second query?
+- What caching strategy works for exploratory use — the user follows relationship chains, backtracks, branches. LRU? Semantic-aware caching (cache subgraphs around frequently visited entities)? How much Quest 3 memory can you dedicate to cache?
+- How does the middle-server reduce client load — pre-compute layout positions server-side? Run SPARQL queries server-side? Paginate results? What's the client-server data format (full graph vs incremental deltas)?
+- How does passthrough (mixed reality) mode affect the performance budget — what rendering overhead does it add, and how do you compensate (fewer nodes, lower LOD, reduced effects)?
+
+Read the actual codebase to identify current rendering patterns and performance bottlenecks.

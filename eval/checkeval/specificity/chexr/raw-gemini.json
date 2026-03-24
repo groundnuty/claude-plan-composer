@@ -1,0 +1,158 @@
+[
+  {
+    "id": 1,
+    "category": "architecture-decisions",
+    "question": "Does the plan define the API contract for the middle-server, including at least 3 specific endpoint URLs (e.g., `/graph/expand`, `/node/{id}/details`), their HTTP methods (e.g., GET, POST), and the exact JSON schema for both a request and a successful response?",
+    "source": "gemini"
+  },
+  {
+    "id": 2,
+    "category": "architecture-decisions",
+    "question": "Does the plan explicitly list which of the following computational tasks are assigned to the Quest 3 Client vs. the Middle-Server: (a) SPARQL query execution, (b) RDF-to-Onto transformation, (c) graph layout calculation, and (d) culling/LOD determination?",
+    "source": "gemini"
+  },
+  {
+    "id": 3,
+    "category": "architecture-decisions",
+    "question": "Does the plan specify the exact technology stack for the proposed middle-server, including the programming language (e.g., Python, C#), the web framework (e.g., FastAPI, ASP.NET Core), and the RDF processing library (e.g., rdflib, dotNetRDF)?",
+    "source": "gemini"
+  },
+  {
+    "id": 4,
+    "category": "architecture-decisions",
+    "question": "Does the plan include a section evaluating the `SubjectFrame` abstraction which explicitly states either (a) it is retained, with a justification for how it handles 10x scale, or (b) it is replaced, naming the new data abstraction and its key properties?",
+    "source": "gemini"
+  },
+  {
+    "id": 5,
+    "category": "data-management",
+    "question": "Does the plan define a caching strategy for SPARQL query results that specifies: (a) the cache key format (e.g., a hash of the SPARQL query string), (b) the cache location (e.g., Redis, in-memory LRU), and (c) the cache invalidation policy with a specific Time-To-Live (TTL) in seconds?",
+    "source": "gemini"
+  },
+  {
+    "id": 6,
+    "category": "data-management",
+    "question": "Does the plan specify a pagination mechanism for large query results, defining the exact API parameters for requesting a data chunk (e.g., `page_size=100`, `offset=200`) and the data structure in the API response that indicates if more data is available (e.g., a `next_page_token`)?",
+    "source": "gemini"
+  },
+  {
+    "id": 7,
+    "category": "data-management",
+    "question": "Does the plan describe the prefetching logic by defining the trigger (e.g., user gazes at a node for >1.5 seconds), the specific SPARQL query template to be executed, and the maximum number of 2nd-degree nodes to prefetch per trigger event?",
+    "source": "gemini"
+  },
+  {
+    "id": 8,
+    "category": "error-handling",
+    "question": "Does the plan specify the exact mechanism for handling long-running (2-90s) SPARQL queries, including (a) the client-side timeout value in seconds, (b) the specific visual feedback shown to the user during the wait (e.g., 'loading spinner with progress text'), and (c) the exact message shown to the user upon a timeout?",
+    "source": "gemini"
+  },
+  {
+    "id": 9,
+    "category": "error-handling",
+    "question": "Does the plan define the client's behavior when the middle-server API is unreachable, specifying the number of automatic retry attempts, the delay in seconds between retries, and the exact error message displayed in the VR headset after the final attempt fails?",
+    "source": "gemini"
+  },
+  {
+    "id": 10,
+    "category": "error-handling",
+    "question": "Does the plan specify how malformed RDF data from a SPARQL endpoint is handled by the middle-server, including (a) whether the error is logged, (b) the HTTP status code returned to the client (e.g., 502 Bad Gateway), and (c) a user-facing message that distinguishes this failure from a network timeout?",
+    "source": "gemini"
+  },
+  {
+    "id": 11,
+    "category": "cost-and-resources",
+    "question": "Does the plan provide a monthly cost estimate for the middle-server that includes: (a) a specific cloud provider (e.g., AWS, Azure), (b) a specific instance type (e.g., `t3.medium`), (c) the number of instances, and (d) a final calculated dollar amount based on per-hour pricing?",
+    "source": "gemini"
+  },
+  {
+    "id": 12,
+    "category": "cost-and-resources",
+    "question": "Does the plan estimate monthly data egress costs by specifying (a) the estimated average response size in KB per API call, (b) the estimated number of API calls per user session, (c) the total number of expected user sessions per month, and (d) a final cost calculated using the cloud provider's price-per-GB?",
+    "source": "gemini"
+  },
+  {
+    "id": 13,
+    "category": "cost-and-resources",
+    "question": "Does the plan specify the total engineering effort in person-weeks, broken down by major components (e.g., Middle-Server API: 4 person-weeks, Client Integration: 3 person-weeks, VR Visualization Module: 5 person-weeks)?",
+    "source": "gemini"
+  },
+  {
+    "id": 14,
+    "category": "implementation-sequencing",
+    "question": "Does the plan provide a numbered list of at least 5 major implementation steps, where each step names the primary component to be built (e.g., 'Step 1: Middle-server health check endpoint') and lists the specific step numbers it depends on (e.g., 'Step 3: Client data fetching logic, depends on Step 2')?",
+    "source": "gemini"
+  },
+  {
+    "id": 15,
+    "category": "implementation-sequencing",
+    "question": "Does the plan define a specific, demonstrable first milestone (M1) by listing the exact functionalities that will be working, such as 'User can launch the app, see a single hardcoded node, and expand it once via a call to a live middle-server endpoint'?",
+    "source": "gemini"
+  },
+  {
+    "id": 16,
+    "category": "implementation-sequencing",
+    "question": "Does the plan identify at least two workstreams that can be developed in parallel, and for each, define the specific API contract or data schema (e.g., a sample JSON file) that the two teams will use to integrate their work?",
+    "source": "gemini"
+  },
+  {
+    "id": 17,
+    "category": "testing-and-validation",
+    "question": "Does the plan define the performance acceptance criteria with specific, measurable values, including: (a) a target minimum frames-per-second (e.g., 72 FPS), (b) the number of nodes and edges that must be rendered to meet this target (e.g., 3000 nodes), and (c) the tool used for measurement (e.g., OVR Metrics Tool)?",
+    "source": "gemini"
+  },
+  {
+    "id": 18,
+    "category": "testing-and-validation",
+    "question": "Does the plan describe a load test for the middle-server that specifies: (a) the target number of concurrent virtual users, (b) the target requests-per-second, and (c) the maximum acceptable p95 response time in milliseconds for the primary data endpoint?",
+    "source": "gemini"
+  },
+  {
+    "id": 19,
+    "category": "testing-and-validation",
+    "question": "Does the plan define a User Acceptance Testing (UAT) protocol that lists at least 3 specific tasks for a heritage scholar to perform (e.g., 'Find the author of book X', 'Filter to only show spatio-temporal relationships') and the maximum time in seconds allowed for each task?",
+    "source": "gemini"
+  },
+  {
+    "id": 20,
+    "category": "operational-concerns",
+    "question": "Does the plan specify a monitoring strategy for the middle-server that names at least three specific metrics to be collected (e.g., CPU Utilization, p99 API latency, 5xx error rate) and defines a specific numerical threshold for each that would trigger an alert?",
+    "source": "gemini"
+  },
+  {
+    "id": 21,
+    "category": "operational-concerns",
+    "question": "Does the plan define logging requirements by providing an example of a log message for a critical event (e.g., a failed SPARQL query), specifying at least three key-value pairs of structured data it must contain (e.g., `trace_id`, `endpoint_url`, `query_duration_ms`)?",
+    "source": "gemini"
+  },
+  {
+    "id": 22,
+    "category": "operational-concerns",
+    "question": "Does the plan describe the deployment process for the middle-server, specifying the automation tool (e.g., GitHub Actions, Jenkins), the target environment(s) (e.g., staging, production), and the specific command or script name used to execute the deployment?",
+    "source": "gemini"
+  },
+  {
+    "id": 23,
+    "category": "domain-specific",
+    "question": "Does the plan name at least two distinct 3D graph layout algorithms to be implemented (e.g., 'Force-Directed', 'Hierarchical Cone Tree') and describe the specific user interaction required to switch between them (e.g., 'a button on the main VR menu')?",
+    "source": "gemini"
+  },
+  {
+    "id": 24,
+    "category": "domain-specific",
+    "question": "Does the plan describe a specific visualization strategy for 'hub' nodes, including the numerical threshold of edges (e.g., >100) that activates it and a description of the visual representation (e.g., 'edges are collapsed into a summary object that can be expanded')?",
+    "source": "gemini"
+  },
+  {
+    "id": 25,
+    "category": "domain-specific",
+    "question": "Does the plan for user onboarding describe a sequence of at least 3 tutorial steps, where each step specifies the UI element to be highlighted (e.g., 'the relationship filter button') and the exact text of the instructional pop-up that will be displayed?",
+    "source": "gemini"
+  },
+  {
+    "id": 26,
+    "category": "domain-specific",
+    "question": "Does the plan specify how the 'completeness indicator' is implemented, including (a) where in the UI it is displayed (e.g., 'bottom left of the user's HUD'), and (b) the exact formula or API fields used to calculate the percentage of visible relationships (e.g., `(visible_edges / total_edges_from_API) * 100`)?",
+    "source": "gemini"
+  }
+]
