@@ -1,0 +1,184 @@
+{
+  "plan": "kubecon-idp-v8-c3-teams",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "NO",
+      "justification": "Plan shows detailed provisioning flow but doesn't explicitly define control plane architecture components (API server, reconciliation engine, state store) and their specific responsibilities and interactions"
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Plan specifies detailed abstraction levels from developer Claims to AWS resources via SIZE_MAP (Section 3.4) showing how dev/staging/production environments map to specific instance types and configurations"
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Plan describes specific GitOps repository structure (Section 2.5), webhook sync mechanism with 5s timing (Section 1.2), drift detection <10 minutes and remediation <2 minutes (Section 7.3)"
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Plan defines three namespaces (idp-dev/, idp-staging/, idp-production/) with concrete instance sizes, storage quotas, and Multi-AZ differences shown in detailed table (Section 3.2)"
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Plan lists 8+ specific SOC2 controls (CC6.1, CC6.3, CC6.5, CC6.6, CC7.1, CC7.2, CC8.1, A1.1) with detailed enforcement mechanisms in Section 4.2 table"
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan defines concrete RBAC roles (Platform Admin, Team Lead, Developer, Auditor, CI/CD Service Accounts) with specific permissions for each role listed in Section 4.6"
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan details ESO integration, rotation frequencies (90-day databases, annual KMS keys, 60-day TLS), environment-specific refresh intervals, and connection secret injection (Sections 1.4, 4.5, 3.3)"
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Plan specifies 5-system audit trail with specific retention periods (1 year for K8s/CloudTrail), S3 Object Lock for tamper-evidence, and detailed event capture at each stage (Section 4.7)"
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Plan specifies AES-256 encryption standards, AWS-managed vs customer-managed KMS keys per environment, automatic rotation procedures, and TLS requirements (Section 4.5)"
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Plan provides 3-tier migration sequence (stateless, stateful non-critical, production), specific batch sizes (10-20/week → 5-10/week → 3-5/week), observe-only state import, and detailed rollback procedures (Sections 5.2, 5.3, 5.6)"
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Plan describes XOR management principle (Section 5.5), crossplane.io/external-name annotations, managed-by tags, weekly reconciliation reports, and observe-only approach to prevent conflicts"
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Plan provides 6-step rollback procedure including state backups, cloud resource snapshots, terraform import commands, and 2-hour maximum rollback window (Section 5.6)"
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan mentions provider-terraform for complex modules but doesn't specify how to reference Terraform outputs (VPC ID, Subnet IDs) during migration phase"
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Plan shows exact developer interface (8-line YAML in Section 3.1), auto-populated fields (Section 3.2), connection secret response format (Section 3.3), and provisioning times by resource type (Section 2.2)"
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan shows specific Kyverno error messages for policy violations (Section 4.3), event-driven Slack notifications, diagnostic procedures (Section 7.8), and specific timing targets for sync and webhooks (Section 2.1)"
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan mentions onboarding 3 pilot teams but doesn't provide detailed step-by-step workflow or specific time-to-first-deploy metrics"
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan shows developers only write 8-line Claims (Section 3.1) while all Kubernetes complexity including instance types, networking, encryption is hidden in compositions (Section 3.2)"
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Plan provides detailed end-to-end flow diagram with specific stages (git push → CI → Argo CD → webhooks → Crossplane → AWS) and timing for each stage (Section 2.1, 2.2)"
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan defines specific environment sizing constraints (dev=small only, staging=medium max) with Kyverno policy enforcement examples and instance type limits per environment (Sections 6.1, 6.2)"
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan describes mandatory cost tags, specific team budgets ($500 dev, $2000 staging, $10000 prod), cost dashboard details, and anomaly detection via idle resource monitoring (Sections 6.2, 6.3)"
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Plan specifies detailed monitoring metrics (reconciliation latency, error rates), specific alert thresholds, 15-person on-call rotation (1 week each), and escalation SLAs (15min P1, 1hr P2) (Sections 7.2, 7.3, 7.4)"
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan focuses on platform health monitoring but doesn't define specific operational metrics per resource type (CPU utilization, connection count, queue depth) with alert thresholds"
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Plan defines 5 implementation phases with specific week-by-week timelines (Weeks 1-2, 3-5, 6-8, 9-24), accounting for 8-week SOC2 deadline and multi-cloud target (Section 10)"
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Plan allocates 15-person team to specific roles (Section 7.1) and shows people allocation per phase (5 on SOC2, 10 on platform foundation, 4 on migration) with parallel/sequential assignments (Section 10)"
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Plan lists 10 concrete risks including SOC2 timeline risk, Crossplane production modification risk, developer frustration, with likelihood/impact ratings and specific mitigations (Section 11)"
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan mentions various dependencies but doesn't explicitly list top 3 dependencies with owners and target resolution dates that must be resolved before Phase 1"
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions provider-family architecture but doesn't specify which resource types must be portable, how provider-specific features are handled, or concrete schema versioning strategy for new providers"
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "Plan doesn't define cloud-agnostic abstraction with concrete mappings between AWS (SQS) and GCP (Pub/Sub) implementations"
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Plan doesn't identify specific API coverage gaps between cloud providers or define how platform handles gaps through fallback resources or feature flags"
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Plan mentions installing provider-family-gcp but doesn't outline detailed technical steps for onboarding new cloud providers including credential management and validation tests"
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "Plan mentions crossplane render for dry-run but doesn't describe comprehensive preview mechanism showing developers what changes will occur before applying"
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "Plan mentions Velero cluster backups but doesn't define comprehensive DR procedures with RTO/RPO targets or specific recovery runbooks for the control plane"
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Plan mentions SOC2 evidence collection but doesn't detail the specific automated process or report format for generating compliance audit evidence"
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Plan mentions app-of-apps pattern and staging-first upgrades but doesn't define dedicated testing pipeline for validating IDP component changes before production rollout"
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "Plan mentions state validation but doesn't define comprehensive success criteria or validation checks (resource diffing, connectivity tests, health checks) for each migration wave"
+    }
+  ],
+  "score": 21,
+  "total": 35,
+  "percentage": 60
+}

@@ -1,0 +1,231 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "category": "infrastructure-architecture",
+      "question": "Does the plan define the control plane architecture with specific components (API server, reconciliation engine, state store), their responsibilities, and how they interact — including a diagram or dependency description showing the request flow from developer declaration to provisioned resource?",
+      "source": "merged"
+    },
+    {
+      "id": 2,
+      "category": "infrastructure-architecture",
+      "question": "Does the plan specify the infrastructure abstraction layer's schema design, including at least three concrete abstraction levels (e.g., team-level defaults, environment-level overrides, resource-level parameters) with examples showing how a developer's simple declaration maps to the full cloud resource configuration?",
+      "source": "merged"
+    },
+    {
+      "id": 3,
+      "category": "infrastructure-architecture",
+      "question": "Does the plan describe the GitOps reconciliation pattern with specifics: the repository structure (mono vs. multi-repo, directory layout per environment), the sync mechanism and interval, how drift is detected and remediated, and what happens when a reconciliation fails?",
+      "source": "merged"
+    },
+    {
+      "id": 4,
+      "category": "infrastructure-architecture",
+      "question": "Does the plan define the three environments (dev, staging, production) with concrete differences in configuration — including specific instance sizes or resource quotas, namespace isolation strategy, promotion gates between environments, and how environment-specific secrets and endpoints are injected?",
+      "source": "merged"
+    },
+    {
+      "id": 5,
+      "category": "security-compliance",
+      "question": "Does the plan specify which SOC2 Type II controls are enforced automatically by the policy engine, listing at least 5 specific controls (e.g., CC6.1 encryption at rest, CC6.6 network segmentation, CC7.2 monitoring) with the enforcement mechanism for each and how violations are blocked or reported?",
+      "source": "merged"
+    },
+    {
+      "id": 6,
+      "category": "security-compliance",
+      "question": "Does the plan describe the RBAC model with concrete role definitions (at least: platform admin, team lead, application developer, read-only auditor), specifying for each role exactly which resources they can create, modify, or view, and how role bindings are managed and audited?",
+      "source": "merged"
+    },
+    {
+      "id": 7,
+      "category": "security-compliance",
+      "question": "Does the plan detail the secret management lifecycle — including how secrets are injected into workloads, rotation frequency and automation mechanism, who can create vs. read secrets, how secrets differ across environments, and the specific integration path with the infrastructure provisioning pipeline?",
+      "source": "opus"
+    },
+    {
+      "id": 8,
+      "category": "security-compliance",
+      "question": "Does the plan specify how a continuous audit trail is maintained, including: what events are captured (resource creation, policy overrides, access grants), the log retention period, the storage mechanism, tamper-evidence guarantees, and how auditors access this data during the SOC2 audit within the 8-week deadline?",
+      "source": "merged"
+    },
+    {
+      "id": 9,
+      "category": "security-compliance",
+      "question": "Does the plan specify the encryption standards for data at rest and in transit, including the key management procedures and tools employed to meet SOC2 Type II compliance?",
+      "source": "gpt"
+    },
+    {
+      "id": 10,
+      "category": "migration-strategy",
+      "question": "Does the plan provide a migration sequence for the 200+ Terraform-managed resources, specifying: which resource types are migrated first and why (with explicit prioritization criteria), the batch size per migration wave, the state import mechanism, the validation step before cutover, and the rollback procedure if import fails?",
+      "source": "merged"
+    },
+    {
+      "id": 11,
+      "category": "migration-strategy",
+      "question": "Does the plan describe the Terraform coexistence strategy during migration, including: how to prevent both Terraform and the new control plane from managing the same resource simultaneously, how state ownership is transferred atomically, and the specific locking or annotation mechanism used?",
+      "source": "merged"
+    },
+    {
+      "id": 12,
+      "category": "migration-strategy",
+      "question": "For a resource being migrated, does the plan provide a step-by-step rollback procedure that details how to revert control back to Terraform, including state management and endpoint updates, with a defined maximum time objective for completing the rollback?",
+      "source": "merged"
+    },
+    {
+      "id": 13,
+      "category": "migration-strategy",
+      "question": "Does the plan detail how the IDP will reference outputs from existing Terraform-managed resources (e.g., VPC ID, Subnet IDs) during the migration phase, specifying the mechanism for this data exchange between the old and new systems?",
+      "source": "gemini"
+    },
+    {
+      "id": 14,
+      "category": "developer-experience",
+      "question": "Does the plan define the developer-facing API or interface for requesting infrastructure, including: the fields developers must provide, the fields auto-populated by the platform, at least one concrete example request (e.g., provisioning a database with specific parameters), and the expected response including status and provisioning time?",
+      "source": "merged"
+    },
+    {
+      "id": 15,
+      "category": "developer-experience",
+      "question": "Does the plan describe the error feedback loop for developers, specifying: how policy violations are surfaced before apply (with an example error message), how provisioning failures are reported, the mean time to feedback target, and whether developers can self-diagnose without escalating to the platform team?",
+      "source": "merged"
+    },
+    {
+      "id": 16,
+      "category": "developer-experience",
+      "question": "Does the plan include a developer onboarding workflow with specific steps — including how a new team gets access, creates their first resource, and reaches a working dev environment — with a target time-to-first-deploy metric and what documentation or tooling supports this?",
+      "source": "merged"
+    },
+    {
+      "id": 17,
+      "category": "developer-experience",
+      "question": "Does the plan specify how application developers interact with the platform without Kubernetes expertise, detailing which Kubernetes concepts are hidden, what simplified abstractions replace them, and how the platform prevents developers from needing to write or read Kubernetes manifests directly?",
+      "source": "opus"
+    },
+    {
+      "id": 18,
+      "category": "developer-experience",
+      "question": "Does the plan diagram the end-to-end provisioning workflow from a developer's commit to a ready-to-use resource, detailing the key stages (e.g., validation, policy check, provisioning, notification) and the target completion time for each stage?",
+      "source": "merged"
+    },
+    {
+      "id": 19,
+      "category": "cost-operations",
+      "question": "Does the plan define resource sizing enforcement per environment with specific constraints — such as maximum instance sizes in dev, required auto-scaling ranges in production, and default quotas per team — and describe how these constraints are enforced (pre-deploy rejection vs. post-deploy alerting)?",
+      "source": "merged"
+    },
+    {
+      "id": 20,
+      "category": "cost-operations",
+      "question": "Does the plan describe cost visibility and attribution, including: how costs are tagged and allocated to teams or projects, the reporting frequency and dashboard specifics, budget threshold alerts with concrete thresholds or formulas, and how cost anomalies are detected and escalated?",
+      "source": "merged"
+    },
+    {
+      "id": 21,
+      "category": "cost-operations",
+      "question": "Does the plan specify the monitoring and alerting stack for the platform itself with concrete details: which signals are collected (resource health, reconciliation latency, error rates), SLO targets (e.g., reconciliation time P99 < X seconds), alert routing rules, and the on-call escalation path for the 15-person team?",
+      "source": "merged"
+    },
+    {
+      "id": 22,
+      "category": "cost-operations",
+      "question": "For platform-provisioned resources, does the plan define at least three key operational metrics to be monitored per resource type (e.g., CPU utilization, connection count, queue depth), their corresponding alert thresholds for production, and the designated notification channel?",
+      "source": "gemini"
+    },
+    {
+      "id": 23,
+      "category": "implementation-sequencing",
+      "question": "Does the plan define implementation phases with specific milestones, calendar-aligned deadlines (accounting for the 8-week SOC2 audit deadline and 6-month multi-cloud target), explicit deliverables per phase, and dependencies between phases that would block progress if unmet?",
+      "source": "merged"
+    },
+    {
+      "id": 24,
+      "category": "implementation-sequencing",
+      "question": "Does the plan allocate the 15-person platform engineering team to specific workstreams or phases, identifying required skill sets, parallel vs. sequential work assignments, and any hiring or training needs to fill capability gaps?",
+      "source": "merged"
+    },
+    {
+      "id": 25,
+      "category": "implementation-sequencing",
+      "question": "Does the plan identify the critical path and key risks to the timeline, listing at least three concrete risks (e.g., Terraform state corruption during migration, SOC2 control gaps found late) with specific mitigations and contingency time budgets for each?",
+      "source": "merged"
+    },
+    {
+      "id": 26,
+      "category": "implementation-sequencing",
+      "question": "Does the plan explicitly list the top three internal or external dependencies (e.g., SOC2 control definitions from Security Team, VPC networking setup from infrastructure) that must be resolved before Phase 1 can begin, with owners and target resolution dates?",
+      "source": "gemini"
+    },
+    {
+      "id": 27,
+      "category": "multi-cloud-readiness",
+      "question": "Does the plan describe how the abstraction layer achieves provider portability, specifying: which resource types must be portable across AWS/GCP/Azure, how provider-specific features are exposed without breaking the abstraction, and the concrete API or schema versioning strategy for adding new providers?",
+      "source": "merged"
+    },
+    {
+      "id": 28,
+      "category": "multi-cloud-readiness",
+      "question": "Does the plan define a cloud-agnostic abstraction for at least one core service (e.g., 'ManagedQueue') and specify how its attributes map to provider-specific implementations on both the primary cloud (e.g., AWS SQS) and a target second provider (e.g., GCP Pub/Sub)?",
+      "source": "gemini"
+    },
+    {
+      "id": 29,
+      "category": "multi-cloud-readiness",
+      "question": "Does the plan identify specific API coverage gaps or feature asymmetries across the target cloud providers (e.g., services available on AWS but not GCP), and define how the platform handles these gaps — whether through fallback resources, feature flags, or explicit unsupported-resource errors?",
+      "source": "merged"
+    },
+    {
+      "id": 30,
+      "category": "multi-cloud-readiness",
+      "question": "Does the plan outline the technical steps required to onboard a new cloud provider to the platform, including provider credential management, integration with the control plane, and the validation tests that must pass before the provider is available to developers?",
+      "source": "gemini"
+    },
+    {
+      "id": 31,
+      "category": "testing-validation",
+      "question": "Does the plan describe a dry-run or plan-preview mechanism that shows developers exactly what infrastructure changes will occur before applying, including: how the preview is triggered, what output format is shown, how destructive changes are highlighted, and whether approval gates are required for production?",
+      "source": "merged"
+    },
+    {
+      "id": 32,
+      "category": "testing-validation",
+      "question": "Does the plan define a disaster recovery and platform restoration procedure for the IDP control plane itself, including: the backup strategy for control plane state and configuration, the RTO and RPO targets, a specific recovery runbook outline, and how the DR procedure is tested?",
+      "source": "merged"
+    },
+    {
+      "id": 33,
+      "category": "testing-validation",
+      "question": "Does the plan detail an automated process for generating SOC2 audit evidence, specifying how to produce a report that lists all production resources and confirms their compliance with specific controls (e.g., 'all storage volumes have encryption enabled')?",
+      "source": "gemini"
+    },
+    {
+      "id": 34,
+      "category": "testing-validation",
+      "question": "Does the plan define a dedicated testing and promotion pipeline for the IDP's own components, specifying how changes to the control plane are validated in a non-production environment before being rolled out to production?",
+      "source": "gemini"
+    },
+    {
+      "id": 35,
+      "category": "testing-validation",
+      "question": "Does the plan define success criteria for each migration wave — including specific validation checks (e.g., resource attribute diffing, connectivity tests, application health checks) that must pass before the Terraform state for that batch is decommissioned?",
+      "source": "opus"
+    }
+  ],
+  "generatedBy": [
+    "opus",
+    "gpt",
+    "gemini"
+  ],
+  "mergedBy": "opus",
+  "totalItems": 35,
+  "categories": [
+    "cost-operations",
+    "developer-experience",
+    "implementation-sequencing",
+    "infrastructure-architecture",
+    "migration-strategy",
+    "multi-cloud-readiness",
+    "security-compliance",
+    "testing-validation"
+  ]
+}

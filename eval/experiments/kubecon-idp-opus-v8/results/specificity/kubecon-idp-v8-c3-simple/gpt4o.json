@@ -1,0 +1,184 @@
+{
+  "plan": "kubecon-idp-v8-c3-simple",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan defines the control plane architecture with a detailed diagram and description of interactions among components like Crossplane, ArgoCD, and Kyverno."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan specifies infrastructure abstraction schema with examples of environment-level overrides and resource-level parameters, detailing how developer declarations map to full configurations."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan describes the GitOps reconciliation pattern with specifics on repository structure, sync mechanisms, drift detection, and failure handling."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Three environments are defined with specific configuration differences, instance sizes, and promotion gates between them."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan lists specific SOC2 Type II controls with enforcement mechanisms, such as mandatory encryption and network isolation."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The RBAC model is described with concrete role definitions, resource access permissions, and management processes."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The secret management lifecycle is detailed, including injection, rotation, access controls, and environment-specific differences."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies a continuous audit trail with events captured, log retention, storage mechanisms, and auditor access methods."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Encryption standards for data at rest and in transit are specified along with key management procedures to comply with SOC2."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The migration sequence for Terraform resources is detailed with prioritization, batch sizes, validation steps, and rollback procedures."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The Terraform coexistence strategy is described, detailing state ownership transfer, and locking mechanisms during migration."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "A detailed rollback procedure is provided for resources being migrated, including state management and endpoint updates."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not specify how the IDP will reference outputs from existing Terraform-managed resources during migration."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The developer-facing API is defined with required fields, auto-populated fields, a concrete example request, and expected responses."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The error feedback loop is described with policy violation surfacing, failure reporting, feedback targets, and self-diagnosis capabilities."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "A developer onboarding workflow with specific steps, a time-to-first-deploy metric, and documentation is included."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan specifies how developers interact with the platform without Kubernetes expertise by abstracting Kubernetes concepts."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The end-to-end provisioning workflow is diagrammed, detailing key stages and target completion times."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Resource sizing enforcement per environment is defined with specific constraints and enforcement methods."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Cost visibility and attribution are detailed with tagging, reporting frequency, alert thresholds, and anomaly handling."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The monitoring and alerting stack is specified with collected signals, SLO targets, alert routing, and escalation paths."
+    },
+    {
+      "id": 22,
+      "answer": "YES",
+      "justification": "Three key operational metrics per resource type are defined with alert thresholds and notification channels."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Implementation phases are defined with milestones, deadlines, deliverables, and dependencies."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan allocates the engineering team to specific workstreams with required skills and work assignments."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The critical path and key risks are identified with specific mitigations and contingency time budgets."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "Top internal and external dependencies are listed with owners and resolution dates before Phase 1."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Provider portability is described, specifying resource types to be portable and API versioning for new providers."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "A cloud-agnostic abstraction for 'ManagedQueue' is defined with mappings to provider-specific implementations."
+    },
+    {
+      "id": 29,
+      "answer": "YES",
+      "justification": "API coverage gaps across cloud providers are identified with fallback strategies or feature flags."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Technical steps for onboarding a new cloud provider are outlined, including credential management and validation tests."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan does not describe a dry-run or plan-preview mechanism showing infrastructure changes before applying."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "A disaster recovery and platform restoration procedure for the IDP control plane is defined with RTO and RPO targets."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "An automated process for SOC2 audit evidence generation is detailed with compliance confirmation for resources."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "A dedicated testing and promotion pipeline for the IDP's components is specified with non-production validation."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Success criteria for each migration wave are defined, including validation checks that must pass before state decommissioning."
+    }
+  ],
+  "score": 33,
+  "total": 35,
+  "percentage": 94.3
+}

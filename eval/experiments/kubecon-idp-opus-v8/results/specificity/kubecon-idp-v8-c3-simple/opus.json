@@ -1,0 +1,184 @@
+{
+  "plan": "kubecon-idp-v8-c3-simple",
+  "judge": "claude-opus-4-6",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 4.1 provides an architecture diagram showing the control plane components (Crossplane for reconciliation, ArgoCD for GitOps sync, Kyverno for policy enforcement, ESO for secrets), their responsibilities, and Section 4.3 diagrams the request flow from developer git push through webhook, ArgoCD sync, Kyverno admission, Crossplane reconciliation, to cloud API provisioning with latency at each stage."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "Section 5.6 defines the abstraction layer with three concrete levels: developer-facing XRD (simple claim with size/version), environment-level Kustomize overlays (dev/staging/prod patches in Section 4.4), and Composition Functions with SIZE_MAP showing exact instance classes per environment-size combination (e.g., dev/small → db.t4g.micro, 20GB; prod/large → db.r6g.2xlarge, 1000GB)."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 4.1 shows the repo structure (two repos: platform-control-plane/ and app-team-infra/ with per-team directories and per-environment overlays), ArgoCD webhook-driven sync (<5s from push), 300s reconciliation timeout for steady-state, Crossplane drift detection every 10 minutes with auto-remediation, and Section 4.6 details what happens when reconciliation fails (component-by-component failure modes and manual fallbacks)."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 4.4-4.5 defines three environments with concrete differences: dev uses db.t4g.micro with 1-day backup and Delete policy; prod uses db.r6g.xlarge with 35-day backup, Multi-AZ, and Orphan policy. Section 4.5 specifies separate AWS accounts per environment with scoped IAM roles (dev: only t4g.micro, 7-day auto-expire; prod: full range, no expiry). Promotion is PR-based (dev→staging→prod). Secrets differ via ESO SecretStore per environment."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 6.2 maps 11 specific SOC2 controls (CC6.1 encryption at rest via hardcoded Compositions + Kyverno validation, CC6.6 network isolation via three-layer defense, CC7.1 monitoring via Prometheus+Falco+CloudWatch+GuardDuty, CC7.2 incident detection via Falco+ArgoCD drift, CC8.1 change management via GitOps audit trail, A1.1 availability via Multi-AZ, A1.2 backup via automated retention) with specific enforcement mechanisms and evidence sources for each."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 6.6 defines four roles: Platform Admin (15 people, full cluster access but cannot bypass Kyverno), Team Lead (approve PRs, create/delete Claims in team namespace, read secrets, view cost reports), Developer (50+ people, create Claims via Git only, read secrets in own namespace, no cross-namespace access, no Composition modification), and Auditor (read-only access to all resources and audit logs). Production requires dual approval (team lead + platform engineer)."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 6.4 details: secrets injected via ESO syncing ExternalSecrets into K8s Secrets (Section 5.3 shows envFrom usage); rotation frequencies specified (database passwords 90-day, KMS annual, TLS 60-day, workload identity auto-rotated); dev vs prod differences (dev uses AWS-managed KMS, prod uses customer-managed KMS); ESO refreshInterval of 5min for prod, 1hr for dev; Reloader needed for pod restarts on rotation. Section 6.6 specifies who can read secrets (team members only via namespace RBAC)."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 6.7 specifies a five-system audit chain capturing: PR authorship/approval (GitHub, indefinite retention), CI policy checks (GitHub Actions, 90 days), sync events with user/commit/target (ArgoCD, 1 year via Loki), resource creation and webhook decisions (K8s Audit Log, 1 year in S3 immutable), and cloud API calls with ARNs (CloudTrail, 1 year in S3 with Object Lock/WORM). Auditor role has read-only access to all logs and PolicyReports."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 6.4 specifies AES-256 encryption at rest (AWS-managed keys for dev/staging, customer-managed KMS for production with annual auto-rotation), TLS required for all transit (requireSSL hardcoded in parameter groups, transitEncryptionEnabled for caches, HTTPS-only bucket policies), and KMS key management details including per-environment keys and rotation schedules."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 7.3 specifies migration sequence: Phase 1 Observe-only (weeks 3-6), Phase 2 stateless first (S3, IAM, security groups ~80 resources, weeks 7-10, batch size 10-20/week), Phase 3 stateful (databases, caches ~120 resources, weeks 11-18, batch size 5-10/week). Prioritization is explicit: stateless before stateful due to lower risk. Import mechanism uses managementPolicies ['Observe'] then switch to ['*']. Validation via observed state comparison. Rollback: re-import into Terraform state, set Crossplane back to Observe."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 7.5 specifies five hard rules: resource managed by Terraform XOR Crossplane (never both), migration-owner label tracks ownership, Terraform runs skip resources labeled crossplane, Crossplane annotations track migration source, and weekly reconciliation reports compare both states to detect overlaps. State transfer is sequential: Observe → verify → switch to full management → terraform state rm."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 7.6 provides a step-by-step rollback: (1) Terraform state file backed up with versioning, (2) Terraform code preserved in deprecated/ directory, (3) re-import into Terraform state, run terraform plan to verify, set Crossplane management policy back to Observe, (4) maximum 2-hour rollback window tested in staging first, (5) cloud resource snapshot (RDS snapshot, ElastiCache backup) taken pre-migration."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not explicitly detail how the IDP references outputs from existing Terraform-managed resources (e.g., VPC IDs, subnet IDs) during migration. Section 7.7 mentions provider-terraform for complex modules like VPCs but does not specify a data exchange mechanism for Crossplane Compositions to consume Terraform outputs such as VPC IDs or subnet IDs."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 5.1 provides a concrete example: a 6-line PostgresDatabase claim with fields version, size, and purpose. Section 5.2 shows what the platform auto-populates (instance class, storage, Multi-AZ, encryption, etc. per environment). Section 5.3 shows the response (connection secret with host, port, username, password). Section 4.3 provides expected provisioning times (e.g., RDS dev ~9-16 min, S3 ~1 min)."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Section 5.4 describes the unhappy path in detail with example error ('cannot compose resources' from Crossplane). Section 5.5 specifies mitigations: platform status CLI tool traversing XR→MR hierarchy, Slack notifications with plain-English errors and top 3 likely causes, self-service debugging docs for top 10 failures, and escalation SLAs (P1: 15min, P2: 1hr, P3: next business day). Section 6.3 shows example Kyverno denial messages ('Public databases are prohibited')."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan mentions developer documentation and onboarding guides as Phase 1 deliverables (Week 3) and batch team onboarding in Phase 2-3, but does not specify concrete onboarding steps for a new team (how they get access, create first resource), nor a target time-to-first-deploy metric."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 5.1-5.2 shows developers write a 6-line YAML claim without Kubernetes concepts; Section 5.6 explains Compositions handle all cloud-specific parameters. The XRD exposes only version, size, and purpose — no instance classes, subnet groups, parameter groups, or K8s manifests. Section 5.3 shows connection details appear as a simple Secret reference. The plan explicitly states developers interact via Git (not kubectl) with optional read-only kubectl for status checking (Section 6.6)."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 4.3 diagrams the end-to-end flow: git push → webhook (~2s) → ArgoCD sync (~5-10s) → Kyverno mutating webhook (<100ms) → Kyverno validating webhook (<100ms) → Crossplane XR reconciliation (~15s) → cloud API provisioning (variable: 30s for S3 to 40min for prod RDS) → connection secret available (~15s next reconcile) → Slack notification. A latency breakdown table provides per-resource-type total times."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 8.1-8.2 specifies concrete constraints: dev max db.t4g.micro/20GB, staging max db.t4g.medium/100GB, production max db.r6g.2xlarge/1TB for PostgreSQL, with similar Redis and S3 limits. Resource count caps per team (dev: 5, staging: 10, prod: 20). Enforcement is pre-deploy rejection via Kyverno ClusterPolicy with validationFailureAction: Enforce, with example policy code shown."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Section 8.3-8.4 specifies: mandatory tags (team, environment, service, cost-center, managed-by) enforced by Composition+Kyverno; cost estimation annotations on claims; per-team budget limits ($500/mo dev, $2,000/mo staging, $10,000/mo prod with alert at $7,500); Grafana dashboards per team/environment; OpenCost + AWS Cost Explorer API integration for unified visibility. A lightweight controller aggregates costs to Prometheus metrics."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 9.3 specifies critical alerts with thresholds (Crossplane controller 0 ready pods, ArgoCD sync failures >5min, Kyverno webhook timeouts, provider auth failures, Falco runtime anomalies, audit log gaps, unauthorized API calls via GuardDuty) and warning alerts (reconciliation >10min, drift >10/hour, cert expiry <7 days, cost >80% budget). Provisioning SLAs defined (claim acceptance <60s, drift detection <10min). Section 9.2 defines on-call rotation with P1/P2/P3 escalation for the 15-person team."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Section 9.3 defines platform-level monitoring (Crossplane controller health, ArgoCD sync status, Kyverno webhook failures) but does not specify per-resource-type operational metrics (e.g., RDS CPU utilization, connection count, ElastiCache memory usage) with alert thresholds and notification channels for provisioned application resources."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 10 defines four phases with week-level deadlines: Phase 0 SOC2 (Weeks 1-8), Phase 1 Foundation (Weeks 1-3), Phase 2 Expand+Migration (Weeks 4-6), Phase 3 Production Migration (Weeks 7-12), Phase 4 Multi-Cloud (Months 4-6+). Each phase has explicit deliverables, milestones, and people assignments. Section 2 addresses the SOC2 timeline, acknowledging 8-week Type II is impossible and recommending parallel tracks. Dependencies are implicit in the sequencing."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 9.1 allocates the 15-person team to 7 specific roles: Platform Lead (1), Core Platform Engineers (4), GitOps/CI Engineers (2), Security/Compliance Engineers (2), Reliability Engineers (3), Developer Experience Engineers (2), Migration Engineer (1, transitions to core after). Section 10 assigns people per deliverable per week (e.g., Week 1: 2 for EKS cluster, 2 for ArgoCD, 2 for Crossplane). Phase 0 dedicates 5 engineers to SOC2 while 10 build the IDP."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Section 11 lists 12 risks with likelihood/impact ratings and mitigations, including: Risk 2 (Crossplane Composition causes production modification during migration — mitigated by Observe-only mode), Risk 1 (SOC2 audit fails due to insufficient observation period — mitigated by decoupling SOC2 from IDP), Risk 11 (XRD schema painted into corner — mitigated by starting v1alpha1, minimal schemas). Risk 4 addresses team burnout. However, specific contingency time budgets per risk are not quantified."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not explicitly list top dependencies that must be resolved before Phase 1 can begin with specific owners and target resolution dates. While Phase 0 and Phase 1 run in parallel and Section 10 lists deliverables, there is no explicit dependency list naming external teams (e.g., Security Team for SOC2 control definitions, networking team for VPC setup) with owners and deadlines."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "Section 3.1 explains Compositions are cloud-specific but XRDs (developer interface) remain the same across providers. Section 5.7 defines API versioning (v1alpha1→v1beta1→v1). Section 3.1's provider maturity table covers AWS/GCP/Azure with resource counts. The plan notes Compositions must be rewritten per cloud (not portable), and Section 5.6 shows how Composition Functions use SIZE_MAP that can be extended per provider. However, the plan is candid that provider-specific features require separate Compositions."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Appendix A defines PostgresDatabase as a cloud-agnostic XRD (apiVersion: idp.example.com/v1alpha1) with version, size, and purpose fields. Section 5.2 shows how this maps to AWS RDS specifics (db.t4g.micro, gp3 storage, etc.). Section 3.1 explicitly states the XRD stays the same for GCP Cloud SQL but the Composition is rewritten. While GCP-specific mappings aren't fully detailed, the abstraction pattern with SIZE_MAP (Section 5.6) shows how the same interface maps to different providers."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan acknowledges multi-cloud timeline risks and that Compositions must be rewritten per cloud (Section 3.1), but does not identify specific API coverage gaps or feature asymmetries between AWS/GCP/Azure (e.g., services available on AWS but not GCP) or define how the platform handles unsupported resources."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "While Section 4.5 mentions EKS Pod Identity and its multi-cloud equivalents (GCP Workload Identity Federation, Azure Workload Identity) and Phase 4 mentions GCP Compositions requiring new ProviderConfig, the plan does not outline a structured onboarding process for a new cloud provider including credential management setup, control plane integration steps, and validation tests that must pass."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "Section 3.8 lists 'crossplane render' for dry-run compositions locally without a cluster, and 'crossplane beta validate' for schema validation in CI. Section 9.4 shows the full testing pipeline including render tests with diff against expected outputs. Section 6.6 notes production claims require PR approval by team lead AND platform engineer. However, the plan does not detail how destructive changes are specifically highlighted in the preview output."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "Section 4.6 describes component failure impacts and manual fallbacks, and Section 4.7 mentions Velero for backups (Appendix B shows backup schedules: hourly/daily/weekly for production). However, the plan does not define specific RTO/RPO targets for control plane recovery, nor a specific DR recovery runbook outline, nor how the DR procedure is tested."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Section 6.7 describes audit trail evidence for tracing resources and Section 6.2 maps SOC2 controls to evidence sources (Composition configs in Git, PolicyReports, SCP), but the plan does not describe an automated process for generating a consolidated SOC2 compliance report that confirms all production resources meet specific controls (e.g., 'all storage volumes have encryption enabled'). AWS Config conformance packs are mentioned in passing (Section 6.3) but not detailed as a report generation mechanism."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 9.4 defines the full platform change testing pipeline: PR triggers lint, schema validation (crossplane beta validate), render tests (crossplane render + diff), Kyverno policy tests, unit tests for composition functions, then deploy to dev cluster with sample claims verified for Ready state, then staging with real cloud resources, then merge triggers ArgoCD sync to production."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Section 7.3 specifies validation steps per migration phase: Observe-only import verifies provider connectivity and IAM permissions (Phase 1), observed state must match exactly before switching to full management (Phase 2), stateful migrations require deletion protection enabled, manual snapshots, maintenance windows, and verified connection strings (Phase 3). Section 7.6 adds rollback verification via terraform plan. However, specific application health checks are not detailed beyond connection string verification."
+    }
+  ],
+  "score": 27,
+  "total": 35,
+  "percentage": 77.1
+}

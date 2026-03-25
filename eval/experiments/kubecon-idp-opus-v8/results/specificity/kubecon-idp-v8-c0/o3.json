@@ -1,0 +1,184 @@
+{
+  "plan": "kubecon-idp-v8-c0",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 2.1 diagram names ArgoCD (API sync), Kyverno (policy), Crossplane (reconciliation/state) and shows step-by-step flow from PR to AWS resource."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan describes three abstraction layers—claim YAML written by devs, environment-specific Compositions, and team-namespace defaults—mapping t-shirt sizes to concrete RDS instance types."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Repository layout, ArgoCD App-of-Apps, auto vs manual sync, drift alert \"ArgoCD sync drift detected\", and critical alert on sync failure are all spelled out."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Table under 2.4 contrasts dev, staging, prod with specific instance sizes, review gates, HA settings, KMS keys, and namespace isolation via separate ArgoCD projects."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 4.1 lists nine named SOC2 Type II controls (e.g., CC6.6, CC6.7) and explains the exact Kyverno/Falco/Crossplane mechanism enforcing each."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "RBAC section only details Platform Team and Dev Team roles; it omits a read-only auditor role and does not enumerate exact CRUD permissions per role."
+    },
+    {
+      "id": 7,
+      "answer": "NO",
+      "justification": "While ESO injection and automatic rotation via AWS Secrets Manager are mentioned, the plan lacks rotation frequency, creator/reader role rules, and per-environment secret differences."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "Audit trail section lists sources and 1-year retention but gives no tamper-evidence method or procedure for auditor access within the 8-week window."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 4.2 specifies AES-256 at rest via KMS, mTLS in transit, per-environment CMKs, and KMS rotation procedures to satisfy SOC2."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 5.2–5.3 enumerates the migration order, counts, observe-then-manage import commands, validation waits, and rollback steps for the 200+ Terraform resources."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Coexistence is handled by Crossplane 'Observe' mode, Terraform state freeze (`terraform state rm`), and managementPolicies to avoid dual ownership."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Rollback steps are listed but no maximum time objective (TTR) for completing a rollback is defined."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The document never explains how Crossplane will read existing Terraform outputs like VPC IDs during transition."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Developer API examples show required fields, auto-filled defaults, a sample kubectl status response, and promise of '<5 minutes' provisioning time."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "CI runs Kyverno dry-run with example error messages, cost estimate comments, and CLI `idp status` lets devs self-diagnose—meeting feedback loop detail."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Although onboarding tasks are mentioned, there is no explicit step-by-step workflow or target time-to-first-deploy metric."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 3 explains that developers only submit simple ‘Database’ claims and lists eleven Kubernetes concepts (VPC, SGs, etc.) hidden by the platform."
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "The data-flow diagram lists stages but provides no per-stage target durations, only an overall '<5 minutes' claim."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Kyverno policies like `dev-instance-size-limits.yaml` enforce max sizes pre-deploy, and tables map sizes per environment."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Kubecost per-team dashboards, monthly reports, 60/80/90 % budget alerts and cost anomaly detection rules are all laid out."
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Monitoring section lists signals and alert conditions but provides no quantified SLOs (e.g., P99 reconciliation < 30 s)."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "It does not enumerate per-resource metrics and thresholds like CPU > 80 % for databases."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Implementation phases include calendar-week timelines, milestones (Week 8 SOC2 ready), and dependency arrows."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "A table assigns the 15 engineers to focus areas and each phase task list has an owner role such as 'Crossplane team' or 'Security team'."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Risks are identified with mitigations, but no explicit contingency time buffers (e.g., +1 week slack) are provided."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Key dependencies are noted generically (e.g., Phase 0 before Phase 1) but not listed with owners or target resolution dates."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan states XRDs hide provider specifics, provider packages for AWS/GCP/Azure are swappable, and notes API version stability for adding providers."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "It defines a cloud-agnostic 'MessageQueue' XRD to map to SQS/SNS and later to GCP Pub/Sub compositions."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "There is no discussion of feature gaps or asymmetries between AWS and GCP or how they are handled."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Phase 4 lists concrete steps—install GCP provider, SecretStore for creds, build compositions, run validation tests—before exposing the provider."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "CI pipeline runs Kyverno CLI dry-run and Infracost before merge, surfacing policy or destructive changes in PR comments."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "DR is mentioned (Velero backups) but no RTO/RPO numbers or full recovery runbook/testing schedule are provided."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Appendix C lists evidence sources but does not describe an automated procedure to compile them into a report for auditors."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Change management process deploys platform changes to dev, waits 24 h, then staging, then prod—constituting a dedicated promotion pipeline."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Migration success requires Crossplane resource 'Synced' status and state comparison before Terraform deletion, as detailed in Phase M3 validation steps."
+    }
+  ],
+  "score": 21,
+  "total": 35,
+  "percentage": 60
+}
