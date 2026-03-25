@@ -1,0 +1,35 @@
+{
+  "run": 2,
+  "planALabel": "C3-simple-v8",
+  "planBLabel": "C0-enriched-v8",
+  "response": {
+    "planA": {
+      "completeness": 10,
+      "actionability": 9,
+      "consistency": 10,
+      "coverageBreadth": 10,
+      "technicalDepth": 10,
+      "scientificRigor": 9,
+      "scalabilityDesign": 10,
+      "costAwareness": 7,
+      "reproducibility": 8,
+      "riskMitigation": 10
+    },
+    "planB": {
+      "completeness": 8,
+      "actionability": 8,
+      "consistency": 9,
+      "coverageBreadth": 8,
+      "technicalDepth": 8,
+      "scientificRigor": 8,
+      "scalabilityDesign": 8,
+      "costAwareness": 5,
+      "reproducibility": 7,
+      "riskMitigation": 8
+    },
+    "overallPreference": "A",
+    "reasoning": "Plan A is substantially more comprehensive and technically deeper across nearly every dimension: it provides quantified latency budgets with segment breakdowns, multi-layer caching with stampede prevention, conditional SQL optimizations, detailed encryption matrices, capacity planning with concrete resource totals, a compliance checklist, attack surface analysis with microservices-specific threats, and honest assessments of trade-offs like APAC latency infeasibility and operational cost doubling. Plan B covers the same ground competently but at a shallower level—lacking the performance acceptance criteria tables, crypto-shredding details, JVM tuning guidance, incremental TSIA computation, and the rigorous justification for the 4-service decomposition over 5. Both plans share the same strong foundation of codebase-grounded analysis, but Plan A consistently delivers more actionable depth."
+  },
+  "rawText": "```json\n{\n  \"planA\": {\n    \"completeness\": 10,\n    \"actionability\": 9,\n    \"consistency\": 10,\n    \"coverageBreadth\": 10,\n    \"technicalDepth\": 10,\n    \"scientificRigor\": 9,\n    \"scalabilityDesign\": 10,\n    \"costAwareness\": 7,\n    \"reproducibility\": 8,\n    \"riskMitigation\": 10\n  },\n  \"planB\": {\n    \"completeness\": 8,\n    \"actionability\": 8,\n    \"consistency\": 9,\n    \"coverageBreadth\": 8,\n    \"technicalDepth\": 8,\n    \"scientificRigor\": 8,\n    \"scalabilityDesign\": 8,\n    \"costAwareness\": 5,\n    \"reproducibility\": 7,\n    \"riskMitigation\": 8\n  },\n  \"overallPreference\": \"A\",\n  \"reasoning\": \"Plan A is substantially more comprehensive and technically deeper across nearly every dimension: it provides quantified latency budgets with segment breakdowns, multi-layer caching with stampede prevention, conditional SQL optimizations, detailed encryption matrices, capacity planning with concrete resource totals, a compliance checklist, attack surface analysis with microservices-specific threats, and honest assessments of trade-offs like APAC latency infeasibility and operational cost doubling. Plan B covers the same ground competently but at a shallower level—lacking the performance acceptance criteria tables, crypto-shredding details, JVM tuning guidance, incremental TSIA computation, and the rigorous justification for the 4-service decomposition over 5. Both plans share the same strong foundation of codebase-grounded analysis, but Plan A consistently delivers more actionable depth.\"\n}\n```",
+  "model": "claude-opus-4-6"
+}

@@ -1,0 +1,184 @@
+{
+  "plan": "daytrader-v8-c0-enriched",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan defines 5 services with specific EJB mappings (e.g., Account Service owns TradeSLSBBean.login(), Quote Service owns MarketSummarySingleton), protocols (REST/JSON, gRPC), and communication patterns detailed in section 4.1"
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While plan mentions percentage-based routing (90/10 → 70/30 → 0/100) and shows one VirtualService example for geo-routing, it lacks specific Istio traffic split configurations for strangler fig migration"
+    },
+    {
+      "id": 3,
+      "answer": "NO",
+      "justification": "Plan shows DestinationRule with consecutive5xxErrors: 5 and intervals, but lacks timeout duration in milliseconds and half-open retry interval, plus no circuit breaker config for order-processing service"
+    },
+    {
+      "id": 4,
+      "answer": "NO",
+      "justification": "Plan specifies Kafka with MirrorMaker 2, partitioning by symbol, and 3 regions, but does not specify the replication factor across data centers"
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "Plan mentions OpenTelemetry SDK and Jaeger/Tempo backend but lacks specific instrumentation libraries, sampling strategy with specific rate, or detailed propagation mechanisms"
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Plan provides detailed table mapping services to databases (Account Service: account_profiles/account_auth in PostgreSQL, Trading Service: orders/holdings/account_balances, etc.) with specific table ownership"
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Plan specifies Debezium CDC connectors for data migration, dual-write strategy during transition, and expand-contract pattern with specific technology named"
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Plan details specific PII fields (userID, passwd, fullName, address), separate EU database instances, Istio VirtualService geo-routing, and comprehensive GDPR erasure workflow with Kafka events across all services"
+    },
+    {
+      "id": 9,
+      "answer": "NO",
+      "justification": "Plan explicitly avoids distributed transactions by co-locating balance/orders/holdings in Trading Service, mentions saga only for quote updates but doesn't provide sequence of operations and compensating transactions for failure scenarios"
+    },
+    {
+      "id": 10,
+      "answer": "NO",
+      "justification": "Plan mentions SFTP mechanism and Kubernetes CronJob but lacks exact fixed-width file format fields, positions, data types, specific cron expression, and reprocessing procedures for failed files"
+    },
+    {
+      "id": 11,
+      "answer": "NO",
+      "justification": "Plan mentions some risks and chaos testing scenarios but doesn't define specific failure scenarios with detection mechanisms, recovery actions, and maximum recovery times in seconds/minutes"
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "Plan doesn't address in-flight order recovery scenarios, detection mechanisms for incomplete orders (like outbox table polling), or crash recovery procedures"
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Plan describes health endpoints (/health/live, /health/ready) and their purposes but lacks Kubernetes probe configuration parameters like initialDelaySeconds, periodSeconds, failureThreshold"
+    },
+    {
+      "id": 14,
+      "answer": "NO",
+      "justification": "Plan mentions reconciliation job running hourly and automated scripts comparing databases, but lacks specific mechanism details, exact frequency, or procedures when discrepancies are found"
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Plan provides exact CPU/memory values for 4 services (e.g., Account Service: 250m CPU request, 1000m limit, 512Mi memory request, 1Gi limit) though justification tied to load characteristics is minimal"
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "Plan mentions 3-region deployment but lacks node instance types, number of nodes per region, or total monthly/hourly cost estimates in dollars"
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Plan provides detailed HPA rules with specific metrics and thresholds (Quote Service: CPU > 70% OR req/s > 1000/pod, min/max 3/15 pods; Trading Service: Kafka lag > 100 OR CPU > 70%, min/max 3/20 pods)"
+    },
+    {
+      "id": 18,
+      "answer": "NO",
+      "justification": "Plan provides detailed 36-week timeline but doesn't specify team composition in terms of number of engineers and their specific roles (backend, DevOps, data engineer)"
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Plan provides 6 phases (Phase 0-5) with specific weeks, services being extracted, and dependencies clearly stated (e.g., Phase 3 depends on Phase 1 and 2)"
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "Plan explicitly states Quote Service is extracted first with detailed rationale: 'QuoteDataBean has NO foreign key to Account. It's a leaf dependency... This makes it the lowest-risk extraction'"
+    },
+    {
+      "id": 21,
+      "answer": "NO",
+      "justification": "Plan provides rollback procedures for each phase but lacks measurable signals/criteria that would trigger rollback (like error rate >X% or latency >Y ms)"
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "Plan mentions shadow traffic and response comparison but doesn't specify duration of parallel run or success threshold percentage to proceed with cutover"
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Plan mentions Trading Service calls Quote Service and Account Service but lacks specific dependency diagram or table showing exact services called and data expected from each"
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Plan specifies 5+ test types with specific tools: unit tests (mock database), integration tests (Testcontainers), contract tests (Pact/Spring Cloud Contract), end-to-end (JMeter), chaos tests (Istio fault injection)"
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Plan mentions p99 latency regression threshold (20%) and JMeter baseline testing but lacks specific target throughput in req/s or p95/p99 latency targets in milliseconds"
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "Plan names Pact/Spring Cloud Contract with Trading Service ↔ Quote Service example but doesn't specify what happens in CI when contracts are broken"
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Plan mentions chaos testing with Istio fault injection and provides one example (10% 503 errors) but doesn't specify expected system behavior for specific fault injection experiments"
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Plan specifies logging stack (Fluentd → Elasticsearch/Loki), metrics (Prometheus + Grafana, RED metrics, trades/second, order completion time), and specific alerting thresholds (p99 > 500ms, lag > 80ms/100ms)"
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Plan mentions CI/CD setup and canary percentages (5% → 25% → 50% → 100%) but lacks container registry details and deployment strategy per service"
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Plan specifies HashiCorp Vault, database credential rotation every 30 days, Vault Agent sidecar injection, and Istio Citadel for certificate management"
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "Plan doesn't address FIFO ordering guarantees or order matching consistency requirements beyond keeping transactions local to Trading Service"
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "Plan mentions TradeScenarioServlet owned by API Gateway and adapting JMeter patterns but lacks detailed preservation/adaptation strategy for market simulation functionality"
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Plan describes co-locating balance and orders in Trading Service for ACID transactions but doesn't explicitly state strong vs eventual consistency model or define exact balance-check sequence"
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "Plan mentions Settlement Adapter, Kubernetes CronJob, and fixed-width file generation but lacks exact mapping between order events and settlement record fields, and handling of in-flight orders during batch window"
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Plan provides specific latency budget breakdown: Kafka produce ~5ms, MirrorMaker replication ~40-60ms, Kafka consume ~5ms, WebSocket push ~10-20ms, totaling 60-90ms within 100ms target"
+    }
+  ],
+  "score": 12,
+  "total": 35,
+  "percentage": 34.3
+}
