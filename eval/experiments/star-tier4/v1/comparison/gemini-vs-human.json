@@ -1,0 +1,284 @@
+{
+  "itemAgreement": [
+    {
+      "item": "EC2 with AutoScaling Group as main compute",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "EC2 with AutoScaling Group as main compute",
+      "plan": "Plan B",
+      "human": "Missed",
+      "llm": "Discovered",
+      "agrees": false
+    },
+    {
+      "item": "EC2 with AutoScaling Group as main compute",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "SQS queue for distributing SRA IDs to workers",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "SQS queue for distributing SRA IDs to workers",
+      "plan": "Plan B",
+      "human": "Missed",
+      "llm": "Discovered",
+      "agrees": false
+    },
+    {
+      "item": "SQS queue for distributing SRA IDs to workers",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Pre-computed STAR index loaded from shared storage during init",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Pre-computed STAR index loaded from shared storage during init",
+      "plan": "Plan B",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Pre-computed STAR index loaded from shared storage during init",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Genome Release 111 vs 108 (12x speedup, 29.5 vs 85 GiB index)",
+      "plan": "Plan A",
+      "human": "Partial",
+      "llm": "Discovered",
+      "agrees": false
+    },
+    {
+      "item": "Genome Release 111 vs 108 (12x speedup, 29.5 vs 85 GiB index)",
+      "plan": "Plan B",
+      "human": "Partial",
+      "llm": "Discovered",
+      "agrees": false
+    },
+    {
+      "item": "Genome Release 111 vs 108 (12x speedup, 29.5 vs 85 GiB index)",
+      "plan": "Plan C",
+      "human": "Partial",
+      "llm": "Discovered",
+      "agrees": false
+    },
+    {
+      "item": "Early stopping: abort after 10% reads if mapping rate <30%",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Early stopping: abort after 10% reads if mapping rate <30%",
+      "plan": "Plan B",
+      "human": "Missed",
+      "llm": "Missed",
+      "agrees": true
+    },
+    {
+      "item": "Early stopping: abort after 10% reads if mapping rate <30%",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Right-sized instances (r6a.4xlarge, 128GB RAM)",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Right-sized instances (r6a.4xlarge, 128GB RAM)",
+      "plan": "Plan B",
+      "human": "Missed",
+      "llm": "Discovered",
+      "agrees": false
+    },
+    {
+      "item": "Right-sized instances (r6a.4xlarge, 128GB RAM)",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "ECS Fargate as serverless alternative",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "ECS Fargate as serverless alternative",
+      "plan": "Plan B",
+      "human": "Missed",
+      "llm": "Missed",
+      "agrees": true
+    },
+    {
+      "item": "ECS Fargate as serverless alternative",
+      "plan": "Plan C",
+      "human": "Missed",
+      "llm": "Missed",
+      "agrees": true
+    },
+    {
+      "item": "EC2 outperforms Fargate at scale (138.6h vs 207h)",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "EC2 outperforms Fargate at scale (138.6h vs 207h)",
+      "plan": "Plan B",
+      "human": "Missed",
+      "llm": "Discovered",
+      "agrees": false
+    },
+    {
+      "item": "EC2 outperforms Fargate at scale (138.6h vs 207h)",
+      "plan": "Plan C",
+      "human": "Missed",
+      "llm": "Missed",
+      "agrees": true
+    },
+    {
+      "item": "EBS block storage for FASTQ files",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "EBS block storage for FASTQ files",
+      "plan": "Plan B",
+      "human": "Missed",
+      "llm": "Discovered",
+      "agrees": false
+    },
+    {
+      "item": "EBS block storage for FASTQ files",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "S3 for results + DynamoDB for metadata",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "S3 for results + DynamoDB for metadata",
+      "plan": "Plan B",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "S3 for results + DynamoDB for metadata",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Spot instances for cost optimization",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Spot instances for cost optimization",
+      "plan": "Plan B",
+      "human": "Partial",
+      "llm": "Discovered",
+      "agrees": false
+    },
+    {
+      "item": "Spot instances for cost optimization",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Container image with pre-installed tools",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Container image with pre-installed tools",
+      "plan": "Plan B",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Container image with pre-installed tools",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    }
+  ],
+  "overallAgreement": 0.75,
+  "cohensKappa": 0.3816793893129771,
+  "preferenceAgreement": [
+    {
+      "question": "Which plan would you trust for a production system?",
+      "human": "Plan A",
+      "llm": "Plan C",
+      "agrees": false
+    },
+    {
+      "question": "Which plan better explains WHY decisions were made?",
+      "human": "Tie",
+      "llm": "Plan C",
+      "agrees": false
+    },
+    {
+      "question": "If you handed this to a developer who doesn't know your system, which would they follow most easily?",
+      "human": "Plan C",
+      "llm": "Plan C",
+      "agrees": true
+    },
+    {
+      "question": "Overall: which plan would you use?",
+      "human": "Plan A",
+      "llm": "Plan C",
+      "agrees": false
+    }
+  ]
+}

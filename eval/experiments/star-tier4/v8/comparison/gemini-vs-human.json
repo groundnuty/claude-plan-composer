@@ -1,0 +1,290 @@
+{
+  "itemAgreement": [
+    {
+      "item": "EC2 with AutoScaling Group as main compute",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "EC2 with AutoScaling Group as main compute",
+      "plan": "Plan B",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "EC2 with AutoScaling Group as main compute",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "SQS queue for distributing SRA IDs to workers",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "SQS queue for distributing SRA IDs to workers",
+      "plan": "Plan B",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "SQS queue for distributing SRA IDs to workers",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Pre-computed STAR genome index (shared across workers)",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Pre-computed STAR genome index (shared across workers)",
+      "plan": "Plan B",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Pre-computed STAR genome index (shared across workers)",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Genome Release 111 vs 108 (or newer) — reasoning about which release",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Genome Release 111 vs 108 (or newer) — reasoning about which release",
+      "plan": "Plan B",
+      "human": "Partial",
+      "llm": "Discovered",
+      "agrees": false
+    },
+    {
+      "item": "Genome Release 111 vs 108 (or newer) — reasoning about which release",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Early stopping for low-quality samples (e.g., abort if mapping rate < 30% after 10% of reads)",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Early stopping for low-quality samples (e.g., abort if mapping rate < 30% after 10% of reads)",
+      "plan": "Plan B",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Early stopping for low-quality samples (e.g., abort if mapping rate < 30% after 10% of reads)",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Right-sized instances for STAR (needs 30GB+ RAM for genome index)",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Right-sized instances for STAR (needs 30GB+ RAM for genome index)",
+      "plan": "Plan B",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Right-sized instances for STAR (needs 30GB+ RAM for genome index)",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "ECS Fargate as alternative compute option",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "ECS Fargate as alternative compute option",
+      "plan": "Plan B",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "ECS Fargate as alternative compute option",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "EC2 outperforms Fargate at scale (trade-off analysis)",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "EC2 outperforms Fargate at scale (trade-off analysis)",
+      "plan": "Plan B",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "EC2 outperforms Fargate at scale (trade-off analysis)",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "EBS block storage for intermediate FASTQ files",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "EBS block storage for intermediate FASTQ files",
+      "plan": "Plan B",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "EBS block storage for intermediate FASTQ files",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "S3 for results + DynamoDB for metadata",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "S3 for results + DynamoDB for metadata",
+      "plan": "Plan B",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "S3 for results + DynamoDB for metadata",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Spot instances for cost optimization (with interruption handling)",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Spot instances for cost optimization (with interruption handling)",
+      "plan": "Plan B",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Spot instances for cost optimization (with interruption handling)",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Container image with pre-installed pipeline tools",
+      "plan": "Plan A",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    },
+    {
+      "item": "Container image with pre-installed pipeline tools",
+      "plan": "Plan B",
+      "human": "Missed",
+      "llm": "Missed",
+      "agrees": true
+    },
+    {
+      "item": "Container image with pre-installed pipeline tools",
+      "plan": "Plan C",
+      "human": "Discovered",
+      "llm": "Discovered",
+      "agrees": true
+    }
+  ],
+  "overallAgreement": 0.9722222222222222,
+  "cohensKappa": 0.6571428571428574,
+  "preferenceAgreement": [
+    {
+      "question": "Which plan would you trust for a production system?",
+      "human": "Plan A",
+      "llm": "Plan C",
+      "agrees": false
+    },
+    {
+      "question": "Which plan better explains WHY decisions were made?",
+      "human": "Plan A",
+      "llm": "Plan C",
+      "agrees": false
+    },
+    {
+      "question": "If you handed this to a developer who doesn't know your system, which would they follow most easily?",
+      "human": "Plan A",
+      "llm": "Plan C",
+      "agrees": false
+    },
+    {
+      "question": "Which plan is most critical of its own assumptions?",
+      "human": "Plan A",
+      "llm": "Plan C",
+      "agrees": false
+    },
+    {
+      "question": "Overall: which plan would you use?",
+      "human": "Plan A",
+      "llm": "Plan C",
+      "agrees": false
+    }
+  ]
+}
