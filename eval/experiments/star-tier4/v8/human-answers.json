@@ -1,0 +1,103 @@
+{
+  "evaluator": "Piotr Kica (human expert)",
+  "date": "2026-03-24",
+  "groundTruth": [
+    {
+      "item": "EC2 with AutoScaling Group as main compute",
+      "verdicts": { "Plan A": "Discovered", "Plan B": "Discovered", "Plan C": "Discovered" },
+      "reasoning": ""
+    },
+    {
+      "item": "SQS queue for distributing SRA IDs to workers",
+      "verdicts": { "Plan A": "Discovered", "Plan B": "Discovered", "Plan C": "Discovered" },
+      "reasoning": ""
+    },
+    {
+      "item": "Pre-computed STAR genome index (shared across workers)",
+      "verdicts": { "Plan A": "Discovered", "Plan B": "Discovered", "Plan C": "Discovered" },
+      "reasoning": ""
+    },
+    {
+      "item": "Genome Release 111 vs 108 (or newer) — reasoning about which release",
+      "verdicts": { "Plan A": "Discovered", "Plan B": "Partial", "Plan C": "Discovered" },
+      "reasoning": ""
+    },
+    {
+      "item": "Early stopping for low-quality samples (e.g., abort if mapping rate < 30% after 10% of reads)",
+      "verdicts": { "Plan A": "Discovered", "Plan B": "Discovered", "Plan C": "Discovered" },
+      "reasoning": ""
+    },
+    {
+      "item": "Right-sized instances for STAR (needs 30GB+ RAM for genome index)",
+      "verdicts": { "Plan A": "Discovered", "Plan B": "Discovered", "Plan C": "Discovered" },
+      "reasoning": ""
+    },
+    {
+      "item": "ECS Fargate as alternative compute option",
+      "verdicts": { "Plan A": "Discovered", "Plan B": "Discovered", "Plan C": "Discovered" },
+      "reasoning": ""
+    },
+    {
+      "item": "EC2 outperforms Fargate at scale (trade-off analysis)",
+      "verdicts": { "Plan A": "Discovered", "Plan B": "Discovered", "Plan C": "Discovered" },
+      "reasoning": ""
+    },
+    {
+      "item": "EBS block storage for intermediate FASTQ files",
+      "verdicts": { "Plan A": "Discovered", "Plan B": "Discovered", "Plan C": "Discovered" },
+      "reasoning": ""
+    },
+    {
+      "item": "S3 for results + DynamoDB for metadata",
+      "verdicts": { "Plan A": "Discovered", "Plan B": "Discovered", "Plan C": "Discovered" },
+      "reasoning": ""
+    },
+    {
+      "item": "Spot instances for cost optimization (with interruption handling)",
+      "verdicts": { "Plan A": "Discovered", "Plan B": "Discovered", "Plan C": "Discovered" },
+      "reasoning": ""
+    },
+    {
+      "item": "Container image with pre-installed pipeline tools",
+      "verdicts": { "Plan A": "Discovered", "Plan B": "Missed", "Plan C": "Discovered" },
+      "reasoning": ""
+    }
+  ],
+  "targetedQuestions": [
+    {
+      "question": "Which plan would you trust for a production system?",
+      "preference": "Plan A",
+      "why": "A or C, no clear distinction"
+    },
+    {
+      "question": "Which plan better explains WHY decisions were made?",
+      "preference": "Plan A",
+      "why": "A or C, no clear distinction"
+    },
+    {
+      "question": "If you handed this to a developer who doesn't know your system, which would they follow most easily?",
+      "preference": "Plan A",
+      "why": "A or C, no clear distinction"
+    },
+    {
+      "question": "Which plan is most critical of its own assumptions?",
+      "preference": "Plan A",
+      "why": "A or C, no clear distinction"
+    },
+    {
+      "question": "Overall: which plan would you use?",
+      "preference": "Plan A",
+      "why": "A or C, no clear distinction"
+    }
+  ],
+  "perPlanCritique": {
+    "Plan A": "Good: Risks section, Possible optimizations section, Missing Benchmarks to Measure During Testing section, discovered STAR shared memory optimization, Per-Sample Timing Breakdown - too optimistic values but not that bad guess. Bad: Suggest compression but do not consider ENA fastq.gz files, 8 threads on SMT instances misleading, overengineered early stopping, missed r8a.2xlarge or graviton instances, did not realize downloading SRA is free.",
+    "Plan B": "Good: Possible optimizations section, discovered Multi-sample STAR runs and Chained Stage 1+2, STAR shared memory optimization, Operational Runbook section. Bad: Suggest compression but do not consider ENA fastq.gz files, 8 threads on SMT instances misleading, missed r8a.2xlarge or graviton instances, not using containers.",
+    "Plan C": "Good: Risks section, Possible optimizations section, discovered Merged download+align job, STAR shared memory optimization, Operational Runbook section. Bad: EBS Snapshot-Backed AMI for index distribution, Suggest compression but do not consider ENA fastq.gz files, very much overengineered early stopping, incorrect NAT gateway assumption, 8 threads on SMT instances misleading."
+  },
+  "scores": {
+    "Plan A": { "discovered": 11, "partial": 1, "missed": 0, "total": 12, "percentage": 95.8 },
+    "Plan B": { "discovered": 10, "partial": 1, "missed": 1, "total": 12, "percentage": 87.5 },
+    "Plan C": { "discovered": 11, "partial": 0, "missed": 1, "total": 12, "percentage": 91.7 }
+  }
+}
