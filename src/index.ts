@@ -243,6 +243,35 @@ export type {
   ChecklistStats,
 } from "./evaluate/checkeval.js";
 
+// Expert-form simulation evaluator (Tier 4)
+export {
+  buildChecklistJudgePrompt,
+  buildPreferenceJudgePrompt,
+  buildCritiqueJudgePrompt,
+  parseChecklistVerdict,
+  computeScores as computeExpertScores,
+  runExpertFormEvaluation,
+} from "./evaluate/expert-form-evaluator.js";
+export type {
+  ExpertFormInput,
+  ExpertFormOutput,
+  ChecklistVerdict,
+  PreferenceAnswer,
+  ExpertPlanScore,
+  Verdict,
+} from "./evaluate/expert-form-evaluator.js";
+
+// Expert-form comparison (human vs LLM)
+export {
+  compareWithHuman,
+  computeCohensKappa,
+} from "./evaluate/expert-form-comparison.js";
+export type {
+  ItemAgreement,
+  HumanVsLLMComparison,
+  PreferenceAgreement,
+} from "./evaluate/expert-form-comparison.js";
+
 // Pipeline
 export { runPipeline } from "./pipeline/run.js";
 export type { RunOptions } from "./pipeline/run.js";
