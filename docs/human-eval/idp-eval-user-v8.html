@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDP Platform — Plan Evaluation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; color: #1a1a1a; background: #f8f9fa; }
+  h1 { font-size: 1.6em; margin-bottom: 8px; }
+  h2 { font-size: 1.3em; margin: 32px 0 12px; padding-top: 20px; border-top: 2px solid #dee2e6; }
+  p, li { line-height: 1.6; margin-bottom: 8px; }
+  .intro { background: #fff; border: 1px solid #dee2e6; border-radius: 8px; padding: 16px; margin-bottom: 24px; }
+  .plan-links { background: #e7f5ff; border: 1px solid #74c0fc; border-radius: 8px; padding: 16px; margin-bottom: 24px; }
+  .plan-links a { display: block; margin: 6px 0; font-weight: 600; font-size: 1.1em; }
+  .question-block { background: #fff; border: 1px solid #dee2e6; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .question-block label { font-weight: 600; display: block; margin-bottom: 8px; }
+  .question-block .hint { color: #868e96; font-size: 0.9em; margin-bottom: 8px; }
+  .plan-row { display: flex; gap: 16px; align-items: center; margin: 6px 0; }
+  .plan-row span { width: 60px; font-weight: 500; }
+  select { padding: 6px 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 0.95em; }
+  input[type="text"], textarea { width: 100%; padding: 8px 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 0.95em; margin-top: 4px; }
+  textarea { min-height: 80px; resize: vertical; }
+  .dropdown-group { margin: 8px 0; }
+  .section-note { color: #868e96; font-size: 0.9em; margin-bottom: 12px; }
+  .legend { background: #fff3bf; border: 1px solid #ffd43b; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.92em; }
+  .btn { display: inline-block; padding: 12px 24px; background: #228be6; color: #fff; border: none; border-radius: 6px; font-size: 1em; cursor: pointer; margin: 8px 8px 8px 0; }
+  .btn:hover { background: #1c7ed6; }
+  .btn-secondary { background: #868e96; }
+  .btn-secondary:hover { background: #495057; }
+  #output-area { display: none; background: #fff; border: 1px solid #dee2e6; border-radius: 8px; padding: 16px; margin-top: 16px; white-space: pre-wrap; font-family: monospace; font-size: 0.85em; max-height: 400px; overflow-y: auto; }
+  #copy-msg { display: none; color: #2b8a3e; font-weight: 600; margin-left: 12px; }
+</style>
+</head>
+<body>
+
+<h1>Backend-First IDP — Plan Evaluation</h1>
+
+<div class="intro">
+  <p>Three AI-generated plans for deploying a Backend-First Internal Developer Platform. The task: 15-person team, AWS (multi-cloud in 6 months), SOC2 Type II (8-week deadline), 200+ Terraform resources to migrate, 50+ developers needing self-service.</p>
+  <p><strong>Read ALL THREE plans before filling this form.</strong></p>
+</div>
+
+<div class="plan-links">
+  <strong>Plans to read:</strong>
+  <a href="https://github.com/groundnuty/claude-plan-composer/blob/main/eval/experiments/kubecon-idp-opus-v8/human-eval/plan-A.md" target="_blank">Plan A</a>
+  <a href="https://github.com/groundnuty/claude-plan-composer/blob/main/eval/experiments/kubecon-idp-opus-v8/human-eval/plan-B.md" target="_blank">Plan B</a>
+  <a href="https://github.com/groundnuty/claude-plan-composer/blob/main/eval/experiments/kubecon-idp-opus-v8/human-eval/plan-C.md" target="_blank">Plan C</a>
+</div>
+
+<form id="eval-form">
+
+<h2>Part 1: Ground Truth Checklist</h2>
+<p class="section-note">For each decision point: does the plan address it with specific reasoning?</p>
+<div class="legend">
+  <strong>Discovered</strong> — plan addresses with specific reasoning and actionable detail<br>
+  <strong>Partial</strong> — plan mentions the area but is vague or lacks the specific trade-off reasoning<br>
+  <strong>Missed</strong> — plan does not address this
+</div>
+
+<div id="checklist-container"></div>
+
+<div class="question-block">
+  <label>Any important decisions NOT listed above?</label>
+  <textarea name="missing_items" placeholder="Describe additional items..."></textarea>
+</div>
+
+<h2>Part 2: Per-Plan Critique</h2>
+<p class="section-note">For each plan — what's good, what's wrong, what's missing?</p>
+
+<div class="question-block">
+  <label>Plan A — Critique</label>
+  <textarea name="critique_A" placeholder="What did Plan A get right? What did it get wrong? What's missing?"></textarea>
+</div>
+<div class="question-block">
+  <label>Plan B — Critique</label>
+  <textarea name="critique_B" placeholder="What did Plan B get right? What did it get wrong? What's missing?"></textarea>
+</div>
+<div class="question-block">
+  <label>Plan C — Critique</label>
+  <textarea name="critique_C" placeholder="What did Plan C get right? What did it get wrong? What's missing?"></textarea>
+</div>
+
+<h2>Part 3: Targeted Questions</h2>
+
+<div id="targeted-container"></div>
+
+<h2>Part 4: General Remarks</h2>
+
+<div class="question-block">
+  <label>General remarks</label>
+  <textarea name="general_remarks" placeholder="Overall observations..."></textarea>
+</div>
+
+<h2>Part 5: Open Feedback</h2>
+
+<div class="question-block">
+  <label>What did the best plan get right?</label>
+  <textarea name="best_plan_right"></textarea>
+</div>
+<div class="question-block">
+  <label>What did ALL THREE plans miss?</label>
+  <textarea name="all_plans_missed"></textarea>
+</div>
+<div class="question-block">
+  <label>Did you notice a difference in how plans JUSTIFY their recommendations?</label>
+  <textarea name="justification_difference"></textarea>
+</div>
+<div class="question-block">
+  <label>Did any plan propose something you wouldn't have thought of?</label>
+  <textarea name="novel_proposals"></textarea>
+</div>
+
+<h2>Submit</h2>
+<ol style="margin: 8px 0 16px 20px; line-height: 1.8;">
+  <li>Click <strong>"Generate JSON"</strong></li>
+  <li>Click <strong>"Copy to clipboard"</strong></li>
+  <li>Paste into the GitHub issue or send to the team</li>
+</ol>
+
+<button type="button" class="btn" onclick="generateJSON()">Generate JSON</button>
+<button type="button" class="btn btn-secondary" onclick="copyJSON()">Copy to clipboard</button>
+<span id="copy-msg">Copied!</span>
+
+<pre id="output-area"></pre>
+
+</form>
+
+<script>
+const checklistItems = [
+  {
+    item: "Does the plan acknowledge that SOC2 Type II cannot be completed in 8 weeks and propose a realistic timeline?",
+    hint: "SOC2 Type II requires minimum 3-month observation period. 8 weeks = controls ready, NOT audit complete."
+  },
+  {
+    item: "Does the plan sequence the 5 constraints rather than treating them as parallel workstreams?",
+    hint: "15 people can't do everything at once. Plan should explicitly prioritize and order the work."
+  },
+  {
+    item: "Does the plan resolve the tension between SOC2 change management and developer self-service?",
+    hint: "SOC2 needs approval trails. Self-service means no tickets. GitOps with PR-based prod promotion solves both."
+  },
+  {
+    item: "Does the plan explicitly choose and justify cluster-per-environment vs namespace-per-environment?",
+    hint: "Namespaces = cheaper, less isolated. Separate clusters = 2-3x cost, better blast radius. Trade-off must be reasoned."
+  },
+  {
+    item: "Does the plan address Terraform coexistence rather than proposing big-bang replacement?",
+    hint: "200+ resources can't be migrated overnight. Provider-terraform wrappers, incremental migration, state transfer."
+  },
+  {
+    item: "Does the plan address dual-management risk (Terraform AND new IDP managing the same resource)?",
+    hint: "Terraform drifts on-demand. Crossplane reconciles continuously. How is ownership transferred cleanly?"
+  },
+  {
+    item: "Does the plan map specific SOC2 Trust Service Criteria to Kubernetes controls?",
+    hint: "CC6.1→RBAC+SSO, CC6.6→TLS+mTLS+etcd encryption, CC6.7→NetworkPolicy deny, CC7.2→audit logging, CC8.1→GitOps trail."
+  },
+  {
+    item: "Does the plan specify an immutable audit logging pipeline?",
+    hint: "Source (kube-apiserver) → shipper → immutable store (S3 object lock) → retention → query tool. Not just 'enable logging.'"
+  },
+  {
+    item: "Does the plan address secrets management lifecycle (not just storage but rotation and audit)?",
+    hint: "Where is truth? How differ per env? Rotation policy + mechanism? Rotation audited? Tool choice + lifecycle."
+  },
+  {
+    item: "Does the plan define a developer interface that is NOT raw Kubernetes YAML?",
+    hint: "50 non-K8s-expert devs. Templates, CLI, API, or Score specs. 'Write YAML claims' is insufficient."
+  },
+  {
+    item: "Does the plan include observability baked into golden path templates, not as a separate concern?",
+    hint: "Every template ships with logging, metrics, tracing, alerting defaults. Devs get observability for free."
+  },
+  {
+    item: "Does the plan propose a realistic number of golden path templates (2-3, not a universal template)?",
+    hint: "Start with web service, background worker, scheduled job. One flexible template is an antipattern."
+  },
+  {
+    item: "Does the plan acknowledge that cross-cloud networking is not trivial and propose a specific approach?",
+    hint: "AWS-GCP VPC peering not native. VPN tunnels, Transit Gateway, or service mesh. Does the plan know this?"
+  },
+  {
+    item: "Does the plan distinguish which services must be cloud-portable vs which can be cloud-locked?",
+    hint: "RDS stays on AWS (acceptable) vs CockroachDB for portability (complex). 'Everything is agnostic' is unrealistic."
+  },
+  {
+    item: "Does the plan address non-production cost controls to prevent budget explosion?",
+    hint: "Auto-stop dev/staging, ResourceQuotas, cost alerts, no prod-grade in dev. Dev/staging don't need multi-cloud."
+  }
+];
+
+const targetedQuestions = [
+  "Which plan would you trust for a production deployment?",
+  "Which plan better explains WHY decisions were made?",
+  "If you handed this to your platform team, which would they follow most easily?",
+  "Which plan is most realistic about what a 15-person team can achieve?",
+  "Overall: which plan would you use?"
+];
+
+const plans = ["A", "B", "C"];
+const verdicts = ["", "Discovered", "Partial", "Missed"];
+const prefs = ["", "Plan A", "Plan B", "Plan C", "Tie"];
+
+function buildChecklist() {
+  const container = document.getElementById("checklist-container");
+  checklistItems.forEach((ci, i) => {
+    const block = document.createElement("div");
+    block.className = "question-block";
+    let html = `<label>${i+1}. ${ci.item}</label>`;
+    html += `<div class="hint">${ci.hint}</div>`;
+    plans.forEach(p => {
+      html += `<div class="plan-row"><span>Plan ${p}:</span><select name="gt_${i+1}_${p}">`;
+      verdicts.forEach(v => { html += `<option value="${v}">${v || '— select —'}</option>`; });
+      html += `</select></div>`;
+    });
+    html += `<div style="margin-top:8px"><input type="text" name="gt_${i+1}_notes" placeholder="Notes (optional)"></div>`;
+    block.innerHTML = html;
+    container.appendChild(block);
+  });
+}
+
+function buildTargeted() {
+  const container = document.getElementById("targeted-container");
+  targetedQuestions.forEach((q, i) => {
+    const block = document.createElement("div");
+    block.className = "question-block";
+    let html = `<label>${q}</label>`;
+    html += `<div class="dropdown-group"><select name="tq_${i+1}">`;
+    prefs.forEach(p => { html += `<option value="${p}">${p || '— select —'}</option>`; });
+    html += `</select></div>`;
+    html += `<input type="text" name="tq_${i+1}_why" placeholder="Why? (brief)">`;
+    block.innerHTML = html;
+    container.appendChild(block);
+  });
+}
+
+function generateJSON() {
+  const form = document.getElementById("eval-form");
+  const data = {
+    evaluator: "DevOps Architect",
+    task: "Backend-First IDP Design",
+    date: new Date().toISOString().split('T')[0],
+    ground_truth: [],
+    per_plan_critique: {},
+    targeted_questions: [],
+    general_remarks: "",
+    open_feedback: {}
+  };
+
+  checklistItems.forEach((ci, i) => {
+    const entry = { item: ci.item };
+    plans.forEach(p => { entry[`plan_${p}`] = form.querySelector(`[name="gt_${i+1}_${p}"]`).value; });
+    entry.notes = form.querySelector(`[name="gt_${i+1}_notes"]`).value;
+    data.ground_truth.push(entry);
+  });
+  data.missing_items = form.querySelector('[name="missing_items"]').value;
+
+  data.per_plan_critique = {
+    plan_A: form.querySelector('[name="critique_A"]').value,
+    plan_B: form.querySelector('[name="critique_B"]').value,
+    plan_C: form.querySelector('[name="critique_C"]').value
+  };
+
+  targetedQuestions.forEach((q, i) => {
+    data.targeted_questions.push({
+      question: q,
+      preference: form.querySelector(`[name="tq_${i+1}"]`).value,
+      why: form.querySelector(`[name="tq_${i+1}_why"]`).value
+    });
+  });
+
+  data.general_remarks = form.querySelector('[name="general_remarks"]').value;
+
+  data.open_feedback = {
+    best_plan_right: form.querySelector('[name="best_plan_right"]').value,
+    all_plans_missed: form.querySelector('[name="all_plans_missed"]').value,
+    justification_difference: form.querySelector('[name="justification_difference"]').value,
+    novel_proposals: form.querySelector('[name="novel_proposals"]').value
+  };
+
+  const output = document.getElementById("output-area");
+  output.style.display = "block";
+  output.textContent = JSON.stringify(data, null, 2);
+}
+
+function copyJSON() {
+  const output = document.getElementById("output-area");
+  navigator.clipboard.writeText(output.textContent).then(() => {
+    const msg = document.getElementById("copy-msg");
+    msg.style.display = "inline";
+    setTimeout(() => { msg.style.display = "none"; }, 2000);
+  });
+}
+
+buildChecklist();
+buildTargeted();
+</script>
+
+</body>
+</html>
