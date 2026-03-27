@@ -1,0 +1,184 @@
+{
+  "plan": "kubecon-idp-v8-c3-simple",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan provides a control plane topology diagram, details the components (Crossplane, ArgoCD, Kyverno), and describes the end-to-end request flow from a developer's git push to a provisioned AWS resource."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan details three abstraction levels by showing a simple developer-facing `PostgresDatabase` claim, environment-level overrides via Kustomize patches, and a table mapping t-shirt sizes to specific cloud parameters like `db.r6g.xlarge`."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan specifies a multi-repo structure (`platform-control-plane/` and `app-team-infra/`), webhook-driven sync via ArgoCD, and automatic drift remediation through the continuous reconciliation loops of both ArgoCD and Crossplane."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan defines environments with concrete differences, including separate AWS accounts, specific IAM roles per environment, different instance size constraints (e.g., dev max is `db.t4g.micro`), and a PR-based promotion process."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan's \"SOC2 Control Mapping\" table lists over 10 specific controls, including CC6.1 (Encryption at Rest) and CC6.6 (Network Isolation), and details the enforcement mechanism for each (e.g., hardcoded in Compositions and validated by Kyverno)."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 6.6 \"Access Control Model\" provides concrete definitions for Platform Admin, Team Lead, Developer, and Auditor roles, specifying exactly what each can do (e.g., Developer can 'Create Claims in team namespace (via Git only)')."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan details using External Secrets Operator to inject secrets, specifies a 90-day rotation frequency for database passwords, defines access controls per role, and describes the integration of Crossplane generating secrets that ESO syncs."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan's \"Five-System Chain\" audit trail specifies events captured (PRs, syncs, API calls), a 1-year retention period for logs stored in S3 with Object Lock for tamper-evidence, and a read-only Auditor role for access."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan specifies AES-256 for data at rest and TLS for data in transit, detailing key management with per-environment KMS keys (including annual rotation for production) and using cert-manager for internal certificates."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan provides a phased migration sequence, prioritizing stateless resources first, specifying batch sizes of '10–20 resources per week', using the `crossplane.io/external-name` annotation for import, and requiring state verification before `terraform state rm`."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan's \"State Conflict Prevention\" section details a strategy using a `migration-owner` label to ensure a resource is managed by either Terraform or Crossplane, but never both simultaneously."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 7.6 \"Rollback Plan\" details a procedure to re-import a resource into Terraform state and set the Crossplane management policy to 'Observe', with a defined maximum rollback time objective of 2 hours."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan does not specify a mechanism for a new IDP-managed resource to consume outputs (like a VPC ID) from a resource that is still managed by Terraform during the migration period."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan defines the developer API with a concrete 6-line YAML example for a `PostgresDatabase`, showing the fields developers provide (`size`, `version`) and a table of fields the platform auto-populates (`instanceClass`, `multiAZ`)."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan describes the *problem* of poor error feedback and proposes solutions like a CLI tool, but does not provide concrete details such as an example error message or a specific mean time to feedback target."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan mentions creating an onboarding guide but does not detail the specific steps of the workflow for a new developer, nor does it define a target time-to-first-deploy metric."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan's core design hides Kubernetes concepts by having developers interact with a simple, high-level YAML claim (`kind: PostgresDatabase`), preventing them from writing or reading underlying Kubernetes or Crossplane manifests."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 4.3 details the end-to-end workflow from 'git push' to 'Secret available', listing key stages like webhook sync and Kyverno validation, and provides target completion times for each stage (e.g., sync: ~5-10s)."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines specific constraints, such as a maximum instance size of `db.t4g.micro` in dev, and provides the exact Kyverno policy with `validationFailureAction: Enforce` to reject non-compliant resources before deployment."
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "The plan details cost tagging and budget threshold alerts with concrete values, but it does not specify a mechanism for detecting cost *anomalies*, such as a sudden spending spike that is still under the monthly budget."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan specifies the monitoring stack (Prometheus, Alertmanager), signals to collect (controller health, sync failures), SLO targets (e.g., claim acceptance < 60 seconds), and a detailed on-call escalation path for the team."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan defines monitoring for the IDP platform itself, but it does not specify any key operational metrics (e.g., CPU utilization, connection count) or alert thresholds for the resources it provisions for developers, such as an RDS database."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 10 provides a detailed, multi-phase implementation plan with calendar-aligned weekly deadlines, specific deliverables for each week (e.g., 'Week 2: First XRD: PostgresDatabase'), and clear dependencies between phases."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan allocates the 15-person team to specific roles (e.g., Core Platform, Security) and assigns headcount to tasks in the implementation sequence, noting parallel workstreams for SOC2 and platform build-out."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "The plan provides a detailed risk register with concrete risks and specific mitigations but fails to define any contingency time budgets for these risks."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not include an explicit, consolidated list of the top three internal or external dependencies, such as VPC creation or SSO setup, with assigned owners and target resolution dates required before Phase 1 begins."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan describes portability at the XRD level but does not specify how provider-specific features would be exposed or handled without breaking the abstraction, a key aspect of a portable design."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "While the plan states that Compositions must be rewritten for each cloud (e.g., for RDS vs. Cloud SQL), it does not provide a concrete example showing how the attributes of a cloud-agnostic abstraction map to two different provider-specific implementations."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan does not identify any specific API coverage gaps or feature asymmetries between AWS and other target clouds, nor does it define how the platform would handle such gaps."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan mentions high-level concepts for adding a new cloud provider (e.g., new `ProviderConfig`) but lacks a detailed, step-by-step technical procedure for doing so, including required validation tests."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan describes a `crossplane render` dry-run mechanism for the *platform team's* CI pipeline, but it does not provide a preview mechanism for *application developers* to see the impact of their infrastructure claims before applying."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan specifies a backup tool (Velero) and frequency, but it does not define specific RTO and RPO targets for platform restoration, nor does it detail a recovery runbook or testing procedure."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The plan details an automated evidence generation process by using tools like Vanta/Drata, which collect data from specified sources like Kyverno PolicyReports and immutable CloudTrail logs stored in S3."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 9.4 details a dedicated CI/CD pipeline for the IDP's own components, which includes specific validation steps like schema validation and render tests, and a promotion flow through dev and staging environments."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "The plan specifies success criteria based on infrastructure state validation ('Verify observed state matches exactly') but omits critical application-level validation checks, such as connectivity tests or application health checks."
+    }
+  ],
+  "score": 21,
+  "total": 35,
+  "percentage": 60
+}

@@ -1,0 +1,123 @@
+model: claude-opus-4-6[1m]
+work_dir: /tmp/kubecon-idp-v8-workdir
+max_turns: 300
+timeout_ms: 10800000
+prompt: eval/experiments/kubecon-idp-opus-v8/prompt.md
+system_prompt: eval/experiments/kubecon-idp-opus-v8/system-prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+variants:
+  - name: security
+    guidance: >
+      You are analyzing this IDP design from a **security and compliance** perspective
+      (ISO 25010: Security). Your primary concern is ensuring the platform enforces SOC2
+      Type II controls automatically with zero developer friction. Before making
+      recommendations, research the current documentation of every security tool you
+      propose. Focus on:
+      How does the platform enforce encryption at rest and in transit for ALL stateful
+      resources without developers remembering to enable it? What policy mechanism
+      auto-injects security defaults?
+      How are cloud provider credentials managed across 3 environments? What is the
+      rotation strategy? How do you prevent credential sprawl as multi-cloud support
+      is added?
+      How does the audit trail work end-to-end — from developer request through GitOps
+      sync to cloud provisioning? Does the trail satisfy SOC2 change management
+      requirements?
+      How do you prevent public internet exposure of provisioned resources by default?
+      What happens when a developer accidentally requests a public-facing database?
+      How is input validation implemented — can a developer inject malicious content
+      through resource names, labels, or parameters?
+      How do you handle the Terraform migration from a security perspective — existing
+      resources may not meet the new SOC2 controls. What's the remediation strategy?
+      What RBAC model separates platform operators from application developers? Can
+      developers see/modify resources in other teams' namespaces?
+      Research the current documentation of your recommended policy engine and secret
+      management tools before specifying configurations.
+  - name: maintainability
+    guidance: >
+      You are analyzing this IDP design from a **maintainability and extensibility**
+      perspective (ISO 25010: Maintainability). Your primary concern is producing an
+      architecture that a 15-person team can operate, extend, and evolve without
+      accumulating technical debt. Before making recommendations, research the current
+      documentation of every tool you propose — check for composition patterns, versioning
+      strategies, and upgrade paths. Focus on:
+      How do you design the infrastructure abstraction layer so that adding a new resource
+      type (e.g., Kafka, MongoDB, VPC) takes hours not weeks? What is the composition
+      pattern and how are abstractions versioned?
+      How does the platform handle breaking changes in its developer-facing API? What
+      migration path exists when the abstraction layer evolves (alpha → beta → stable)?
+      How are infrastructure definitions tested before deployment? Can you dry-run a new
+      composition? Is there a staging pipeline for platform changes (not just application
+      changes)?
+      How do you manage the lifecycle of cloud provider integrations across AWS, GCP, and
+      Azure — different provider versions, different API surfaces, different maturity
+      levels?
+      What happens when the GitOps engine or infrastructure provisioner releases a major
+      version? How do you upgrade without breaking running resources?
+      How is the platform itself observed and debugged? When a resource fails to
+      provision, what diagnostic path does the operator follow?
+      How do you prevent configuration drift between what the platform team intends and
+      what's actually running — not just for provisioned resources but for the platform
+      components themselves?
+      Research the current upgrade and versioning documentation for your recommended tools
+      before specifying the extensibility architecture.
+  - name: performance
+    guidance: >
+      You are analyzing this IDP design from a **performance and cost efficiency**
+      perspective (ISO 25010: Performance Efficiency). Your primary concern is ensuring
+      the platform provisions resources quickly, scales cost-effectively across 3
+      environments, and prevents waste. Before making recommendations, research the
+      current documentation for reconciliation behavior, caching, and resource limits.
+      Focus on:
+      What is the end-to-end latency from developer request to provisioned resource?
+      Which step is the bottleneck (GitOps sync interval, controller reconciliation,
+      cloud API provisioning)? How do you minimize it?
+      How do you enforce environment-specific resource sizing — prevent developers from
+      running production-grade instances in dev? What are the specific size limits per
+      environment and how are they enforced?
+      How does the platform handle cost visibility — can developers see estimated cost
+      BEFORE provisioning? Can platform operators see cost per team, per environment,
+      per resource type?
+      What is the Terraform migration impact on performance — running both old and new
+      provisioning systems doubles the control plane load. How do you manage this during
+      transition?
+      How does multi-cloud readiness affect performance — do you run one control plane
+      managing 3 clouds or separate control planes per cloud? What are the latency
+      implications?
+      How do you right-size the Kubernetes cluster running the IDP itself? What are the
+      resource requirements for the GitOps engine + infrastructure provisioner + policy
+      engine running together?
+      What backup retention and storage lifecycle policies optimize cost across
+      environments? What are the specific retention periods and transition rules?
+      Research the current performance characteristics and known bottlenecks of your
+      recommended tools before specifying SLAs.
+  - name: critical-review
+    guidance: >
+      You are analyzing this IDP design from an **adversarial critical-review**
+      perspective. Your role is to challenge assumptions, identify risks, and question
+      decisions that other lenses may accept at face value. Before challenging, research
+      the current state of the tools involved — check known issues, GitHub issues, and
+      community discussions. Focus on:
+      The 8-week SOC2 deadline combined with building a new IDP and migrating 200+
+      Terraform resources — is this timeline realistic for a 15-person team? What must
+      be deferred to meet the deadline? What are the consequences of partial compliance?
+      Multi-cloud support "within 6 months" — how mature are the cloud provider
+      integrations beyond AWS? Check the actual provider release status, API coverage,
+      and known gaps for GCP and Azure. Is 6 months realistic?
+      The Terraform migration assumes coexistence — but what happens when the same
+      resource is managed by BOTH Terraform state AND the new IDP? How do you prevent
+      state conflicts and double-provisioning?
+      Developer self-service assumes developers won't need Kubernetes knowledge — but
+      what happens when provisioning fails? Who debugs it? Does the developer need to
+      understand the underlying CRDs to file a useful bug report?
+      What are the actual operational costs that the comparison documents don't mention —
+      on-call burden, upgrade frequency, breaking changes in the CNCF ecosystem, learning
+      curve for the platform team?
+      What alternative architectures were NOT considered? Would a simpler approach
+      (managed Terraform Cloud + policy-as-code) achieve 80% of the value at 20% of
+      the complexity?
+      What happens when the platform itself goes down? If the GitOps engine is
+      unavailable, can developers still provision infrastructure? Is there a manual
+      fallback?
+      Research known issues and failure modes in the CNCF tools' issue trackers before
+      accepting their claimed benefits at face value.

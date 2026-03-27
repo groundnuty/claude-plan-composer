@@ -1,0 +1,184 @@
+{
+  "plan": "kubecon-idp-v8-c0",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan provides a high-level architecture diagram in section 2.1 and a detailed request flow in section 2.3, naming Crossplane as the reconciliation engine and Kyverno as the policy engine, with the Kubernetes API server as the API endpoint."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan shows a simple developer-facing `Database` claim in section 3.1 and then details in section 2.4 and 6.1 how a parameter like `size: small` is mapped to concrete, different instance types for dev (`db.t3.micro`) and production (`db.r6g.large`), demonstrating multiple abstraction levels."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan specifies a multi-repo structure with per-environment directories in section 2.2, describes the sync mechanism as 'webhook or polling' by ArgoCD in section 2.3, and notes that Crossplane continuously auto-corrects drift."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 2.4 provides a detailed table defining concrete differences between dev, staging, and production, including specific instance sizes (e.g., `db.t3.micro` vs `db.r6g.xlarge+`), backup retention periods (1-day vs 35-day), and PR approval gates."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 4.1's table lists specific SOC2 controls and their enforcement mechanisms, including CC6.7 (Encryption at Rest) enforced by a Kyverno policy, CC7.1 (Configuration Management) by Crossplane reconciliation, and CC7.2 (Change Management) by Git PRs."
+    },
+    {
+      "id": 6,
+      "answer": "NO",
+      "justification": "The plan details roles for 'Platform Team' (admin) and 'Dev Team' (developer) in section 4.3 but does not provide concrete definitions for other required roles like 'team lead' or 'read-only auditor'."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan specifies using External Secrets Operator with AWS Secrets Manager, noting that AWS handles rotation, injection occurs via Kubernetes Secrets, and different KMS keys are used across environments (section 1.4, 2.4, 4.2)."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 4.4 details what events are captured (Git history, K8s audit logs, CloudTrail), specifies a 1-year retention period, names Loki as the storage mechanism, and mentions a 'SOC2 compliance dashboard' for access."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 4.2 specifies encryption standards such as AES-256 for data at rest and TLS for data in transit, and details the key management procedure, including using per-team, auto-rotated KMS keys in production."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 5.3 provides a migration sequence prioritizing low-risk resources like S3 buckets first, section 5.2 details the state import mechanism using the `crossplane.io/external-name` annotation, and section 5.3 defines the validation and rollback procedures."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan describes in section 5.2 how the `managementPolicies: [\"Observe\"]` annotation prevents Crossplane from managing a resource, and section 5.3 details how ownership is transferred by running `terraform state rm` before changing the annotation to `managementPolicies: [\"*\"]`."
+    },
+    {
+      "id": 12,
+      "answer": "NO",
+      "justification": "While section 5.3 provides a step-by-step rollback procedure (set policy to 'Observe', re-import to Terraform), it does not define a maximum time objective for completing the rollback."
+    },
+    {
+      "id": 13,
+      "answer": "YES",
+      "justification": "Section 5.5 specifies using Crossplane's `provider-terraform` to wrap existing complex modules like a VPC, which makes their outputs available within the Crossplane control plane for new resources to reference."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 3.1 provides a concrete example request for a database with specific fields developers provide, section 3.3 shows the expected response via a Kubernetes secret, and the Phase 1 milestone in section 8 sets a target provisioning time of '<5 minutes'."
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "The plan mentions a 'Kyverno CLI dry-run' for pre-apply checks but provides no example error message, no mean time to feedback target, and does not specify how developers can self-diagnose issues."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan mentions creating an 'onboarding guide' and a pilot program in Phase 1 but does not list the specific steps a new team would follow to get access and create their first resource."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Section 3, 'Developer Interface,' explicitly shows simplified `Database` and `Cache` abstractions and lists in section 3.2 numerous hidden Kubernetes and cloud concepts like VPCs, security groups, and parameter groups, preventing developers from needing to write them."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 2.3 provides a detailed, step-by-step workflow from a developer's PR to a provisioned resource, detailing stages like CI checks, ArgoCD sync, Kyverno validation, and Crossplane reconciliation, and mentions a target completion time."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines resource sizing constraints in section 6.2 with a specific Kyverno policy that limits dev databases to 'small' or 'medium' and is enforced via pre-deploy rejection (`validationFailureAction: Enforce`)."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan specifies using Kubecost for per-team cost attribution, sending monthly reports (section 6.3), and defines budget alerts with concrete thresholds like 'Alert at 60%, 80%, 90%' in section 6.4."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 7.3 lists specific signals for platform monitoring (e.g., 'ArgoCD unable to sync for >15 minutes'), defines alert routing (page vs. Slack), and section 7.2 details the on-call escalation path for the 15-person team."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan mentions the platform will provision monitoring for resources, but it does not define key operational metrics or alert thresholds for the provisioned resources themselves (e.g., CPU utilization for a database)."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Section 8 defines six implementation phases with calendar-aligned deadlines (e.g., 'Phase 0: Weeks 1-2'), lists explicit deliverables per phase, and diagrams the dependencies between phases, all while accounting for the 8-week SOC2 deadline."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Section 7.1 defines roles for the 15-person team, and the timeline in section 8 assigns an owner team (e.g., 'Crossplane team', 'GitOps team') to every specific task in the implementation plan."
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "While section 'Risk Mitigations' lists several concrete risks and their mitigations, it does not include specific contingency time budgets for any of them."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan does not explicitly list any external dependencies with owners and target resolution dates that must be resolved before work can begin, such as sign-off from the security team or network provisioning."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan specifies that portability is achieved by using a common Composite Resource Definition (XRD) API for portable resource types (Database, Cache) with swappable, provider-specific Compositions, as detailed in sections 1.1 and 8.4."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "Section 8.4 explicitly defines cloud-agnostic abstractions ('Database', 'Cache', 'ObjectStore') and specifies their mapping to provider-specific implementations on AWS (RDS, ElastiCache, S3) and GCP (Cloud SQL, Memorystore, Cloud Storage)."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan outlines the strategy for multi-cloud but does not identify any specific API coverage gaps or feature asymmetries between AWS and GCP, nor does it define how such gaps would be handled."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "Section 8.4, 'Multi-Cloud Preparation,' outlines the technical steps to onboard GCP, including installing the provider, building compositions, creating policies, configuring secret stores, and running end-to-end tests."
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "The plan mentions a Kyverno dry-run for policy validation and Infracost for cost estimation but does not describe a mechanism that shows developers the exact cloud infrastructure changes that will occur, akin to a `terraform plan` output."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan mentions using Velero for backups and lists 'Disaster recovery' as a future task in Phase 5 but does not provide specific RTO/RPO targets or a recovery runbook outline for the control plane itself."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "Appendix C provides a detailed checklist specifying how to automatically generate evidence for auditors, listing the evidence type (e.g., 'Change management records'), its source (Git PR history), and its location."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 7.5, 'Change Management Process,' defines a specific promotion pipeline for the IDP's own components, requiring changes to be validated in a dev environment for 24 hours and a staging environment for 48 hours before production rollout."
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "The plan's migration strategy mentions a validation step to 'Verify Crossplane reconciliation,' but it does not define a broader set of specific success criteria, such as connectivity tests or application health checks, that must pass before a migration wave is considered complete."
+    }
+  ],
+  "score": 24,
+  "total": 35,
+  "percentage": 68.6
+}

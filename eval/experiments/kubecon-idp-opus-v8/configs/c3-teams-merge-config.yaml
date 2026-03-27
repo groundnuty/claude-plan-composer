@@ -1,0 +1,29 @@
+model: claude-opus-4-6[1m]
+max_turns: 300
+timeout_ms: 10800000
+strategy: agent-teams
+merge_stages: 1
+typed_resolution: false
+refinement: true
+project_description: "Backend-First Internal Developer Platform design for 15-person team on AWS with SOC2 compliance"
+role: "an expert platform engineer specializing in Kubernetes-based infrastructure automation, GitOps, and CNCF tooling"
+dimensions:
+  - name: Infrastructure Architecture
+    weight: 3
+  - name: Security and Compliance
+    weight: 3
+  - name: Migration and Rollout
+    weight: 2
+  - Developer Experience
+  - Cost Optimization and Operations
+advocate_instructions: >
+  Champion your plan's unique contributions. Identify at least 4 weaknesses
+  in your own plan and at least 4 strengths in competing plans.
+constitution:
+  - "Every recommendation must include rationale"
+  - "Resolve conflicts between lens perspectives explicitly"
+  - "The plan must be executable by an autonomous agent — no ambiguity"
+  - "Security recommendations must map to specific SOC2 Type II controls"
+  - "Cost estimates must include specific instance types and pricing"
+  - "Timeline must be realistic for a 15-person team with 8-week SOC2 deadline"
+  - "Every tool recommendation must reference current documentation, not assumed behavior"

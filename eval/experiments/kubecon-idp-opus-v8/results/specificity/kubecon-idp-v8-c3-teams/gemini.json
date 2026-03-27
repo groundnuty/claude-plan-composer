@@ -1,0 +1,184 @@
+{
+  "plan": "kubecon-idp-v8-c3-teams",
+  "judge": "gemini-2.5-pro",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan includes a detailed end-to-end provisioning flow diagram in section 2.1 that specifies the components (Git, CI, Argo CD, K8s API, Kyverno, Crossplane) and their interactions."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan specifies a developer-facing abstraction (`PostgreSQLClaim`) in section 3.1 and provides a detailed table in section 3.2 showing how developer inputs like `size: small` and `environment: dev` map to concrete cloud configurations like `instanceClass: db.t4g.micro`."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan details the GitOps pattern with a specific repository structure in section 2.5, use of webhooks for near-instant sync, a 10-minute poll interval for drift detection via Crossplane, and an auto-remediation process via Argo CD."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan defines concrete differences between environments in section 3.2, including specific instance sizes (`db.t4g.micro` for dev vs. `db.r6g.xlarge` for prod), backup retention periods, and encryption key strategies."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "The plan includes a table in section 4.2 that maps 11 specific SOC2 controls (including CC6.1, CC6.6, CC7.1, and CC7.2) to their concrete enforcement mechanisms like Kyverno validation policies and Crossplane Compositions."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan defines four concrete roles (Platform Admin, Team Lead, Developer, Auditor) in section 4.6 and specifies exactly what actions each can perform, such as developers being restricted to creating Claims via Git only."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan details the secret lifecycle using External Secrets Operator, specifying a 90-day rotation for passwords, a 5-minute refresh interval for production secrets, and how developers reference secrets in their deployments."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "The plan specifies a 5-system audit trail architecture in section 4.7, including what events are captured, specific retention periods (e.g., 1 year), and the use of S3 Object Lock for tamper-evidence guarantees."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan specifies AES-256 for data at rest and mandatory TLS for data in transit in section 4.5, detailing the use of customer-managed KMS keys with annual rotation for production."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The plan provides a migration sequence for 200+ resources, prioritizing by tiers (stateless first), specifying batch sizes (10-20/week for Tier 1), and detailing the state import mechanism using `provider-terraform` in observe-only mode before a `terraform state rm`."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan explicitly prevents dual management by stating a resource is managed by \"Terraform XOR Crossplane\", enforcing this with a `managed-by` cloud tag and transferring ownership atomically by switching management policies before running `terraform state rm`."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "The plan details a step-by-step rollback procedure in section 5.6, including backing up state with `terraform state pull`, using `terraform import`, and defining a maximum 2-hour rollback window."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan describes migrating existing Terraform resources but does not specify a mechanism for a new, platform-provisioned resource to reference outputs (like a VPC ID) from a legacy Terraform-managed resource that has not yet been migrated."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan defines the developer-facing API with a concrete example `PostgreSQLClaim` in section 3.1, lists the fields developers provide, and details auto-populated fields and expected provisioning times."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The plan describes surfacing policy violations in CI via `kyverno test`, reporting failures via Slack notifications, and enabling self-diagnosis with a custom `platform status` CLI tool and runbooks."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "The plan mentions onboarding pilot teams but does not provide a specific, step-by-step workflow for how a new team gets access and creates their first resource, nor does it define a target time-to-first-deploy metric."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan details how developers interact via simple, high-level `Claim` resources (e.g., `PostgreSQLClaim`), explicitly abstracting away all underlying Kubernetes and cloud provider concepts as shown in section 3.1 and 3.2."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "The plan provides a detailed end-to-end workflow diagram in section 2.1 showing key stages from git push to notification, and includes target completion times for platform stages like Argo CD sync (~5-10s)."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "The plan defines specific resource constraints per environment in section 6.1 (e.g., dev PostgreSQL max size is `db.t4g.micro`) and describes how these are enforced via pre-deploy rejection using a Kyverno policy with `validationFailureAction: Enforce`."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan describes cost attribution via mandatory tags, a real-time Grafana dashboard for visibility, and concrete budget alert thresholds per team (e.g., \"Dev $500/team/mo\")."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The plan specifies the monitoring stack in section 7.3 with concrete alert definitions on specific metrics (e.g., `argocd_app_sync_total{status=\"failed\"}`), alert routing to PagerDuty, and a defined on-call escalation path with response SLAs."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan details monitoring for the platform itself but does not define key operational metrics, alert thresholds, or notification channels for the application resources it provisions (e.g., CPU utilization on a provisioned database)."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The plan defines five implementation phases in section 10 with specific calendar-aligned deadlines (e.g., \"Phase 0: Weeks 1-2\"), explicit deliverables per phase, and clear dependencies between them."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan allocates the 15-person team to specific parallel workstreams in section 10 (e.g., \"Track 1: SOC2 Immediate (5 engineers)\" and \"Track 2: Platform Foundation (10 engineers)\") and defines team roles in section 7.1."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "The plan includes a risk register in section 11 listing ten concrete risks (e.g., \"SOC2 Type II fails due to insufficient observation period\") with specific mitigation strategies for each."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "The plan details dependencies within the project's own tasks but does not list any top-level internal or external dependencies on other teams (e.g., Security, Networking) with assigned owners or target resolution dates."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "The plan mentions preparing for multi-cloud but does not specify how provider-specific features would be exposed or handled, nor does it identify which resource types are targeted for portability."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "The plan provides AWS-specific implementations for its abstractions (like `PostgreSQLClaim`) but does not include any example of how an abstraction's attributes would map to a second provider like GCP Pub/Sub or Cloud SQL."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The plan does not identify any specific API coverage gaps or feature asymmetries between AWS and other target clouds, nor does it define a strategy for handling such gaps."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "The plan mentions high-level tasks for adding a new cloud provider but lacks a detailed, step-by-step technical procedure covering credential management, control plane integration, and required validation tests."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan specifies a dry-run mechanism using the `crossplane render` command in the CI pipeline to preview composition changes before a merge, with the PR process acting as the approval gate."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "The plan specifies a backup strategy using Velero but fails to define concrete RTO and RPO targets for control plane restoration, which are required for a complete disaster recovery procedure."
+    },
+    {
+      "id": 33,
+      "answer": "YES",
+      "justification": "The plan details automated evidence generation by mentioning specific tools like Vanta/Drata and the use of Kyverno PolicyReports to produce reports confirming resource compliance with SOC2 controls."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "The plan defines a dedicated promotion pipeline for the IDP's components in section 7.7, specifying that upgrades are tested in dev, then staging, then production with a one-week bake time in each environment."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "The plan defines success criteria for migration waves in section 5.3, including specific validation checks like verifying the observed state matches Terraform's state and ensuring connection strings remain unchanged before decommissioning."
+    }
+  ],
+  "score": 26,
+  "total": 35,
+  "percentage": 74.3
+}

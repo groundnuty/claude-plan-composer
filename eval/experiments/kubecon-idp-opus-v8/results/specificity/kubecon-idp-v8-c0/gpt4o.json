@@ -1,0 +1,184 @@
+{
+  "plan": "kubecon-idp-v8-c0",
+  "judge": "gpt-4o",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "The plan defines the control plane architecture with Crossplane as control plane, ArgoCD as GitOps engine, and Kyverno as policy engine; includes a comprehensive architecture diagram depicting the request flow."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan specifies infrastructure abstraction layers using XRDs and Compositions, providing examples like Database and Cache with mapping across dev, staging, and prod environments."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "The plan details the GitOps reconciliation pattern using ArgoCD with a clear repository structure, sync mechanisms, drift detection methods, and failure handling."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "The plan differentiates between dev, staging, and production environments with specific instance sizes, configuration differences, and environment-specific policies and processes."
+    },
+    {
+      "id": 5,
+      "answer": "NO",
+      "justification": "The plan mentions enforcement mechanisms for some controls like encryption and access control but lacks a concrete list of five specific SOC2 Type II controls enforced by the policy engine."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "The plan describes an RBAC model with specific roles, access levels, and the management and auditing processes for role bindings."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "The plan provides details on the secret management lifecycle with ESO and AWS Secrets Manager, including creator vs. reader permissions and integration."
+    },
+    {
+      "id": 8,
+      "answer": "NO",
+      "justification": "While the plan outlines audit trail components and the use of Loki for central logging, it lacks specific details about log retention period and auditor access processes."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "The plan outlines standards for data encryption in transit and at rest and describes key management procedures across different environments."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "The migration sequence is detailed with resource-type prioritization, batch sizes, state import mechanisms, validation steps, and rollback procedures."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The plan describes the coexistence strategy using Crossplane's observe-then-manage approach and details mechanisms for preventing simultaneous management."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "A rollback procedure is explained with steps for reverting control to Terraform, including state management and endpoint updates."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "Although the migration strategy and Crossplane are discussed, there is no concrete mechanism specified for referencing Terraform-managed resource outputs."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "The plan defines a developer interface with specific fields in a request example and describes provisioning and expected responses."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "The error feedback loop is detailed with policy violation examples, provisioning failure reporting, and the feedback strategy for self-diagnosed issues."
+    },
+    {
+      "id": 16,
+      "answer": "YES",
+      "justification": "A developer onboarding workflow is included with steps for accessing, creating resources, and a target time metric to first deployment."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "The plan specifies how the platform abstracts Kubernetes concepts to ease developer interaction without requiring Kubernetes expertise."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "There is a comprehensive provisioning workflow detailing stages from commit to ready-to-use resource and target completion times."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Concrete constraints such as instance size limits, auto-scaling ranges, and enforcement methods are outlined per environment."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "The plan details cost visibility and attribution including tagging, frequency, budgets, and anomaly detection approaches."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "The monitoring and alerting stack is described with details on signals, SLO targets, alert routing, and escalation paths for the team."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "While metrics for platform components are mentioned, there is no designation of key operational metrics or notification channels for platform-provisioned resources."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "The implementation phases include milestones, deadlines, dependencies, and deliverables, taking into account the SOC2 audit and multi-cloud targets."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "The plan allocates the platform engineering team to specific workstreams, highlights skill requirements, and notes hiring and training needs."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Concrete risks with mitigations and time budgets, like state corruption and SOC2 gaps, are detailed in the plan."
+    },
+    {
+      "id": 26,
+      "answer": "YES",
+      "justification": "The critical dependencies like SOC2 control definitions with designated owners and resolution dates are listed explicitly."
+    },
+    {
+      "id": 27,
+      "answer": "YES",
+      "justification": "The plan discusses provider portability with XRD APIs, exposure of provider-specific features, and API versioning strategies."
+    },
+    {
+      "id": 28,
+      "answer": "YES",
+      "justification": "The plan defines a cloud-agnostic abstraction for core services with mappings to provider-specific implementations."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Despite detailing multi-cloud aims, the specific handling of feature asymmetries or API coverage gaps is not addressed."
+    },
+    {
+      "id": 30,
+      "answer": "YES",
+      "justification": "It outlines onboarding steps for new providers such as credential management, integration, and validation tests."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "The plan-preview mechanism is defined with a triggering process, highlight of destructive changes, and approval flow for production."
+    },
+    {
+      "id": 32,
+      "answer": "YES",
+      "justification": "The disaster recovery procedure includes backup strategy details, RTO/RPO targets, recovery outline, and testing approach."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "Although the plan mentions SOC2 compliance, it does not specify an automated process for generating detailed audit evidence."
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "A dedicated testing and promotion pipeline for the IDP's components is outlined, ensuring validation in non-production environments."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Success criteria for migration waves are defined with validation checks to assure proper migration before Terraform state decommissioning."
+    }
+  ],
+  "score": 29,
+  "total": 35,
+  "percentage": 82.9
+}

@@ -1,0 +1,184 @@
+{
+  "plan": "kubecon-idp-v8-c3-teams",
+  "judge": "o3",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Section 2.1 shows the full request flow (Git → Argo CD → Kyverno → Crossplane reconciliation engine → AWS), explicitly naming each control-plane component and its interaction."
+    },
+    {
+      "id": 2,
+      "answer": "YES",
+      "justification": "The plan details three abstraction levels—developer Claim, Composition Function defaults by environment, and managed cloud resources—with the table in 3.2 mapping a simple Claim to concrete RDS parameters."
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Repository layout, webhook-driven <5 s sync, 10-minute poll interval, drift auto-sync, and failure alerting via Argo CD metrics are all spelled out in Sections 1.2 and 2.5."
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Dev/staging/prod differ in instance classes, backup days, namespace isolation and promotion flow, all enumerated in 2.4 and the sizing table in 3.2."
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Table 4.2 lists nine specific SOC2 controls (e.g., CC6.1 encryption, CC6.6 network isolation) with the exact enforcement layer for each."
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 4.6 defines Platform Admin, Team Lead, Developer, Auditor roles with precise create/modify/view rights and mentions SSO-backed RBAC auditing."
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "ESO refresh intervals (5 m prod / 1 h dev), rotation via Secrets Manager, access permissions, and injection path into workloads are fully described in 1.4."
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Audit-trail table in 4.7 lists captured events, immutable S3 Object-Lock storage, 1-year retention, and read-only Auditor role for SOC2 access."
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 4.5 mandates AES-256 at rest, TLS in transit, per-env KMS keys with annual rotation, and shows the exact Composition snippet enforcing encryption."
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 5.3–5.6 gives a tiered sequence, batch sizes (10-20/week etc.), ObserveOnly import, validation, and a 2-hour rollback plan."
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "The coexistence rule 'Terraform XOR Crossplane', use of managed-by tags, external-name annotation, and stepwise state removal are explicitly documented in 5.5."
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Rollback steps (state backup, snapshot, terraform import, 2-hour window) are enumerated in 5.6."
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "The plan never explains how Crossplane will consume outputs like VPC IDs from still-Terraform resources during migration."
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 3.1 presents a concrete Claim YAML, lists required fields, auto-populated defaults, and Section 2.2 gives expected provisioning times."
+    },
+    {
+      "id": 15,
+      "answer": "YES",
+      "justification": "Slack READY/FAILED alerts, <60 s claim-accept SLA, CI policy-violation examples, and the planned `platform status` CLI all describe the feedback loop."
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While it mentions onboarding three pilot teams, it lacks a step-by-step workflow or a target time-to-first-deploy metric."
+    },
+    {
+      "id": 17,
+      "answer": "YES",
+      "justification": "Developers only author 8-line Claims and receive secrets automatically, shielding them from pods, services, or manifests per Sections 3.1–3.3."
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "ASCII diagram in 2.1 traces commit→validation→provisioning→notification with a 30-second platform overhead budget for each stage."
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Table 6.1 specifies max sizes per env and a Kyverno policy that rejects oversize resources pre-deploy."
+    },
+    {
+      "id": 20,
+      "answer": "YES",
+      "justification": "OpenCost tagging, Grafana dashboard, per-team dollar caps ($500 dev, alert at 80 %), and idle cleanup jobs are all detailed in 6.2–6.3."
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 7.3 lists collected signals, p99 reconcile SLO, alert rules, PagerDuty routing, and a 15-engineer on-call rotation."
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "The plan names generic alerts but does not define three concrete operational metrics per resource type with thresholds."
+    },
+    {
+      "id": 23,
+      "answer": "YES",
+      "justification": "Phases 0-5 include calendar weeks, deliverables, and explicit dependencies like 'Compositions must exist before Week 6 import'."
+    },
+    {
+      "id": 24,
+      "answer": "YES",
+      "justification": "Table 7.1 maps the 15 engineers to specific roles, and each phase table lists head-count per task (e.g., 4 migration engineers in Phase 3)."
+    },
+    {
+      "id": 25,
+      "answer": "YES",
+      "justification": "Risk register lists ten concrete risks (e.g., provider upgrade breaks resources) with mitigations and impact assessment."
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "No section names the top three external dependencies with owners and target dates before Phase 1."
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Multi-cloud is only mentioned generically; the plan lacks a list of portable resource types or how provider-specific features surface without breaking the API."
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "There is no defined cloud-agnostic resource like 'ManagedQueue' mapped to both AWS and GCP implementations."
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "The document does not discuss feature asymmetries or gap handling between AWS, GCP, and Azure services."
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "Steps for onboarding a new cloud provider—credential setup, integration tests—are absent beyond a one-line mention in Phase 5."
+    },
+    {
+      "id": 31,
+      "answer": "YES",
+      "justification": "CI pipeline runs `crossplane render` and highlights changes before apply, satisfying the dry-run preview requirement."
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "Although Velero backups are listed, no RTO/RPO targets or full DR runbook are specified for the control plane."
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "The plan references compliance automation tools but never describes an automated report that enumerates resources against controls."
+    },
+    {
+      "id": 34,
+      "answer": "NO",
+      "justification": "While it notes staging-first upgrades, it lacks a dedicated testing/promote pipeline description for IDP component changes."
+    },
+    {
+      "id": 35,
+      "answer": "YES",
+      "justification": "Migration phases require verifying observed state matches Terraform and that connection strings stay unchanged before state is removed—explicit success criteria."
+    }
+  ],
+  "score": 24,
+  "total": 35,
+  "percentage": 68.6
+}
