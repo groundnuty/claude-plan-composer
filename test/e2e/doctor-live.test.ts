@@ -135,7 +135,7 @@ describe("doctor: formatted output", () => {
     const section = reportGenerateConfig(config);
     const output = formatReport({ sections: [section] });
     expect(output).toContain("Generate config:");
-    expect(output).toContain("model: opus");
+    expect(output).toMatch(/model: .*opus/i);
     expect(output).toContain("variants: 6");
   });
 });

@@ -4,6 +4,12 @@ import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 import { Command } from "commander";
+import {
+  VERSION,
+  GIT_COMMIT,
+  GIT_DESCRIBE,
+  GIT_DIRTY,
+} from "../generated/version.js";
 
 import {
   resolveGenerateConfig,
@@ -101,10 +107,21 @@ function printVerifySummary(
 // CLI definition
 // ---------------------------------------------------------------------------
 
+const versionString = (() => {
+  const cleanDescribe = GIT_DESCRIBE.replace(/-dirty$/, "");
+  const dirtySuffix = GIT_DIRTY ? "-dirty" : "";
+  // On a clean tagged commit matching package.json: just "0.2.0"
+  if (cleanDescribe === `v${VERSION}`) {
+    return `${VERSION}${dirtySuffix}`;
+  }
+  // Otherwise show package.json version + short commit
+  return `${VERSION}+${GIT_COMMIT}${dirtySuffix}`;
+})();
+
 const program = new Command()
   .name("cpc")
   .description("Claude Plan Composer — multi-variant plan generation and merge")
-  .version("0.1.0");
+  .version(versionString);
 
 // ---------------------------------------------------------------------------
 // generate

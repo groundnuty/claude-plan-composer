@@ -210,7 +210,7 @@ export async function generateChecklistItems(
   loadEnvFile();
 
   if (model === "opus") {
-    const text = await collectAgentText(GENERATION_PROMPT, "claude-opus-4-6");
+    const text = await collectAgentText(GENERATION_PROMPT, "claude-opus-4-7");
     return parseGenerationResponse(text, "opus");
   }
 
@@ -270,7 +270,7 @@ export async function mergeChecklistItems(
     .join("\n\n");
 
   const prompt = `${MERGE_PROMPT}\n\n${formatted}`;
-  const text = await collectAgentText(prompt, "claude-opus-4-6");
+  const text = await collectAgentText(prompt, "claude-opus-4-7");
 
   // Parse merge response
   const fenceMatch = text.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);

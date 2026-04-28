@@ -81,8 +81,14 @@ export class AgentTeamsStrategy implements MergeStrategy {
     ) as any;
 
     if (!resultMsg) {
+      const errorMsg = messages.find((m: any) => m.type === "result") as any;
+      const reason = errorMsg?.terminal_reason;
+      const subtype = errorMsg?.subtype;
+      const detail = reason
+        ? ` (terminal_reason=${reason}, subtype=${subtype ?? "unknown"})`
+        : "";
       throw new MergeError(
-        "Agent-teams session did not produce a success result",
+        `Agent-teams session did not produce a success result${detail}`,
       );
     }
 

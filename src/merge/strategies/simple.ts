@@ -89,7 +89,15 @@ export class SimpleStrategy implements MergeStrategy {
     ) as any;
 
     if (!resultMsg) {
-      throw new MergeError("Merge session did not produce a success result");
+      const errorMsg = messages.find((m: any) => m.type === "result") as any;
+      const reason = errorMsg?.terminal_reason;
+      const subtype = errorMsg?.subtype;
+      const detail = reason
+        ? ` (terminal_reason=${reason}, subtype=${subtype ?? "unknown"})`
+        : "";
+      throw new MergeError(
+        `Merge session did not produce a success result${detail}`,
+      );
     }
 
     // Read merged plan from disk
@@ -202,7 +210,11 @@ export class SimpleStrategy implements MergeStrategy {
     ) as any;
 
     if (!analysisResultMsg) {
-      throw new MergeError("Analysis session (Stage 1) did not produce a success result");
+      const errorMsg = analysisMessages.find((m: any) => m.type === "result") as any;
+      const reason = errorMsg?.terminal_reason;
+      const subtype = errorMsg?.subtype;
+      const detail = reason ? ` (terminal_reason=${reason}, subtype=${subtype ?? "unknown"})` : "";
+      throw new MergeError(`Analysis session (Stage 1) did not produce a success result${detail}`);
     }
 
     // Read and validate comparison tables from disk
@@ -254,7 +266,11 @@ export class SimpleStrategy implements MergeStrategy {
     ) as any;
 
     if (!judgmentResultMsg) {
-      throw new MergeError("Judgment session (Stage 2) did not produce a success result");
+      const errorMsg = judgmentMessages.find((m: any) => m.type === "result") as any;
+      const reason = errorMsg?.terminal_reason;
+      const subtype = errorMsg?.subtype;
+      const detail = reason ? ` (terminal_reason=${reason}, subtype=${subtype ?? "unknown"})` : "";
+      throw new MergeError(`Judgment session (Stage 2) did not produce a success result${detail}`);
     }
 
     // Read merged plan from disk

@@ -48,7 +48,9 @@ const twoStageMergeConfig: MergeConfig = MergeConfigSchema.parse({
   mergeStages: 2,
 });
 
-const PROMPT = "Create a plan for a hello world CLI app in Python";
+const PROMPT =
+  "Create a plan for a Python CLI calculator that supports add, subtract, multiply, divide. " +
+  "Include project structure, key function signatures, error handling, and testing approach.";
 
 // Skip unless Claude auth is available (API key or logged-in Claude Code CLI)
 async function hasClaudeAuth(): Promise<boolean> {

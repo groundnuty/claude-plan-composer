@@ -92,7 +92,7 @@ describe("resolveGenerateConfig", () => {
 
   it("returns defaults when no config file is found", async () => {
     const config = await resolveGenerateConfig();
-    expect(config.model).toBe("claude-opus-4-6[1m]");
+    expect(config.model).toBe("claude-opus-4-7[1m]");
     expect(config.maxTurns).toBe(80);
     expect(config.timeoutMs).toBe(3_600_000);
     expect(config.variants).toHaveLength(4);
@@ -195,7 +195,7 @@ describe("resolveMergeConfig", () => {
 
   it("returns defaults when no config file is found", async () => {
     const config = await resolveMergeConfig();
-    expect(config.model).toBe("claude-opus-4-6[1m]");
+    expect(config.model).toBe("claude-opus-4-7[1m]");
     expect(config.maxTurns).toBe(120);
     expect(config.timeoutMs).toBe(3_600_000);
     expect(config.strategy).toBe("simple");

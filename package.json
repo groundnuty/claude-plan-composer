@@ -1,6 +1,6 @@
 {
   "name": "claude-plan-composer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Best-of-N plan generation with prompt variation using Claude Agent SDK",
   "type": "module",
   "main": "dist/index.js",
@@ -9,6 +9,7 @@
     "cpc": "dist/cli/index.js"
   },
   "scripts": {
+    "prebuild": "tsx scripts/gen-version.ts",
     "build": "tsc",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -17,7 +18,7 @@
     "check": "tsc --noEmit && eslint src/ && vitest run"
   },
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "^0.2.76",
+    "@anthropic-ai/claude-agent-sdk": "^0.2.120",
     "@google/genai": "^1.46.0",
     "commander": "^14.0.3",
     "js-yaml": "^4.1.0",

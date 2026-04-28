@@ -6,6 +6,7 @@ install:
 check: install build lint test
 
 build:
+	devbox run -- npx tsx scripts/gen-version.ts
 	devbox run -- npx tsc --noEmit
 	@if [ -d dist ] && [ -n "$$(find src -name '*.ts' -newer dist/cli/index.js 2>/dev/null | head -1)" ]; then \
 		echo "WARNING: dist/ is stale — run 'devbox run -- npx tsc' to rebuild CLI binary"; \
