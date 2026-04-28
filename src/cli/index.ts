@@ -53,6 +53,107 @@ process.on("SIGTERM", () => controller.abort());
 const coerceInt = (v: string): number => parseInt(v, 10);
 const coerceFloat = (v: string): number => parseFloat(v);
 
+/**
+ * Validate a plans directory argument early with a useful error.
+ * Returns the absolute path on success, throws CpcError on failure.
+ *
+ * Catches common mistakes:
+ *  - empty string (e.g., `RUN_DIR=$(readlink ...)` returned empty)
+ *  - non-existent path
+ *  - path is a file, not a directory
+ *  - directory exists but contains no plan-*.md files
+ *
+ * On any failure, suggests the most recent run directories under the CWD
+ * to help the user pick the right path.
+ */
+async function validatePlansDir(plansDir: string): Promise<string> {
+  if (!plansDir || plansDir.trim() === "") {
+    const suggestion = await suggestRecentRuns();
+    throw new CpcError(
+      `Plans directory argument is empty. ` +
+        `Did your shell variable resolve to ""? Check with \`echo "$VAR"\` before invoking.${suggestion}`,
+      "INVALID_PLANS_DIR",
+    );
+  }
+
+  const absDir = path.resolve(plansDir);
+  let stat;
+  try {
+    stat = await fs.stat(absDir);
+  } catch {
+    const suggestion = await suggestRecentRuns();
+    throw new CpcError(
+      `Plans directory does not exist: ${absDir}${suggestion}`,
+      "INVALID_PLANS_DIR",
+    );
+  }
+
+  if (!stat.isDirectory()) {
+    throw new CpcError(
+      `Path is not a directory: ${absDir}`,
+      "INVALID_PLANS_DIR",
+    );
+  }
+
+  const entries = await fs.readdir(absDir);
+  const planFiles = entries.filter(
+    (f) => f.startsWith("plan-") && f.endsWith(".md"),
+  );
+  if (planFiles.length === 0) {
+    const suggestion = await suggestRecentRuns();
+    throw new CpcError(
+      `No plan-*.md files found in ${absDir}. ` +
+        `Found ${entries.length} other entries: ${entries.slice(0, 5).join(", ")}${entries.length > 5 ? "..." : ""}${suggestion}`,
+      "NO_PLAN_FILES",
+    );
+  }
+
+  return absDir;
+}
+
+/**
+ * Walk `generated-plans/` under CWD and find directories containing plan-*.md
+ * files. Returns up to 3 most recent as a multiline suggestion string.
+ */
+async function suggestRecentRuns(): Promise<string> {
+  try {
+    const root = path.join(process.cwd(), "generated-plans");
+    const candidates: { dir: string; mtime: number }[] = [];
+
+    async function walk(dir: string, depth: number): Promise<void> {
+      if (depth > 3) return;
+      const entries = await fs.readdir(dir, { withFileTypes: true });
+      const hasPlans = entries.some(
+        (e) => e.isFile() && e.name.startsWith("plan-") && e.name.endsWith(".md"),
+      );
+      if (hasPlans) {
+        const stat = await fs.stat(dir);
+        candidates.push({ dir, mtime: stat.mtime.getTime() });
+        return;
+      }
+      for (const e of entries) {
+        if (e.isDirectory()) {
+          await walk(path.join(dir, e.name), depth + 1);
+        }
+      }
+    }
+
+    await walk(root, 0);
+    if (candidates.length === 0) {
+      return `\n  (No prior runs found under ${root})`;
+    }
+
+    candidates.sort((a, b) => b.mtime - a.mtime);
+    const top = candidates.slice(0, 3);
+    return (
+      `\n\n  Recent runs found under ${root} (most recent first):\n` +
+      top.map((c) => `    ${c.dir}`).join("\n")
+    );
+  } catch {
+    return "";
+  }
+}
+
 /** Print a generate summary to stderr. */
 function printGenerateSummary(
   runDir: string,
@@ -237,6 +338,9 @@ program
   )
   .action(async (plansDir: string, opts) => {
     try {
+      // Validate plans-dir up front with a useful diagnostic
+      plansDir = await validatePlansDir(plansDir);
+
       const overrides: Record<string, unknown> = {};
       if (opts.model !== undefined) overrides.model = opts.model;
       if (opts.strategy !== undefined) overrides.strategy = opts.strategy;
@@ -359,7 +463,7 @@ program
   .option("--model <name>", "Model for evaluation (default: haiku)")
   .action(async (plansDir: string, opts) => {
     try {
-      const resolvedDir = path.resolve(plansDir);
+      const resolvedDir = await validatePlansDir(plansDir);
 
       const config = await resolveMergeConfig({
         cliConfigPath: opts.config,
@@ -436,7 +540,7 @@ program
   .option("--pre-mortem", "Run pre-mortem failure analysis after verification")
   .action(async (plansDir: string, opts) => {
     try {
-      const resolvedDir = path.resolve(plansDir);
+      const resolvedDir = await validatePlansDir(plansDir);
 
       const planSet = await readPlanSet(resolvedDir);
 

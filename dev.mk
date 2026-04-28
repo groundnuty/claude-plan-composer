@@ -1,16 +1,20 @@
-.PHONY: install check test lint build clean test-e2e eval eval-full eval-save eval-full-save eval-compare eval-full-compare experiment-c0 experiment-c5
+.PHONY: install check test lint build typecheck clean test-e2e eval eval-full eval-save eval-full-save eval-compare eval-full-compare experiment-c0 experiment-c5
 
 install:
 	devbox run -- npm ci
 
-check: install build lint test
+check: install typecheck lint test
 
-build:
+# Type-check only (faster; used by `check` for CI gates)
+typecheck:
 	devbox run -- npx tsx scripts/gen-version.ts
 	devbox run -- npx tsc --noEmit
-	@if [ -d dist ] && [ -n "$$(find src -name '*.ts' -newer dist/cli/index.js 2>/dev/null | head -1)" ]; then \
-		echo "WARNING: dist/ is stale — run 'devbox run -- npx tsc' to rebuild CLI binary"; \
-	fi
+
+# Produce dist/ binary (re-runs gen-version + tsc emit)
+build:
+	devbox run -- npx tsx scripts/gen-version.ts
+	devbox run -- npx tsc
+	@echo "✓ Built dist/cli/index.js (version: $$(node dist/cli/index.js --version))"
 
 lint:
 	devbox run -- npx eslint src/
