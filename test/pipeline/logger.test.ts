@@ -13,10 +13,11 @@ describe("NdjsonLogger.bytesWritten", () => {
     if (logPath) await fs.rm(logPath, { force: true });
   });
 
-  it("returns 0 before any writes", () => {
+  it("returns header bytes before any writes (header is auto-emitted)", () => {
     logPath = path.join(TMPDIR, `logger-test-${Date.now()}.ndjson`);
     const logger = new NdjsonLogger(logPath);
-    expect(logger.bytesWritten).toBe(0);
+    // Constructor writes a tool_meta header, so bytesWritten > 0 even before .write()
+    expect(logger.bytesWritten).toBeGreaterThan(0);
     logger.close();
   });
 

@@ -316,13 +316,17 @@ describe("NdjsonLogger", () => {
     const raw = await fs.readFile(logPath, "utf-8");
     const lines = raw.trimEnd().split("\n");
 
-    expect(lines).toHaveLength(3);
-    expect(JSON.parse(lines[0]!)).toEqual({ type: "init", sessionId: "s1" });
-    expect(JSON.parse(lines[1]!)).toEqual({
+    // Logger emits a tool_meta header line at construction, then 3 written lines
+    expect(lines).toHaveLength(4);
+    const header = JSON.parse(lines[0]!) as { type: string; tool: string };
+    expect(header.type).toBe("tool_meta");
+    expect(header.tool).toBe("cpc");
+    expect(JSON.parse(lines[1]!)).toEqual({ type: "init", sessionId: "s1" });
+    expect(JSON.parse(lines[2]!)).toEqual({
       type: "message",
       content: "hello",
     });
-    expect(JSON.parse(lines[2]!)).toEqual({ type: "done", turns: 3 });
+    expect(JSON.parse(lines[3]!)).toEqual({ type: "done", turns: 3 });
   });
 
   it("close completes without error", async () => {
