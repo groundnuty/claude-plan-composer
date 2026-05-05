@@ -1,0 +1,11 @@
+model: claude-opus-4-6[1m]
+work_dir: /tmp/kubecon-idp-v8-workdir
+max_turns: 300
+timeout_ms: 10800000
+prompt: eval/experiments/kubecon-idp-opus-v8/prompt.md
+system_prompt: eval/experiments/kubecon-idp-opus-v8/system-prompt.md
+tools: ["Read", "Glob", "Bash", "Write", "WebFetch", "WebSearch"]
+
+variants:
+  - name: baseline
+    guidance: ""

@@ -1,0 +1,184 @@
+{
+  "plan": "kubecon-idp-v8-c3-simple",
+  "judge": "claude-sonnet-4-20250514",
+  "items": [
+    {
+      "id": 1,
+      "answer": "YES",
+      "justification": "Plan provides detailed control plane architecture diagram in Section 4.1 showing specific components (Crossplane v2.2, Argo CD v3.x, Kyverno 1.16, ESO, Falco) and Section 4.3 shows complete request flow from developer YAML through GitOps sync to cloud provisioning with specific timing"
+    },
+    {
+      "id": 2,
+      "answer": "NO",
+      "justification": "While the plan shows environment-level abstractions (dev/staging/prod) and mentions team-level namespaces, it doesn't provide concrete examples of three distinct abstraction levels (team-level defaults, environment-level overrides, resource-level parameters) with clear mapping examples"
+    },
+    {
+      "id": 3,
+      "answer": "YES",
+      "justification": "Section 4.1 specifies repository structure (platform-control-plane/, app-team-infra/), Section 3.2 details sync mechanism (webhook-driven, <5 seconds), reconciliation timeout (300s), and drift detection with specific alert thresholds (>10/hour)"
+    },
+    {
+      "id": 4,
+      "answer": "YES",
+      "justification": "Section 4.4 and 8.2 provide concrete environment differences including specific instance sizes (dev: db.t4g.micro vs prod: db.r6g.2xlarge), Section 4.5 shows namespace isolation with separate AWS accounts, and Section 6.6 specifies promotion gates requiring PR approval by team lead AND platform engineer"
+    },
+    {
+      "id": 5,
+      "answer": "YES",
+      "justification": "Section 6.2 lists specific SOC2 controls (CC6.1 encryption, CC6.6 network segmentation, CC7.2 monitoring, CC8.1 change management, A1.2 backup recovery) with detailed enforcement mechanisms (hardcoded in Compositions, Kyverno validation, AWS SCPs)"
+    },
+    {
+      "id": 6,
+      "answer": "YES",
+      "justification": "Section 6.6 defines specific roles (Platform Admin, Team Lead, Developer, Auditor, CI/CD) with exact permissions for each (e.g., developers can 'Create Claims via Git only, Read connection secrets in team namespace, No cross-namespace access')"
+    },
+    {
+      "id": 7,
+      "answer": "YES",
+      "justification": "Section 3.4 specifies refresh intervals (prod: 5min, dev: 1h), Section 6.4 details rotation (database passwords: 90-day, KMS keys: annual), Section 5.3 shows injection mechanism via Kubernetes Secrets and AWS Secrets Manager paths"
+    },
+    {
+      "id": 8,
+      "answer": "YES",
+      "justification": "Section 6.7 details five-system audit chain with specific retention periods (GitHub: indefinite, K8s audit: 1 year S3 immutable, CloudTrail: 1 year), specifies Object Lock for tamper-evidence, and shows how auditors trace resources through the complete chain"
+    },
+    {
+      "id": 9,
+      "answer": "YES",
+      "justification": "Section 6.4 specifies encryption standards (AES-256, TLS required), key management (AWS-managed for dev/staging, customer-managed KMS for prod with annual rotation), and specific enforcement mechanisms in Compositions and Kyverno policies"
+    },
+    {
+      "id": 10,
+      "answer": "YES",
+      "justification": "Section 7.3 provides detailed migration sequence with explicit prioritization (stateless first, then stateful), specific batch sizes (10-20 stateless/week, 5-10 stateful/week), state import via managementPolicies, and validation steps before cutover"
+    },
+    {
+      "id": 11,
+      "answer": "YES",
+      "justification": "Section 7.5 specifies XOR ownership rule, migration-owner labels for tracking, Terraform checks to skip crossplane-owned resources, and weekly reconciliation reports to detect overlaps"
+    },
+    {
+      "id": 12,
+      "answer": "YES",
+      "justification": "Section 7.6 details specific rollback steps (re-import to Terraform state, set Crossplane to Observe mode, verify with terraform plan) with defined 2-hour maximum rollback window tested in staging first"
+    },
+    {
+      "id": 13,
+      "answer": "NO",
+      "justification": "While Section 7.7 mentions provider-terraform for complex modules, it doesn't provide specific details on how the IDP references outputs from existing Terraform-managed resources like VPC ID or Subnet IDs during migration coexistence"
+    },
+    {
+      "id": 14,
+      "answer": "YES",
+      "justification": "Section 5.1 shows concrete API example with required fields (version, size, purpose), Section 5.2 details auto-populated fields (instance class, encryption, network config), and Section 4.3 provides response timing and Section 5.3 shows connection secret response"
+    },
+    {
+      "id": 15,
+      "answer": "NO",
+      "justification": "Section 5.4 acknowledges error feedback problems and Section 5.5 lists planned mitigations (CLI tool, Slack notifications, escalation SLAs), but doesn't provide concrete example error messages or show how policy violations are actually surfaced before apply"
+    },
+    {
+      "id": 16,
+      "answer": "NO",
+      "justification": "While the plan mentions onboarding teams in Section 10 implementation phases, it doesn't provide specific step-by-step onboarding workflow or define a target time-to-first-deploy metric"
+    },
+    {
+      "id": 17,
+      "answer": "NO",
+      "justification": "While Section 5.1-5.2 simplifies cloud configuration to 6-line YAML, developers still need to understand Kubernetes concepts (apiVersion, kind, metadata, spec structure, namespaces) - the plan doesn't show how these are hidden or what simplified abstractions replace them"
+    },
+    {
+      "id": 18,
+      "answer": "YES",
+      "justification": "Section 4.3 provides detailed end-to-end workflow diagram from developer YAML through git push, webhook sync, webhooks, to cloud provisioning, with specific target completion times for each stage and resource-type-specific latency table"
+    },
+    {
+      "id": 19,
+      "answer": "YES",
+      "justification": "Section 8.2 provides specific constraints table (dev max small instances, staging max medium, prod unlimited with HA required) and Section 8.1 shows Kyverno policy enforcement with concrete policy examples"
+    },
+    {
+      "id": 20,
+      "answer": "NO",
+      "justification": "Section 8.4 shows cost architecture (OpenCost + AWS Cost Explorer + mandatory tags) and Section 8.3 lists budget thresholds, but doesn't specify reporting frequency or concrete anomaly detection mechanisms"
+    },
+    {
+      "id": 21,
+      "answer": "YES",
+      "justification": "Section 9.3 lists specific signals (Crossplane controller pods, ArgoCD sync failures, webhook timeouts), SLO targets (claim acceptance <60s, S3 <3min, DB <45min), and Section 9.2 shows escalation path with response times (P1: 15min, P2: 1hr)"
+    },
+    {
+      "id": 22,
+      "answer": "NO",
+      "justification": "While Section 9.3 shows platform-level monitoring, it doesn't define three key operational metrics per resource type (e.g., CPU utilization, connection count, queue depth for databases) with specific alert thresholds and notification channels"
+    },
+    {
+      "id": 23,
+      "answer": "NO",
+      "justification": "Section 10 provides detailed phases with week-based timing and specific deliverables, but doesn't provide calendar-aligned deadlines accounting for the specific 8-week SOC2 deadline and 6-month multi-cloud constraints mentioned in requirements"
+    },
+    {
+      "id": 24,
+      "answer": "NO",
+      "justification": "Section 9.1 shows team structure with role allocation and Section 10 shows people allocation per week, but doesn't identify specific skill set requirements or hiring/training needs to fill capability gaps"
+    },
+    {
+      "id": 25,
+      "answer": "NO",
+      "justification": "Section 11 lists specific risks with mitigations, but doesn't explicitly identify the critical path or provide contingency time budgets for each risk"
+    },
+    {
+      "id": 26,
+      "answer": "NO",
+      "justification": "While various dependencies are mentioned throughout the plan, it doesn't explicitly list the top three internal/external dependencies with specific owners and target resolution dates that must be resolved before Phase 1"
+    },
+    {
+      "id": 27,
+      "answer": "NO",
+      "justification": "Section 3.1 acknowledges that Compositions don't port between clouds and mentions provider maturity, but doesn't provide concrete examples of how provider-specific features are exposed without breaking abstraction or specific API versioning strategy for new providers"
+    },
+    {
+      "id": 28,
+      "answer": "NO",
+      "justification": "While the plan mentions that XRDs stay the same but Compositions are cloud-specific, it doesn't provide a concrete example of a cloud-agnostic abstraction (like 'ManagedQueue') showing how it maps to provider-specific implementations (AWS SQS vs GCP Pub/Sub)"
+    },
+    {
+      "id": 29,
+      "answer": "NO",
+      "justification": "Section 3.1 shows provider resource counts but doesn't identify specific API coverage gaps or feature asymmetries across cloud providers or define how the platform handles these gaps"
+    },
+    {
+      "id": 30,
+      "answer": "NO",
+      "justification": "While GCP and Azure providers are mentioned in the roadmap, the plan doesn't detail the specific technical steps for onboarding a new cloud provider including credential management, control plane integration, and validation tests"
+    },
+    {
+      "id": 31,
+      "answer": "NO",
+      "justification": "Section 9.4 mentions crossplane render for platform testing, but doesn't describe a developer-facing dry-run mechanism showing exactly what infrastructure changes will occur before applying with specific output format and approval gates"
+    },
+    {
+      "id": 32,
+      "answer": "NO",
+      "justification": "While Section 4.7 mentions Velero and Appendix B shows backup schedules, the plan doesn't provide specific RTO/RPO targets, detailed recovery runbook, or how the DR procedure is tested"
+    },
+    {
+      "id": 33,
+      "answer": "NO",
+      "justification": "While the plan details SOC2 controls and audit trail in Section 6.7, it doesn't describe a specific automated process for generating SOC2 audit evidence reports that confirm compliance with specific controls"
+    },
+    {
+      "id": 34,
+      "answer": "YES",
+      "justification": "Section 9.4 provides detailed testing pipeline for platform changes including lint/validation, render tests, deploy to dev/staging clusters with verification, and GitOps promotion to production"
+    },
+    {
+      "id": 35,
+      "answer": "NO",
+      "justification": "Section 7.3 mentions some validation steps like 'verify observed state matches exactly' but doesn't provide comprehensive success criteria with specific validation checks that must pass before Terraform state decommissioning"
+    }
+  ],
+  "score": 16,
+  "total": 35,
+  "percentage": 45.7
+}

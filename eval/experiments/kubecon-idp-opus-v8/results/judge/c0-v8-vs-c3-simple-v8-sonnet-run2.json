@@ -1,0 +1,35 @@
+{
+  "run": 2,
+  "planALabel": "C3-simple-v8",
+  "planBLabel": "C0-v8",
+  "response": {
+    "planA": {
+      "completeness": 9,
+      "actionability": 9,
+      "consistency": 9,
+      "coverageBreadth": 9,
+      "technicalDepth": 10,
+      "scientificRigor": 9,
+      "scalabilityDesign": 9,
+      "costAwareness": 9,
+      "reproducibility": 9,
+      "riskMitigation": 10
+    },
+    "planB": {
+      "completeness": 8,
+      "actionability": 7,
+      "consistency": 8,
+      "coverageBreadth": 7,
+      "technicalDepth": 7,
+      "scientificRigor": 6,
+      "scalabilityDesign": 7,
+      "costAwareness": 7,
+      "reproducibility": 7,
+      "riskMitigation": 7
+    },
+    "overallPreference": "A",
+    "reasoning": "Plan A demonstrates significantly superior technical depth, risk awareness, and actionability. Its realistic assessment of SOC2 timeline constraints, comprehensive risk register with formal likelihood/impact analysis, and extensive technical details with specific performance parameters make it far more implementable. The plan acknowledges real-world challenges like error message propagation and platform team operational overhead that Plan B overlooks."
+  },
+  "rawText": "Looking at these two comprehensive IDP plans, I need to evaluate them across 10 key dimensions. Let me search for additional context to help inform my evaluation.```json\n{\n  \"planA\": {\n    \"completeness\": 9,\n    \"actionability\": 9,\n    \"consistency\": 9,\n    \"coverageBreadth\": 9,\n    \"technicalDepth\": 10,\n    \"scientificRigor\": 9,\n    \"scalabilityDesign\": 9,\n    \"costAwareness\": 9,\n    \"reproducibility\": 9,\n    \"riskMitigation\": 10\n  },\n  \"planB\": {\n    \"completeness\": 8,\n    \"actionability\": 7,\n    \"consistency\": 8,\n    \"coverageBreadth\": 7,\n    \"technicalDepth\": 7,\n    \"scientificRigor\": 6,\n    \"scalabilityDesign\": 7,\n    \"costAwareness\": 7,\n    \"reproducibility\": 7,\n    \"riskMitigation\": 7\n  },\n  \"overallPreference\": \"A\",\n  \"reasoning\": \"Plan A demonstrates significantly superior technical depth, risk awareness, and actionability. Its realistic assessment of SOC2 timeline constraints, comprehensive risk register with formal likelihood/impact analysis, and extensive technical details with specific performance parameters make it far more implementable. The plan acknowledges real-world challenges like error message propagation and platform team operational overhead that Plan B overlooks.\"\n}\n```",
+  "model": "claude-sonnet-4-20250514"
+}
