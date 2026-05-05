@@ -120,9 +120,83 @@ function normaliseFindings(raw: unknown): readonly string[] {
 // Parsing and validation
 // ---------------------------------------------------------------------------
 
+/**
+ * Some Opus runs (esp. on dense paper plans) emit an "alt schema" where each
+ * gate is a top-level key (CONSISTENCY, COMPLETENESS, …) instead of an array
+ * under "gates". Convert it back to the documented shape so downstream code
+ * stays stable. The findings can also be a list of structured objects with
+ * `severity`/`id`/`location`/`description` — flatten to a single string.
+ */
+function tryConvertAltSchema(
+  obj: Record<string, unknown>,
+): RawVerifyResponse | null {
+  const gateKeys = VALID_GATES.map((g) => g.toUpperCase());
+  const matches = gateKeys.filter((k) => k in obj);
+  // Need at least 2 gate-keyed entries to be confident this is the alt shape
+  if (matches.length < 2) return null;
+
+  const gates: RawGate[] = [];
+  for (const key of gateKeys) {
+    const entry = obj[key] as Record<string, unknown> | undefined;
+    if (!entry) {
+      gates.push({ gate: key.toLowerCase(), pass: true, findings: "" });
+      continue;
+    }
+    const verdict = String(
+      (entry["verdict"] as string | undefined) ?? "PASS",
+    ).toUpperCase();
+
+    const rawFindings = entry["findings"];
+    let findings: string;
+    if (Array.isArray(rawFindings)) {
+      findings = rawFindings
+        .map((f) => {
+          if (typeof f === "string") return f;
+          if (f && typeof f === "object") {
+            const fo = f as Record<string, unknown>;
+            const sev = (fo["severity"] as string) ?? "";
+            const fid = (fo["id"] as string) ?? "";
+            const loc =
+              (fo["location"] as string) ?? (fo["source_plan"] as string) ?? "";
+            const desc = (fo["description"] as string) ?? "";
+            return `[${sev}] ${fid} (${loc}) - ${desc}`;
+          }
+          return String(f);
+        })
+        .join("\n\n");
+    } else {
+      findings = (rawFindings as string | undefined) ?? "";
+    }
+
+    const notes = entry["notes"] as string | undefined;
+    if (notes) {
+      findings = findings ? `${findings}\n\nNOTES: ${notes}` : `NOTES: ${notes}`;
+    }
+
+    gates.push({
+      gate: key.toLowerCase(),
+      pass: verdict === "PASS",
+      findings,
+    });
+  }
+
+  // Synthesize a brief report
+  const passed = gates.filter((g) => g.pass === true).length;
+  const report = `${passed}/${gates.length} gates passed (recovered from alt schema). ${gates
+    .map((g) => `${String(g.gate)}=${g.pass ? "PASS" : "FAIL"}`)
+    .join(", ")}`;
+
+  return { gates, report };
+}
+
 /** Parse and validate the top-level raw object */
 function parseRawResponse(obj: Record<string, unknown>): RawVerifyResponse {
+  // Tolerate the "alt schema" some Opus runs produce: each gate as a
+  // top-level uppercase key (CONSISTENCY: { verdict, findings: [...] }) instead
+  // of an array under "gates". Convert before strict validation.
   if (!("gates" in obj)) {
+    const recovered = tryConvertAltSchema(obj);
+    if (recovered) return recovered;
     throw new Error('parseVerifyResponse: missing required field "gates"');
   }
   if (!("report" in obj)) {

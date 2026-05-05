@@ -343,6 +343,78 @@ describe("parseVerifyResponse — error cases", () => {
 });
 
 // ---------------------------------------------------------------------------
+// parseVerifyResponse — alt-schema recovery (Opus sometimes emits
+// per-gate top-level keys instead of the documented "gates" array)
+// ---------------------------------------------------------------------------
+
+describe("parseVerifyResponse — alt-schema recovery", () => {
+  it("recovers per-gate top-level keys with verdict + structured findings", () => {
+    const altSchema = {
+      CONSISTENCY: {
+        verdict: "FAIL",
+        findings: [
+          {
+            id: "CON-01",
+            severity: "HIGH",
+            location: "§4.1",
+            description: "Instance count does not enumerate to 4.",
+          },
+        ],
+      },
+      COMPLETENESS: {
+        verdict: "PASS",
+        findings: [],
+      },
+      ACTIONABILITY: {
+        verdict: "PASS",
+        findings: [],
+        notes: "All paragraphs have draft prose.",
+      },
+      FACTUAL_ACCURACY: {
+        verdict: "FAIL",
+        findings: ["Citation X cannot be verified."],
+      },
+    };
+    const result = parseVerifyResponse(JSON.stringify(altSchema));
+    expect(result.gates).toHaveLength(4);
+    const consistency = result.gates.find((g) => g.gate === "consistency")!;
+    expect(consistency.pass).toBe(false);
+    expect(consistency.findings.join(" ")).toContain("CON-01");
+    expect(consistency.findings.join(" ")).toContain("Instance count");
+    const completeness = result.gates.find((g) => g.gate === "completeness")!;
+    expect(completeness.pass).toBe(true);
+    const actionability = result.gates.find((g) => g.gate === "actionability")!;
+    expect(actionability.pass).toBe(true);
+    expect(actionability.findings.join(" ")).toContain("All paragraphs");
+    const factual = result.gates.find((g) => g.gate === "factual_accuracy")!;
+    expect(factual.pass).toBe(false);
+    // Overall pass is computed from all gates
+    expect(result.pass).toBe(false);
+    // Synthesized report mentions the recovery
+    expect(result.report.toLowerCase()).toContain("alt schema");
+  });
+
+  it("recovers when only some alt-schema gates are present", () => {
+    const partial = {
+      CONSISTENCY: { verdict: "PASS", findings: [] },
+      ACTIONABILITY: { verdict: "PASS", findings: [] },
+    };
+    const result = parseVerifyResponse(JSON.stringify(partial));
+    // Missing gates default to pass with empty findings
+    expect(result.gates).toHaveLength(4);
+    expect(result.pass).toBe(true);
+  });
+
+  it("does not trigger alt-schema fallback for unrelated objects", () => {
+    // Only one matching key — not enough to confidently treat as alt schema
+    const notAlt = { CONSISTENCY: { verdict: "PASS" } };
+    expect(() => parseVerifyResponse(JSON.stringify(notAlt))).toThrow(
+      /missing required field "gates"/,
+    );
+  });
+});
+
+// ---------------------------------------------------------------------------
 // parseRetentionResponse — fixtures
 // ---------------------------------------------------------------------------
 
