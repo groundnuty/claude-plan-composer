@@ -572,6 +572,16 @@ program
       collector.setStage("verifying");
 
       try {
+        // Archive any prior verify/pre-mortem outputs before this run
+        // overwrites them. No-op on first run.
+        const { archivePriorVerifyOutputs } = await import(
+          "../verify/archive.js"
+        );
+        const archived = await archivePriorVerifyOutputs(resolvedDir);
+        if (archived !== null) {
+          console.error(`Archived prior verify outputs to: ${archived}`);
+        }
+
         const minimalMergeResult = {
           content: mergedContent,
           comparison: [] as const,
@@ -780,6 +790,15 @@ program
         let verifyResult = undefined;
         if (opts.verify) {
           collector.setStage("verifying");
+          // Archive prior verify/pre-mortem outputs (no-op on first run)
+          const { archivePriorVerifyOutputs } = await import(
+            "../verify/archive.js"
+          );
+          const archived = await archivePriorVerifyOutputs(planSet.runDir);
+          if (archived !== null) {
+            console.error(`Archived prior verify outputs to: ${archived}`);
+          }
+
           const verifyOpts: VerifyOptions = {
             model: opts.verifyModel,
             signal: controller.signal,
