@@ -100,9 +100,7 @@ export function parseChecklistResponse(
   ) {
     rawItems = (parsed as Record<string, unknown>).items as unknown[];
   } else {
-    throw new Error(
-      "Response JSON must contain an 'items' array",
-    );
+    throw new Error("Response JSON must contain an 'items' array");
   }
 
   if (rawItems.length !== expectedItemCount) {
@@ -128,7 +126,10 @@ export function parseChecklistResponse(
 // ── Generation helpers ───────────────────────────────────────────────────
 
 /** Extract text from Agent SDK query stream */
-async function collectAgentText(prompt: string, model: string): Promise<string> {
+async function collectAgentText(
+  prompt: string,
+  model: string,
+): Promise<string> {
   let text = "";
   for await (const msg of query({
     prompt,
@@ -152,7 +153,10 @@ async function collectAgentText(prompt: string, model: string): Promise<string> 
       (msg as Record<string, unknown>).message !== undefined
     ) {
       const message = (msg as Record<string, unknown>).message as {
-        readonly content?: readonly { readonly type: string; readonly text?: string }[];
+        readonly content?: readonly {
+          readonly type: string;
+          readonly text?: string;
+        }[];
       };
       const blocks = (message.content ?? [])
         .filter((b) => b.type === "text")
@@ -170,10 +174,7 @@ async function collectAgentText(prompt: string, model: string): Promise<string> 
 }
 
 /** Parse generation response: extract items array from JSON */
-function parseGenerationResponse(
-  text: string,
-  model: string,
-): ChecklistItem[] {
+function parseGenerationResponse(text: string, model: string): ChecklistItem[] {
   const fenceMatch = text.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
   const stripped = fenceMatch?.[1]?.trim() ?? text.trim();
 
@@ -183,7 +184,10 @@ function parseGenerationResponse(
     throw new Error(`No JSON found in ${model} generation response`);
   }
 
-  const parsed = JSON.parse(stripped.slice(start, end + 1)) as Record<string, unknown>;
+  const parsed = JSON.parse(stripped.slice(start, end + 1)) as Record<
+    string,
+    unknown
+  >;
   const rawItems = parsed.items;
   if (!Array.isArray(rawItems)) {
     throw new Error(`${model} generation response missing 'items' array`);
@@ -210,7 +214,7 @@ export async function generateChecklistItems(
   loadEnvFile();
 
   if (model === "opus") {
-    const text = await collectAgentText(GENERATION_PROMPT, "claude-opus-4-7");
+    const text = await collectAgentText(GENERATION_PROMPT, "claude-opus-4-8");
     return parseGenerationResponse(text, "opus");
   }
 
@@ -233,9 +237,7 @@ export async function generateChecklistItems(
 
   // gemini
   const apiKey =
-    options?.apiKey ??
-    process.env.GEMINI_API_KEY ??
-    process.env.GOOGLE_API_KEY;
+    options?.apiKey ?? process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY (or GOOGLE_API_KEY) not set");
   }
@@ -256,7 +258,10 @@ export async function generateChecklistItems(
  * Uses Opus for the merge reasoning.
  */
 export async function mergeChecklistItems(
-  allItems: readonly { readonly model: string; readonly items: readonly ChecklistItem[] }[],
+  allItems: readonly {
+    readonly model: string;
+    readonly items: readonly ChecklistItem[];
+  }[],
 ): Promise<Checklist> {
   loadEnvFile();
 
@@ -270,7 +275,7 @@ export async function mergeChecklistItems(
     .join("\n\n");
 
   const prompt = `${MERGE_PROMPT}\n\n${formatted}`;
-  const text = await collectAgentText(prompt, "claude-opus-4-7");
+  const text = await collectAgentText(prompt, "claude-opus-4-8");
 
   // Parse merge response
   const fenceMatch = text.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
@@ -281,7 +286,10 @@ export async function mergeChecklistItems(
     throw new Error("No JSON found in merge response");
   }
 
-  const parsed = JSON.parse(stripped.slice(start, end + 1)) as Record<string, unknown>;
+  const parsed = JSON.parse(stripped.slice(start, end + 1)) as Record<
+    string,
+    unknown
+  >;
   const rawItems = parsed.items;
   if (!Array.isArray(rawItems)) {
     throw new Error("Merge response missing 'items' array");
@@ -325,9 +333,10 @@ export async function evaluatePlanWithChecklist(
     .map((i) => `${i.id}. [${i.category}] ${i.question}`)
     .join("\n");
 
-  const prompt = JUDGE_PROMPT_TEMPLATE
-    .replace("{CHECKLIST}", checklistText)
-    .replace("{PLAN}", plan);
+  const prompt = JUDGE_PROMPT_TEMPLATE.replace(
+    "{CHECKLIST}",
+    checklistText,
+  ).replace("{PLAN}", plan);
 
   let responseText: string;
 
@@ -355,7 +364,8 @@ export async function evaluatePlanWithChecklist(
       contents: prompt,
     });
     responseText = response.text ?? "";
-    if (!responseText) throw new Error("Gemini judge returned an empty response");
+    if (!responseText)
+      throw new Error("Gemini judge returned an empty response");
   }
 
   const items = parseChecklistResponse(responseText, checklist.totalItems);
@@ -374,8 +384,18 @@ export async function evaluatePlanWithChecklist(
 // ── Statistics ────────────────────────────────────────────────────────────
 
 export interface ChecklistStats {
-  readonly perPlan: Record<string, { readonly score: number; readonly total: number; readonly percentage: number }>;
-  readonly perCategory: Record<string, Record<string, { readonly yes: number; readonly total: number }>>;
+  readonly perPlan: Record<
+    string,
+    {
+      readonly score: number;
+      readonly total: number;
+      readonly percentage: number;
+    }
+  >;
+  readonly perCategory: Record<
+    string,
+    Record<string, { readonly yes: number; readonly total: number }>
+  >;
   readonly interJudgeAgreement: {
     readonly unanimous: number;
     readonly majority: number;
@@ -417,9 +437,13 @@ export function computeChecklistStats(
     };
   }
 
-  const perPlan: Record<string, { score: number; total: number; percentage: number }> = {};
+  const perPlan: Record<
+    string,
+    { score: number; total: number; percentage: number }
+  > = {};
   for (const [plan, data] of Object.entries(planScores)) {
-    const avgScore = data.scores.reduce((a, b) => a + b, 0) / data.scores.length;
+    const avgScore =
+      data.scores.reduce((a, b) => a + b, 0) / data.scores.length;
     perPlan[plan] = {
       score: avgScore,
       total: data.total,
@@ -435,7 +459,10 @@ export function computeChecklistStats(
     }
   }
 
-  const perCategory: Record<string, Record<string, { yes: number; total: number }>> = {};
+  const perCategory: Record<
+    string,
+    Record<string, { yes: number; total: number }>
+  > = {};
   for (const r of results) {
     for (const item of r.items) {
       const catKey = idToCategory[item.id] ?? `item-${item.id}`;
@@ -474,7 +501,10 @@ export function computeChecklistStats(
       const noCount = answers.length - yesCount;
       if (yesCount === answers.length || noCount === answers.length) {
         unanimous++;
-      } else if (yesCount > answers.length / 2 || noCount > answers.length / 2) {
+      } else if (
+        yesCount > answers.length / 2 ||
+        noCount > answers.length / 2
+      ) {
         majority++;
       } else {
         split++;
@@ -486,7 +516,13 @@ export function computeChecklistStats(
 
   // Discriminating items: find items where c3 gets YES and c0 gets NO
   // This requires results with specific plan IDs containing "c0", "c3"
-  const discriminatingItems: { id: number; question: string; c0: string; c3simple: string; c3teams: string }[] = [];
+  const discriminatingItems: {
+    id: number;
+    question: string;
+    c0: string;
+    c3simple: string;
+    c3teams: string;
+  }[] = [];
 
   const c0Results = results.filter((r) => r.plan.includes("c0"));
   const c3SimpleResults = results.filter(
@@ -496,7 +532,10 @@ export function computeChecklistStats(
     (r) => r.plan.includes("c3") && r.plan.includes("teams"),
   );
 
-  if (c0Results.length > 0 && (c3SimpleResults.length > 0 || c3TeamsResults.length > 0)) {
+  if (
+    c0Results.length > 0 &&
+    (c3SimpleResults.length > 0 || c3TeamsResults.length > 0)
+  ) {
     const firstResult = results[0];
     if (firstResult) {
       for (const item of firstResult.items) {
@@ -520,7 +559,8 @@ export function computeChecklistStats(
           (c3sMajority === "YES" || c3tMajority === "YES")
         ) {
           const questionText = checklist
-            ? (checklist.items.find((ci) => ci.id === item.id)?.question ?? item.justification)
+            ? (checklist.items.find((ci) => ci.id === item.id)?.question ??
+              item.justification)
             : item.justification;
           discriminatingItems.push({
             id: item.id,

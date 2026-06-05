@@ -36,7 +36,7 @@ export const McpServerSchema = z.union([
 ]);
 
 export const GenerateConfigSchema = z.object({
-  model: z.string().default("claude-opus-4-7[1m]"),
+  model: z.string().default("claude-opus-4-8[1m]"),
   maxTurns: z.number().default(80),
   timeoutMs: z.number().default(3_600_000),
   budgetUsd: z.number().optional(),
@@ -66,7 +66,7 @@ export const GenerateConfigSchema = z.object({
   lensCount: z.number().default(4),
   lensTimeoutMs: z.number().default(120_000),
   minOutputBytes: z.number().default(5000),
-  diversityThreshold: z.number().min(0).max(1).default(0.30),
+  diversityThreshold: z.number().min(0).max(1).default(0.3),
   selfReflection: z.boolean().default(false),
   blocklist: z
     .array(
@@ -92,7 +92,7 @@ export const DimensionSchema = z.union([
 ]);
 
 export const MergeConfigSchema = z.object({
-  model: z.string().default("claude-opus-4-7[1m]"),
+  model: z.string().default("claude-opus-4-8[1m]"),
   maxTurns: z.number().default(120),
   timeoutMs: z.number().default(3_600_000),
   budgetUsd: z.number().optional(),
