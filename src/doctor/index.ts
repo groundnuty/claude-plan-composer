@@ -10,7 +10,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
-import { query } from "@anthropic-ai/claude-agent-sdk";
+import { query, resolveSettings } from "@anthropic-ai/claude-agent-sdk";
 import type { GenerateConfig } from "../types/config.js";
 import type { MergeConfig } from "../types/config.js";
 
@@ -634,6 +634,73 @@ export function reportDiff(
   }
 
   return { title: "Config vs Live — differences", lines };
+}
+
+// ── Resolved Settings (alpha — SDK 0.2.136+) ──────────────────────────────
+
+/**
+ * Report what Claude Code settings the SDK would resolve for the given
+ * cwd, WITHOUT spawning a session. Uses the SDK's same merge engine as
+ * `query()` does — useful for comparing config intent against effective
+ * settings before paying for a live probe.
+ *
+ * Returns a "not available" section when the alpha API fails so the
+ * doctor degrades gracefully on older SDKs.
+ */
+export async function reportResolvedSettings(
+  cwd?: string,
+): Promise<DoctorSection> {
+  const lines: DoctorLine[] = [];
+
+  try {
+    const resolved = await resolveSettings({ cwd });
+
+    const sourceCount = resolved.sources.length;
+    lines.push(line("sources", String(sourceCount)));
+    for (const src of resolved.sources) {
+      const label = src.source + (src.path ? ` (${src.path})` : "");
+      lines.push(line("", label, 1));
+    }
+
+    const eff = resolved.effective ?? {};
+    const topKeys = Object.keys(eff);
+    lines.push(line("effective_keys", String(topKeys.length)));
+
+    // Show provenance for a handful of high-signal keys
+    const SHOW_KEYS = [
+      "permissions",
+      "enabledPlugins",
+      "enabledMcpServers",
+      "allowedTools",
+      "defaultMode",
+    ] as const;
+    for (const k of SHOW_KEYS) {
+      if (k in eff) {
+        const prov = resolved.provenance[k as keyof typeof resolved.provenance];
+        const provLabel = prov ? `from ${prov.source}` : "(no provenance)";
+        lines.push(line(k, provLabel, 1));
+      }
+    }
+  } catch (err) {
+    lines.push(
+      line(
+        "resolveSettings",
+        `unavailable (${err instanceof Error ? err.message : String(err)})`,
+        0,
+        "yellow",
+      ),
+    );
+    lines.push(
+      line(
+        "",
+        "requires SDK 0.2.136+ — current install may not support the alpha API",
+        1,
+        "blue",
+      ),
+    );
+  }
+
+  return { title: "Resolved Claude Code settings", lines };
 }
 
 // ── Formatter ──────────────────────────────────────────────────────────────

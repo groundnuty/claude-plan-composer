@@ -937,6 +937,10 @@ program
     "--diff",
     "Compare config intent vs live session (requires --config + --live)",
   )
+  .option(
+    "--settings",
+    "Inspect merged Claude Code settings without spawning (SDK alpha)",
+  )
   .action(async (opts) => {
     const {
       reportGenerateConfig,
@@ -946,6 +950,7 @@ program
       captureLiveSession,
       reportLiveSession,
       reportDiff,
+      reportResolvedSettings,
       extractConfigIntent,
       isInsideClaudeCode,
       formatReport,
@@ -1063,9 +1068,15 @@ program
       return;
     }
 
+    if (opts.settings) {
+      const cwd = genConfig?.workDir || undefined;
+      const section = await reportResolvedSettings(cwd);
+      sections.push(section);
+    }
+
     if (sections.length === 0) {
       console.error(
-        "Nothing to report. Pass --config, --merge-config, --plans-dir, --interactive, or --live.",
+        "Nothing to report. Pass --config, --merge-config, --plans-dir, --interactive, --live, or --settings.",
       );
       process.exitCode = 1;
       return;
