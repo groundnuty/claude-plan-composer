@@ -394,15 +394,25 @@ describe("parseVerifyResponse — alt-schema recovery", () => {
     expect(result.report.toLowerCase()).toContain("alt schema");
   });
 
-  it("recovers when only some alt-schema gates are present", () => {
+  it("fails closed when alt-schema response omits gates", () => {
+    // Partial response: only 2 of 4 gates present. The verify step is the
+    // quality gate before merge acceptance — missing gates must NOT silently
+    // become PASS (regression test for the gates.ts fail-open bug).
     const partial = {
       CONSISTENCY: { verdict: "PASS", findings: [] },
       ACTIONABILITY: { verdict: "PASS", findings: [] },
     };
     const result = parseVerifyResponse(JSON.stringify(partial));
-    // Missing gates default to pass with empty findings
     expect(result.gates).toHaveLength(4);
-    expect(result.pass).toBe(true);
+    expect(result.pass).toBe(false);
+    const missing = result.gates.filter((g) => !g.pass);
+    expect(missing.map((g) => g.gate).sort()).toEqual([
+      "completeness",
+      "factual_accuracy",
+    ]);
+    for (const g of missing) {
+      expect(g.findings.join(" ")).toContain("not evaluated");
+    }
   });
 
   it("does not trigger alt-schema fallback for unrelated objects", () => {
@@ -494,7 +504,9 @@ describe("parseRetentionResponse — basic parsing", () => {
   });
 
   it("returns correct insight statuses", () => {
-    const result = parseRetentionResponse(JSON.stringify(validRetentionPayload));
+    const result = parseRetentionResponse(
+      JSON.stringify(validRetentionPayload),
+    );
     const retained = result.insights.find((i) => i.status === "retained");
     const lost = result.insights.find((i) => i.status === "lost");
     const transformed = result.insights.find((i) => i.status === "transformed");
@@ -504,7 +516,9 @@ describe("parseRetentionResponse — basic parsing", () => {
   });
 
   it("returns correct resolution compliance values", () => {
-    const result = parseRetentionResponse(JSON.stringify(validRetentionPayload));
+    const result = parseRetentionResponse(
+      JSON.stringify(validRetentionPayload),
+    );
     expect(result.resolutionChecks.every((rc) => rc.compliant)).toBe(true);
   });
 });
@@ -546,9 +560,7 @@ describe("parseRetentionResponse — error cases", () => {
   it("throws when insight has invalid status", () => {
     const bad = {
       ...validRetentionPayload,
-      insights: [
-        { insight: "x", source: "v1", status: "deleted" },
-      ],
+      insights: [{ insight: "x", source: "v1", status: "deleted" }],
     };
     expect(() => parseRetentionResponse(JSON.stringify(bad))).toThrow();
   });

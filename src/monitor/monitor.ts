@@ -64,8 +64,10 @@ async function selectPipeline(
   rl.close();
 
   const idx = parseInt(answer, 10) - 1;
-  if (idx < 0 || idx >= pipelines.length) {
-    throw new Error("Invalid selection");
+  if (Number.isNaN(idx) || idx < 0 || idx >= pipelines.length) {
+    throw new Error(
+      `Invalid selection: ${JSON.stringify(answer)} — expected integer 1-${pipelines.length}`,
+    );
   }
 
   return pipelines[idx]!.socket.socketPath;

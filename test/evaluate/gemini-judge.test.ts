@@ -109,14 +109,15 @@ describe("geminiJudge", () => {
   });
 
   it("throws when no API key is available", async () => {
-    const { geminiJudge } = await import(
-      "../../src/evaluate/gemini-judge.js"
-    );
+    const { geminiJudge } = await import("../../src/evaluate/gemini-judge.js");
 
     const origGemini = process.env.GEMINI_API_KEY;
     const origGoogle = process.env.GOOGLE_API_KEY;
-    delete process.env.GEMINI_API_KEY;
-    delete process.env.GOOGLE_API_KEY;
+    // Set to empty string instead of delete: loadEnvFile checks
+    // `if (!(key in process.env))` and would otherwise reload the key
+    // from the developer's local .env, defeating the no-key test.
+    process.env.GEMINI_API_KEY = "";
+    process.env.GOOGLE_API_KEY = "";
 
     try {
       await expect(
@@ -124,14 +125,14 @@ describe("geminiJudge", () => {
       ).rejects.toThrow("GEMINI_API_KEY");
     } finally {
       if (origGemini !== undefined) process.env.GEMINI_API_KEY = origGemini;
+      else delete process.env.GEMINI_API_KEY;
       if (origGoogle !== undefined) process.env.GOOGLE_API_KEY = origGoogle;
+      else delete process.env.GOOGLE_API_KEY;
     }
   });
 
   it("calls Gemini API and parses response", async () => {
-    const { geminiJudge } = await import(
-      "../../src/evaluate/gemini-judge.js"
-    );
+    const { geminiJudge } = await import("../../src/evaluate/gemini-judge.js");
 
     const mockResponse = {
       planA: {
@@ -173,9 +174,7 @@ describe("geminiJudge", () => {
   });
 
   it("throws on empty Gemini response", async () => {
-    const { geminiJudge } = await import(
-      "../../src/evaluate/gemini-judge.js"
-    );
+    const { geminiJudge } = await import("../../src/evaluate/gemini-judge.js");
 
     mockGenerateContent.mockResolvedValue({ text: undefined });
 
@@ -187,9 +186,7 @@ describe("geminiJudge", () => {
   });
 
   it("uses default model when not specified", async () => {
-    const { geminiJudge } = await import(
-      "../../src/evaluate/gemini-judge.js"
-    );
+    const { geminiJudge } = await import("../../src/evaluate/gemini-judge.js");
 
     mockGenerateContent.mockResolvedValue({
       text: JSON.stringify({

@@ -139,7 +139,15 @@ function tryConvertAltSchema(
   for (const key of gateKeys) {
     const entry = obj[key] as Record<string, unknown> | undefined;
     if (!entry) {
-      gates.push({ gate: key.toLowerCase(), pass: true, findings: "" });
+      // Fail-closed for missing gates. The verify step is the quality gate
+      // before merge acceptance — a partial response (gates 2/4 present) must
+      // not become an overall PASS because the other gates were never
+      // evaluated by the LLM.
+      gates.push({
+        gate: key.toLowerCase(),
+        pass: false,
+        findings: "gate not evaluated by LLM (missing from response)",
+      });
       continue;
     }
     const verdict = String(
@@ -170,7 +178,9 @@ function tryConvertAltSchema(
 
     const notes = entry["notes"] as string | undefined;
     if (notes) {
-      findings = findings ? `${findings}\n\nNOTES: ${notes}` : `NOTES: ${notes}`;
+      findings = findings
+        ? `${findings}\n\nNOTES: ${notes}`
+        : `NOTES: ${notes}`;
     }
 
     gates.push({
@@ -256,7 +266,9 @@ export function parseVerifyResponse(text: string): VerifyResult {
   try {
     parsed = JSON.parse(jsonText);
   } catch (err) {
-    throw new Error(`parseVerifyResponse: invalid JSON — ${String(err)}`, { cause: err });
+    throw new Error(`parseVerifyResponse: invalid JSON — ${String(err)}`, {
+      cause: err,
+    });
   }
 
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
@@ -292,10 +304,9 @@ export function parseRetentionResponse(text: string): RetentionReport {
   try {
     parsed = JSON.parse(jsonText);
   } catch (err) {
-    throw new Error(
-      `parseRetentionResponse: invalid JSON — ${String(err)}`,
-      { cause: err },
-    );
+    throw new Error(`parseRetentionResponse: invalid JSON — ${String(err)}`, {
+      cause: err,
+    });
   }
 
   return RetentionReportSchema.parse(parsed);

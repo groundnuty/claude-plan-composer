@@ -118,10 +118,17 @@ export async function geminiJudge(
   judgePrompt: string,
   options: GeminiJudgeOptions = {},
 ): Promise<GeminiJudgeResponse> {
+  // Auto-load .env if key not in environment (parity with gptJudge)
+  if (
+    !options.apiKey &&
+    !process.env.GEMINI_API_KEY &&
+    !process.env.GOOGLE_API_KEY
+  ) {
+    loadEnvFile();
+  }
+
   const apiKey =
-    options.apiKey ??
-    process.env.GEMINI_API_KEY ??
-    process.env.GOOGLE_API_KEY;
+    options.apiKey ?? process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY;
   if (!apiKey) {
     throw new Error(
       "GEMINI_API_KEY (or GOOGLE_API_KEY) environment variable is not set. " +
