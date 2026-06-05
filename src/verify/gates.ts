@@ -1,6 +1,7 @@
 import type { VerifyGateResult, VerifyResult } from "../types/evaluation.js";
 import { RetentionReportSchema } from "../types/retention-report.js";
 import type { RetentionReport } from "../types/retention-report.js";
+import { VerifyParseError } from "../types/errors.js";
 
 // ---------------------------------------------------------------------------
 // Valid gate names
@@ -47,13 +48,13 @@ function extractJsonText(text: string): string {
 /** Normalise a gate name to lowercase and validate it is one of the 3 known gates */
 function normaliseGateName(raw: unknown): GateName {
   if (typeof raw !== "string") {
-    throw new Error(
+    throw new VerifyParseError(
       `parseVerifyResponse: gate name must be a string, got ${typeof raw}`,
     );
   }
   const lower = raw.toLowerCase();
   if (!VALID_GATES.includes(lower as GateName)) {
-    throw new Error(
+    throw new VerifyParseError(
       `parseVerifyResponse: unknown gate name "${raw}"; expected one of ${VALID_GATES.join(", ")}`,
     );
   }
@@ -71,7 +72,7 @@ function normaliseFindings(raw: unknown): readonly string[] {
   if (Array.isArray(raw)) {
     return raw as readonly string[];
   }
-  throw new Error(
+  throw new VerifyParseError(
     `parseVerifyResponse: "findings" must be a string or array, got ${typeof raw}`,
   );
 }
@@ -167,14 +168,18 @@ function parseRawResponse(obj: Record<string, unknown>): RawVerifyResponse {
   if (!("gates" in obj)) {
     const recovered = tryConvertAltSchema(obj);
     if (recovered) return recovered;
-    throw new Error('parseVerifyResponse: missing required field "gates"');
+    throw new VerifyParseError(
+      'parseVerifyResponse: missing required field "gates"',
+    );
   }
   if (!("report" in obj)) {
-    throw new Error('parseVerifyResponse: missing required field "report"');
+    throw new VerifyParseError(
+      'parseVerifyResponse: missing required field "report"',
+    );
   }
 
   if (!Array.isArray(obj["gates"])) {
-    throw new Error('parseVerifyResponse: "gates" must be an array');
+    throw new VerifyParseError('parseVerifyResponse: "gates" must be an array');
   }
 
   return {
@@ -191,7 +196,7 @@ function buildGateResults(
     const gate = normaliseGateName(raw.gate);
 
     if (typeof raw.pass !== "boolean") {
-      throw new Error(
+      throw new VerifyParseError(
         `parseVerifyResponse: gates[${idx}].pass must be a boolean, got ${typeof raw.pass}`,
       );
     }
@@ -226,13 +231,16 @@ export function parseVerifyResponse(text: string): VerifyResult {
   try {
     parsed = JSON.parse(jsonText);
   } catch (err) {
-    throw new Error(`parseVerifyResponse: invalid JSON — ${String(err)}`, {
-      cause: err,
-    });
+    throw new VerifyParseError(
+      `parseVerifyResponse: invalid JSON — ${String(err)}`,
+      { cause: err },
+    );
   }
 
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new Error("parseVerifyResponse: expected a JSON object at top level");
+    throw new VerifyParseError(
+      "parseVerifyResponse: expected a JSON object at top level",
+    );
   }
 
   const obj = parsed as Record<string, unknown>;
@@ -264,9 +272,10 @@ export function parseRetentionResponse(text: string): RetentionReport {
   try {
     parsed = JSON.parse(jsonText);
   } catch (err) {
-    throw new Error(`parseRetentionResponse: invalid JSON — ${String(err)}`, {
-      cause: err,
-    });
+    throw new VerifyParseError(
+      `parseRetentionResponse: invalid JSON — ${String(err)}`,
+      { cause: err },
+    );
   }
 
   return RetentionReportSchema.parse(parsed);

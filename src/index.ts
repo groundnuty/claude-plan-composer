@@ -32,8 +32,11 @@ export {
   MergeError,
   AllVariantsFailedError,
   IncompatibleFlagsError,
+  MissingBasePromptError,
   PlanTooSmallError,
   LensGenerationError,
+  EvalParseError,
+  VerifyParseError,
 } from "./types/index.js";
 
 // Config schemas (for runtime validation)
@@ -175,9 +178,7 @@ export type {
 } from "./evaluate/gemini-judge.js";
 
 // GPT cross-family judge
-export {
-  gptJudge,
-} from "./evaluate/gpt-judge.js";
+export { gptJudge } from "./evaluate/gpt-judge.js";
 export type {
   GptJudgeResponse,
   GptDimensionScores,

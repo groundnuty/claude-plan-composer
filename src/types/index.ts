@@ -43,6 +43,9 @@ export {
   MergeError,
   AllVariantsFailedError,
   IncompatibleFlagsError,
+  MissingBasePromptError,
   PlanTooSmallError,
   LensGenerationError,
+  EvalParseError,
+  VerifyParseError,
 } from "./errors.js";

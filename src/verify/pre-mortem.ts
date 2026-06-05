@@ -4,6 +4,7 @@ import { NdjsonLogger } from "../pipeline/logger.js";
 import { SessionProgress } from "../pipeline/progress.js";
 import { SONNET_DEFAULT } from "../types/models.js";
 import { isAssistant, collectAssistantText } from "../lib/sdk-helpers.js";
+import { VerifyParseError } from "../types/errors.js";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -100,13 +101,14 @@ export function parsePreMortemResponse(text: string): PreMortemResult {
   try {
     parsed = JSON.parse(jsonText);
   } catch (err) {
-    throw new Error(`parsePreMortemResponse: invalid JSON — ${String(err)}`, {
-      cause: err,
-    });
+    throw new VerifyParseError(
+      `parsePreMortemResponse: invalid JSON — ${String(err)}`,
+      { cause: err },
+    );
   }
 
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new Error(
+    throw new VerifyParseError(
       "parsePreMortemResponse: expected a JSON object at top level",
     );
   }
@@ -114,7 +116,7 @@ export function parsePreMortemResponse(text: string): PreMortemResult {
   const obj = parsed as Record<string, unknown>;
 
   if (!("scenarios" in obj) || !Array.isArray(obj["scenarios"])) {
-    throw new Error(
+    throw new VerifyParseError(
       'parsePreMortemResponse: missing required field "scenarios" (must be an array)',
     );
   }
@@ -123,17 +125,17 @@ export function parsePreMortemResponse(text: string): PreMortemResult {
 
   const scenarios: PreMortemScenario[] = rawScenarios.map((raw, idx) => {
     if (typeof raw.failure !== "string") {
-      throw new Error(
+      throw new VerifyParseError(
         `parsePreMortemResponse: scenarios[${idx}].failure must be a string`,
       );
     }
     if (typeof raw.section !== "string") {
-      throw new Error(
+      throw new VerifyParseError(
         `parsePreMortemResponse: scenarios[${idx}].section must be a string`,
       );
     }
     if (typeof raw.mitigation !== "string") {
-      throw new Error(
+      throw new VerifyParseError(
         `parsePreMortemResponse: scenarios[${idx}].mitigation must be a string`,
       );
     }

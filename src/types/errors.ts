@@ -90,3 +90,30 @@ export class LensGenerationError extends CpcError {
     super(reason, "LENS_GENERATION");
   }
 }
+
+/**
+ * Thrown when an evaluate-phase parser cannot interpret an LLM response —
+ * malformed JSON, missing required fields, wrong types, etc.
+ *
+ * Code: EVAL_PARSE. Catchable as `instanceof CpcError` for the CLI's
+ * typed error branch.
+ */
+export class EvalParseError extends CpcError {
+  constructor(reason: string, options?: { cause?: unknown }) {
+    super(reason, "EVAL_PARSE");
+    if (options?.cause !== undefined) this.cause = options.cause;
+  }
+}
+
+/**
+ * Thrown when a verify-phase parser cannot interpret an LLM response.
+ * Covers gates, pre-mortem, and retention-report parsing.
+ *
+ * Code: VERIFY_PARSE.
+ */
+export class VerifyParseError extends CpcError {
+  constructor(reason: string, options?: { cause?: unknown }) {
+    super(reason, "VERIFY_PARSE");
+    if (options?.cause !== undefined) this.cause = options.cause;
+  }
+}

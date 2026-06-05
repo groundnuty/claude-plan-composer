@@ -4,6 +4,7 @@ import type {
   EvalResult,
   Gap,
 } from "../types/evaluation.js";
+import { EvalParseError } from "../types/errors.js";
 
 // ---------------------------------------------------------------------------
 // Internal type
@@ -41,13 +42,16 @@ export function parseEvalResponse(text: string): RawEvalResponse {
   try {
     parsed = JSON.parse(jsonText);
   } catch (err) {
-    throw new Error(`parseEvalResponse: invalid JSON — ${String(err)}`, {
-      cause: err,
-    });
+    throw new EvalParseError(
+      `parseEvalResponse: invalid JSON — ${String(err)}`,
+      { cause: err },
+    );
   }
 
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new Error("parseEvalResponse: expected a JSON object at top level");
+    throw new EvalParseError(
+      "parseEvalResponse: expected a JSON object at top level",
+    );
   }
 
   const obj = parsed as Record<string, unknown>;
@@ -60,7 +64,9 @@ export function parseEvalResponse(text: string): RawEvalResponse {
   ] as const;
   for (const field of requiredFields) {
     if (!(field in obj)) {
-      throw new Error(`parseEvalResponse: missing required field "${field}"`);
+      throw new EvalParseError(
+        `parseEvalResponse: missing required field "${field}"`,
+      );
     }
   }
 
