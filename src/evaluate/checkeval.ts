@@ -12,6 +12,7 @@ import OpenAI from "openai";
 import { GoogleGenAI } from "@google/genai";
 import { loadEnvFile } from "./gemini-judge.js";
 import { OPUS_DEFAULT } from "../types/models.js";
+import { extractJsonText } from "../lib/llm-json.js";
 import {
   CHECKLIST_CATEGORIES as _CHECKLIST_CATEGORIES,
   GENERATION_PROMPT as _GENERATION_PROMPT,
@@ -76,20 +77,16 @@ export function parseChecklistResponse(
   responseText: string,
   expectedItemCount: number,
 ): ChecklistAnswer[] {
-  // Strip markdown code fences
-  const fenceMatch = responseText.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
-  const stripped = fenceMatch?.[1]?.trim() ?? responseText.trim();
-
-  // Find the JSON object boundaries
-  const start = stripped.indexOf("{");
-  const end = stripped.lastIndexOf("}");
-  if (start === -1 || end === -1) {
+  let jsonText: string;
+  try {
+    jsonText = extractJsonText(responseText, "parseChecklistResponse");
+  } catch (err) {
     throw new Error(
       `No JSON object found in response:\n${responseText.slice(0, 300)}`,
+      { cause: err },
     );
   }
-
-  const parsed: unknown = JSON.parse(stripped.slice(start, end + 1));
+  const parsed: unknown = JSON.parse(jsonText);
 
   // Handle wrapper object {"items": [...]}, or direct object with items
   let rawItems: unknown[];
@@ -176,19 +173,13 @@ async function collectAgentText(
 
 /** Parse generation response: extract items array from JSON */
 function parseGenerationResponse(text: string, model: string): ChecklistItem[] {
-  const fenceMatch = text.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
-  const stripped = fenceMatch?.[1]?.trim() ?? text.trim();
-
-  const start = stripped.indexOf("{");
-  const end = stripped.lastIndexOf("}");
-  if (start === -1 || end === -1) {
+  let jsonText: string;
+  try {
+    jsonText = extractJsonText(text, `${model} generation`);
+  } catch {
     throw new Error(`No JSON found in ${model} generation response`);
   }
-
-  const parsed = JSON.parse(stripped.slice(start, end + 1)) as Record<
-    string,
-    unknown
-  >;
+  const parsed = JSON.parse(jsonText) as Record<string, unknown>;
   const rawItems = parsed.items;
   if (!Array.isArray(rawItems)) {
     throw new Error(`${model} generation response missing 'items' array`);

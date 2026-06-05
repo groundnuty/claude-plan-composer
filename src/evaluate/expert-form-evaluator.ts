@@ -8,6 +8,7 @@
 import { readFile } from "node:fs/promises";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { HAIKU_DEFAULT } from "../types/models.js";
+import { extractJsonText } from "../lib/llm-json.js";
 
 // ── Types ────────────────────────────────────────────────────────────────
 
@@ -144,18 +145,16 @@ export function parseChecklistVerdict(response: string): {
   readonly reasoning: string;
 } {
   // Try JSON parse first
-  const fenceMatch = response.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
-  const stripped = fenceMatch?.[1]?.trim() ?? response.trim();
+  let jsonText: string | null;
+  try {
+    jsonText = extractJsonText(response, "parseChecklistVerdict");
+  } catch {
+    jsonText = null;
+  }
 
-  const start = stripped.indexOf("{");
-  const end = stripped.lastIndexOf("}");
-
-  if (start !== -1 && end !== -1) {
+  if (jsonText !== null) {
     try {
-      const parsed = JSON.parse(stripped.slice(start, end + 1)) as Record<
-        string,
-        unknown
-      >;
+      const parsed = JSON.parse(jsonText) as Record<string, unknown>;
       const rawVerdict = String(parsed["verdict"] ?? "");
       const reasoning = String(parsed["reasoning"] ?? "");
       const verdict = normalizeVerdict(rawVerdict);
@@ -321,25 +320,16 @@ export async function runExpertFormEvaluation(
     const response = await collectAgentText(prompt, judge);
 
     // Parse preference response
-    const fenceMatch = response.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
-    const stripped = fenceMatch?.[1]?.trim() ?? response.trim();
-    const start = stripped.indexOf("{");
-    const end = stripped.lastIndexOf("}");
-
-    let preference = "";
-    let why = "";
-    if (start !== -1 && end !== -1) {
-      try {
-        const parsed = JSON.parse(stripped.slice(start, end + 1)) as Record<
-          string,
-          unknown
-        >;
-        preference = String(parsed["preference"] ?? "");
-        why = String(parsed["why"] ?? "");
-      } catch {
-        preference = response.trim();
-        why = "";
-      }
+    let preference: string;
+    let why: string;
+    try {
+      const jsonTxt = extractJsonText(response, "preference judge");
+      const parsed = JSON.parse(jsonTxt) as Record<string, unknown>;
+      preference = String(parsed["preference"] ?? "");
+      why = String(parsed["why"] ?? "");
+    } catch {
+      preference = response.trim();
+      why = "";
     }
 
     targetedAnswers.push({ question, preference, why });

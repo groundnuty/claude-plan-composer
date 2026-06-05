@@ -20,51 +20,11 @@ interface RawEvalResponse {
 // parseEvalResponse
 // ---------------------------------------------------------------------------
 
+import { extractJsonText as extractJsonTextShared } from "../lib/llm-json.js";
+
 /** Extract JSON text from markdown code fences or raw brace matching */
 function extractJsonText(text: string): string {
-  // Try ```json ... ``` or ``` ... ``` fences first
-  const fenceMatch = text.match(/```(?:json)?\s*\n([\s\S]*?)\n```/);
-  if (fenceMatch) {
-    return fenceMatch[1]!.trim();
-  }
-
-  // Fall back: find the first `{` and matching closing `}`
-  const start = text.indexOf("{");
-  if (start === -1) {
-    throw new Error("parseEvalResponse: no JSON object found in text");
-  }
-
-  let depth = 0;
-  let inString = false;
-  let escape = false;
-
-  for (let i = start; i < text.length; i++) {
-    const ch = text[i];
-
-    if (escape) {
-      escape = false;
-      continue;
-    }
-    if (ch === "\\" && inString) {
-      escape = true;
-      continue;
-    }
-    if (ch === '"') {
-      inString = !inString;
-      continue;
-    }
-    if (inString) continue;
-
-    if (ch === "{") depth++;
-    else if (ch === "}") {
-      depth--;
-      if (depth === 0) {
-        return text.slice(start, i + 1);
-      }
-    }
-  }
-
-  throw new Error("parseEvalResponse: unmatched braces in text");
+  return extractJsonTextShared(text, "parseEvalResponse");
 }
 
 /**
@@ -81,7 +41,9 @@ export function parseEvalResponse(text: string): RawEvalResponse {
   try {
     parsed = JSON.parse(jsonText);
   } catch (err) {
-    throw new Error(`parseEvalResponse: invalid JSON — ${String(err)}`, { cause: err });
+    throw new Error(`parseEvalResponse: invalid JSON — ${String(err)}`, {
+      cause: err,
+    });
   }
 
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {

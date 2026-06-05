@@ -79,49 +79,11 @@ not generic project management risks.`;
 // Response parsing
 // ---------------------------------------------------------------------------
 
+import { extractJsonText as extractJsonTextShared } from "../lib/llm-json.js";
+
 /** Extract JSON from markdown fences or raw braces */
 function extractJsonText(text: string): string {
-  const fenceMatch = text.match(/```(?:json)?\s*\n([\s\S]*?)\n```/);
-  if (fenceMatch) {
-    return fenceMatch[1]!.trim();
-  }
-
-  const start = text.indexOf("{");
-  if (start === -1) {
-    throw new Error("parsePreMortemResponse: no JSON object found in text");
-  }
-
-  let depth = 0;
-  let inString = false;
-  let escape = false;
-
-  for (let i = start; i < text.length; i++) {
-    const ch = text[i];
-
-    if (escape) {
-      escape = false;
-      continue;
-    }
-    if (ch === "\\" && inString) {
-      escape = true;
-      continue;
-    }
-    if (ch === '"') {
-      inString = !inString;
-      continue;
-    }
-    if (inString) continue;
-
-    if (ch === "{") depth++;
-    else if (ch === "}") {
-      depth--;
-      if (depth === 0) {
-        return text.slice(start, i + 1);
-      }
-    }
-  }
-
-  throw new Error("parsePreMortemResponse: unmatched braces in text");
+  return extractJsonTextShared(text, "parsePreMortemResponse");
 }
 
 interface RawScenario {

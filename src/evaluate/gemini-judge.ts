@@ -12,6 +12,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { GoogleGenAI } from "@google/genai";
+import { extractJsonText } from "../lib/llm-json.js";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -50,19 +51,16 @@ export function fillJudgePrompt(
 
 /** Extract JSON object from a response that may contain markdown fences */
 export function extractJsonFromResponse(text: string): GeminiJudgeResponse {
-  const codeBlockMatch = text.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
-  const captured = codeBlockMatch?.[1];
-  const jsonStr = captured !== undefined ? captured.trim() : text.trim();
-
-  const start = jsonStr.indexOf("{");
-  const end = jsonStr.lastIndexOf("}");
-  if (start === -1 || end === -1) {
+  let jsonText: string;
+  try {
+    jsonText = extractJsonText(text, "Gemini judge");
+  } catch {
     throw new Error(
       `No JSON object found in Gemini response:\n${text.slice(0, 500)}`,
     );
   }
 
-  const parsed = JSON.parse(jsonStr.slice(start, end + 1));
+  const parsed = JSON.parse(jsonText);
 
   // Validate required fields
   if (!parsed.planA || !parsed.planB || !parsed.overallPreference) {
