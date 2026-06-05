@@ -2,44 +2,20 @@ import { describe, it, expect } from "vitest";
 import { parseVerifyResponse } from "../../src/verify/gates.js";
 import { buildVerifyPrompt } from "../../src/verify/prompt-builder.js";
 import { DEFAULT_VERIFY_MODEL } from "../../src/verify/index.js";
-import type { VerifyOptions } from "../../src/verify/index.js";
-import type { VerifyResult, VerifyGateResult } from "../../src/types/evaluation.js";
+import type {
+  VerifyResult,
+  VerifyGateResult,
+} from "../../src/types/evaluation.js";
 
 // ---------------------------------------------------------------------------
-// DEFAULT_VERIFY_MODEL constant
+// DEFAULT_VERIFY_MODEL — defaults sanity (only the verify-specific assertion;
+// "is a string" tautology and the VerifyOptions interface-shape tests
+// (which only checked that TS compiles) are deleted as not load-bearing).
 // ---------------------------------------------------------------------------
 
 describe("DEFAULT_VERIFY_MODEL", () => {
-  it("is a non-empty string", () => {
-    expect(typeof DEFAULT_VERIFY_MODEL).toBe("string");
-    expect(DEFAULT_VERIFY_MODEL.length).toBeGreaterThan(0);
-  });
-
-  it("defaults to a sonnet model", () => {
+  it("defaults to a sonnet model (verify is a quality-assessment phase)", () => {
     expect(DEFAULT_VERIFY_MODEL).toMatch(/sonnet/i);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// VerifyOptions type shape
-// ---------------------------------------------------------------------------
-
-describe("VerifyOptions interface shape", () => {
-  it("accepts an object with optional model string", () => {
-    const opts: VerifyOptions = { model: "claude-sonnet-4-6" };
-    expect(opts.model).toBe("claude-sonnet-4-6");
-  });
-
-  it("accepts an object with optional AbortSignal", () => {
-    const controller = new AbortController();
-    const opts: VerifyOptions = { signal: controller.signal };
-    expect(opts.signal).toBe(controller.signal);
-  });
-
-  it("accepts an empty object (all options are optional)", () => {
-    const opts: VerifyOptions = {};
-    expect(opts.model).toBeUndefined();
-    expect(opts.signal).toBeUndefined();
   });
 });
 
@@ -52,7 +28,8 @@ const MOCK_ALL_PASS_JSON = {
     {
       gate: "CONSISTENCY",
       pass: true,
-      findings: "No contradictions found. Recommendations are internally consistent.",
+      findings:
+        "No contradictions found. Recommendations are internally consistent.",
     },
     {
       gate: "COMPLETENESS",
@@ -71,8 +48,16 @@ const MOCK_ALL_PASS_JSON = {
 const MOCK_PARTIAL_FAIL_JSON = {
   gates: [
     { gate: "CONSISTENCY", pass: true, findings: "Consistent." },
-    { gate: "COMPLETENESS", pass: false, findings: "Missing risk section from plan-A." },
-    { gate: "ACTIONABILITY", pass: true, findings: "Actionable steps present." },
+    {
+      gate: "COMPLETENESS",
+      pass: false,
+      findings: "Missing risk section from plan-A.",
+    },
+    {
+      gate: "ACTIONABILITY",
+      pass: true,
+      findings: "Actionable steps present.",
+    },
   ],
   report: "2 of 3 gates passed. Completeness needs improvement.",
 };
@@ -122,7 +107,9 @@ describe("verify pipeline integration — partial failure", () => {
 
   it("failed gate has pass=false and non-empty findings", () => {
     const result = parseVerifyResponse(JSON.stringify(MOCK_PARTIAL_FAIL_JSON));
-    const completeness = result.gates.find((g: VerifyGateResult) => g.gate === "completeness");
+    const completeness = result.gates.find(
+      (g: VerifyGateResult) => g.gate === "completeness",
+    );
     expect(completeness).toBeDefined();
     expect(completeness?.pass).toBe(false);
     expect(completeness?.findings.length).toBeGreaterThan(0);
@@ -130,7 +117,9 @@ describe("verify pipeline integration — partial failure", () => {
 
   it("passing gates still have pass=true", () => {
     const result = parseVerifyResponse(JSON.stringify(MOCK_PARTIAL_FAIL_JSON));
-    const consistency = result.gates.find((g: VerifyGateResult) => g.gate === "consistency");
+    const consistency = result.gates.find(
+      (g: VerifyGateResult) => g.gate === "consistency",
+    );
     expect(consistency?.pass).toBe(true);
   });
 });
@@ -150,8 +139,13 @@ describe("verify pipeline integration — findings normalisation", () => {
       report: "1 gate failed.",
     };
     const result = parseVerifyResponse(JSON.stringify(jsonWithArrayFindings));
-    const consistency = result.gates.find((g: VerifyGateResult) => g.gate === "consistency");
-    expect(consistency?.findings).toEqual(["Contradiction in section 2", "Conflict in timeline"]);
+    const consistency = result.gates.find(
+      (g: VerifyGateResult) => g.gate === "consistency",
+    );
+    expect(consistency?.findings).toEqual([
+      "Contradiction in section 2",
+      "Conflict in timeline",
+    ]);
   });
 
   it("findings provided as string are wrapped in array", () => {

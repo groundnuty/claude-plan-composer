@@ -5,45 +5,18 @@ import {
   buildEvalResult,
 } from "../../src/evaluate/scorer.js";
 import { DEFAULT_EVAL_MODEL } from "../../src/evaluate/index.js";
-import type { EvaluateOptions } from "../../src/evaluate/index.js";
 import type { EvalResult } from "../../src/types/evaluation.js";
 import { makePlan, makeDefaultMergeConfig } from "../helpers/factories.js";
 
 // ---------------------------------------------------------------------------
-// DEFAULT_EVAL_MODEL constant
+// DEFAULT_EVAL_MODEL — defaults sanity. The "is a non-empty string"
+// tautology and the EvaluateOptions interface-shape tests (which only
+// checked that TS compiles) are removed as not load-bearing.
 // ---------------------------------------------------------------------------
 
 describe("DEFAULT_EVAL_MODEL", () => {
-  it("is a non-empty string", () => {
-    expect(typeof DEFAULT_EVAL_MODEL).toBe("string");
-    expect(DEFAULT_EVAL_MODEL.length).toBeGreaterThan(0);
-  });
-
-  it("defaults to a haiku model (cheap eval model)", () => {
+  it("defaults to a haiku model (cost-efficient eval phase)", () => {
     expect(DEFAULT_EVAL_MODEL).toMatch(/haiku/i);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// EvaluateOptions type shape
-// ---------------------------------------------------------------------------
-
-describe("EvaluateOptions interface shape", () => {
-  it("accepts an object with optional model string", () => {
-    const opts: EvaluateOptions = { model: "claude-haiku-4-5-20251001" };
-    expect(opts.model).toBe("claude-haiku-4-5-20251001");
-  });
-
-  it("accepts an object with optional AbortSignal", () => {
-    const controller = new AbortController();
-    const opts: EvaluateOptions = { signal: controller.signal };
-    expect(opts.signal).toBe(controller.signal);
-  });
-
-  it("accepts an empty object (all options are optional)", () => {
-    const opts: EvaluateOptions = {};
-    expect(opts.model).toBeUndefined();
-    expect(opts.signal).toBeUndefined();
   });
 });
 
@@ -52,8 +25,14 @@ describe("EvaluateOptions interface shape", () => {
 // ---------------------------------------------------------------------------
 
 describe("evaluate pipeline integration — binary scoring", () => {
-  const planA = makePlan({ variant: { name: "alpha", guidance: "" }, content: "Alpha plan content here" });
-  const planB = makePlan({ variant: { name: "beta", guidance: "" }, content: "Beta plan content here" });
+  const planA = makePlan({
+    variant: { name: "alpha", guidance: "" },
+    content: "Alpha plan content here",
+  });
+  const planB = makePlan({
+    variant: { name: "beta", guidance: "" },
+    content: "Beta plan content here",
+  });
   const config = makeDefaultMergeConfig({
     evalScoring: "binary",
     evalConsensus: "majority",
@@ -134,10 +113,22 @@ describe("evaluate pipeline integration — binary scoring", () => {
 });
 
 describe("evaluate pipeline integration — likert scoring", () => {
-  const planA = makePlan({ variant: { name: "v1", guidance: "" }, content: "Version 1 plan" });
-  const planB = makePlan({ variant: { name: "v2", guidance: "" }, content: "Version 2 plan" });
-  const planC = makePlan({ variant: { name: "v3", guidance: "" }, content: "Version 3 plan" });
-  const config = makeDefaultMergeConfig({ evalScoring: "likert", evalConsensus: "median" });
+  const planA = makePlan({
+    variant: { name: "v1", guidance: "" },
+    content: "Version 1 plan",
+  });
+  const planB = makePlan({
+    variant: { name: "v2", guidance: "" },
+    content: "Version 2 plan",
+  });
+  const planC = makePlan({
+    variant: { name: "v3", guidance: "" },
+    content: "Version 3 plan",
+  });
+  const config = makeDefaultMergeConfig({
+    evalScoring: "likert",
+    evalConsensus: "median",
+  });
 
   const mockLikertJson = {
     planScores: [

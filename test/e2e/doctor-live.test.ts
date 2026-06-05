@@ -7,6 +7,7 @@
  */
 
 import { describe, it, expect } from "vitest";
+import * as fs from "node:fs";
 import {
   captureLiveSession,
   reportLiveSession,
@@ -22,24 +23,32 @@ import {
   resolveMergeConfig,
 } from "../../src/pipeline/index.js";
 
+// Path-dependent test suites — only run for the maintainer who has these
+// directories. External contributors and CI skip them automatically rather
+// than burning ~$0.05/run on API calls that fail downstream with cryptic
+// "config.yaml not found" errors.
 const ASE_CONFIG_DIR =
+  process.env.CPC_ASE_CONFIG_DIR ??
   "/Users/orzech/Dropbox/home/repos/papers/claude-plan-composer-paper/cpc-config-ase-rt";
 const DAYTRADER_EXPERIMENT = "eval/experiments/daytrader";
+
+const HAS_ASE_CONFIG = fs.existsSync(`${ASE_CONFIG_DIR}/config.yaml`);
+const HAS_DAYTRADER = fs.existsSync(`${DAYTRADER_EXPERIMENT}/results/c3`);
 
 function findLine(section: DoctorSection, label: string): string | undefined {
   return section.lines.find((l) => l.label === label)?.value;
 }
 
 describe("doctor --live: session capabilities", () => {
-  it("captures live session info", () => {
-    const session = captureLiveSession();
+  it("captures live session info", async () => {
+    const session = await captureLiveSession();
     expect(session).not.toBeNull();
     expect(session!.tools.length).toBeGreaterThan(10);
     expect(session!.version).toMatch(/^\d+\.\d+/);
   }, 60000);
 
-  it("Scholar Gateway is connected", () => {
-    const session = captureLiveSession();
+  it("Scholar Gateway is connected", async () => {
+    const session = await captureLiveSession();
     expect(session).not.toBeNull();
     const scholar = session!.mcpServers.find((s) =>
       s.name.includes("Scholar Gateway"),
@@ -48,18 +57,16 @@ describe("doctor --live: session capabilities", () => {
     expect(scholar!.status).toBe("connected");
   }, 60000);
 
-  it("Context7 is connected", () => {
-    const session = captureLiveSession();
+  it("Context7 is connected", async () => {
+    const session = await captureLiveSession();
     expect(session).not.toBeNull();
-    const ctx7 = session!.mcpServers.find((s) =>
-      s.name.includes("context7"),
-    );
+    const ctx7 = session!.mcpServers.find((s) => s.name.includes("context7"));
     expect(ctx7).toBeDefined();
     expect(ctx7!.status).toBe("connected");
   }, 60000);
 
-  it("expected MCP tools are available", () => {
-    const session = captureLiveSession();
+  it("expected MCP tools are available", async () => {
+    const session = await captureLiveSession();
     expect(session).not.toBeNull();
 
     const expectedTools = [
@@ -69,14 +76,14 @@ describe("doctor --live: session capabilities", () => {
     ];
 
     const section = reportLiveSession(session!, expectedTools);
-    const notAvailable = section.lines.filter(
-      (l) => l.value.includes("NOT AVAILABLE"),
+    const notAvailable = section.lines.filter((l) =>
+      l.value.includes("NOT AVAILABLE"),
     );
     expect(notAvailable).toHaveLength(0);
   }, 60000);
 });
 
-describe("doctor: ASE config validation", () => {
+describe.skipIf(!HAS_ASE_CONFIG)("doctor: ASE config validation", () => {
   it("generate config reports 6 variants", async () => {
     const config = await resolveGenerateConfig({
       cliConfigPath: `${ASE_CONFIG_DIR}/config.yaml`,
@@ -115,7 +122,7 @@ describe("doctor: ASE config validation", () => {
   });
 });
 
-describe("doctor: DayTrader plans", () => {
+describe.skipIf(!HAS_DAYTRADER)("doctor: DayTrader plans", () => {
   it("c3 directory has valid plans", () => {
     const section = reportPlansDir(`${DAYTRADER_EXPERIMENT}/results/c3`);
     expect(findLine(section, "valid for merge")).toContain("4");
@@ -127,7 +134,7 @@ describe("doctor: DayTrader plans", () => {
   });
 });
 
-describe("doctor: formatted output", () => {
+describe.skipIf(!HAS_ASE_CONFIG)("doctor: formatted output", () => {
   it("produces readable output", async () => {
     const config = await resolveGenerateConfig({
       cliConfigPath: `${ASE_CONFIG_DIR}/config.yaml`,
