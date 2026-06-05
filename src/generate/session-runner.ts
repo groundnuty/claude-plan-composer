@@ -1,5 +1,9 @@
 import * as fs from "node:fs/promises";
-import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import {
+  query,
+  startup,
+  type SDKMessage,
+} from "@anthropic-ai/claude-agent-sdk";
 import {
   findSuccessResult,
   findResultMessage,
@@ -174,6 +178,18 @@ export async function runParallelSessions(
   parentSignal?: AbortSignal,
   onStatusMessage?: OnStatusMessage,
 ): Promise<Plan[]> {
+  // Optionally pre-warm the SDK subprocess so the first variant doesn't
+  // pay cold-start cost. The WarmQuery is immediately closed — we just
+  // want the OS page cache primed for the upcoming query() spawns.
+  if (config.prewarm) {
+    try {
+      const warm = await startup();
+      warm.close();
+    } catch {
+      // startup() is best-effort; failures shouldn't abort the run.
+    }
+  }
+
   const results = await Promise.allSettled(
     prompts.map(async (vp, i) => {
       if (config.staggerMs > 0 && i > 0) {

@@ -119,6 +119,14 @@ export const GenerateConfigSchema = z
      * Sonnet output.
      */
     taskBudgetTokens: z.number().optional(),
+    /**
+     * Pre-warm the CLI subprocess before fanning out parallel variant
+     * sessions (SDK startup(), 0.2.89+). The OS page cache is primed so
+     * the first variant's spawn doesn't pay the cold-start tax. Cheap
+     * (~50ms, no API call) but not free, so off by default. Enable when
+     * wall-clock matters more than process count.
+     */
+    prewarm: z.boolean().default(false),
   })
   .strict();
 
