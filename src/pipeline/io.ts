@@ -6,7 +6,10 @@ import type { MergeResult } from "../types/merge-result.js";
 import type { EvalResult, VerifyResult } from "../types/evaluation.js";
 import type { PreMortemResult } from "../verify/pre-mortem.js";
 import type { DiversityResult } from "../types/diversity.js";
-import type { ComparisonTables, MergeRationale } from "../types/comparison-tables.js";
+import type {
+  ComparisonTables,
+  MergeRationale,
+} from "../types/comparison-tables.js";
 import type { RetentionReport } from "../types/retention-report.js";
 import { PlanExtractionError } from "../types/errors.js";
 
@@ -103,12 +106,23 @@ export async function readPlanSet(dir: string): Promise<PlanSet> {
   return { plans, timestamp: dirName, runDir: dir };
 }
 
-/** Write merge result to disk: merged-plan.md + merge-result.json */
+/**
+ * Write merge result to disk: the human-readable artifact + merge-result.json.
+ *
+ * The preserve strategy is not a merge — its strategy already wrote
+ * `idea-catalog.md` (+ `.json`), and its `content` IS that catalog. Writing it
+ * again to `merged-plan.md` would both duplicate the artifact under a
+ * merge-implying name and drop the typed `ideaCatalog`. So for preserve we skip
+ * the `.md` re-write (the strategy owns the file) and persist the structured
+ * catalog in merge-result.json instead.
+ */
 export async function writeMergeResult(
   result: MergeResult,
   dir: string,
 ): Promise<void> {
-  await fs.writeFile(path.join(dir, "merged-plan.md"), result.content);
+  if (result.strategy !== "preserve") {
+    await fs.writeFile(path.join(dir, "merged-plan.md"), result.content);
+  }
   await fs.writeFile(
     path.join(dir, "merge-result.json"),
     JSON.stringify(
@@ -116,6 +130,7 @@ export async function writeMergeResult(
         comparison: result.comparison,
         strategy: result.strategy,
         metadata: result.metadata,
+        ...(result.ideaCatalog ? { ideaCatalog: result.ideaCatalog } : {}),
       },
       null,
       2,

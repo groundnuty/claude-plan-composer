@@ -9,6 +9,7 @@ import type { MergeStrategy } from "./strategy.js";
 import { SimpleStrategy } from "./strategies/simple.js";
 import { SubagentDebateStrategy } from "./strategies/subagent-debate.js";
 import { AgentTeamsStrategy } from "./strategies/agent-teams.js";
+import { PreserveStrategy } from "./strategies/preserve.js";
 import { isValidMergeInput } from "../generate/validation.js";
 
 export interface MergeOptions {
@@ -25,6 +26,8 @@ function createStrategy(name: string): MergeStrategy {
       return new SubagentDebateStrategy();
     case "agent-teams":
       return new AgentTeamsStrategy();
+    case "preserve":
+      return new PreserveStrategy();
     default:
       throw new MergeError(`Unknown merge strategy: ${name}`);
   }
@@ -58,7 +61,11 @@ export async function merge(
     plans: validPlans,
   };
 
-  const mergePlanPath = path.resolve(plans.runDir, "merged-plan.md");
+  // The preserve strategy emits an idea catalog, not a merged plan, so it
+  // writes to idea-catalog.md (+ .json) instead of merged-plan.md.
+  const outputFileName =
+    config.strategy === "preserve" ? "idea-catalog.md" : "merged-plan.md";
+  const mergePlanPath = path.resolve(plans.runDir, outputFileName);
   const strategy = createStrategy(config.strategy);
   return strategy.merge(
     filteredPlanSet,

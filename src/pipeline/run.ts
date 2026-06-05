@@ -105,10 +105,19 @@ export async function runPipeline(
   // Step 6: Persist merge result
   await writeMergeResult(mergeResult, planSet.runDir);
 
-  // Step 7: Verify merged plan (optional — enabled when verify flag is set)
+  // Step 7: Verify merged plan (optional — enabled when verify flag is set).
+  // The verify gates (consistency/completeness/actionability) assume a single
+  // converged plan; they are meaningless against a preserve idea-catalog, which
+  // is intentionally divergent. Skip verify for the preserve strategy.
   let verifyResult = undefined;
   let preMortemResult: PreMortemResult | undefined = undefined;
-  if (options.verify) {
+  if (options.verify && mergeResult.strategy === "preserve") {
+    options.onStatusMessage?.("verify", {
+      type: "skipped",
+      reason:
+        "verify is not applicable to the preserve strategy (idea catalog)",
+    });
+  } else if (options.verify) {
     // Archive prior verify/pre-mortem outputs into verify-iter-N/ so a
     // second `cpc run --verify` doesn't clobber the first iteration's
     // outputs. No-op on the first run. Opt out via archivePriorOutputs=false.

@@ -840,3 +840,124 @@ export function buildMergePrompt(
   }
   return buildHolisticMergePrompt(plans, config, mergePlanPath, evalResult);
 }
+
+/**
+ * Build the prompt for the `preserve` strategy.
+ *
+ * This is the INVERSE of merge: it must NOT collapse the variants into one
+ * plan or pick a winner. It catalogs the distinct ideas across all variants,
+ * de-duplicates near-identical ones (noting which lenses converged), and keeps
+ * genuinely divergent — even contradictory — directions side by side, so a
+ * downstream agent can choose one and follow it.
+ *
+ * Writes two artifacts: a structured `catalogJsonPath` (matching
+ * IdeaCatalogSchema) and a human-readable `catalogMdPath`.
+ */
+export function buildPreservePrompt(
+  plans: PlanSet,
+  config: MergeConfig,
+  catalogMdPath: string,
+  catalogJsonPath: string,
+  evalResult?: EvalResult,
+): string {
+  const embeddedPlans = plans.plans.map((p) => embedPlan(p)).join("\n\n");
+  const lensNames = plans.plans.map((p) => p.variant.name).join(", ");
+  // The default merge title ("Merged Plan") primes a merge framing; the
+  // catalog is the opposite of a merged plan.
+  const catalogTitle =
+    config.outputTitle === "Merged Plan" ? "Idea Catalog" : config.outputTitle;
+  // formatEvalSummary tells the reader to "pick which plan to draw from" — a
+  // converge directive that contradicts preserve. Include the scores only as
+  // background, with an explicit override.
+  const evalSection = evalResult
+    ? `\n${formatEvalSummary(evalResult)}\n> NOTE for this task: the evaluation above is BACKGROUND ONLY. Do NOT use it to pick a plan, rank ideas, or drop divergent directions. A lower-scoring lens can still carry a unique idea worth cataloging.\n`
+    : "";
+
+  return `You are ${config.role}. Below are ${plans.plans.length} independent analyses of ${config.projectDescription || "a difficult problem"}, each written through a different analytical lens (${lensNames}).
+
+${embeddedPlans}
+${evalSection}
+## Your task: PRESERVE, do not merge
+
+This is NOT a merge. Do NOT synthesize one consensus plan, and do NOT pick a
+single winner. The goal is a CATALOG of the distinct ideas and directions
+raised across the analyses, kept divergent so that another agent can later
+choose one and pursue it.
+
+Work in three steps:
+
+1. EXTRACT — Read every analysis above and list each distinct idea / direction /
+   approach it proposes. Pull ideas from ALL lenses, including minority and
+   contrarian ones.
+
+2. CLUSTER & DE-DUPLICATE — Group ideas that are substantively the same (even if
+   worded differently). For each cluster, record EVERY lens that raised it —
+   convergence across independent lenses is a signal worth surfacing. Collapse
+   only true duplicates; do NOT collapse ideas that merely sound similar but
+   bet on different assumptions.
+
+3. PRESERVE DIVERGENCE — Keep genuinely different ideas separate, INCLUDING
+   ideas that contradict each other. Contradiction between ideas is expected
+   and valuable here — it is NOT a defect to resolve. Do not drop an idea just
+   because another idea disagrees with it.
+
+Assign each distinct idea a unique sequential integer \`id\` starting at 1.
+
+For EACH distinct idea, capture:
+- title: a short, distinctive name
+- idea: the direction itself, concrete enough that an agent could begin acting on it
+- sourceLenses: every lens (by name) that raised it — at least one
+- bet: the key assumption it bets on — name the ACTUAL assumption, not a placeholder
+- validation: a CONCRETE, testable check — an actual command, dataset, metric, or
+  observation a downstream agent could run to confirm or kill the idea. If you
+  genuinely cannot state a concrete check, say so explicitly rather than inventing one.
+- risks: notable failure modes
+- relatedIdeaIds: ids of OTHER ideas in this catalog that complement it or are
+  mutually exclusive with it (every value must be the id of another idea here)
+
+A "convergent theme" is a higher-level direction that 2+ lenses independently
+arrived at across multiple ideas — a roll-up, NOT a per-idea duplicate. Leave
+convergentThemes empty if there is no genuine cross-idea convergence.
+
+## Output format (CRITICAL)
+
+Write TWO files using the Write tool, then output a brief confirmation.
+
+1. Structured catalog — write to this exact path:
+  ${catalogJsonPath}
+   as a single JSON object of this shape:
+\`\`\`json
+{
+  "ideas": [
+    {
+      "id": 1,
+      "title": "...",
+      "idea": "...",
+      "sourceLenses": ["lens-name", "..."],
+      "bet": "...",
+      "validation": "...",
+      "risks": ["..."],
+      "relatedIdeaIds": [2]
+    }
+  ],
+  "convergentThemes": [
+    { "theme": "...", "lenses": ["lens-a", "lens-b"] }
+  ],
+  "summary": "Brief orientation for the reader. Describe the SPREAD of ideas — do NOT recommend one."
+}
+\`\`\`
+
+2. Human-readable catalog — write to this exact path:
+  ${catalogMdPath}
+   Start it with '# ${catalogTitle}'. Present one section per idea
+   (title, the idea, which lenses raised it, what it bets on, how to validate
+   it, risks), a "Convergent themes" section that restates the JSON
+   convergentThemes (do not introduce new ones), and a closing "Map of the
+   options" that lays out how the ideas relate (complements and mutually
+   exclusive alternatives) WITHOUT recommending one.
+
+Rules:
+- Do the full read/extract/cluster pass BEFORE writing.
+- Both files must describe the SAME ideas with the SAME ids.
+- Do not write to any other path.`;
+}

@@ -324,7 +324,7 @@ program
   .option("--config <file>", "Merge config file path")
   .option(
     "--strategy <name>",
-    "Merge strategy: simple, agent-teams, subagent-debate",
+    "Merge strategy: simple, agent-teams, subagent-debate, preserve",
   )
   .option("--comparison <method>", "Comparison method: holistic, pairwise")
   .option("--model <name>", "Override model")
@@ -677,7 +677,7 @@ program
   .option("--merge-config <file>", "Merge config file path")
   .option(
     "--strategy <name>",
-    "Merge strategy: simple, agent-teams, subagent-debate",
+    "Merge strategy: simple, agent-teams, subagent-debate, preserve",
   )
   .option("--comparison <method>", "Comparison method: holistic, pairwise")
   // pipeline flags

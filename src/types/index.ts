@@ -10,7 +10,18 @@ export type {
   ComparisonEntry,
   MergeResult,
   MergeMetadata,
+  MergeStrategyName,
 } from "./merge-result.js";
+export type {
+  CatalogIdea,
+  ConvergentTheme,
+  IdeaCatalog,
+} from "./idea-catalog.js";
+export {
+  CatalogIdeaSchema,
+  ConvergentThemeSchema,
+  IdeaCatalogSchema,
+} from "./idea-catalog.js";
 export type {
   Recommendation,
   DisagreementType,

@@ -152,6 +152,7 @@ export const MergeStrategySchema = z.enum([
   "simple",
   "agent-teams",
   "subagent-debate",
+  "preserve",
 ]);
 
 export const DimensionSchema = z.union([

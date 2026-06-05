@@ -9,6 +9,10 @@ export type {
   ComparisonEntry,
   MergeResult,
   MergeMetadata,
+  MergeStrategyName,
+  CatalogIdea,
+  ConvergentTheme,
+  IdeaCatalog,
   DimensionScore,
   EvalResult,
   Gap,
@@ -48,6 +52,13 @@ export {
   MergeStrategySchema,
 } from "./types/config.js";
 export type { GenerateConfig, MergeConfig } from "./types/config.js";
+
+// Idea-catalog schemas (preserve strategy output, for runtime validation)
+export {
+  CatalogIdeaSchema,
+  ConvergentThemeSchema,
+  IdeaCatalogSchema,
+} from "./types/idea-catalog.js";
 
 // Lens catalog (ISO 25010 + ATAM grounded)
 export {
