@@ -49,7 +49,7 @@ Merge a set of generated plans into a single output.
 
 | Flag | Description |
 |------|-------------|
-| `--strategy <s>` | Merge strategy: `simple`, `subagent-debate`, `agent-teams` |
+| `--strategy <s>` | Merge strategy: `simple`, `subagent-debate`, `agent-teams`, `preserve` |
 | `--model <model>` | Override model for merge |
 
 ### `cpc run <prompt...>`
@@ -80,6 +80,11 @@ const result = await merge(planSet, MergeConfigSchema.parse({}));
 | `simple` | Single headless session analyzes all plans |
 | `subagent-debate` | Per-plan advocate subagents debate under a lead analyst |
 | `agent-teams` | Full independent sessions via Claude Code agent teams |
+| `preserve` | The inverse of merge: catalogs the distinct ideas across variants **without** collapsing them. Emits `idea-catalog.md` + `idea-catalog.json` for brainstorming / multi-approach exploration. See [docs/preserve-strategy.md](docs/preserve-strategy.md). |
+
+The first three converge N plans into one merged plan. `preserve` keeps them
+divergent — use it when you want a catalog of candidate directions, not a single
+consensus plan.
 
 ## Config
 
