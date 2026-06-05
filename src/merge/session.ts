@@ -64,6 +64,10 @@ export function buildBaseMergeSdkOptions(
     maxTurns: config.maxTurns,
     maxBudgetUsd: config.budgetUsd,
     effort: config.effort,
+    taskBudget:
+      config.taskBudgetTokens !== undefined
+        ? { total: config.taskBudgetTokens }
+        : undefined,
     permissionMode: "bypassPermissions" as const,
     allowDangerouslySkipPermissions: true,
     cwd: config.workDir || undefined,

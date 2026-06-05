@@ -121,6 +121,10 @@ async function runVariantSession(
         maxTurns: config.maxTurns,
         maxBudgetUsd: config.budgetUsd,
         effort: config.effort,
+        taskBudget:
+          config.taskBudgetTokens !== undefined
+            ? { total: config.taskBudgetTokens }
+            : undefined,
         tools: config.tools,
         permissionMode: "bypassPermissions",
         allowDangerouslySkipPermissions: true,

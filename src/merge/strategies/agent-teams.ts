@@ -49,6 +49,10 @@ export class AgentTeamsStrategy implements MergeStrategy {
       maxTurns: config.maxTurns,
       maxBudgetUsd: config.budgetUsd,
       effort: config.effort,
+      taskBudget:
+        config.taskBudgetTokens !== undefined
+          ? { total: config.taskBudgetTokens }
+          : undefined,
       tools: [
         "Read",
         "Write",

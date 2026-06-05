@@ -108,6 +108,17 @@ export const GenerateConfigSchema = z
      * benefit from `high` for plan quality.
      */
     effort: EffortLevelSchema.default("medium"),
+    /**
+     * API-side task budget in tokens (SDK Options.taskBudget.total). When
+     * set, the model paces tool use within the budget and tries to wrap
+     * up cleanly before hitting the limit. Distinct from `maxTurns`
+     * (hard cap on round-trips) and `budgetUsd` (hard cap on cost).
+     *
+     * Undefined disables the feature (default). Set to e.g. 200_000 for
+     * generation sessions that should aim to finish within ~$0.03 of
+     * Sonnet output.
+     */
+    taskBudgetTokens: z.number().optional(),
   })
   .strict();
 
@@ -202,6 +213,11 @@ export const MergeConfigSchema = z
      * pre-mortem. Verification is quality-critical — default 'high'.
      */
     verifyEffort: EffortLevelSchema.default("high"),
+    /**
+     * API-side task budget in tokens for the merge session. See the
+     * matching field on GenerateConfigSchema for semantics.
+     */
+    taskBudgetTokens: z.number().optional(),
   })
   .strict();
 

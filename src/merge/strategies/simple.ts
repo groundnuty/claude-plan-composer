@@ -77,6 +77,10 @@ export class SimpleStrategy implements MergeStrategy {
           maxTurns: config.maxTurns,
           maxBudgetUsd: config.budgetUsd,
           effort: config.effort,
+          taskBudget:
+            config.taskBudgetTokens !== undefined
+              ? { total: config.taskBudgetTokens }
+              : undefined,
           tools: ["Read", "Write", "Glob", "Grep"],
           permissionMode: "bypassPermissions",
           allowDangerouslySkipPermissions: true,
@@ -155,6 +159,10 @@ export class SimpleStrategy implements MergeStrategy {
       maxTurns: config.maxTurns,
       maxBudgetUsd: config.budgetUsd,
       effort: config.effort,
+      taskBudget:
+        config.taskBudgetTokens !== undefined
+          ? { total: config.taskBudgetTokens }
+          : undefined,
       tools: ["Read", "Write", "Glob", "Grep"],
       permissionMode: "bypassPermissions" as const,
       allowDangerouslySkipPermissions: true,
