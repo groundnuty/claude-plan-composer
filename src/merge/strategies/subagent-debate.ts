@@ -8,7 +8,8 @@ import {
   findSuccessResult,
   describeFailedResult,
 } from "../../lib/sdk-helpers.js";
-import type { MergeResult, MergeMetadata } from "../../types/merge-result.js";
+import type { MergeResult } from "../../types/merge-result.js";
+import { extractMergeMetadata } from "../session.js";
 import type { Plan, PlanSet } from "../../types/plan.js";
 import type { MergeConfig } from "../../types/config.js";
 import type { EvalResult } from "../../types/evaluation.js";
@@ -179,28 +180,7 @@ export class SubagentDebateStrategy implements MergeStrategy {
       );
     }
 
-    const modelKeys = Object.keys(resultMsg.modelUsage ?? {});
-    const firstModel = modelKeys[0] ?? "unknown";
-    const modelUsage = resultMsg.modelUsage?.[firstModel];
-
-    const metadata: MergeMetadata = {
-      model: firstModel,
-      turns: resultMsg.num_turns ?? 0,
-      durationMs: resultMsg.duration_ms ?? 0,
-      durationApiMs: resultMsg.duration_api_ms ?? 0,
-      tokenUsage: {
-        inputTokens: modelUsage?.inputTokens ?? 0,
-        outputTokens: modelUsage?.outputTokens ?? 0,
-        cacheReadInputTokens: modelUsage?.cacheReadInputTokens ?? 0,
-        cacheCreationInputTokens: modelUsage?.cacheCreationInputTokens ?? 0,
-        costUsd: modelUsage?.costUSD ?? 0,
-      },
-      costUsd: resultMsg.total_cost_usd ?? 0,
-      stopReason: resultMsg.stop_reason ?? null,
-      sessionId: resultMsg.session_id ?? "",
-      sourcePlans: plans.plans.length,
-      totalCostUsd: resultMsg.total_cost_usd ?? 0,
-    };
+    const metadata = extractMergeMetadata(resultMsg, plans.plans.length);
 
     return {
       content,

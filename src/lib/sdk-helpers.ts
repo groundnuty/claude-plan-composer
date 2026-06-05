@@ -42,6 +42,22 @@ export function findSuccessResult(
 }
 
 /**
+ * Find the LAST `result:success` message in a stream snapshot. Useful when
+ * a strategy retries — the second success result is what callers want for
+ * cost/duration accounting, not the first (which may have failed to write
+ * its output file).
+ */
+export function findLastSuccessResult(
+  messages: readonly SDKMessage[],
+): SDKResultSuccess | undefined {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m && isSuccessResult(m)) return m;
+  }
+  return undefined;
+}
+
+/**
  * Find the most recent `result` message of any subtype.
  * Useful when callers want to diagnose error/aborted runs by inspecting
  * `subtype`, `terminal_reason`, or `stop_reason`.

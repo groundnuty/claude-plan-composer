@@ -2,9 +2,11 @@ import * as fs from "node:fs/promises";
 import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import {
   findSuccessResult,
+  findLastSuccessResult,
   describeFailedResult,
 } from "../../lib/sdk-helpers.js";
-import type { MergeResult, MergeMetadata } from "../../types/merge-result.js";
+import type { MergeResult } from "../../types/merge-result.js";
+import { extractMergeMetadata } from "../session.js";
 import type { PlanSet } from "../../types/plan.js";
 import type { MergeConfig } from "../../types/config.js";
 import type { EvalResult } from "../../types/evaluation.js";
@@ -39,42 +41,44 @@ export class AgentTeamsStrategy implements MergeStrategy {
     const messages: SDKMessage[] = [];
     const progress = new SessionProgress("merge:agent-teams");
 
+    // Build the agent-teams SDK options once — used for both the primary
+    // attempt and the retry. Inlined Record<string, unknown> would lose
+    // type checks at the query() call site, so define it as a const.
+    const sdkOptions = {
+      model: config.model,
+      maxTurns: config.maxTurns,
+      maxBudgetUsd: config.budgetUsd,
+      tools: [
+        "Read",
+        "Write",
+        "Glob",
+        "Grep",
+        "Agent",
+        "TeamCreate",
+        "SendMessage",
+        "TeamDelete",
+      ],
+      permissionMode: "bypassPermissions" as const,
+      allowDangerouslySkipPermissions: true,
+      cwd: config.workDir || undefined,
+      settingSources: config.settingSources,
+      mcpServers:
+        Object.keys(config.mcpServers).length > 0
+          ? config.mcpServers
+          : undefined,
+      strictMcpConfig: config.strictMcp,
+      systemPrompt: AGENT_TEAMS_SYSTEM_PROMPT,
+      persistSession: false,
+      env: {
+        ...process.env,
+        CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: "1",
+        CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
+        CLAUDECODE: "",
+      },
+    };
+
     try {
-      for await (const msg of query({
-        prompt,
-        options: {
-          model: config.model,
-          maxTurns: config.maxTurns,
-          maxBudgetUsd: config.budgetUsd,
-          tools: [
-            "Read",
-            "Write",
-            "Glob",
-            "Grep",
-            "Agent",
-            "TeamCreate",
-            "SendMessage",
-            "TeamDelete",
-          ],
-          permissionMode: "bypassPermissions",
-          allowDangerouslySkipPermissions: true,
-          cwd: config.workDir || undefined,
-          settingSources: config.settingSources,
-          mcpServers:
-            Object.keys(config.mcpServers).length > 0
-              ? config.mcpServers
-              : undefined,
-          strictMcpConfig: config.strictMcp,
-          systemPrompt: AGENT_TEAMS_SYSTEM_PROMPT,
-          persistSession: false,
-          env: {
-            ...process.env,
-            CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: "1",
-            CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
-            CLAUDECODE: "",
-          },
-        },
-      })) {
+      for await (const msg of query({ prompt, options: sdkOptions })) {
         messages.push(msg);
         progress.onMessage(msg);
         onStatusMessage?.(`merge-${this.name}`, msg);
@@ -84,8 +88,7 @@ export class AgentTeamsStrategy implements MergeStrategy {
       await logger.close();
     }
 
-    const resultMsg = findSuccessResult(messages);
-    if (!resultMsg) {
+    if (!findSuccessResult(messages)) {
       throw new MergeError(
         `Agent-teams session did not produce a success result${describeFailedResult(messages)}`,
       );
@@ -95,7 +98,8 @@ export class AgentTeamsStrategy implements MergeStrategy {
     try {
       content = await fs.readFile(mergePlanPath, "utf-8");
     } catch {
-      // First attempt failed — retry once
+      // First attempt produced a success result but didn't write the plan
+      // file — retry once with the same options.
       console.warn(
         "Warning: agent-teams first attempt did not write plan. Retrying...",
       );
@@ -104,41 +108,7 @@ export class AgentTeamsStrategy implements MergeStrategy {
         phase,
       );
       try {
-        for await (const msg of query({
-          prompt,
-          options: {
-            model: config.model,
-            maxTurns: config.maxTurns,
-            maxBudgetUsd: config.budgetUsd,
-            tools: [
-              "Read",
-              "Write",
-              "Glob",
-              "Grep",
-              "Agent",
-              "TeamCreate",
-              "SendMessage",
-              "TeamDelete",
-            ],
-            permissionMode: "bypassPermissions",
-            allowDangerouslySkipPermissions: true,
-            cwd: config.workDir || undefined,
-            settingSources: config.settingSources,
-            mcpServers:
-              Object.keys(config.mcpServers).length > 0
-                ? config.mcpServers
-                : undefined,
-            strictMcpConfig: config.strictMcp,
-            systemPrompt: AGENT_TEAMS_SYSTEM_PROMPT,
-            persistSession: false,
-            env: {
-              ...process.env,
-              CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: "1",
-              CLAUDE_CODE_MAX_OUTPUT_TOKENS: "128000",
-              CLAUDECODE: "",
-            },
-          },
-        })) {
+        for await (const msg of query({ prompt, options: sdkOptions })) {
           messages.push(msg);
           progress.onMessage(msg);
           onStatusMessage?.(`merge-${this.name}-retry`, msg);
@@ -156,29 +126,19 @@ export class AgentTeamsStrategy implements MergeStrategy {
       }
     }
 
-    const modelKeys = Object.keys(resultMsg.modelUsage ?? {});
-    const firstModel = modelKeys[0] ?? "unknown";
-    const modelUsage = resultMsg.modelUsage?.[firstModel];
+    // Re-scan messages after the (possible) retry so metadata reflects
+    // the most recent successful attempt rather than the first one.
+    // Previously this used the first success result, which on retry meant
+    // attributing cost/duration to the failed initial attempt.
+    const finalResultMsg = findLastSuccessResult(messages);
+    if (!finalResultMsg) {
+      throw new MergeError(
+        `Agent-teams session lost its success result after retry${describeFailedResult(messages)}`,
+      );
+    }
 
-    const metadata: MergeMetadata = {
-      model: firstModel,
-      turns: resultMsg.num_turns ?? 0,
-      durationMs: resultMsg.duration_ms ?? 0,
-      durationApiMs: resultMsg.duration_api_ms ?? 0,
-      tokenUsage: {
-        inputTokens: modelUsage?.inputTokens ?? 0,
-        outputTokens: modelUsage?.outputTokens ?? 0,
-        cacheReadInputTokens: modelUsage?.cacheReadInputTokens ?? 0,
-        cacheCreationInputTokens: modelUsage?.cacheCreationInputTokens ?? 0,
-        costUsd: modelUsage?.costUSD ?? 0,
-      },
-      costUsd: resultMsg.total_cost_usd ?? 0,
-      stopReason: resultMsg.stop_reason ?? null,
-      sessionId: resultMsg.session_id ?? "",
-      sourcePlans: plans.plans.length,
-      totalCostUsd: resultMsg.total_cost_usd ?? 0,
-      // Note: per-teammate metrics would require parsing team messages
-    };
+    const metadata = extractMergeMetadata(finalResultMsg, plans.plans.length);
+    // Note: per-teammate metrics would require parsing team messages
 
     return {
       content,
