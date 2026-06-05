@@ -70,19 +70,53 @@ export function findResultMessage(
 
 /**
  * Render a diagnostic suffix from an error result, exposing the SDK's
- * `terminal_reason` and `subtype` for inclusion in MergeError/VerifyError
+ * `terminal_reason`, `subtype`, `stop_reason`, `api_error_status`, and
+ * permission-denial count for inclusion in MergeError/VerifyError
  * messages. Empty string when no result message is present (caller can
  * concatenate unconditionally).
+ *
+ * Each field is included only when present so the suffix stays short
+ * for the common case (a single dominant failure reason).
  */
 export function describeFailedResult(messages: readonly SDKMessage[]): string {
   const errorMsg = findResultMessage(messages);
   if (!errorMsg) return "";
-  const reason =
-    "terminal_reason" in errorMsg && errorMsg.terminal_reason !== undefined
-      ? errorMsg.terminal_reason
-      : undefined;
-  if (!reason) return "";
-  return ` (terminal_reason=${reason}, subtype=${errorMsg.subtype ?? "unknown"})`;
+
+  const parts: string[] = [];
+
+  if (
+    "terminal_reason" in errorMsg &&
+    errorMsg.terminal_reason !== undefined &&
+    errorMsg.terminal_reason !== null
+  ) {
+    parts.push(`terminal_reason=${String(errorMsg.terminal_reason)}`);
+  }
+  if (errorMsg.subtype) {
+    parts.push(`subtype=${errorMsg.subtype}`);
+  }
+  if (
+    "stop_reason" in errorMsg &&
+    errorMsg.stop_reason !== undefined &&
+    errorMsg.stop_reason !== null
+  ) {
+    parts.push(`stop_reason=${String(errorMsg.stop_reason)}`);
+  }
+  if (
+    "api_error_status" in errorMsg &&
+    typeof errorMsg.api_error_status === "number"
+  ) {
+    parts.push(`api_error_status=${errorMsg.api_error_status}`);
+  }
+  if (
+    "permission_denials" in errorMsg &&
+    Array.isArray(errorMsg.permission_denials) &&
+    errorMsg.permission_denials.length > 0
+  ) {
+    parts.push(`denials=${errorMsg.permission_denials.length}`);
+  }
+
+  if (parts.length === 0) return "";
+  return ` (${parts.join(", ")})`;
 }
 
 /**
