@@ -5,15 +5,19 @@ import type { VerifyGateResult, VerifyResult } from "../types/evaluation.js";
 import type { RetentionReport } from "../types/retention-report.js";
 import type { OnStatusMessage } from "../monitor/types.js";
 import type { SourcePlanRef } from "./prompt-builder.js";
-import { buildVerifyPrompt, buildRetentionVerifyPrompt } from "./prompt-builder.js";
+import {
+  buildVerifyPrompt,
+  buildRetentionVerifyPrompt,
+} from "./prompt-builder.js";
 import { parseVerifyResponse, parseRetentionResponse } from "./gates.js";
 import { NdjsonLogger } from "../pipeline/logger.js";
 import type { PhaseEvent } from "../pipeline/logger.js";
 import { SessionProgress } from "../pipeline/progress.js";
 import { writeRetentionReport } from "../pipeline/io.js";
+import { SONNET_DEFAULT } from "../types/models.js";
 
 /** Default model for verification sessions — sonnet for quality assessment */
-export const DEFAULT_VERIFY_MODEL = "claude-sonnet-4-6";
+export const DEFAULT_VERIFY_MODEL = SONNET_DEFAULT;
 
 export interface VerifyOptions {
   readonly model?: string;
@@ -23,11 +27,7 @@ export interface VerifyOptions {
 
 /** Collect assistant text from an Agent SDK message stream */
 function collectAssistantText(msg: any): string {
-  if (
-    msg.type === "assistant" &&
-    "message" in msg &&
-    msg.message?.content
-  ) {
+  if (msg.type === "assistant" && "message" in msg && msg.message?.content) {
     const textBlocks: string = msg.message.content
       .filter((b: any) => b.type === "text")
       .map((b: any) => b.text as string)

@@ -11,6 +11,7 @@ import { query } from "@anthropic-ai/claude-agent-sdk";
 import OpenAI from "openai";
 import { GoogleGenAI } from "@google/genai";
 import { loadEnvFile } from "./gemini-judge.js";
+import { OPUS_DEFAULT } from "../types/models.js";
 import {
   CHECKLIST_CATEGORIES as _CHECKLIST_CATEGORIES,
   GENERATION_PROMPT as _GENERATION_PROMPT,
@@ -214,7 +215,7 @@ export async function generateChecklistItems(
   loadEnvFile();
 
   if (model === "opus") {
-    const text = await collectAgentText(GENERATION_PROMPT, "claude-opus-4-8");
+    const text = await collectAgentText(GENERATION_PROMPT, OPUS_DEFAULT);
     return parseGenerationResponse(text, "opus");
   }
 
@@ -275,7 +276,7 @@ export async function mergeChecklistItems(
     .join("\n\n");
 
   const prompt = `${MERGE_PROMPT}\n\n${formatted}`;
-  const text = await collectAgentText(prompt, "claude-opus-4-8");
+  const text = await collectAgentText(prompt, OPUS_DEFAULT);
 
   // Parse merge response
   const fenceMatch = text.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);

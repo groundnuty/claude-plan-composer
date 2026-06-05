@@ -7,7 +7,12 @@
  */
 
 import { query } from "@anthropic-ai/claude-agent-sdk";
-import { geminiJudge, loadEnvFile, fillJudgePrompt, extractJsonFromResponse } from "./gemini-judge.js";
+import {
+  geminiJudge,
+  loadEnvFile,
+  fillJudgePrompt,
+  extractJsonFromResponse,
+} from "./gemini-judge.js";
 import { gptJudge } from "./gpt-judge.js";
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -76,7 +81,9 @@ export function buildSummary(
 
 // ── Claude judge via Agent SDK ─────────────────────────────────────────────
 
-const DEFAULT_CLAUDE_MODEL = "claude-sonnet-4-6";
+import { SONNET_DEFAULT } from "../types/models.js";
+
+const DEFAULT_CLAUDE_MODEL = SONNET_DEFAULT;
 
 async function runClaudeJudge(
   planA: string,
@@ -112,7 +119,10 @@ async function runClaudeJudge(
       (msg as Record<string, unknown>).message !== undefined
     ) {
       const message = (msg as Record<string, unknown>).message as {
-        readonly content?: readonly { readonly type: string; readonly text?: string }[];
+        readonly content?: readonly {
+          readonly type: string;
+          readonly text?: string;
+        }[];
       };
       const textBlocks = (message.content ?? [])
         .filter((b) => b.type === "text")
@@ -129,8 +139,12 @@ async function runClaudeJudge(
   }
 
   const parsed = extractJsonFromResponse(responseText);
-  const planAScore = sumScores(parsed.planA as unknown as Record<string, number>);
-  const planBScore = sumScores(parsed.planB as unknown as Record<string, number>);
+  const planAScore = sumScores(
+    parsed.planA as unknown as Record<string, number>,
+  );
+  const planBScore = sumScores(
+    parsed.planB as unknown as Record<string, number>,
+  );
 
   return {
     model: selectedModel,
@@ -178,9 +192,7 @@ export async function runMultiFamilyJudge(
     );
   }
   if (!hasGptKey) {
-    console.warn(
-      "[multi-family-judge] OPENAI_API_KEY not set — skipping GPT",
-    );
+    console.warn("[multi-family-judge] OPENAI_API_KEY not set — skipping GPT");
   }
 
   const [claudeSettled, geminiSettled, gptSettled] = await Promise.allSettled([

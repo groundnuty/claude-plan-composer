@@ -7,6 +7,7 @@
 
 import { readFile } from "node:fs/promises";
 import { query } from "@anthropic-ai/claude-agent-sdk";
+import { HAIKU_DEFAULT } from "../types/models.js";
 
 // ── Types ────────────────────────────────────────────────────────────────
 
@@ -138,9 +139,10 @@ export function buildCritiqueJudgePrompt(
  * Extract D/P/M verdict and reasoning from an LLM response.
  * Handles markdown fences, lowercase verdicts, and extra surrounding text.
  */
-export function parseChecklistVerdict(
-  response: string,
-): { readonly verdict: Verdict; readonly reasoning: string } {
+export function parseChecklistVerdict(response: string): {
+  readonly verdict: Verdict;
+  readonly reasoning: string;
+} {
   // Try JSON parse first
   const fenceMatch = response.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
   const stripped = fenceMatch?.[1]?.trim() ?? response.trim();
@@ -166,9 +168,7 @@ export function parseChecklistVerdict(
   }
 
   // Regex fallback: find verdict keyword in text
-  const verdictMatch = response.match(
-    /\b(discovered|partial|missed)\b/i,
-  );
+  const verdictMatch = response.match(/\b(discovered|partial|missed)\b/i);
   if (verdictMatch?.[1]) {
     const verdict = normalizeVerdict(verdictMatch[1]);
     if (verdict) {
@@ -287,7 +287,7 @@ export async function runExpertFormEvaluation(
   const planLabels = planTexts.map((p) => p.label);
 
   // Use first judge for evaluation (multi-judge can be added later)
-  const judge = input.judges[0] ?? "claude-haiku-4-5-20251001";
+  const judge = input.judges[0] ?? HAIKU_DEFAULT;
 
   // Evaluate checklist items: one call per item per plan
   const groundTruth: ChecklistVerdict[] = [];

@@ -8,9 +8,10 @@ import { SessionProgress } from "../pipeline/progress.js";
 import { buildEvalPrompt } from "./prompt-builder.js";
 import { parseEvalResponse, buildEvalResult } from "./scorer.js";
 import { computePairwiseJaccard } from "./jaccard.js";
+import { HAIKU_DEFAULT } from "../types/models.js";
 
 /** Default model for evaluation sessions — cheap haiku for cost efficiency */
-export const DEFAULT_EVAL_MODEL = "claude-haiku-4-5-20251001";
+export const DEFAULT_EVAL_MODEL = HAIKU_DEFAULT;
 
 export interface EvaluateOptions {
   readonly model?: string;

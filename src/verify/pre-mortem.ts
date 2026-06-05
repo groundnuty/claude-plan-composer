@@ -2,6 +2,7 @@ import { query } from "@anthropic-ai/claude-agent-sdk";
 import type { OnStatusMessage } from "../monitor/types.js";
 import { NdjsonLogger } from "../pipeline/logger.js";
 import { SessionProgress } from "../pipeline/progress.js";
+import { SONNET_DEFAULT } from "../types/models.js";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -25,7 +26,7 @@ export interface PreMortemOptions {
 }
 
 /** Default model — matches verify default */
-export const DEFAULT_PRE_MORTEM_MODEL = "claude-sonnet-4-6";
+export const DEFAULT_PRE_MORTEM_MODEL = SONNET_DEFAULT;
 
 // ---------------------------------------------------------------------------
 // Prompt builder
@@ -136,7 +137,9 @@ export function parsePreMortemResponse(text: string): PreMortemResult {
   try {
     parsed = JSON.parse(jsonText);
   } catch (err) {
-    throw new Error(`parsePreMortemResponse: invalid JSON — ${String(err)}`, { cause: err });
+    throw new Error(`parsePreMortemResponse: invalid JSON — ${String(err)}`, {
+      cause: err,
+    });
   }
 
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OPUS_1M } from "./models.js";
 
 export const VariantSchema = z.object({
   name: z.string(),
@@ -36,7 +37,7 @@ export const McpServerSchema = z.union([
 ]);
 
 export const GenerateConfigSchema = z.object({
-  model: z.string().default("claude-opus-4-8[1m]"),
+  model: z.string().default(OPUS_1M),
   maxTurns: z.number().default(80),
   timeoutMs: z.number().default(3_600_000),
   budgetUsd: z.number().optional(),
@@ -92,7 +93,7 @@ export const DimensionSchema = z.union([
 ]);
 
 export const MergeConfigSchema = z.object({
-  model: z.string().default("claude-opus-4-8[1m]"),
+  model: z.string().default(OPUS_1M),
   maxTurns: z.number().default(120),
   timeoutMs: z.number().default(3_600_000),
   budgetUsd: z.number().optional(),
