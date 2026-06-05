@@ -1006,14 +1006,14 @@ program
       const liveCwd = genConfig?.workDir || undefined;
       const liveSources =
         genConfig && genConfig.settingSources.length > 0
-          ? genConfig.settingSources.join(",")
+          ? genConfig.settingSources
           : undefined;
       console.error(
-        `Spawning haiku session for live check...` +
+        `Running haiku SDK session for live check...` +
           (liveCwd ? ` (cwd: ${liveCwd})` : "") +
-          (liveSources ? ` (setting-sources: ${liveSources})` : ""),
+          (liveSources ? ` (setting-sources: ${liveSources.join(",")})` : ""),
       );
-      const session = captureLiveSession(liveCwd, liveSources);
+      const session = await captureLiveSession(liveCwd, liveSources);
       if (session) {
         sections.push(
           reportLiveSession(
