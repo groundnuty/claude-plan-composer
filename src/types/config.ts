@@ -31,12 +31,26 @@ export const VariantSchema = z
   })
   .strict();
 
+/**
+ * Common per-server fields shared by all transports. The `alwaysLoad` flag
+ * matters under SDK 0.3.142+: MCP servers connect in the background by
+ * default, so sessions start before slow servers report `status: pending`
+ * in `init`. Setting `alwaysLoad: true` makes the SDK wait for the server
+ * before turn 1 (capped at 5s), restoring the synchronous 0.2.x behaviour
+ * that user-configured MCP servers are ready when query() returns. cpc
+ * defaults this to true because a user who took the trouble to configure
+ * a server typically wants it available; opt out per-server when async
+ * semantics are intentional.
+ */
+const McpAlwaysLoadField = z.boolean().default(true);
+
 /** MCP stdio server config (command + args) */
 export const McpStdioServerSchema = z.object({
   type: z.literal("stdio").optional(),
   command: z.string(),
   args: z.array(z.string()).optional(),
   env: z.record(z.string(), z.string()).optional(),
+  alwaysLoad: McpAlwaysLoadField,
 });
 
 /** MCP SSE server config (URL-based) */
@@ -44,6 +58,7 @@ export const McpSseServerSchema = z.object({
   type: z.literal("sse"),
   url: z.string(),
   headers: z.record(z.string(), z.string()).optional(),
+  alwaysLoad: McpAlwaysLoadField,
 });
 
 /** MCP HTTP server config (URL-based) */
@@ -51,6 +66,7 @@ export const McpHttpServerSchema = z.object({
   type: z.literal("http"),
   url: z.string(),
   headers: z.record(z.string(), z.string()).optional(),
+  alwaysLoad: McpAlwaysLoadField,
 });
 
 export const McpServerSchema = z.union([
