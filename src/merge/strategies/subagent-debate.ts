@@ -135,6 +135,10 @@ export class SubagentDebateStrategy implements MergeStrategy {
             config.taskBudgetTokens !== undefined
               ? { total: config.taskBudgetTokens }
               : undefined,
+          // Stream advocate text deltas into the lead session's
+          // message stream so the monitor can surface per-advocate
+          // progress.
+          forwardSubagentText: true,
           tools: ["Read", "Write", "Agent"],
           permissionMode: "bypassPermissions",
           allowDangerouslySkipPermissions: true,

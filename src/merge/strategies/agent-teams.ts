@@ -53,6 +53,11 @@ export class AgentTeamsStrategy implements MergeStrategy {
         config.taskBudgetTokens !== undefined
           ? { total: config.taskBudgetTokens }
           : undefined,
+      // Stream per-teammate text deltas into the message stream so the
+      // monitor can surface advocate activity in real time. Subagent
+      // sessions are otherwise silent until they return their final
+      // message.
+      forwardSubagentText: true,
       tools: [
         "Read",
         "Write",
