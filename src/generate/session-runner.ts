@@ -121,6 +121,7 @@ async function runVariantSession(
     for await (const msg of query({
       prompt: vp.fullPrompt,
       options: {
+        title: `cpc:generate:${vp.variant.name}`,
         model: vp.variant.model ?? config.model,
         maxTurns: config.maxTurns,
         maxBudgetUsd: config.budgetUsd,

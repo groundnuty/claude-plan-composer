@@ -127,6 +127,7 @@ export class SubagentDebateStrategy implements MergeStrategy {
       for await (const msg of query({
         prompt: leadPrompt,
         options: {
+          title: `cpc:merge:subagent-debate`,
           model: config.model,
           maxTurns: config.maxTurns,
           maxBudgetUsd: config.budgetUsd,

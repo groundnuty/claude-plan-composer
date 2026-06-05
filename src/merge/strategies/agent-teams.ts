@@ -45,6 +45,7 @@ export class AgentTeamsStrategy implements MergeStrategy {
     // attempt and the retry. Inlined Record<string, unknown> would lose
     // type checks at the query() call site, so define it as a const.
     const sdkOptions = {
+      title: `cpc:merge:agent-teams`,
       model: config.model,
       maxTurns: config.maxTurns,
       maxBudgetUsd: config.budgetUsd,

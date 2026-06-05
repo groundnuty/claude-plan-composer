@@ -60,6 +60,7 @@ export function buildBaseMergeSdkOptions(
   config: MergeConfig,
 ): Record<string, unknown> {
   return {
+    title: `cpc:merge:${config.strategy}`,
     model: config.model,
     maxTurns: config.maxTurns,
     maxBudgetUsd: config.budgetUsd,

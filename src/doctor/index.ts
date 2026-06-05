@@ -321,6 +321,7 @@ export async function captureLiveSession(
     const stream = query({
       prompt: "Reply OK",
       options: {
+        title: "cpc:doctor:live-check",
         maxTurns: 1,
         model: "haiku",
         permissionMode: "bypassPermissions",

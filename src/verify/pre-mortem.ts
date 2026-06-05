@@ -210,6 +210,7 @@ export async function runPreMortem(
     for await (const msg of query({
       prompt,
       options: {
+        title: "cpc:verify:pre-mortem",
         model,
         maxTurns: 3,
         effort,

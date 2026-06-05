@@ -73,6 +73,7 @@ export class SimpleStrategy implements MergeStrategy {
       for await (const msg of query({
         prompt,
         options: {
+          title: `cpc:merge:simple`,
           model: config.model,
           maxTurns: config.maxTurns,
           maxBudgetUsd: config.budgetUsd,
@@ -156,6 +157,7 @@ export class SimpleStrategy implements MergeStrategy {
     const rationaleOutputPath = path.resolve(runDir, "merge-rationale.json");
 
     const sdkOptions = {
+      title: `cpc:merge:simple:two-stage`,
       model: config.model,
       maxTurns: config.maxTurns,
       maxBudgetUsd: config.budgetUsd,

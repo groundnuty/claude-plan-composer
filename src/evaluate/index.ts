@@ -63,6 +63,7 @@ export async function evaluate(
     for await (const msg of query({
       prompt,
       options: {
+        title: "cpc:evaluate",
         model,
         maxTurns: 3,
         effort,

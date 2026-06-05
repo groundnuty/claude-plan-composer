@@ -89,6 +89,7 @@ export async function verify(
     for await (const msg of query({
       prompt,
       options: {
+        title: "cpc:verify:gates",
         model,
         maxTurns: 10,
         effort,
@@ -184,6 +185,7 @@ async function runRetentionGate(
     for await (const msg of query({
       prompt: retentionPrompt,
       options: {
+        title: "cpc:verify:retention",
         model,
         maxTurns: 5,
         effort,
