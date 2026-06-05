@@ -1,7 +1,10 @@
 import type { Plan, PlanSet } from "../types/plan.js";
 import type { MergeConfig } from "../types/config.js";
 import type { EvalResult } from "../types/evaluation.js";
-import type { ComparisonTables, DimensionTable } from "../types/comparison-tables.js";
+import type {
+  ComparisonTables,
+  DimensionTable,
+} from "../types/comparison-tables.js";
 
 export { buildPairwiseTeamLeadPrompt } from "./pairwise-team-lead.js";
 
@@ -23,21 +26,23 @@ export function embedPlan(plan: Plan): string {
   ].join("\n");
 }
 
-/** Format dimension list for prompts */
-function formatDimensions(config: MergeConfig): string {
-  return config.dimensions.map(d =>
-    typeof d === "string" ? `- ${d}` : `- ${d.name} (weight: ${d.weight})`
-  ).join("\n");
+/** Format dimension list for prompts (shared with subagent-debate, pairwise-team-lead) */
+export function formatDimensions(config: MergeConfig): string {
+  return config.dimensions
+    .map((d) =>
+      typeof d === "string" ? `- ${d}` : `- ${d.name} (weight: ${d.weight})`,
+    )
+    .join("\n");
 }
 
-/** Format constitution rules */
-function formatConstitution(config: MergeConfig): string {
+/** Format constitution rules (shared with subagent-debate, pairwise-team-lead) */
+export function formatConstitution(config: MergeConfig): string {
   return config.constitution.map((r, i) => `${i + 1}. ${r}`).join("\n");
 }
 
 /** Format eval summary for injection into merge prompts */
 export function formatEvalSummary(evalResult: EvalResult): string {
-  const isBinary = evalResult.scores.some(s => "pass" in s);
+  const isBinary = evalResult.scores.some((s) => "pass" in s);
 
   const header = [
     "## Pre-merge evaluation summary",
@@ -46,24 +51,28 @@ export function formatEvalSummary(evalResult: EvalResult): string {
     "",
   ].join("\n");
 
-  const scores = evalResult.scores.map(s =>
-    isBinary
-      ? `- ${s.dimension}: ${s.pass ? "PASS" : "FAIL"} — ${s.critique}`
-      : `- ${s.dimension}: ${s.score}/5 — ${s.critique}`
-  ).join("\n");
+  const scores = evalResult.scores
+    .map((s) =>
+      isBinary
+        ? `- ${s.dimension}: ${s.pass ? "PASS" : "FAIL"} — ${s.critique}`
+        : `- ${s.dimension}: ${s.score}/5 — ${s.critique}`,
+    )
+    .join("\n");
 
   return `${header}\n### Per-dimension scores\n${scores}\n\n${evalResult.summary}\n`;
 }
 
-/** Build weight instructions (conditional on whether dimensions have weights) */
-function buildWeightInstructions(config: MergeConfig): string {
-  const hasWeights = config.dimensions.some(d => typeof d !== "string");
+/** Build weight instructions (shared with pairwise-team-lead) */
+export function buildWeightInstructions(config: MergeConfig): string {
+  const hasWeights = config.dimensions.some((d) => typeof d !== "string");
   if (!hasWeights) return "";
 
   return `\nApply dimension weights to compute weighted scores: ${JSON.stringify(
-    Object.fromEntries(config.dimensions.map(d =>
-      typeof d === "string" ? [d, "equal"] : [d.name, d.weight]
-    ))
+    Object.fromEntries(
+      config.dimensions.map((d) =>
+        typeof d === "string" ? [d, "equal"] : [d.name, d.weight],
+      ),
+    ),
   )}. A win in a weighted dimension earns its weight as score. Unweighted dimensions share the remaining weight equally.\n`;
 }
 
@@ -138,7 +147,10 @@ export function computeRefinementLogPath(mergePlanPath: string): string {
 }
 
 /** Build the merge output instruction */
-export function buildMergeOutputInstruction(config: MergeConfig, mergePlanPath: string): string {
+export function buildMergeOutputInstruction(
+  config: MergeConfig,
+  mergePlanPath: string,
+): string {
   return [
     "## Output format (CRITICAL)",
     "Write the COMPLETE merged plan to this exact file path using the Write tool:",
@@ -163,7 +175,7 @@ export function buildHolisticMergePrompt(
   mergePlanPath: string,
   evalResult?: EvalResult,
 ): string {
-  const embeddedPlans = plans.plans.map(p => embedPlan(p)).join("\n\n");
+  const embeddedPlans = plans.plans.map((p) => embedPlan(p)).join("\n\n");
   const dimensionList = formatDimensions(config);
   const constitutionRules = formatConstitution(config);
   const weightInstructions = buildWeightInstructions(config);
@@ -219,8 +231,8 @@ export function buildPairwiseMergePrompt(
   mergePlanPath: string,
   evalResult?: EvalResult,
 ): string {
-  const embeddedPlans = plans.plans.map(p => embedPlan(p)).join("\n\n");
-  const names = plans.plans.map(p => p.variant.name);
+  const embeddedPlans = plans.plans.map((p) => embedPlan(p)).join("\n\n");
+  const names = plans.plans.map((p) => p.variant.name);
   const dimensionList = formatDimensions(config);
   const constitutionRules = formatConstitution(config);
   const evalSummary = evalResult ? formatEvalSummary(evalResult) : "";
@@ -234,12 +246,14 @@ export function buildPairwiseMergePrompt(
   }
 
   // Weight instructions
-  const hasWeights = config.dimensions.some(d => typeof d !== "string");
+  const hasWeights = config.dimensions.some((d) => typeof d !== "string");
   const weightInstructions = hasWeights
     ? `Apply dimension weights to compute weighted scores: ${JSON.stringify(
-        Object.fromEntries(config.dimensions.map(d =>
-          typeof d === "string" ? [d, "equal"] : [d.name, d.weight]
-        ))
+        Object.fromEntries(
+          config.dimensions.map((d) =>
+            typeof d === "string" ? [d, "equal"] : [d.name, d.weight],
+          ),
+        ),
       )}. A win in a weighted dimension earns its weight as score. Unweighted dimensions share the remaining weight equally.`
     : "Each dimension win counts as 1 point.";
 
@@ -258,7 +272,7 @@ ${dimensionList}
 ${evalSummary}
 
 Pairs to compare:
-${pairs.map(p => `- ${p}`).join("\n")}
+${pairs.map((p) => `- ${p}`).join("\n")}
 
 Output table format:
 | Dimension | Pair | Winner | Justification |
@@ -293,7 +307,9 @@ ${buildMergeOutputInstruction(config, mergePlanPath)}${config.refinement ? "\n" 
 }
 
 /** Build the analysis output instruction — Write tool instruction for JSON output */
-export function buildAnalysisOutputInstruction(comparisonTablesPath: string): string {
+export function buildAnalysisOutputInstruction(
+  comparisonTablesPath: string,
+): string {
   return [
     "## Output format (CRITICAL)",
     "Write the COMPLETE analysis as JSON to this exact file path using the Write tool:",
@@ -323,7 +339,7 @@ export function buildAnalysisPrompt(
   comparisonTablesPath: string,
   evalResult?: EvalResult,
 ): string {
-  const embeddedPlans = plans.plans.map(p => embedPlan(p)).join("\n\n");
+  const embeddedPlans = plans.plans.map((p) => embedPlan(p)).join("\n\n");
   const dimensionList = formatDimensions(config);
   const weightInstructions = buildWeightInstructions(config);
   const evalSummary = evalResult ? formatEvalSummary(evalResult) : "";
@@ -397,20 +413,20 @@ function formatDimensionTable(table: DimensionTable): string {
     `### ${table.dimension}`,
     "",
     "**Key points per variant:**",
-    ...table.keyPoints.map(kp =>
-      `- **${kp.variant}:** ${kp.points.join("; ")}`
+    ...table.keyPoints.map(
+      (kp) => `- **${kp.variant}:** ${kp.points.join("; ")}`,
     ),
     "",
     "**Agreements:**",
     ...(table.agreements.length > 0
-      ? table.agreements.map(a => `- ${a}`)
+      ? table.agreements.map((a) => `- ${a}`)
       : ["- (none)"]),
     "",
     "**Disagreements:**",
     ...(table.disagreements.length > 0
-      ? table.disagreements.map(d => {
+      ? table.disagreements.map((d) => {
           const positions = d.positions
-            .map(p => `${p.variant}: ${p.position}`)
+            .map((p) => `${p.variant}: ${p.position}`)
             .join(" vs ");
           return `- [${d.classification}] ${d.topic} — ${positions}`;
         })
@@ -418,7 +434,7 @@ function formatDimensionTable(table: DimensionTable): string {
     "",
     "**Unique insights:**",
     ...(table.uniqueInsights.length > 0
-      ? table.uniqueInsights.map(u => `- ${u.variant}: ${u.insight}`)
+      ? table.uniqueInsights.map((u) => `- ${u.variant}: ${u.insight}`)
       : ["- (none)"]),
     "",
     `**Strongest variant:** ${table.strongest.variant} — ${table.strongest.justification}`,
@@ -429,9 +445,7 @@ function formatDimensionTable(table: DimensionTable): string {
     sections.push(
       "",
       "**Verbatim excerpts from source plans:**",
-      ...excerpts.map(e =>
-        `- **${e.variant}:** "${e.text}"`
-      ),
+      ...excerpts.map((e) => `- **${e.variant}:** "${e.text}"`),
     );
   }
 
@@ -595,7 +609,7 @@ export function buildHolisticSimplePrompt(
   config: MergeConfig,
   mergePlanPath: string,
 ): string {
-  const embeddedPlans = plans.plans.map(p => embedPlan(p)).join("\n\n");
+  const embeddedPlans = plans.plans.map((p) => embedPlan(p)).join("\n\n");
   const constitutionRules = formatConstitution(config);
 
   return `You are ${config.role}. Below are ${plans.plans.length} plans for ${config.projectDescription || "the project"}, each generated with different focus areas.
@@ -618,7 +632,7 @@ ${buildMergeOutputInstruction(config, mergePlanPath)}${config.refinement ? "\n" 
 
 /** Compute the resolved debate rounds: explicit config or default (dimensions + 2) */
 export function resolveDebateRounds(config: MergeConfig): number {
-  return config.debateRounds ?? (config.dimensions.length + 2);
+  return config.debateRounds ?? config.dimensions.length + 2;
 }
 
 /** Build peer debate instructions for challenge rounds */
@@ -677,9 +691,7 @@ function buildDebateRoundInstructions(
     const dimIndex = (r - 2) % config.dimensions.length;
     const dim = config.dimensions[dimIndex] ?? "general";
     const dimName = typeof dim === "string" ? dim : dim.name;
-    const peerLines = peerDebate
-      ? [buildPeerDebateInstructions()]
-      : [];
+    const peerLines = peerDebate ? [buildPeerDebateInstructions()] : [];
     rounds.push(
       ``,
       `### Round ${r}: CHALLENGE — ${dimName}`,
@@ -724,7 +736,11 @@ export function buildTeamLeadPrompt(
   const evalSummary = evalResult ? formatEvalSummary(evalResult) : "";
   const debateRounds = resolveDebateRounds(config);
   const peerDebate = config.peerDebate;
-  const debateInstructions = buildDebateRoundInstructions(debateRounds, config, peerDebate);
+  const debateInstructions = buildDebateRoundInstructions(
+    debateRounds,
+    config,
+    peerDebate,
+  );
 
   // Per-advocate definitions with constitution, output_goal, and peer awareness
   const advocateDefs = plans.plans

@@ -6,35 +6,10 @@ import {
   buildRefinementPhase,
   resolveDebateRounds,
   buildAdvocatePeerAwareness,
+  formatDimensions,
+  formatConstitution,
+  buildWeightInstructions,
 } from "./prompt-builder.js";
-
-/** Format dimension list for prompts */
-function formatDimensions(config: MergeConfig): string {
-  return config.dimensions
-    .map((d) =>
-      typeof d === "string" ? `- ${d}` : `- ${d.name} (weight: ${d.weight})`,
-    )
-    .join("\n");
-}
-
-/** Format constitution rules */
-function formatConstitution(config: MergeConfig): string {
-  return config.constitution.map((r, i) => `${i + 1}. ${r}`).join("\n");
-}
-
-/** Build weight instructions (conditional on whether dimensions have weights) */
-function buildWeightInstructions(config: MergeConfig): string {
-  const hasWeights = config.dimensions.some((d) => typeof d !== "string");
-  if (!hasWeights) return "";
-
-  return `\nApply dimension weights when scoring: ${JSON.stringify(
-    Object.fromEntries(
-      config.dimensions.map((d) =>
-        typeof d === "string" ? [d, "equal"] : [d.name, d.weight],
-      ),
-    ),
-  )}. A win in a weighted dimension earns its weight as score. Unweighted dimensions share the remaining weight equally.\n`;
-}
 
 /**
  * Generate sequential pairwise pairs: plan-1 vs plan-2 -> winner vs plan-3 -> winner vs plan-4
@@ -42,10 +17,18 @@ function buildWeightInstructions(config: MergeConfig): string {
  */
 function generateTournamentPairs(
   names: readonly string[],
-): readonly { readonly pair: number; readonly left: string; readonly right: string }[] {
+): readonly {
+  readonly pair: number;
+  readonly left: string;
+  readonly right: string;
+}[] {
   if (names.length < 2) return [];
 
-  const pairs: { readonly pair: number; readonly left: string; readonly right: string }[] = [];
+  const pairs: {
+    readonly pair: number;
+    readonly left: string;
+    readonly right: string;
+  }[] = [];
   const firstName = names[0] ?? "";
   for (let i = 1; i < names.length; i++) {
     const rightName = names[i] ?? "";
@@ -152,15 +135,16 @@ export function buildPairwiseTeamLeadPrompt(
   const debateRounds = resolveDebateRounds(config);
   const peerDebateEnabled = config.peerDebate;
   const pairs = generateTournamentPairs(names);
-  const pairDebate = buildPairDebateInstructions(debateRounds, config, peerDebateEnabled);
+  const pairDebate = buildPairDebateInstructions(
+    debateRounds,
+    config,
+    peerDebateEnabled,
+  );
   const weightInstructions = buildWeightInstructions(config);
   const evalPassesInstructions = buildEvalPassesInstructions(config);
 
   const pairDescriptions = pairs
-    .map(
-      (p) =>
-        `- **Pair ${p.pair}**: ${p.left} vs ${p.right} -> winner`,
-    )
+    .map((p) => `- **Pair ${p.pair}**: ${p.left} vs ${p.right} -> winner`)
     .join("\n");
 
   // Advocate definitions with constitution, output_goal, and peer awareness

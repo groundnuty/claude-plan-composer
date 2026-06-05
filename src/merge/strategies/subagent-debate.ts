@@ -18,7 +18,12 @@ import { NdjsonLogger } from "../../pipeline/logger.js";
 import { SessionProgress } from "../../pipeline/progress.js";
 import type { OnStatusMessage } from "../../monitor/types.js";
 import type { MergeStrategy } from "../strategy.js";
-import { embedPlan, buildMergeOutputInstruction } from "../prompt-builder.js";
+import {
+  embedPlan,
+  buildMergeOutputInstruction,
+  formatDimensions,
+  formatConstitution,
+} from "../prompt-builder.js";
 
 /** Build advocate prompt — each advocate champions one plan */
 function buildAdvocatePrompt(
@@ -31,11 +36,7 @@ function buildAdvocatePrompt(
     .map((p) => `- ${p.variant.name}`)
     .join("\n");
 
-  const dimensionList = config.dimensions
-    .map((d) =>
-      typeof d === "string" ? `- ${d}` : `- ${d.name} (weight: ${d.weight})`,
-    )
-    .join("\n");
+  const dimensionList = formatDimensions(config);
 
   return `You are an advocate for the "${plan.variant.name}" plan.
 
@@ -65,14 +66,8 @@ function buildLeadPrompt(
   mergePlanPath: string,
   _evalResult?: EvalResult,
 ): string {
-  const dimensionList = config.dimensions
-    .map((d) =>
-      typeof d === "string" ? `- ${d}` : `- ${d.name} (weight: ${d.weight})`,
-    )
-    .join("\n");
-  const constitutionRules = config.constitution
-    .map((r, i) => `${i + 1}. ${r}`)
-    .join("\n");
+  const dimensionList = formatDimensions(config);
+  const constitutionRules = formatConstitution(config);
 
   return `You are the lead analyst in a structured debate about ${plans.plans.length} plans for ${config.projectDescription || "the project"}.
 
