@@ -7,7 +7,10 @@
  * @module distribution-logging
  */
 
-import type { ComparisonTables, MergeRationale } from "../types/comparison-tables.js";
+import type {
+  ComparisonTables,
+  MergeRationale,
+} from "../types/comparison-tables.js";
 
 /** Disagreement counts by classification type. */
 export interface DisagreementDistribution {
@@ -44,7 +47,7 @@ const EXPECTED_STRATEGY: Record<string, string> = {
 export function computeDisagreementDistribution(
   tables: ComparisonTables,
 ): DisagreementDistribution {
-  const counts: Record<string, number> = {
+  const counts = {
     complementary: 0,
     "trade-off": 0,
     arbitrary: 0,
@@ -55,12 +58,12 @@ export function computeDisagreementDistribution(
     for (const d of dim.disagreements) {
       const cls = d.classification;
       if (cls in counts) {
-        counts[cls] = (counts[cls] ?? 0) + 1;
+        counts[cls as keyof typeof counts] += 1;
       }
     }
   }
 
-  return counts as unknown as DisagreementDistribution;
+  return counts;
 }
 
 /** Count how many resolutions used the expected strategy for their classification. */
@@ -82,7 +85,9 @@ export function computeStrategyCompliance(
 
 /** Total disagreement count from a distribution. */
 export function totalDisagreements(dist: DisagreementDistribution): number {
-  return dist.complementary + dist["trade-off"] + dist.arbitrary + dist.uncontested;
+  return (
+    dist.complementary + dist["trade-off"] + dist.arbitrary + dist.uncontested
+  );
 }
 
 /** Format disagreement distribution as a log message. */

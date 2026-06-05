@@ -107,7 +107,7 @@ export type DimensionTable = z.infer<typeof DimensionTableSchema>;
  * `comparison-tables.json` in the run directory as an auditable artifact.
  */
 export const ComparisonTablesSchema = z.object({
-  dimensions: z.array(DimensionTableSchema),
+  dimensions: z.array(DimensionTableSchema).readonly(),
 });
 
 export type ComparisonTables = z.infer<typeof ComparisonTablesSchema>;
@@ -132,7 +132,9 @@ export const ResolutionEntrySchema = z.object({
   ]),
   resolution: z.string(),
   rationale: z.string(),
-  strategyApplied: z.enum(["union", "synthesis", "selection", "adopt"]).optional(),
+  strategyApplied: z
+    .enum(["union", "synthesis", "selection", "adopt"])
+    .optional(),
 });
 
 export type ResolutionEntry = z.infer<typeof ResolutionEntrySchema>;
@@ -156,21 +158,25 @@ export type TradeoffEntry = z.infer<typeof TradeoffEntrySchema>;
  * strategy routing).
  */
 export const MergeRationaleSchema = z.object({
-  resolutions: z.array(ResolutionEntrySchema),
-  tradeoffs: z.array(TradeoffEntrySchema),
-  retainedInsights: z.array(
-    z.object({
-      insight: z.string(),
-      source: z.string(),
-    }),
-  ),
-  excludedInsights: z.array(
-    z.object({
-      insight: z.string(),
-      source: z.string(),
-      reason: z.string(),
-    }),
-  ),
+  resolutions: z.array(ResolutionEntrySchema).readonly(),
+  tradeoffs: z.array(TradeoffEntrySchema).readonly(),
+  retainedInsights: z
+    .array(
+      z.object({
+        insight: z.string(),
+        source: z.string(),
+      }),
+    )
+    .readonly(),
+  excludedInsights: z
+    .array(
+      z.object({
+        insight: z.string(),
+        source: z.string(),
+        reason: z.string(),
+      }),
+    )
+    .readonly(),
 });
 
 export type MergeRationale = z.infer<typeof MergeRationaleSchema>;
