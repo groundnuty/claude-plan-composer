@@ -468,11 +468,19 @@ export function reportDiff(
 ): DoctorSection {
   const lines: DoctorLine[] = [];
 
-  // Claude Code built-in tools — always present, not configurable
+  // Claude Code built-in tools — always present, not configurable.
+  // Updated for SDK 0.3.142+: TodoWrite was replaced by the Task tools
+  // family (TaskCreate / TaskUpdate / TaskGet / TaskList). The legacy
+  // name is kept in this list too so the doctor's diff against older
+  // recorded sessions or third-party configs still recognises it.
   const BUILTIN_TOOLS = new Set([
     "Task",
     "TaskOutput",
     "TaskStop",
+    "TaskCreate",
+    "TaskUpdate",
+    "TaskGet",
+    "TaskList",
     "Bash",
     "Glob",
     "Grep",
@@ -482,7 +490,7 @@ export function reportDiff(
     "NotebookEdit",
     "WebFetch",
     "WebSearch",
-    "TodoWrite",
+    "TodoWrite", // legacy — deprecated since SDK 0.2.136, removed 0.3.142
     "AskUserQuestion",
     "Skill",
     "ToolSearch",
