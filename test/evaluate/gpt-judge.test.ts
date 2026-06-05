@@ -12,6 +12,17 @@ vi.mock("openai", () => {
   };
 });
 
+// Mock loadEnvFile so the test isolating "no API key" doesn't get the key
+// reloaded from a real .env file (test isolation).
+vi.mock("../../src/evaluate/gemini-judge.js", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../../src/evaluate/gemini-judge.js")>();
+  return {
+    ...actual,
+    loadEnvFile: vi.fn(),
+  };
+});
+
 describe("gptJudge", () => {
   beforeEach(() => {
     mockCreate.mockReset();
