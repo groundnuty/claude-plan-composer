@@ -124,7 +124,8 @@ async function suggestRecentRuns(): Promise<string> {
       if (depth > 3) return;
       const entries = await fs.readdir(dir, { withFileTypes: true });
       const hasPlans = entries.some(
-        (e) => e.isFile() && e.name.startsWith("plan-") && e.name.endsWith(".md"),
+        (e) =>
+          e.isFile() && e.name.startsWith("plan-") && e.name.endsWith(".md"),
       );
       if (hasPlans) {
         const stat = await fs.stat(dir);
@@ -328,13 +329,11 @@ program
   .option("--comparison <method>", "Comparison method: holistic, pairwise")
   .option("--model <name>", "Override model")
   .option("--dry-run", "Show resolved config and exit")
+  .option("--interactive", "Launch interactive merge with Agent Teams")
   .option(
-    "--interactive",
-    "Launch interactive merge with Agent Teams",
-  )
-  .option(
-    "--skip-permissions",
-    "Skip all permission prompts in interactive mode",
+    "--dangerously-skip-permissions",
+    "DANGEROUS: skip all permission prompts in interactive mode " +
+      "(allows arbitrary tool use; only for trusted sessions)",
   )
   .action(async (plansDir: string, opts) => {
     try {
@@ -354,9 +353,7 @@ program
 
       // Interactive mode: write prompt and launch claude CLI
       if (opts.interactive) {
-        const { isInsideClaudeCode } = await import(
-          "../doctor/index.js"
-        );
+        const { isInsideClaudeCode } = await import("../doctor/index.js");
         if (isInsideClaudeCode()) {
           console.error(
             "Error: --interactive cannot run inside a Claude Code session. " +
@@ -382,9 +379,7 @@ program
                 strategy: "agent-teams",
                 model: config.model,
                 plansDir,
-                plans: plans.plans.map(
-                  (p) => `plan-${p.variant.name}.md`,
-                ),
+                plans: plans.plans.map((p) => `plan-${p.variant.name}.md`),
                 promptPath: `${plansDir}/merge-prompt.md`,
                 outputPath: `${plansDir}/merged-plan.md`,
               },
@@ -395,11 +390,10 @@ program
           return;
         }
 
-        const { launchInteractiveMerge } = await import(
-          "../merge/interactive.js"
-        );
+        const { launchInteractiveMerge } =
+          await import("../merge/interactive.js");
         launchInteractiveMerge(plans, config, plansDir, {
-          skipPermissions: opts.skipPermissions ?? false,
+          dangerouslySkipPermissions: opts.dangerouslySkipPermissions ?? false,
         });
       }
 
@@ -574,9 +568,8 @@ program
       try {
         // Archive any prior verify/pre-mortem outputs before this run
         // overwrites them. No-op on first run.
-        const { archivePriorVerifyOutputs } = await import(
-          "../verify/archive.js"
-        );
+        const { archivePriorVerifyOutputs } =
+          await import("../verify/archive.js");
         const archived = await archivePriorVerifyOutputs(resolvedDir);
         if (archived !== null) {
           console.error(`Archived prior verify outputs to: ${archived}`);
@@ -791,9 +784,8 @@ program
         if (opts.verify) {
           collector.setStage("verifying");
           // Archive prior verify/pre-mortem outputs (no-op on first run)
-          const { archivePriorVerifyOutputs } = await import(
-            "../verify/archive.js"
-          );
+          const { archivePriorVerifyOutputs } =
+            await import("../verify/archive.js");
           const archived = await archivePriorVerifyOutputs(planSet.runDir);
           if (archived !== null) {
             console.error(`Archived prior verify outputs to: ${archived}`);
@@ -860,8 +852,13 @@ program
 
 program
   .command("selection-ceiling")
-  .description("Compute disagreement distribution (selection ceiling) from merge rationale files")
-  .argument("<run-dirs...>", "One or more run directories containing merge-rationale.json")
+  .description(
+    "Compute disagreement distribution (selection ceiling) from merge rationale files",
+  )
+  .argument(
+    "<run-dirs...>",
+    "One or more run directories containing merge-rationale.json",
+  )
   .action(async (runDirs: string[]) => {
     try {
       const {
@@ -871,14 +868,17 @@ program
         loadRationaleFromDir,
       } = await import("../evaluate/selection-ceiling.js");
 
-      const runs: import("../evaluate/selection-ceiling.js").RunDistribution[] = [];
+      const runs: import("../evaluate/selection-ceiling.js").RunDistribution[] =
+        [];
 
       for (const dir of runDirs) {
         const resolvedDir = path.resolve(dir);
         const taskName = path.basename(resolvedDir);
         const rationale = await loadRationaleFromDir(resolvedDir);
         if (!rationale) {
-          console.error(`Warning: no valid merge-rationale.json in ${resolvedDir}, skipping`);
+          console.error(
+            `Warning: no valid merge-rationale.json in ${resolvedDir}, skipping`,
+          );
           continue;
         }
         runs.push(computeRunDistribution(taskName, rationale));
@@ -921,7 +921,10 @@ program
   .option("--plans-dir <dir>", "Plans directory to validate")
   .option("--interactive", "Include interactive-mode checks")
   .option("--live", "Spawn minimal claude session to check actual capabilities")
-  .option("--diff", "Compare config intent vs live session (requires --config + --live)")
+  .option(
+    "--diff",
+    "Compare config intent vs live session (requires --config + --live)",
+  )
   .action(async (opts) => {
     const {
       reportGenerateConfig,
@@ -947,7 +950,8 @@ program
 
     const sections: import("../doctor/index.js").DoctorSection[] = [];
     const expectedMcpTools: string[] = [];
-    let genConfig: Awaited<ReturnType<typeof resolveGenerateConfig>> | null = null;
+    let genConfig: Awaited<ReturnType<typeof resolveGenerateConfig>> | null =
+      null;
 
     if (opts.config) {
       try {
@@ -961,10 +965,12 @@ program
       } catch (err) {
         sections.push({
           title: "Generate config",
-          lines: [{
-            label: "ERROR",
-            value: `failed to parse: ${err instanceof Error ? err.message : String(err)}`,
-          }],
+          lines: [
+            {
+              label: "ERROR",
+              value: `failed to parse: ${err instanceof Error ? err.message : String(err)}`,
+            },
+          ],
         });
       }
     }
@@ -978,10 +984,12 @@ program
       } catch (err) {
         sections.push({
           title: "Merge config",
-          lines: [{
-            label: "ERROR",
-            value: `failed to parse: ${err instanceof Error ? err.message : String(err)}`,
-          }],
+          lines: [
+            {
+              label: "ERROR",
+              value: `failed to parse: ${err instanceof Error ? err.message : String(err)}`,
+            },
+          ],
         });
       }
     }
@@ -996,13 +1004,14 @@ program
 
     if (opts.live) {
       const liveCwd = genConfig?.workDir || undefined;
-      const liveSources = genConfig && genConfig.settingSources.length > 0
-        ? genConfig.settingSources.join(",")
-        : undefined;
+      const liveSources =
+        genConfig && genConfig.settingSources.length > 0
+          ? genConfig.settingSources.join(",")
+          : undefined;
       console.error(
         `Spawning haiku session for live check...` +
-        (liveCwd ? ` (cwd: ${liveCwd})` : "") +
-        (liveSources ? ` (setting-sources: ${liveSources})` : ""),
+          (liveCwd ? ` (cwd: ${liveCwd})` : "") +
+          (liveSources ? ` (setting-sources: ${liveSources})` : ""),
       );
       const session = captureLiveSession(liveCwd, liveSources);
       if (session) {
@@ -1021,13 +1030,17 @@ program
       } else {
         sections.push({
           title: "Live session",
-          lines: [{ label: "ERROR", value: "failed to capture — is claude on PATH?" }],
+          lines: [
+            { label: "ERROR", value: "failed to capture — is claude on PATH?" },
+          ],
         });
       }
     }
 
     if (opts.diff && !opts.live) {
-      console.error("--diff requires --live (need live session data to compare against config)");
+      console.error(
+        "--diff requires --live (need live session data to compare against config)",
+      );
       process.exitCode = 1;
       return;
     }

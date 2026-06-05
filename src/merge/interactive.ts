@@ -11,7 +11,10 @@ import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import type { PlanSet } from "../types/plan.js";
 import type { MergeConfig } from "../types/config.js";
-import { buildTeamLeadPrompt, AGENT_TEAMS_SYSTEM_PROMPT } from "./prompt-builder.js";
+import {
+  buildTeamLeadPrompt,
+  AGENT_TEAMS_SYSTEM_PROMPT,
+} from "./prompt-builder.js";
 
 /** Write the merge prompt to <plansDir>/merge-prompt.md and return the path */
 export function writeInteractivePrompt(
@@ -28,8 +31,17 @@ export function writeInteractivePrompt(
 
 /** Options for launching an interactive merge session */
 export interface InteractiveMergeOptions {
-  /** Skip all permission prompts (default: false) */
-  readonly skipPermissions?: boolean;
+  /**
+   * DANGEROUS: skip all permission prompts (default: false). Equivalent to
+   * passing `--dangerously-skip-permissions` to the underlying `claude` CLI.
+   *
+   * When true, any tool the model decides to invoke (Bash, Write, Edit,
+   * configured MCP servers) runs without confirmation. Combined with the
+   * full inherited environment and arbitrary mcpServers from config, a
+   * prompt-injection payload embedded in a source plan could exfiltrate
+   * secrets or modify the working tree. Only enable for trusted sessions.
+   */
+  readonly dangerouslySkipPermissions?: boolean;
 }
 
 /**
@@ -47,10 +59,7 @@ function writeMcpConfigIfNeeded(config: MergeConfig): string | undefined {
 
   // Write inline mcpServers to temp file
   if (Object.keys(config.mcpServers).length > 0) {
-    const tmpFile = path.join(
-      os.tmpdir(),
-      `cpc-mcp-${process.pid}.json`,
-    );
+    const tmpFile = path.join(os.tmpdir(), `cpc-mcp-${process.pid}.json`);
     fs.writeFileSync(
       tmpFile,
       JSON.stringify({ mcpServers: config.mcpServers }, null, 2),
@@ -69,23 +78,26 @@ export function buildInteractiveArgs(
   options: InteractiveMergeOptions = {},
 ): string[] {
   const args: string[] = [
-    "--model", config.model,
-    "--system-prompt", AGENT_TEAMS_SYSTEM_PROMPT,
+    "--model",
+    config.model,
+    "--system-prompt",
+    AGENT_TEAMS_SYSTEM_PROMPT,
   ];
 
   // Note: maxTurns intentionally NOT passed — interactive mode has no
   // turn limit. The user controls when the session ends.
 
   // Permission mode
-  if (options.skipPermissions) {
+  if (options.dangerouslySkipPermissions) {
     args.push("--dangerously-skip-permissions");
   }
 
   // Setting sources — default to "project" (load .claude/ at cwd only,
   // exclude global user settings to prevent wild plugins/skills leaking in)
-  const sources = config.settingSources.length > 0
-    ? config.settingSources.join(",")
-    : "project";
+  const sources =
+    config.settingSources.length > 0
+      ? config.settingSources.join(",")
+      : "project";
   args.push("--setting-sources", sources);
 
   // MCP config
@@ -148,6 +160,17 @@ export function launchInteractiveMerge(
   console.error(`Output will be at: ${mergePlanPath}`);
   console.error(`Working directory: ${cwd}`);
   console.error("");
+  if (options.dangerouslySkipPermissions) {
+    const mcpCount = Object.keys(config.mcpServers).length;
+    console.error("⚠️  --dangerously-skip-permissions ENABLED");
+    console.error(`   The session will execute any tool without confirmation.`);
+    console.error(`   cwd: ${cwd}`);
+    console.error(`   MCP servers: ${mcpCount}`);
+    console.error(
+      `   Only proceed if you trust the source plans and MCP config.`,
+    );
+    console.error("");
+  }
   console.error("Launching interactive Claude with Agent Teams...");
   console.error("");
 
