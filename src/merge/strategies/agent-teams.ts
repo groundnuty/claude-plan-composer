@@ -48,6 +48,7 @@ export class AgentTeamsStrategy implements MergeStrategy {
       model: config.model,
       maxTurns: config.maxTurns,
       maxBudgetUsd: config.budgetUsd,
+      effort: config.effort,
       tools: [
         "Read",
         "Write",

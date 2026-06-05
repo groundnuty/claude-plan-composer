@@ -120,6 +120,7 @@ async function runVariantSession(
         model: vp.variant.model ?? config.model,
         maxTurns: config.maxTurns,
         maxBudgetUsd: config.budgetUsd,
+        effort: config.effort,
         tools: config.tools,
         permissionMode: "bypassPermissions",
         allowDangerouslySkipPermissions: true,

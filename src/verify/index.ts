@@ -19,8 +19,16 @@ import { SONNET_DEFAULT } from "../types/models.js";
 /** Default model for verification sessions — sonnet for quality assessment */
 export const DEFAULT_VERIFY_MODEL = SONNET_DEFAULT;
 
+import type { EffortLevel } from "../types/config.js";
+
 export interface VerifyOptions {
   readonly model?: string;
+  /**
+   * Reasoning effort for the verify session. Default 'high' (verify
+   * is quality-critical). Callers can pass `MergeConfig.verifyEffort`
+   * or override per-invocation.
+   */
+  readonly effort?: EffortLevel;
   readonly signal?: AbortSignal;
   readonly onStatusMessage?: OnStatusMessage;
 }
@@ -52,6 +60,7 @@ export async function verify(
   options: VerifyOptions = {},
 ): Promise<VerifyResult> {
   const model = options.model ?? DEFAULT_VERIFY_MODEL;
+  const effort = options.effort ?? "high";
 
   const sourcePlans: readonly SourcePlanRef[] = planSet.plans.map((plan) => ({
     name: plan.variant.name,
@@ -82,6 +91,7 @@ export async function verify(
       options: {
         model,
         maxTurns: 10,
+        effort,
         tools: ["WebSearch"],
         permissionMode: "bypassPermissions" as const,
         allowDangerouslySkipPermissions: true,
@@ -113,6 +123,7 @@ export async function verify(
       sourcePlans,
       planSet.runDir,
       model,
+      effort,
       options,
       phase,
     );
@@ -138,6 +149,7 @@ async function runRetentionGate(
   sourcePlans: readonly SourcePlanRef[],
   runDir: string,
   model: string,
+  effort: EffortLevel,
   options: VerifyOptions,
   phase: PhaseEvent | undefined,
 ): Promise<{
@@ -174,6 +186,7 @@ async function runRetentionGate(
       options: {
         model,
         maxTurns: 5,
+        effort,
         permissionMode: "bypassPermissions" as const,
         allowDangerouslySkipPermissions: true,
         settingSources: [],

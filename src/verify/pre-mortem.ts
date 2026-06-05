@@ -21,8 +21,15 @@ export interface PreMortemResult {
   readonly markdown: string;
 }
 
+import type { EffortLevel } from "../types/config.js";
+
 export interface PreMortemOptions {
   readonly model?: string;
+  /**
+   * Reasoning effort for the pre-mortem session. Default 'high' —
+   * pre-mortem reasoning quality matters more than latency.
+   */
+  readonly effort?: EffortLevel;
   readonly signal?: AbortSignal;
   readonly onStatusMessage?: OnStatusMessage;
 }
@@ -183,6 +190,7 @@ export async function runPreMortem(
   options: PreMortemOptions = {},
 ): Promise<PreMortemResult> {
   const model = options.model ?? DEFAULT_PRE_MORTEM_MODEL;
+  const effort = options.effort ?? "high";
   const prompt = buildPreMortemPrompt(mergedPlan);
 
   const phase = options.onStatusMessage?.currentPhase?.();
@@ -204,6 +212,7 @@ export async function runPreMortem(
       options: {
         model,
         maxTurns: 3,
+        effort,
         tools: [],
         permissionMode: "bypassPermissions" as const,
         allowDangerouslySkipPermissions: true,

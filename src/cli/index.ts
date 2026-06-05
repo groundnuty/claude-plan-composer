@@ -491,6 +491,7 @@ program
       try {
         const evalOpts: EvaluateOptions = {
           model: opts.model,
+          effort: config.evalEffort,
           signal: controller.signal,
           onStatusMessage,
         };
@@ -537,6 +538,12 @@ program
       const resolvedDir = await validatePlansDir(plansDir);
 
       const planSet = await readPlanSet(resolvedDir);
+
+      // Resolve merge config so the verifyEffort default flows from
+      // user YAML through to the verify session.
+      const config = await resolveMergeConfig({
+        cliConfigPath: opts.config,
+      });
 
       const mergedContent = await fs.readFile(
         path.join(resolvedDir, "merged-plan.md"),
@@ -601,6 +608,7 @@ program
 
         const verifyOpts: VerifyOptions = {
           model: opts.model,
+          effort: config.verifyEffort,
           signal: controller.signal,
           onStatusMessage,
         };
@@ -618,6 +626,7 @@ program
           collector.setStage("pre-mortem");
           const pmOpts: PreMortemOptions = {
             model: opts.model,
+            effort: config.verifyEffort,
             signal: controller.signal,
             onStatusMessage,
           };
@@ -758,6 +767,7 @@ program
         if (!opts.skipEval) {
           collector.setStage("evaluating");
           evalResult = await evaluate(planSet, mergeConfig, {
+            effort: mergeConfig.evalEffort,
             signal: controller.signal,
             onStatusMessage,
           });
@@ -793,6 +803,7 @@ program
 
           const verifyOpts: VerifyOptions = {
             model: opts.verifyModel,
+            effort: mergeConfig.verifyEffort,
             signal: controller.signal,
             onStatusMessage,
           };
@@ -804,6 +815,7 @@ program
             collector.setStage("pre-mortem");
             const pmOpts: PreMortemOptions = {
               model: opts.verifyModel,
+              effort: mergeConfig.verifyEffort,
               signal: controller.signal,
               onStatusMessage,
             };

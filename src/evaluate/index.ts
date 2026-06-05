@@ -14,8 +14,16 @@ import { isAssistant, collectAssistantText } from "../lib/sdk-helpers.js";
 /** Default model for evaluation sessions — cheap haiku for cost efficiency */
 export const DEFAULT_EVAL_MODEL = HAIKU_DEFAULT;
 
+import type { EffortLevel } from "../types/config.js";
+
 export interface EvaluateOptions {
   readonly model?: string;
+  /**
+   * Reasoning effort for the evaluate session. Overrides
+   * `MergeConfig.evalEffort` when set. Default 'low' (judges are
+   * cheap and don't need deep reasoning).
+   */
+  readonly effort?: EffortLevel;
   readonly signal?: AbortSignal;
   readonly onStatusMessage?: OnStatusMessage;
 }
@@ -32,6 +40,7 @@ export async function evaluate(
   options: EvaluateOptions = {},
 ): Promise<EvalResult> {
   const model = options.model ?? DEFAULT_EVAL_MODEL;
+  const effort = options.effort ?? config.evalEffort;
   const prompt = buildEvalPrompt(planSet.plans, config);
 
   const phase = options.onStatusMessage?.currentPhase?.();
@@ -56,6 +65,7 @@ export async function evaluate(
       options: {
         model,
         maxTurns: 3,
+        effort,
         tools: [],
         permissionMode: "bypassPermissions" as const,
         allowDangerouslySkipPermissions: true,

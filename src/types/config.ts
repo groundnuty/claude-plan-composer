@@ -1,6 +1,27 @@
 import { z } from "zod";
 import { OPUS_1M } from "./models.js";
 
+/**
+ * Reasoning effort level passed to the SDK as `Options.effort`. Higher
+ * effort means deeper thinking and longer wall-clock; lower means
+ * faster responses. Mirrors the SDK's exported `EffortLevel` type
+ * (added in SDK 0.2.84).
+ *
+ *   - low    — minimal thinking, fastest responses
+ *   - medium — moderate thinking (SDK default)
+ *   - high   — deep reasoning
+ *   - xhigh  — deeper than high (Opus 4.7+ only)
+ *   - max    — maximum effort (Opus 4.6/4.7/4.8, Sonnet 4.6)
+ */
+export const EffortLevelSchema = z.enum([
+  "low",
+  "medium",
+  "high",
+  "xhigh",
+  "max",
+]);
+export type EffortLevel = z.infer<typeof EffortLevelSchema>;
+
 export const VariantSchema = z
   .object({
     name: z.string(),
@@ -80,6 +101,13 @@ export const GenerateConfigSchema = z
         }),
       )
       .default([]),
+    /**
+     * Reasoning effort for generation sessions (SDK Options.effort).
+     * Higher values use deeper thinking; lower values respond faster.
+     * Default 'medium' matches the SDK's own default. Variants generally
+     * benefit from `high` for plan quality.
+     */
+    effort: EffortLevelSchema.default("medium"),
   })
   .strict();
 
@@ -158,6 +186,22 @@ export const MergeConfigSchema = z
     evalConsensus: z.enum(["median", "majority", "min"]).default("median"),
     debateRounds: z.number().min(1).max(10).optional(),
     peerDebate: z.boolean().default(true),
+    /**
+     * Reasoning effort for the merge session (SDK Options.effort).
+     * Merge benefits from deep reasoning — default 'high'.
+     */
+    effort: EffortLevelSchema.default("high"),
+    /**
+     * Reasoning effort for the evaluate phase (judge sessions).
+     * Cheap judges work fine with `low`; bump to `medium` for
+     * higher-stakes evaluations.
+     */
+    evalEffort: EffortLevelSchema.default("low"),
+    /**
+     * Reasoning effort for the verify phase quality gates and
+     * pre-mortem. Verification is quality-critical — default 'high'.
+     */
+    verifyEffort: EffortLevelSchema.default("high"),
   })
   .strict();
 

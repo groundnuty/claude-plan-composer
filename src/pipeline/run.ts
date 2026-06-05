@@ -90,6 +90,9 @@ export async function runPipeline(
   let evalResult = undefined;
   if (!options.skipEval) {
     evalResult = await evaluate(planSet, mergeConfig, {
+      // mergeConfig.evalEffort is the default; explicit evaluateOptions.effort
+      // overrides it (callers can dial up per-invocation).
+      effort: mergeConfig.evalEffort,
       ...options.evaluateOptions,
       signal: options.signal,
     });
@@ -120,6 +123,9 @@ export async function runPipeline(
     }
 
     verifyResult = await verify(mergeResult, planSet, {
+      // mergeConfig.verifyEffort is the default; explicit verifyOptions.effort
+      // overrides it (callers can downgrade for cheaper post-merge sanity checks).
+      effort: mergeConfig.verifyEffort,
       ...options.verifyOptions,
       signal: options.signal,
     });
@@ -131,6 +137,10 @@ export async function runPipeline(
     if (options.preMortem) {
       const pmOpts: PreMortemOptions = {
         model: options.preMortemOptions?.model ?? options.verifyOptions?.model,
+        effort:
+          options.preMortemOptions?.effort ??
+          options.verifyOptions?.effort ??
+          mergeConfig.verifyEffort,
         signal: options.signal,
         onStatusMessage: options.onStatusMessage,
         ...options.preMortemOptions,
