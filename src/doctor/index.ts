@@ -272,6 +272,17 @@ export function reportInteractive(): DoctorSection {
 
 // ── Live Session Check ─────────────────────────────────────────────────────
 
+export interface LiveContextUsage {
+  readonly totalTokens: number;
+  readonly maxTokens: number;
+  readonly percentage: number;
+  readonly model: string;
+  readonly categories: readonly {
+    readonly name: string;
+    readonly tokens: number;
+  }[];
+}
+
 export interface LiveSessionInfo {
   readonly tools: readonly string[];
   readonly mcpServers: readonly { name: string; status: string }[];
@@ -279,6 +290,8 @@ export interface LiveSessionInfo {
   readonly skills: readonly string[];
   readonly model: string;
   readonly version: string;
+  /** Initial context usage snapshot — undefined if getContextUsage() failed. */
+  readonly contextUsage?: LiveContextUsage;
 }
 
 /**
@@ -319,9 +332,10 @@ export async function captureLiveSession(
       },
     });
 
+    let baseline: LiveSessionInfo | null = null;
     for await (const msg of stream) {
       if (msg.type === "system" && msg.subtype === "init") {
-        return {
+        baseline = {
           tools: msg.tools ?? [],
           mcpServers: (msg.mcp_servers ?? []).map((s) => ({
             name: s.name ?? "unknown",
@@ -332,13 +346,35 @@ export async function captureLiveSession(
           model: msg.model ?? "unknown",
           version: msg.claude_code_version ?? "unknown",
         };
+
+        // Sample the initial context usage while the session is still
+        // live. Best-effort — if the SDK doesn't support control methods
+        // on this transport, we just return the baseline without usage.
+        let contextUsage: LiveContextUsage | undefined;
+        try {
+          const usage = await stream.getContextUsage();
+          contextUsage = {
+            totalTokens: usage.totalTokens,
+            maxTokens: usage.maxTokens,
+            percentage: usage.percentage,
+            model: usage.model,
+            categories: usage.categories.map((c) => ({
+              name: c.name,
+              tokens: c.tokens,
+            })),
+          };
+        } catch {
+          // Control method not supported or session already closed.
+          contextUsage = undefined;
+        }
+
+        return contextUsage ? { ...baseline, contextUsage } : baseline;
       }
     }
+    return baseline;
   } catch {
     return null;
   }
-
-  return null;
 }
 
 /** Report live session capabilities */
@@ -368,6 +404,25 @@ export function reportLiveSession(
 
   // Skills
   lines.push(line("skills", String(session.skills.length)));
+
+  // Initial context usage (when available)
+  if (session.contextUsage) {
+    const u = session.contextUsage;
+    const pct = u.percentage.toFixed(1);
+    lines.push(
+      line(
+        "context_usage",
+        `${u.totalTokens.toLocaleString()} / ${u.maxTokens.toLocaleString()} (${pct}%)`,
+      ),
+    );
+    // Show the top-3 categories by token count so users can spot bloat
+    const topCategories = [...u.categories]
+      .sort((a, b) => b.tokens - a.tokens)
+      .slice(0, 3);
+    for (const cat of topCategories) {
+      lines.push(line("", `${cat.name}: ${cat.tokens.toLocaleString()}`, 1));
+    }
+  }
 
   // Expected tool check
   if (expectedTools && expectedTools.length > 0) {
