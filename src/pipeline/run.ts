@@ -5,12 +5,19 @@ import { evaluate } from "../evaluate/index.js";
 import type { EvaluateOptions } from "../evaluate/index.js";
 import { verify } from "../verify/index.js";
 import type { VerifyOptions } from "../verify/index.js";
+import { runPreMortem } from "../verify/pre-mortem.js";
+import type {
+  PreMortemOptions,
+  PreMortemResult,
+} from "../verify/pre-mortem.js";
+import { archivePriorVerifyOutputs } from "../verify/archive.js";
 import {
   writePlanSet,
   writeMergeResult,
   writeEvalResult,
   writeVerifyResult,
   writeDiversityResult,
+  writePreMortemResult,
 } from "./io.js";
 import { measureDiversity } from "../evaluate/diversity.js";
 import type { OnStatusMessage } from "../monitor/types.js";
@@ -22,8 +29,21 @@ export interface RunOptions {
   readonly generateOptions: GenerateOptions;
   readonly evaluateOptions?: EvaluateOptions;
   readonly verifyOptions?: VerifyOptions;
+  /** Pre-mortem options (only consulted when both `verify` and `preMortem` are true). */
+  readonly preMortemOptions?: PreMortemOptions;
   readonly skipEval?: boolean;
   readonly verify?: boolean;
+  /**
+   * Run pre-mortem failure-scenario analysis after a successful verify.
+   * Implies `verify: true` semantically — set both to enable.
+   */
+  readonly preMortem?: boolean;
+  /**
+   * Archive any prior verify/pre-mortem outputs into `verify-iter-N/`
+   * before running the new verify. Default: true when `verify` is set.
+   * No-op on the first run.
+   */
+  readonly archivePriorOutputs?: boolean;
   readonly signal?: AbortSignal;
   readonly onStatusMessage?: OnStatusMessage;
 }
@@ -84,13 +104,52 @@ export async function runPipeline(
 
   // Step 7: Verify merged plan (optional — enabled when verify flag is set)
   let verifyResult = undefined;
+  let preMortemResult: PreMortemResult | undefined = undefined;
   if (options.verify) {
+    // Archive prior verify/pre-mortem outputs into verify-iter-N/ so a
+    // second `cpc run --verify` doesn't clobber the first iteration's
+    // outputs. No-op on the first run. Opt out via archivePriorOutputs=false.
+    if (options.archivePriorOutputs !== false) {
+      const archived = await archivePriorVerifyOutputs(planSet.runDir);
+      if (archived !== null) {
+        options.onStatusMessage?.("verify", {
+          type: "archive",
+          path: archived,
+        });
+      }
+    }
+
     verifyResult = await verify(mergeResult, planSet, {
       ...options.verifyOptions,
       signal: options.signal,
     });
     await writeVerifyResult(verifyResult, planSet.runDir);
+
+    // Pre-mortem failure-scenario analysis runs only when both --verify
+    // and --pre-mortem are set. Reuses verifyOptions.model unless
+    // preMortemOptions override it.
+    if (options.preMortem) {
+      const pmOpts: PreMortemOptions = {
+        model: options.preMortemOptions?.model ?? options.verifyOptions?.model,
+        signal: options.signal,
+        onStatusMessage: options.onStatusMessage,
+        ...options.preMortemOptions,
+      };
+      preMortemResult = await runPreMortem(
+        mergeResult.content,
+        planSet.runDir,
+        pmOpts,
+      );
+      await writePreMortemResult(preMortemResult, planSet.runDir);
+    }
   }
 
-  return { planSet, mergeResult, evalResult, verifyResult, diversityResult };
+  return {
+    planSet,
+    mergeResult,
+    evalResult,
+    verifyResult,
+    diversityResult,
+    preMortemResult,
+  };
 }
