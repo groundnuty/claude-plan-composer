@@ -81,6 +81,7 @@ export class SimpleStrategy implements MergeStrategy {
             config.taskBudgetTokens !== undefined
               ? { total: config.taskBudgetTokens }
               : undefined,
+          includeHookEvents: true,
           tools: ["Read", "Write", "Glob", "Grep"],
           permissionMode: "bypassPermissions",
           allowDangerouslySkipPermissions: true,
@@ -163,6 +164,7 @@ export class SimpleStrategy implements MergeStrategy {
         config.taskBudgetTokens !== undefined
           ? { total: config.taskBudgetTokens }
           : undefined,
+      includeHookEvents: true,
       tools: ["Read", "Write", "Glob", "Grep"],
       permissionMode: "bypassPermissions" as const,
       allowDangerouslySkipPermissions: true,

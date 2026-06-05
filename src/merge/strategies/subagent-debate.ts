@@ -139,6 +139,7 @@ export class SubagentDebateStrategy implements MergeStrategy {
           // message stream so the monitor can surface per-advocate
           // progress.
           forwardSubagentText: true,
+          includeHookEvents: true,
           tools: ["Read", "Write", "Agent"],
           permissionMode: "bypassPermissions",
           allowDangerouslySkipPermissions: true,

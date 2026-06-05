@@ -125,6 +125,10 @@ async function runVariantSession(
           config.taskBudgetTokens !== undefined
             ? { total: config.taskBudgetTokens }
             : undefined,
+        // Surface hook lifecycle events (hook_started, hook_progress,
+        // hook_response) in the stream. Lets the monitor show when
+        // formatters/linters/validators are running and how long they take.
+        includeHookEvents: true,
         tools: config.tools,
         permissionMode: "bypassPermissions",
         allowDangerouslySkipPermissions: true,

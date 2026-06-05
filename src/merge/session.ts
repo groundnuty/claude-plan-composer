@@ -68,6 +68,7 @@ export function buildBaseMergeSdkOptions(
       config.taskBudgetTokens !== undefined
         ? { total: config.taskBudgetTokens }
         : undefined,
+    includeHookEvents: true,
     permissionMode: "bypassPermissions" as const,
     allowDangerouslySkipPermissions: true,
     cwd: config.workDir || undefined,

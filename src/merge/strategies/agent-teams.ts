@@ -58,6 +58,7 @@ export class AgentTeamsStrategy implements MergeStrategy {
       // sessions are otherwise silent until they return their final
       // message.
       forwardSubagentText: true,
+      includeHookEvents: true,
       tools: [
         "Read",
         "Write",
