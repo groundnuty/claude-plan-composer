@@ -9,6 +9,7 @@ import { buildEvalPrompt } from "./prompt-builder.js";
 import { parseEvalResponse, buildEvalResult } from "./scorer.js";
 import { computePairwiseJaccard } from "./jaccard.js";
 import { HAIKU_DEFAULT } from "../types/models.js";
+import { isAssistant, collectAssistantText } from "../lib/sdk-helpers.js";
 
 /** Default model for evaluation sessions — cheap haiku for cost efficiency */
 export const DEFAULT_EVAL_MODEL = HAIKU_DEFAULT;
@@ -73,15 +74,8 @@ export async function evaluate(
       await logger.write(msg);
 
       // Collect text from assistant messages
-      if (
-        msg.type === "assistant" &&
-        "message" in msg &&
-        (msg as any).message?.content
-      ) {
-        const textBlocks: string = (msg as any).message.content
-          .filter((b: any) => b.type === "text")
-          .map((b: any) => b.text as string)
-          .join("\n");
+      if (isAssistant(msg)) {
+        const textBlocks = collectAssistantText(msg);
         if (textBlocks) {
           responseText += textBlocks;
         }

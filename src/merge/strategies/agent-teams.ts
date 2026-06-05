@@ -1,5 +1,9 @@
 import * as fs from "node:fs/promises";
-import { query } from "@anthropic-ai/claude-agent-sdk";
+import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import {
+  findSuccessResult,
+  describeFailedResult,
+} from "../../lib/sdk-helpers.js";
 import type { MergeResult, MergeMetadata } from "../../types/merge-result.js";
 import type { PlanSet } from "../../types/plan.js";
 import type { MergeConfig } from "../../types/config.js";
@@ -9,7 +13,10 @@ import { NdjsonLogger } from "../../pipeline/logger.js";
 import { SessionProgress } from "../../pipeline/progress.js";
 import type { OnStatusMessage } from "../../monitor/types.js";
 import type { MergeStrategy } from "../strategy.js";
-import { buildTeamLeadPrompt, AGENT_TEAMS_SYSTEM_PROMPT } from "../prompt-builder.js";
+import {
+  buildTeamLeadPrompt,
+  AGENT_TEAMS_SYSTEM_PROMPT,
+} from "../prompt-builder.js";
 import { buildPairwiseTeamLeadPrompt } from "../pairwise-team-lead.js";
 
 export class AgentTeamsStrategy implements MergeStrategy {
@@ -22,13 +29,14 @@ export class AgentTeamsStrategy implements MergeStrategy {
     evalResult?: EvalResult,
     onStatusMessage?: OnStatusMessage,
   ): Promise<MergeResult> {
-    const prompt = config.comparisonMethod === "pairwise"
-      ? buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath, evalResult)
-      : buildTeamLeadPrompt(plans, config, mergePlanPath, evalResult);
+    const prompt =
+      config.comparisonMethod === "pairwise"
+        ? buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath, evalResult)
+        : buildTeamLeadPrompt(plans, config, mergePlanPath, evalResult);
     const logPath = mergePlanPath.replace(/\.md$/, ".log");
     const phase = onStatusMessage?.currentPhase?.();
     const logger = new NdjsonLogger(logPath, phase);
-    const messages: unknown[] = [];
+    const messages: SDKMessage[] = [];
     const progress = new SessionProgress("merge:agent-teams");
 
     try {
@@ -76,19 +84,10 @@ export class AgentTeamsStrategy implements MergeStrategy {
       await logger.close();
     }
 
-    const resultMsg = messages.find(
-      (m: any) => m.type === "result" && m.subtype === "success",
-    ) as any;
-
+    const resultMsg = findSuccessResult(messages);
     if (!resultMsg) {
-      const errorMsg = messages.find((m: any) => m.type === "result") as any;
-      const reason = errorMsg?.terminal_reason;
-      const subtype = errorMsg?.subtype;
-      const detail = reason
-        ? ` (terminal_reason=${reason}, subtype=${subtype ?? "unknown"})`
-        : "";
       throw new MergeError(
-        `Agent-teams session did not produce a success result${detail}`,
+        `Agent-teams session did not produce a success result${describeFailedResult(messages)}`,
       );
     }
 
@@ -97,8 +96,13 @@ export class AgentTeamsStrategy implements MergeStrategy {
       content = await fs.readFile(mergePlanPath, "utf-8");
     } catch {
       // First attempt failed — retry once
-      console.warn("Warning: agent-teams first attempt did not write plan. Retrying...");
-      const retryLogger = new NdjsonLogger(logPath.replace(/\.log$/, "-retry.log"), phase);
+      console.warn(
+        "Warning: agent-teams first attempt did not write plan. Retrying...",
+      );
+      const retryLogger = new NdjsonLogger(
+        logPath.replace(/\.log$/, "-retry.log"),
+        phase,
+      );
       try {
         for await (const msg of query({
           prompt,

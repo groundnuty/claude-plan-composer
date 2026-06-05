@@ -1,19 +1,33 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
-import { query } from "@anthropic-ai/claude-agent-sdk";
+import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import {
+  findSuccessResult,
+  describeFailedResult,
+} from "../../lib/sdk-helpers.js";
 import type { MergeResult, MergeMetadata } from "../../types/merge-result.js";
 import type { PlanSet } from "../../types/plan.js";
 import type { TokenUsage } from "../../types/plan.js";
 import type { MergeConfig } from "../../types/config.js";
 import type { EvalResult } from "../../types/evaluation.js";
-import type { ComparisonTables, MergeRationale } from "../../types/comparison-tables.js";
-import { ComparisonTablesSchema, MergeRationaleSchema } from "../../types/comparison-tables.js";
+import type {
+  ComparisonTables,
+  MergeRationale,
+} from "../../types/comparison-tables.js";
+import {
+  ComparisonTablesSchema,
+  MergeRationaleSchema,
+} from "../../types/comparison-tables.js";
 import { MergeError } from "../../types/errors.js";
 import { NdjsonLogger } from "../../pipeline/logger.js";
 import { SessionProgress } from "../../pipeline/progress.js";
 import type { OnStatusMessage } from "../../monitor/types.js";
 import type { MergeStrategy } from "../strategy.js";
-import { buildMergePrompt, buildAnalysisPrompt, buildJudgmentPrompt } from "../prompt-builder.js";
+import {
+  buildMergePrompt,
+  buildAnalysisPrompt,
+  buildJudgmentPrompt,
+} from "../prompt-builder.js";
 import {
   computeDisagreementDistribution,
   computeStrategyCompliance,
@@ -37,7 +51,13 @@ export class SimpleStrategy implements MergeStrategy {
         "Warning: holistic mode incompatible with two-stage merge — falling back to single-stage",
       );
     } else if (config.mergeStages === 2) {
-      return this.mergeTwoStage(plans, config, mergePlanPath, evalResult, onStatusMessage);
+      return this.mergeTwoStage(
+        plans,
+        config,
+        mergePlanPath,
+        evalResult,
+        onStatusMessage,
+      );
     }
 
     const prompt = buildMergePrompt(plans, config, mergePlanPath, evalResult);
@@ -45,7 +65,7 @@ export class SimpleStrategy implements MergeStrategy {
     const phase = onStatusMessage?.currentPhase?.();
     const logger = new NdjsonLogger(logPath, phase);
 
-    const messages: unknown[] = [];
+    const messages: SDKMessage[] = [];
     const progress = new SessionProgress("merge:simple");
 
     try {
@@ -84,19 +104,10 @@ export class SimpleStrategy implements MergeStrategy {
     }
 
     // Extract result
-    const resultMsg = messages.find(
-      (m: any) => m.type === "result" && m.subtype === "success",
-    ) as any;
-
+    const resultMsg = findSuccessResult(messages);
     if (!resultMsg) {
-      const errorMsg = messages.find((m: any) => m.type === "result") as any;
-      const reason = errorMsg?.terminal_reason;
-      const subtype = errorMsg?.subtype;
-      const detail = reason
-        ? ` (terminal_reason=${reason}, subtype=${subtype ?? "unknown"})`
-        : "";
       throw new MergeError(
-        `Merge session did not produce a success result${detail}`,
+        `Merge session did not produce a success result${describeFailedResult(messages)}`,
       );
     }
 
@@ -184,11 +195,16 @@ export class SimpleStrategy implements MergeStrategy {
     // -----------------------------------------------------------------------
     // Session 1: Analysis
     // -----------------------------------------------------------------------
-    const analysisPrompt = buildAnalysisPrompt(plans, config, comparisonTablesPath, evalResult);
+    const analysisPrompt = buildAnalysisPrompt(
+      plans,
+      config,
+      comparisonTablesPath,
+      evalResult,
+    );
     const analysisLogPath = comparisonTablesPath.replace(/\.json$/, ".log");
     const analysisPhase = onStatusMessage?.currentPhase?.();
     const analysisLogger = new NdjsonLogger(analysisLogPath, analysisPhase);
-    const analysisMessages: unknown[] = [];
+    const analysisMessages: SDKMessage[] = [];
     const analysisProgress = new SessionProgress("merge:simple:analysis");
 
     try {
@@ -205,16 +221,11 @@ export class SimpleStrategy implements MergeStrategy {
       await analysisLogger.close();
     }
 
-    const analysisResultMsg = analysisMessages.find(
-      (m: any) => m.type === "result" && m.subtype === "success",
-    ) as any;
-
+    const analysisResultMsg = findSuccessResult(analysisMessages);
     if (!analysisResultMsg) {
-      const errorMsg = analysisMessages.find((m: any) => m.type === "result") as any;
-      const reason = errorMsg?.terminal_reason;
-      const subtype = errorMsg?.subtype;
-      const detail = reason ? ` (terminal_reason=${reason}, subtype=${subtype ?? "unknown"})` : "";
-      throw new MergeError(`Analysis session (Stage 1) did not produce a success result${detail}`);
+      throw new MergeError(
+        `Analysis session (Stage 1) did not produce a success result${describeFailedResult(analysisMessages)}`,
+      );
     }
 
     // Read and validate comparison tables from disk
@@ -240,11 +251,16 @@ export class SimpleStrategy implements MergeStrategy {
     // -----------------------------------------------------------------------
     // Session 2: Judgment
     // -----------------------------------------------------------------------
-    const judgmentPrompt = buildJudgmentPrompt(comparisonTables, config, mergePlanPath, rationaleOutputPath);
+    const judgmentPrompt = buildJudgmentPrompt(
+      comparisonTables,
+      config,
+      mergePlanPath,
+      rationaleOutputPath,
+    );
     const judgmentLogPath = mergePlanPath.replace(/\.md$/, ".log");
     const judgmentPhase = onStatusMessage?.currentPhase?.();
     const judgmentLogger = new NdjsonLogger(judgmentLogPath, judgmentPhase);
-    const judgmentMessages: unknown[] = [];
+    const judgmentMessages: SDKMessage[] = [];
     const judgmentProgress = new SessionProgress("merge:simple:judgment");
 
     try {
@@ -261,16 +277,11 @@ export class SimpleStrategy implements MergeStrategy {
       await judgmentLogger.close();
     }
 
-    const judgmentResultMsg = judgmentMessages.find(
-      (m: any) => m.type === "result" && m.subtype === "success",
-    ) as any;
-
+    const judgmentResultMsg = findSuccessResult(judgmentMessages);
     if (!judgmentResultMsg) {
-      const errorMsg = judgmentMessages.find((m: any) => m.type === "result") as any;
-      const reason = errorMsg?.terminal_reason;
-      const subtype = errorMsg?.subtype;
-      const detail = reason ? ` (terminal_reason=${reason}, subtype=${subtype ?? "unknown"})` : "";
-      throw new MergeError(`Judgment session (Stage 2) did not produce a success result${detail}`);
+      throw new MergeError(
+        `Judgment session (Stage 2) did not produce a success result${describeFailedResult(judgmentMessages)}`,
+      );
     }
 
     // Read merged plan from disk
@@ -301,35 +312,55 @@ export class SimpleStrategy implements MergeStrategy {
       console.error(formatDistributionLog(distribution));
       if (rationale !== undefined) {
         const compliance = computeStrategyCompliance(rationale);
-        console.error(formatComplianceLog(compliance.matching, compliance.total));
+        console.error(
+          formatComplianceLog(compliance.matching, compliance.total),
+        );
       }
     }
 
     // -----------------------------------------------------------------------
     // Aggregate metadata
     // -----------------------------------------------------------------------
-    const analysisMetadata = extractMetadata(analysisResultMsg, plans.plans.length);
-    const judgmentMetadata = extractMetadata(judgmentResultMsg, plans.plans.length);
+    const analysisMetadata = extractMetadata(
+      analysisResultMsg,
+      plans.plans.length,
+    );
+    const judgmentMetadata = extractMetadata(
+      judgmentResultMsg,
+      plans.plans.length,
+    );
 
     const aggregateTokenUsage: TokenUsage = {
-      inputTokens: analysisMetadata.tokenUsage.inputTokens + judgmentMetadata.tokenUsage.inputTokens,
-      outputTokens: analysisMetadata.tokenUsage.outputTokens + judgmentMetadata.tokenUsage.outputTokens,
-      cacheReadInputTokens: analysisMetadata.tokenUsage.cacheReadInputTokens + judgmentMetadata.tokenUsage.cacheReadInputTokens,
-      cacheCreationInputTokens: analysisMetadata.tokenUsage.cacheCreationInputTokens + judgmentMetadata.tokenUsage.cacheCreationInputTokens,
-      costUsd: analysisMetadata.tokenUsage.costUsd + judgmentMetadata.tokenUsage.costUsd,
+      inputTokens:
+        analysisMetadata.tokenUsage.inputTokens +
+        judgmentMetadata.tokenUsage.inputTokens,
+      outputTokens:
+        analysisMetadata.tokenUsage.outputTokens +
+        judgmentMetadata.tokenUsage.outputTokens,
+      cacheReadInputTokens:
+        analysisMetadata.tokenUsage.cacheReadInputTokens +
+        judgmentMetadata.tokenUsage.cacheReadInputTokens,
+      cacheCreationInputTokens:
+        analysisMetadata.tokenUsage.cacheCreationInputTokens +
+        judgmentMetadata.tokenUsage.cacheCreationInputTokens,
+      costUsd:
+        analysisMetadata.tokenUsage.costUsd +
+        judgmentMetadata.tokenUsage.costUsd,
     };
 
     const metadata: MergeMetadata = {
       model: judgmentMetadata.model,
       turns: analysisMetadata.turns + judgmentMetadata.turns,
       durationMs: analysisMetadata.durationMs + judgmentMetadata.durationMs,
-      durationApiMs: analysisMetadata.durationApiMs + judgmentMetadata.durationApiMs,
+      durationApiMs:
+        analysisMetadata.durationApiMs + judgmentMetadata.durationApiMs,
       tokenUsage: aggregateTokenUsage,
       costUsd: analysisMetadata.costUsd + judgmentMetadata.costUsd,
       stopReason: judgmentMetadata.stopReason,
       sessionId: judgmentMetadata.sessionId,
       sourcePlans: plans.plans.length,
-      totalCostUsd: analysisMetadata.totalCostUsd + judgmentMetadata.totalCostUsd,
+      totalCostUsd:
+        analysisMetadata.totalCostUsd + judgmentMetadata.totalCostUsd,
     };
 
     return {

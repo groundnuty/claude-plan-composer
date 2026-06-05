@@ -6,11 +6,9 @@ import type { Variant } from "../types/plan.js";
 import type { GenerateConfig } from "../types/config.js";
 import { LensGenerationError } from "../types/errors.js";
 import { SessionProgress } from "../pipeline/progress.js";
-import {
-  LENS_CATALOG,
-  getLens,
-} from "./lens-catalog.js";
+import { LENS_CATALOG, getLens } from "./lens-catalog.js";
 import type { LensDefinition } from "./lens-catalog.js";
+import { isAssistant, collectAssistantText } from "../lib/sdk-helpers.js";
 
 /** Build the prompt that asks the model to select K lenses from the catalog */
 export function buildLensSelectionPrompt(
@@ -67,9 +65,7 @@ export function parseLensSelectionResponse(yamlText: string): Variant[] {
   };
 
   if (!parsed?.selected || !Array.isArray(parsed.selected)) {
-    throw new LensGenerationError(
-      "Response did not contain 'selected' array",
-    );
+    throw new LensGenerationError("Response did not contain 'selected' array");
   }
 
   const seen = new Set<string>();
@@ -131,7 +127,10 @@ export function applySelectionConstraints(
   const hasAdversarial = (variants: readonly Variant[]): boolean => {
     for (const v of variants) {
       const lens = getLens(v.name);
-      if (lens && (lens.category === "supplementary" || lens.category === "atam")) {
+      if (
+        lens &&
+        (lens.category === "supplementary" || lens.category === "atam")
+      ) {
         return true;
       }
     }
@@ -259,11 +258,8 @@ export async function generateLenses(
       },
     })) {
       progress.onMessage(msg);
-      if (msg.type === "assistant" && "message" in msg) {
-        const textBlocks = (msg.message as any).content
-          ?.filter((b: any) => b.type === "text")
-          .map((b: any) => b.text)
-          .join("\n");
+      if (isAssistant(msg)) {
+        const textBlocks = collectAssistantText(msg);
         if (textBlocks) {
           responseText += textBlocks;
         }

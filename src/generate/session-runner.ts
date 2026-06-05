@@ -1,5 +1,11 @@
 import * as fs from "node:fs/promises";
-import { query } from "@anthropic-ai/claude-agent-sdk";
+import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import {
+  findSuccessResult,
+  findResultMessage,
+  isAssistant,
+  collectAssistantText,
+} from "../lib/sdk-helpers.js";
 import type { Plan, Variant, PlanMetadata } from "../types/plan.js";
 import type { GenerateConfig } from "../types/config.js";
 import {
@@ -18,22 +24,18 @@ function delay(ms: number): Promise<void> {
 
 /** Extract a Plan from SDK messages and the file written by the Write tool */
 export async function extractPlan(
-  messages: unknown[],
+  messages: readonly SDKMessage[],
   variant: Variant,
   planPath: string,
 ): Promise<Plan> {
   // Find the result message for metadata
-  const resultMsg = messages.find(
-    (m: any) => m.type === "result" && m.subtype === "success",
-  ) as any;
+  const resultMsg = findSuccessResult(messages);
 
   if (!resultMsg) {
-    const errorMsg = messages.find(
-      (m: any) => m.type === "result" && m.subtype !== "success",
-    ) as any;
+    const errorMsg = findResultMessage(messages);
     throw new PlanExtractionError(
       variant.name,
-      errorMsg
+      errorMsg && errorMsg.subtype !== "success"
         ? `Session ended with: ${errorMsg.subtype}`
         : "No result message found",
     );
@@ -45,14 +47,10 @@ export async function extractPlan(
     content = await fs.readFile(planPath, "utf-8");
   } catch {
     // Fallback: extract from last assistant message text content
-    const lastAssistant = [...messages]
-      .reverse()
-      .find((m: any) => m.type === "assistant") as any;
-    if (lastAssistant?.message?.content) {
-      content = lastAssistant.message.content
-        .filter((b: any) => b.type === "text")
-        .map((b: any) => b.text)
-        .join("\n");
+    const lastAssistant = [...messages].reverse().find(isAssistant);
+    if (lastAssistant) {
+      const text = collectAssistantText(lastAssistant);
+      if (text) content = text;
     }
   }
 
@@ -112,7 +110,7 @@ async function runVariantSession(
   // Timeout
   const timeout = setTimeout(() => abortController.abort(), config.timeoutMs);
 
-  const messages: unknown[] = [];
+  const messages: SDKMessage[] = [];
   const progress = new SessionProgress(`generate:${vp.variant.name}`);
 
   try {

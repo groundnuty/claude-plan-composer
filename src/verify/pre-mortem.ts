@@ -3,6 +3,7 @@ import type { OnStatusMessage } from "../monitor/types.js";
 import { NdjsonLogger } from "../pipeline/logger.js";
 import { SessionProgress } from "../pipeline/progress.js";
 import { SONNET_DEFAULT } from "../types/models.js";
+import { isAssistant, collectAssistantText } from "../lib/sdk-helpers.js";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -218,15 +219,8 @@ export async function runPreMortem(
       options.onStatusMessage?.("pre-mortem", msg);
       await logger.write(msg);
 
-      if (
-        msg.type === "assistant" &&
-        "message" in msg &&
-        (msg as any).message?.content
-      ) {
-        const textBlocks: string = (msg as any).message.content
-          .filter((b: any) => b.type === "text")
-          .map((b: any) => b.text as string)
-          .join("\n");
+      if (isAssistant(msg)) {
+        const textBlocks = collectAssistantText(msg);
         if (textBlocks) {
           responseText += textBlocks;
         }

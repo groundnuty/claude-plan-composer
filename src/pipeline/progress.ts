@@ -1,3 +1,6 @@
+import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import { isAssistant, isResult } from "../lib/sdk-helpers.js";
+
 /** Lightweight progress tracker for long-running SDK sessions. */
 export class SessionProgress {
   private readonly label: string;
@@ -12,26 +15,30 @@ export class SessionProgress {
   }
 
   /** Call on each message from query(). Logs noteworthy events. */
-  onMessage(msg: unknown): void {
-    const m = msg as Record<string, unknown>;
-
-    if (m.type === "assistant") {
+  onMessage(msg: SDKMessage): void {
+    if (isAssistant(msg)) {
       this.turns++;
-      const content = (m as any).message?.content;
+      const content = msg.message?.content;
       if (Array.isArray(content)) {
-        const toolUses = content.filter((b: any) => b.type === "tool_use");
-        if (toolUses.length > 0) {
-          const names = toolUses.map((t: any) => t.name as string).join(", ");
-          this.toolCalls += toolUses.length;
-          this.log(`turn ${this.turns} → tools: ${names}`);
+        const toolNames: string[] = [];
+        for (const block of content) {
+          if (block.type === "tool_use" && typeof block.name === "string") {
+            toolNames.push(block.name);
+          }
+        }
+        if (toolNames.length > 0) {
+          this.toolCalls += toolNames.length;
+          this.log(`turn ${this.turns} → tools: ${toolNames.join(", ")}`);
           return;
         }
       }
       this.logThrottled(`turn ${this.turns} → generating text`);
-    } else if (m.type === "result") {
-      const cost = (m as any).total_cost_usd;
+    } else if (isResult(msg)) {
+      const cost = msg.subtype === "success" ? msg.total_cost_usd : undefined;
       const costStr = typeof cost === "number" ? ` ($${cost.toFixed(4)})` : "";
-      this.log(`done — ${this.turns} turns, ${this.toolCalls} tool calls${costStr}`);
+      this.log(
+        `done — ${this.turns} turns, ${this.toolCalls} tool calls${costStr}`,
+      );
     }
   }
 

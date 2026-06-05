@@ -1,5 +1,13 @@
 import * as fs from "node:fs/promises";
-import { query, type AgentDefinition } from "@anthropic-ai/claude-agent-sdk";
+import {
+  query,
+  type AgentDefinition,
+  type SDKMessage,
+} from "@anthropic-ai/claude-agent-sdk";
+import {
+  findSuccessResult,
+  describeFailedResult,
+} from "../../lib/sdk-helpers.js";
 import type { MergeResult, MergeMetadata } from "../../types/merge-result.js";
 import type { Plan, PlanSet } from "../../types/plan.js";
 import type { MergeConfig } from "../../types/config.js";
@@ -116,7 +124,7 @@ export class SubagentDebateStrategy implements MergeStrategy {
     const logPath = mergePlanPath.replace(/\.md$/, ".log");
     const phase = onStatusMessage?.currentPhase?.();
     const logger = new NdjsonLogger(logPath, phase);
-    const messages: unknown[] = [];
+    const messages: SDKMessage[] = [];
     const progress = new SessionProgress("merge:subagent-debate");
 
     try {
@@ -155,19 +163,10 @@ export class SubagentDebateStrategy implements MergeStrategy {
     }
 
     // Extract result
-    const resultMsg = messages.find(
-      (m: any) => m.type === "result" && m.subtype === "success",
-    ) as any;
-
+    const resultMsg = findSuccessResult(messages);
     if (!resultMsg) {
-      const errorMsg = messages.find((m: any) => m.type === "result") as any;
-      const reason = errorMsg?.terminal_reason;
-      const subtype = errorMsg?.subtype;
-      const detail = reason
-        ? ` (terminal_reason=${reason}, subtype=${subtype ?? "unknown"})`
-        : "";
       throw new MergeError(
-        `Subagent-debate session did not produce a success result${detail}`,
+        `Subagent-debate session did not produce a success result${describeFailedResult(messages)}`,
       );
     }
 
