@@ -123,6 +123,7 @@ async function runVariantSession(
       options: {
         title: `cpc:generate:${vp.variant.name}`,
         model: vp.variant.model ?? config.model,
+        fallbackModel: config.fallbackModel,
         maxTurns: config.maxTurns,
         maxBudgetUsd: config.budgetUsd,
         effort: config.effort,

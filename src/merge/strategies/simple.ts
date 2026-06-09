@@ -75,6 +75,7 @@ export class SimpleStrategy implements MergeStrategy {
         options: {
           title: `cpc:merge:simple`,
           model: config.model,
+          fallbackModel: config.fallbackModel,
           maxTurns: config.maxTurns,
           maxBudgetUsd: config.budgetUsd,
           effort: config.effort,
@@ -159,6 +160,7 @@ export class SimpleStrategy implements MergeStrategy {
     const sdkOptions = {
       title: `cpc:merge:simple:two-stage`,
       model: config.model,
+      fallbackModel: config.fallbackModel,
       maxTurns: config.maxTurns,
       maxBudgetUsd: config.budgetUsd,
       effort: config.effort,

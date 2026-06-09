@@ -62,6 +62,7 @@ export function buildBaseMergeSdkOptions(
   return {
     title: `cpc:merge:${config.strategy}`,
     model: config.model,
+    fallbackModel: config.fallbackModel,
     maxTurns: config.maxTurns,
     maxBudgetUsd: config.budgetUsd,
     effort: config.effort,

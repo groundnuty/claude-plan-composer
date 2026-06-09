@@ -65,6 +65,7 @@ export async function evaluate(
       options: {
         title: "cpc:evaluate",
         model,
+        fallbackModel: config.fallbackModel,
         maxTurns: 3,
         effort,
         tools: [],

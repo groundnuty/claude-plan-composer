@@ -78,6 +78,13 @@ export const McpServerSchema = z.union([
 export const GenerateConfigSchema = z
   .object({
     model: z.string().default(OPUS_1M),
+    /**
+     * Fallback model tried when the primary is overloaded/unavailable
+     * (SDK Options.fallbackModel, Claude Code 2.1.166+). Undefined = no
+     * fallback. Useful for long parallel fan-outs where an overload on one
+     * variant shouldn't fail the whole run.
+     */
+    fallbackModel: z.string().optional(),
     maxTurns: z.number().default(80),
     timeoutMs: z.number().default(3_600_000),
     budgetUsd: z.number().optional(),
@@ -163,6 +170,8 @@ export const DimensionSchema = z.union([
 export const MergeConfigSchema = z
   .object({
     model: z.string().default(OPUS_1M),
+    /** Fallback model when the primary is overloaded (SDK Options.fallbackModel). */
+    fallbackModel: z.string().optional(),
     maxTurns: z.number().default(120),
     timeoutMs: z.number().default(3_600_000),
     budgetUsd: z.number().optional(),

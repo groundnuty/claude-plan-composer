@@ -129,6 +129,7 @@ export class SubagentDebateStrategy implements MergeStrategy {
         options: {
           title: `cpc:merge:subagent-debate`,
           model: config.model,
+          fallbackModel: config.fallbackModel,
           maxTurns: config.maxTurns,
           maxBudgetUsd: config.budgetUsd,
           effort: config.effort,

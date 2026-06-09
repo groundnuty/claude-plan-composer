@@ -65,6 +65,7 @@ export class PreserveStrategy implements MergeStrategy {
         options: {
           title: `cpc:merge:preserve`,
           model: config.model,
+          fallbackModel: config.fallbackModel,
           maxTurns: config.maxTurns,
           maxBudgetUsd: config.budgetUsd,
           effort: config.effort,
