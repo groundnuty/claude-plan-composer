@@ -11,6 +11,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { query, resolveSettings } from "@anthropic-ai/claude-agent-sdk";
+import { getPlanUsage, type PlanUsage } from "../lib/sdk-helpers.js";
 import type { GenerateConfig } from "../types/config.js";
 import type { MergeConfig } from "../types/config.js";
 
@@ -376,6 +377,104 @@ export async function captureLiveSession(
   } catch {
     return null;
   }
+}
+
+/**
+ * Probe plan/credit usage via a minimal live SDK session.
+ *
+ * Starts a 1-turn haiku session and reads the experimental usage control
+ * method while the session is live (the method requires an active stream).
+ * Tells the operator whether they are on a subscription or a metered API key
+ * (`subscriptionType`), and how much of their rate-limit windows is used —
+ * the signal that matters after the June 2026 Agent-SDK-credit change.
+ *
+ * Returns `null` if the SDK build lacks the method, the session never inits,
+ * or no billing profile is attached. Cost: ~$0.05.
+ */
+export async function capturePlanUsage(
+  cwd?: string,
+  settingSources?: ReadonlyArray<"user" | "project" | "local">,
+): Promise<PlanUsage | null> {
+  const env: Record<string, string> = { ...process.env } as Record<
+    string,
+    string
+  >;
+  delete env.CLAUDECODE;
+  delete env.SESSION_ID;
+
+  try {
+    const stream = query({
+      prompt: "Reply OK",
+      options: {
+        title: "cpc:doctor:usage-check",
+        maxTurns: 1,
+        model: "haiku",
+        permissionMode: "bypassPermissions",
+        allowDangerouslySkipPermissions: true,
+        cwd,
+        settingSources: settingSources ? [...settingSources] : [],
+        persistSession: false,
+        env,
+      },
+    });
+
+    for await (const msg of stream) {
+      if (msg.type === "system" && msg.subtype === "init") {
+        // Read usage while the session is still live.
+        return await getPlanUsage(stream);
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** Report plan/credit usage (subscription vs API, rate-limit windows). */
+export function reportPlanUsage(usage: PlanUsage): DoctorSection {
+  const lines: DoctorLine[] = [];
+
+  const sub = usage.subscription_type;
+  lines.push(
+    line(
+      "billing",
+      sub
+        ? `subscription (${sub})`
+        : "metered API key (no subscription on this session)",
+      0,
+      sub ? "green" : "yellow",
+    ),
+  );
+
+  lines.push(
+    line("session_cost", `$${usage.session.total_cost_usd.toFixed(4)}`),
+  );
+
+  if (!usage.rate_limits_available || !usage.rate_limits) {
+    lines.push(
+      line("rate_limits", "not available (API key / 3P provider / no profile)"),
+    );
+    return { title: "Plan usage", lines };
+  }
+
+  const windows: [
+    string,
+    { utilization: number | null; resets_at: string | null } | null | undefined,
+  ][] = [
+    ["5-hour", usage.rate_limits.five_hour],
+    ["7-day", usage.rate_limits.seven_day],
+  ];
+  for (const [label, w] of windows) {
+    if (!w || w.utilization === null) continue;
+    const resets = w.resets_at ? ` (resets ${w.resets_at})` : "";
+    const color =
+      w.utilization >= 90 ? "red" : w.utilization >= 70 ? "yellow" : "green";
+    lines.push(
+      line(label, `${w.utilization.toFixed(0)}% used${resets}`, 0, color),
+    );
+  }
+
+  return { title: "Plan usage", lines };
 }
 
 /** Report live session capabilities */

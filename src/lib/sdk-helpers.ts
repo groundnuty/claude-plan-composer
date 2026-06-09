@@ -13,7 +13,40 @@ import type {
   SDKResultMessage,
   SDKResultSuccess,
   SDKAssistantMessage,
+  Query,
+  SDKControlGetUsageResponse,
 } from "@anthropic-ai/claude-agent-sdk";
+
+/** Re-export the SDK's usage-response type under a stable cpc name. */
+export type PlanUsage = SDKControlGetUsageResponse;
+
+/**
+ * Best-effort read of session cost + plan rate-limit usage from a LIVE query.
+ *
+ * Wraps the SDK's experimental `usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET()`
+ * control method (0.3.169+). Returns the structured usage (session cost,
+ * subscription_type, rate-limit windows) or `null` when:
+ *   - the installed SDK build doesn't expose the method,
+ *   - the session is no longer live / the control request fails.
+ *
+ * The method name is deliberately unstable upstream, so this is the single
+ * guarded choke point — if the API changes, only this function changes.
+ * Must be called while the query stream is still active (mid-iteration),
+ * not after the generator has completed.
+ */
+export async function getPlanUsage(query: Query): Promise<PlanUsage | null> {
+  const method = (
+    query as unknown as {
+      usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET?: () => Promise<PlanUsage>;
+    }
+  ).usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET;
+  if (typeof method !== "function") return null;
+  try {
+    return await method.call(query);
+  } catch {
+    return null;
+  }
+}
 
 /** Type guard: is the message an `assistant` message? */
 export function isAssistant(msg: SDKMessage): msg is SDKAssistantMessage {

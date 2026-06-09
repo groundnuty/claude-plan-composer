@@ -8,7 +8,12 @@ import {
   findSuccessResult,
   findLastSuccessResult,
   findResultMessage,
+  getPlanUsage,
 } from "../../src/lib/sdk-helpers.js";
+import type { Query } from "@anthropic-ai/claude-agent-sdk";
+
+const USAGE_METHOD =
+  "usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET";
 
 function mkResult(overrides: Partial<SDKResultMessage>): SDKMessage {
   return {
@@ -145,9 +150,7 @@ describe("findSuccessResult / findLastSuccessResult / findResultMessage", () => 
   });
 
   it("findResultMessage returns any result, success or error", () => {
-    const messages: SDKMessage[] = [
-      mkResult({ subtype: "error_max_turns" }),
-    ];
+    const messages: SDKMessage[] = [mkResult({ subtype: "error_max_turns" })];
     expect(findResultMessage(messages)?.subtype).toBe("error_max_turns");
   });
 
@@ -155,5 +158,43 @@ describe("findSuccessResult / findLastSuccessResult / findResultMessage", () => 
     expect(findSuccessResult([])).toBeUndefined();
     expect(findLastSuccessResult([])).toBeUndefined();
     expect(findResultMessage([])).toBeUndefined();
+  });
+});
+
+describe("getPlanUsage (experimental, guarded)", () => {
+  const fakeUsage = {
+    session: { total_cost_usd: 0.12 },
+    subscription_type: "max",
+    rate_limits_available: true,
+    rate_limits: {
+      five_hour: { utilization: 34, resets_at: "2026-06-09T14:00:00Z" },
+    },
+  };
+
+  it("returns null when the SDK build lacks the experimental method", async () => {
+    const q = {} as unknown as Query;
+    expect(await getPlanUsage(q)).toBeNull();
+  });
+
+  it("returns the usage payload when the method resolves", async () => {
+    const q = {
+      [USAGE_METHOD]: async () => fakeUsage,
+    } as unknown as Query;
+    const r = await getPlanUsage(q);
+    expect(r).toEqual(fakeUsage);
+  });
+
+  it("returns null (not throw) when the method rejects", async () => {
+    const q = {
+      [USAGE_METHOD]: async () => {
+        throw new Error("session closed");
+      },
+    } as unknown as Query;
+    expect(await getPlanUsage(q)).toBeNull();
+  });
+
+  it("returns null when the property is present but not a function", async () => {
+    const q = { [USAGE_METHOD]: 42 } as unknown as Query;
+    expect(await getPlanUsage(q)).toBeNull();
   });
 });

@@ -941,6 +941,10 @@ program
     "--settings",
     "Inspect merged Claude Code settings without spawning (SDK alpha)",
   )
+  .option(
+    "--usage",
+    "Probe plan/credit usage: subscription vs metered API + rate-limit windows (SDK experimental)",
+  )
   .action(async (opts) => {
     const {
       reportGenerateConfig,
@@ -951,14 +955,16 @@ program
       reportLiveSession,
       reportDiff,
       reportResolvedSettings,
+      capturePlanUsage,
+      reportPlanUsage,
       extractConfigIntent,
       isInsideClaudeCode,
       formatReport,
     } = await import("../doctor/index.js");
 
-    if ((opts.live || opts.interactive) && isInsideClaudeCode()) {
+    if ((opts.live || opts.interactive || opts.usage) && isInsideClaudeCode()) {
       console.error(
-        "Error: --live and --interactive cannot run inside a Claude Code session. " +
+        "Error: --live, --interactive, and --usage cannot run inside a Claude Code session. " +
           "Run this command from a regular terminal.",
       );
       process.exitCode = 1;
@@ -1074,9 +1080,31 @@ program
       sections.push(section);
     }
 
+    if (opts.usage) {
+      const cwd = genConfig?.workDir || undefined;
+      console.error("Probing plan usage (minimal haiku session)...");
+      const usage = await capturePlanUsage(cwd);
+      if (usage) {
+        sections.push(reportPlanUsage(usage));
+      } else {
+        sections.push({
+          title: "Plan usage",
+          lines: [
+            {
+              label: "",
+              value:
+                "Unavailable — SDK build lacks the experimental usage method, " +
+                "the session did not initialize, or no billing profile is attached.",
+              color: "yellow",
+            },
+          ],
+        });
+      }
+    }
+
     if (sections.length === 0) {
       console.error(
-        "Nothing to report. Pass --config, --merge-config, --plans-dir, --interactive, --live, or --settings.",
+        "Nothing to report. Pass --config, --merge-config, --plans-dir, --interactive, --live, --settings, or --usage.",
       );
       process.exitCode = 1;
       return;
