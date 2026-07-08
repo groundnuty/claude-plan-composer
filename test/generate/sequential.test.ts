@@ -2,13 +2,16 @@ import * as os from "node:os";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { parseGateAnswer } from "../../src/generate/session-runner.js";
+import {
+  parseGateAnswer,
+  gateContext,
+} from "../../src/generate/session-runner.js";
 import {
   loadExistingPlan,
   findLatestRunDir,
 } from "../../src/generate/index.js";
 import { GenerateConfigSchema } from "../../src/types/config.js";
-import type { Variant } from "../../src/types/plan.js";
+import type { Plan, Variant } from "../../src/types/plan.js";
 
 // ---------------------------------------------------------------------------
 // parseGateAnswer — pure input mapping for the sequential gate
@@ -34,6 +37,43 @@ describe("parseGateAnswer", () => {
     for (const a of ["maybe", "x", "yep", "1"]) {
       expect(parseGateAnswer(a)).toBeNull();
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// gateContext — roster-aware [n/N] counting (correct on resume)
+// ---------------------------------------------------------------------------
+
+describe("gateContext", () => {
+  const plan = {
+    variant: { name: "x", guidance: "" },
+    content: "c",
+    metadata: {} as Plan["metadata"],
+  } as Plan;
+
+  it("fresh run: index/total count the batch as the full roster", () => {
+    // batch of 4, none done before → first lens is [1/4], 3 left
+    const c0 = gateContext(plan, 0, 4, 0, 4, 0);
+    expect(c0.index).toBe(0); // display index+1 = 1
+    expect(c0.total).toBe(4);
+    expect(c0.remaining).toBe(3);
+    const c3 = gateContext(plan, 3, 4, 0, 4, 0);
+    expect(c3.index).toBe(3); // [4/4]
+    expect(c3.remaining).toBe(0);
+  });
+
+  it("resume: already-done lenses count toward [n/N] (the reported bug)", () => {
+    // 1 lens already done, 3 being generated (batch=3, offset=1, total=4).
+    // First generated lens must read [2/4] with 2 left — not [1/3].
+    const c0 = gateContext(plan, 0, 3, 1, 4, 8.24);
+    expect(c0.index).toBe(1); // index+1 = 2 → "[2/4]"
+    expect(c0.total).toBe(4);
+    expect(c0.remaining).toBe(2);
+    // last of the batch → [4/4], 0 left
+    const c2 = gateContext(plan, 2, 3, 1, 4, 20);
+    expect(c2.index).toBe(3);
+    expect(c2.total).toBe(4);
+    expect(c2.remaining).toBe(0);
   });
 });
 

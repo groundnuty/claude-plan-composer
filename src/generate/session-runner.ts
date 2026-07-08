@@ -239,10 +239,38 @@ export type GateDecision = "next" | "stop" | "all";
 /** Context passed to the gate for a just-completed plan. */
 export interface GateContext {
   readonly plan: Plan;
-  readonly index: number; // 0-based position in this run's to-generate list
-  readonly total: number; // count in this run's to-generate list
-  readonly remaining: number; // how many still queued after this one
+  readonly index: number; // 0-based position in the FULL roster (resume-aware)
+  readonly total: number; // full roster size (incl. lenses already done on resume)
+  readonly remaining: number; // lenses still to generate in THIS run after this one
   readonly cumulativeCostUsd: number; // summed cost across this run so far
+}
+
+/**
+ * Build the gate context for the i-th plan of a to-generate batch, counting
+ * against the FULL roster so the display is correct on resume (e.g. "[2/4]"
+ * when 1 lens was already done and 3 are being generated). Pure; exported for
+ * testing.
+ *
+ * @param i           0-based index within this run's to-generate batch
+ * @param batchLen    number of lenses being generated in this run
+ * @param rosterOffset lenses already completed before this run (resume)
+ * @param rosterTotal full roster size (rosterOffset + batchLen)
+ */
+export function gateContext(
+  plan: Plan,
+  i: number,
+  batchLen: number,
+  rosterOffset: number,
+  rosterTotal: number,
+  cumulativeCostUsd: number,
+): GateContext {
+  return {
+    plan,
+    index: rosterOffset + i,
+    total: rosterTotal,
+    remaining: batchLen - i - 1,
+    cumulativeCostUsd,
+  };
 }
 
 /** A gate function decides whether to continue after each plan. */
@@ -312,6 +340,10 @@ export async function runGatedSequentialSessions(
   parentSignal?: AbortSignal,
   onStatusMessage?: OnStatusMessage,
   gate: PlanGate = ttyGate,
+  /** Lenses already completed before this run (resume) — for the gate's [n/N] display. */
+  rosterOffset = 0,
+  /** Full roster size; defaults to this run's batch when not resuming. */
+  rosterTotal = prompts.length,
 ): Promise<{ plans: Plan[]; stopped: boolean }> {
   const plans: Plan[] = [];
   let cumulativeCostUsd = 0;
@@ -336,16 +368,18 @@ export async function runGatedSequentialSessions(
     plans.push(plan);
     cumulativeCostUsd += plan.metadata.costUsd;
 
-    const remaining = prompts.length - i - 1;
+    const ctx = gateContext(
+      plan,
+      i,
+      prompts.length,
+      rosterOffset,
+      rosterTotal,
+      cumulativeCostUsd,
+    );
+    const remaining = ctx.remaining;
     if (gateSuppressed) continue;
 
-    const decision = await gate({
-      plan,
-      index: i,
-      total: prompts.length,
-      remaining,
-      cumulativeCostUsd,
-    });
+    const decision = await gate(ctx);
     if (decision === "stop") {
       if (remaining > 0) {
         console.error(
