@@ -344,6 +344,12 @@ program
   .option("--dry-run", "Show resolved config and exit")
   .option("--interactive", "Launch interactive merge with Agent Teams")
   .option(
+    "--resume-session <id>",
+    "Interactive only: resume this Claude Code session and run the merge " +
+      "inside it (inherits its context + persona; stays open afterwards). " +
+      "Drops the agent-teams system-prompt override so the session keeps its own.",
+  )
+  .option(
     "--dangerously-skip-permissions",
     "DANGEROUS: skip all permission prompts in interactive mode " +
       "(allows arbitrary tool use; only for trusted sessions)",
@@ -407,7 +413,12 @@ program
           await import("../merge/interactive.js");
         launchInteractiveMerge(plans, config, plansDir, {
           dangerouslySkipPermissions: opts.dangerouslySkipPermissions ?? false,
+          resumeSessionId: opts.resumeSession,
         });
+      } else if (opts.resumeSession) {
+        console.error(
+          "Warning: --resume-session only applies with --interactive; ignoring.",
+        );
       }
 
       if (opts.dryRun) {

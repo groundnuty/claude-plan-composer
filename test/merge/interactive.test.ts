@@ -95,6 +95,38 @@ describe("buildInteractiveArgs", () => {
     const args = buildInteractiveArgs(config, "/tmp/prompt.md", "/tmp/plans");
     expect(args).not.toContain("-p");
   });
+
+  it("fresh session sets --system-prompt and does not resume", () => {
+    const args = buildInteractiveArgs(config, "/tmp/prompt.md", "/tmp/plans");
+    expect(args).toContain("--system-prompt");
+    expect(args).not.toContain("--resume");
+    expect(args).toContain("--setting-sources");
+  });
+
+  it("resume-session passes --resume <id> and drops the system-prompt override", () => {
+    const args = buildInteractiveArgs(config, "/tmp/prompt.md", "/tmp/plans", {
+      resumeSessionId: "sess-abc123",
+    });
+    const i = args.indexOf("--resume");
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(args[i + 1]).toBe("sess-abc123");
+    // resumed session keeps its own prompt + established settings/MCP
+    expect(args).not.toContain("--system-prompt");
+    expect(args).not.toContain("--setting-sources");
+    expect(args).not.toContain("--strict-mcp-config");
+    // still targets the model and kicks off the merge
+    expect(args).toContain("--model");
+    expect(args[args.length - 1]).toContain("/tmp/prompt.md");
+  });
+
+  it("resume-session still honors --dangerously-skip-permissions", () => {
+    const args = buildInteractiveArgs(config, "/tmp/prompt.md", "/tmp/plans", {
+      resumeSessionId: "sess-xyz",
+      dangerouslySkipPermissions: true,
+    });
+    expect(args).toContain("--dangerously-skip-permissions");
+    expect(args).toContain("--resume");
+  });
 });
 
 describe("buildInteractiveEnv", () => {
