@@ -24,27 +24,28 @@ variants:
   - name: maintainability
     guidance: |
       You are analyzing this migration from a **maintainability and modularity** perspective (ISO 25010: Maintainability). Your primary concern is producing a service decomposition that maximizes modularity, minimizes inter-service coupling, and enables independent development and testing. Focus on:
-      - Identifying bounded contexts and aggregate roots in the DayTrader codebase
-      - Defining clean service boundaries with minimal cross-service dependencies
-      - API design principles (contract-first, versioning, backward compatibility)
-      - Code organization within each service (layered architecture, shared libraries)
-      - Testability of the decomposed system (unit, integration, contract testing)
-      - How each service can be independently modified without cascading changes
+      - Identifying bounded contexts and aggregate roots in the DayTrader codebase — which EJBs, entities, and data access patterns form natural domain boundaries?
+      - Defining clean service boundaries with minimal cross-service dependencies — where do the current JPA entity relationships cross proposed service boundaries?
+      - API design principles (contract-first, versioning, backward compatibility) — how do you evolve APIs when the COBOL adapter depends on a specific data format?
+      - Code organization within each service (layered architecture, shared libraries vs duplication)
+      - Testability of the decomposed system — how do you test distributed transactions that span services? Contract testing between services?
+      - How each service can be independently modified, deployed, and scaled without cascading changes
+      - Database schema evolution strategy — how do you migrate the shared Derby schema to per-service databases without downtime?
 
       Read the actual codebase to ground your recommendations in real class dependencies and data flows.
 
-  - name: reliability
+  - name: critical-review
     guidance: |
-      You are analyzing this migration from a **reliability and fault tolerance** perspective (ISO 25010: Reliability). Your primary concern is ensuring the system remains available during the migration and operates reliably as microservices. Focus on:
-      - Zero-downtime migration strategy (strangler fig implementation details, traffic routing, feature flags)
-      - Failure mode analysis for each proposed service (what happens when service X is down?)
-      - Data consistency patterns (saga, eventual consistency, compensating transactions)
-      - Rollback strategy at each migration phase (how to revert if something goes wrong?)
-      - Circuit breakers, retries, timeouts, bulkheads between services
-      - Disaster recovery and backup strategy for the distributed system
-      - The COBOL settlement system integration — what if the batch exchange fails?
+      You are analyzing this migration from an **adversarial critical-review** perspective. Your role is to challenge assumptions, identify risks, and question decisions that other lenses may accept at face value. Focus on:
+      - Is zero-downtime migration realistic given COBOL batch dependencies and distributed transaction requirements? What specific failure scenarios invalidate the strangler fig approach?
+      - Can <100ms real-time streaming to 3 regional data centers be achieved with synchronous microservice communication? What latency budget remains after inter-service hops?
+      - How does GDPR data residency interact with the proposed service decomposition — can user data be sharded by region without duplicating business logic across services?
+      - What happens when the COBOL settlement system is unavailable during a trading window? Is there a compensating transaction strategy that doesn't violate financial regulations?
+      - Are the proposed instance types and scaling strategies validated against DayTrader's actual trading volume patterns, or based on generic assumptions?
+      - What alternative architectures were considered and rejected? What would a modular monolith or service mesh approach offer that microservices don't?
+      - What are the team's realistic operational capabilities for running a distributed system with Istio, Kubernetes, and per-service databases?
 
-      Read the actual codebase to identify current single points of failure and transaction boundaries.
+      Read the actual codebase to identify assumptions that the other lenses may have made without validation.
 
   - name: performance
     guidance: |
