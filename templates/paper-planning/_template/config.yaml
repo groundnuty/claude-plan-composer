@@ -1,0 +1,97 @@
+# ─────────────────────────────────────────────────────────────────────
+# cpc generation config — scientific-paper planning (TEMPLATE)
+#
+# Copy this whole _template/ directory into your paper project, then fill
+# the slots marked EXPERT. Fields without an EXPERT tag are tool mechanics —
+# pre-filled to sensible defaults; change them only with a reason. Read
+# ../ONBOARDING.md first.
+#
+# YAML keys are snake_case; the planner maps them to its internal schema.
+# The schema is STRICT: an unknown key is a hard error, so don't invent
+# fields — every valid key is shown below.
+#
+# ⚠️ PATHS ARE READ FROM WHERE YOU RUN cpc, NOT FROM THIS FILE'S FOLDER.
+# This config normally lives in the paper repo, separate from the planner.
+# The planner reads the file paths below with the process working directory,
+# so relative paths are unreliable. HARD CONSTRAINT: give context and every
+# promptFile as ABSOLUTE paths. work_dir and additional_dirs are absolute for
+# the same reason.
+# ─────────────────────────────────────────────────────────────────────
+
+# ═══ Generic — tool mechanics (change only with reason) ═══════════════
+
+# Generation model. Fable 5 is Anthropic's most capable widely-released
+# tier; planning a paper is deep-research work, so this uses the strongest
+# model. (Standard, safety-cleared. Heavier and pricier per token than
+# Opus — drop to claude-opus-4-8[1m] here if depth isn't worth the cost.)
+# HARD CONSTRAINT: never use the "Mythos" / safeguards-lifted variant.
+model: claude-fable-5
+
+# Reasoning effort for each lens session. 'high' is the right floor for
+# plan quality; 'xhigh' buys the deepest planning on Fable when you want it.
+effort: high
+
+# Fallback if the primary model is overloaded mid-run, so one variant's
+# transient overload doesn't sink a long parallel fan-out. Opus 1M keeps
+# the large context window the pipeline relies on.
+fallback_model: claude-opus-4-8[1m]
+
+max_turns: 120          # research + reading source/prior material needs headroom
+timeout: 5400           # seconds (90 min); a full run does a lot of web + repo reading
+strict_mcp: false       # let user-level MCP servers load (e.g. a literature-search server)
+
+# Base tools every lens gets. You MAY append a project MCP tool (see the
+# EXPERT note at the bottom); leave the base set otherwise.
+tools:
+  - Read
+  - Glob
+  - Bash
+  - Write
+  - WebFetch
+  - WebSearch
+
+# ═══ EXPERT — fill from the paper's reality ═══════════════════════════
+
+# work_dir — the PAPER's repository, absolute path. Lenses read prior
+# material here and write their deliverables into its research/ directory.
+# HARD CONSTRAINT: the paper repo, NOT this template/config repo, NOT the
+# planner repo.
+work_dir: "<ABSOLUTE path to the paper repository>"
+
+# additional_dirs — every OTHER repository a lens is told to open (source
+# code, data, a sibling paper). HARD CONSTRAINT: if a lens must read a repo,
+# it MUST appear here as an absolute path or that lens cannot see it. Delete
+# the block if none.
+additional_dirs:
+  - "<absolute path to a repo a lens must read>"
+
+# context — the shared background injected into EVERY lens (the common
+# context + the research discipline). This is the reliable per-lens shared
+# channel; author it in prompts/00-common-context.md and point here.
+# HARD CONSTRAINT: absolute path (see the paths note at the top).
+context: "<ABSOLUTE path to this config dir>/prompts/00-common-context.md"
+
+# If your paper repo has its own .claude/ (project agents, skills, MCP
+# servers you want the lenses to use), load it. Leave commented otherwise.
+# setting_sources:
+#   - project
+
+# variants — your LENS ROSTER. Each lens is one parallel session that writes
+# one research/*.md from a distinct analytical perspective, and each is
+# fully specified by its own promptFile (the shared context above is added
+# to all of them automatically). Design the set that covers what YOUR paper
+# must prove (see prompts/LENS-TEMPLATE.md), write one prompt file per lens,
+# and list them here. `name` becomes the research/<name>.md filename.
+# HARD CONSTRAINTS: each needs a name and a promptFile; promptFile must be an
+# ABSOLUTE path. There is no required roster — a short paper may need three
+# lenses, a full empirical paper more.
+variants:
+  - name: "<lens-1-slug>"
+    promptFile: "<ABSOLUTE path to this config dir>/prompts/01-<lens-1-slug>.md"
+  - name: "<lens-2-slug>"
+    promptFile: "<ABSOLUTE path to this config dir>/prompts/02-<lens-2-slug>.md"
+  # add the rest
+
+# extra MCP tool — if a lens should use a user-level MCP server (e.g. a
+# journal / preprint search server, or a docs server), append its tool name
+# to the `tools:` list above. Skip this if you don't need one.

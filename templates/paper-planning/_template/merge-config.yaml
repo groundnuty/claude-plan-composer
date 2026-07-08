@@ -1,0 +1,152 @@
+# ─────────────────────────────────────────────────────────────────────
+# cpc merge config — scientific-paper planning (TEMPLATE)
+#
+# The merge fans in the lens outputs and synthesizes ONE paper plan,
+# scoring the variants across your `dimensions` under the `constitution`,
+# then a verify pass checks the result. Fill the EXPERT slots; the rest is
+# pre-filled tool mechanics. Keys are snake_case; the schema is strict.
+# ─────────────────────────────────────────────────────────────────────
+
+# ═══ Generic — tool mechanics (change only with reason) ═══════════════
+
+# Merge model. Synthesis is generation-class deep work, so it uses the same
+# strongest tier as generation. HARD CONSTRAINT: never the "Mythos" variant.
+model: claude-fable-5
+fallback_model: claude-opus-4-8[1m]
+
+# Effort per phase. Merge and verify are quality-critical → high. The eval
+# (judge) phase discriminates fine at low; bump to medium for a higher-stakes
+# paper. (The eval/verify phases run on Sonnet 5 by the tool's own default —
+# a strong, cheaper judge than the generation model. There is no eval-model
+# field to set; override per-invocation with the verify command's --model
+# only if you must.)
+effort: high
+eval_effort: low
+verify_effort: high
+
+# Pre-merge evaluation: the judge scores the variants over several passes and
+# takes a consensus. A single pass is noisy and a weak signal doesn't
+# discriminate, so this triple is the reliable default — keep it.
+eval_passes: 3
+eval_consensus: majority
+
+# How the variants are compared during the merge. Holistic reads each plan
+# whole; keep it for papers.
+comparison_method: holistic
+
+# Merge strategy. agent-teams runs each lens's advocate as an independent
+# full session and is what our real paper runs used — richest synthesis, but
+# heavier and it reads the paper repo's .claude/ (set setting_sources: project
+# below and point work_dir at the paper repo). Switch to `simple` for a
+# lighter, single-session merge if cost or reliability matters more.
+strategy: agent-teams
+max_turns: 200
+timeout: 10800          # seconds (3h); agent-teams fans out many sub-sessions
+
+# Advocate instruction (agent-teams / subagent-debate). Generic craft — keep.
+advocate_instructions: >
+  Champion your lens's unique contribution. Identify at least 4 weaknesses in
+  your OWN plan and at least 4 strengths in the competing plans. Be specific —
+  cite exact sections, numbers, draft sentences, and source files. The merged
+  plan must end up MORE precise than any single lens plan, not a bland average
+  of them: do not drop a lens's concrete content (a table spec, a formal
+  definition, a citation key) in favour of a vague summary.
+
+# output_goal — WHAT the merge must produce. This is the paper-construction
+# blueprint spec and it is generic across scientific papers. Leave it.
+output_goal: |
+  Produce a complete, actionable paper-construction plan — precise enough that
+  a researcher (or another agent) can write the first draft from it without
+  making further strategic decisions. It plans the paper; it does not write it.
+  The plan must contain:
+    1. A section-by-section outline with per-section paragraph/word budgets
+    2. A draft abstract to the venue's word limit
+    3. Numbered contribution statements
+    4. A citation map — which reference supports which section/claim
+    5. Figure and table designs with exact content specs (columns, data sources)
+    6. The evaluation / case-study spec: what to run, capture, and measure
+    7. A writing/implementation task list with dependencies and a cut-priority
+       order for when the draft runs over the page budget
+    8. Preemptive responses to the objections a reviewer at this venue will raise
+
+# ═══ EXPERT — fill from the venue and the paper ══════════════════════
+
+# work_dir — the PAPER's repository (same absolute path as in config.yaml).
+# HARD CONSTRAINT for agent-teams: this must be the paper repo so the merge
+# session finds the lens outputs and the repo's .claude/.
+work_dir: "<ABSOLUTE path to the paper repository>"
+
+# Load the paper repo's project config (agents/skills/MCP) into the merge
+# session. Required if you use agent-teams and the paper repo has a .claude/.
+# setting_sources:
+#   - project
+
+# role — WHO the merge agent is. Make it a senior reviewer or PC member at
+# YOUR target venue, merging the lens plans for a paper of your format about
+# your topic. Name the track if the venue has one. Tell it to weave the lenses
+# together, not average them — each lens is strong on a different axis.
+role: >
+  <e.g. "an experienced <VENUE> reviewer and paper architect merging the lens
+   variants for a <page-limit / column format> paper about <one-line topic>,
+   targeting <track, if any>. Each lens is strongest on a different axis; weave
+   them into one coherent plan rather than averaging them.">
+
+output_title: "<VENUE> Paper Plan — <topic>"
+
+project_description: >
+  <one or two sentences naming the paper, venue, and the core claim — the
+   merge agent reads this to orient. Keep it factual.>
+
+# dimensions — the axes the merge scores variants on. In practice these ARE
+# your paper's sections, each with a word budget in the name and a weight for
+# how much it drives acceptance. Ask: what does a reviewer at YOUR venue
+# actually weigh? Recurring shape across venues (adapt, don't copy):
+# Introduction → Background/Related Work → Approach/Design → Methodology →
+# Evaluation/Results → Discussion/Threats — with EVALUATION/RESULTS almost
+# always the highest weight. Give each a name, a weight (integer 1–5), and a
+# one-line description of what "good" looks like there.
+# HARD CONSTRAINT: each dimension needs a name and a weight.
+dimensions:
+  - name: "<section / axis reviewers weigh most, with its word budget>"
+    weight: 5
+    description: "<what a strong treatment of this section looks like>"
+  - name: "<next section / axis>"
+    weight: 4
+    description: "<...>"
+  # add the rest (5–7 total is typical)
+
+# constitution — non-negotiable rules the merged plan must obey. The craft
+# rules below are generic and battle-tested; KEEP them. Then TAILOR: add the
+# rules specific to your paper and venue. The categories below are the ones
+# that recur across real paper runs — write the ones that apply, with your
+# paper's actual values.
+constitution:
+  # -- generic craft rules (keep) --
+  - "Every claim must be backed by evidence — a citation, a code reference, or a data point. No 'should be fine' or 'probably'."
+  - "Every design choice must be differentiated from the closest prior work."
+  - "Weaknesses must be acknowledged honestly, each with a concrete strategy to address it."
+  - "The plan must be self-consistent — no section may contradict another."
+  - "The plan must be executable by an autonomous agent section-by-section — no ambiguity, no 'figure this out later'; the writer expands, it does not invent."
+  # -- lesson-learned rules (keep; these emerged from real runs) --
+  - "After resolving a disagreement between lenses, propagate the resolution across the ENTIRE plan so no section still reflects the old side."
+  - "Do not treat the common context's claims as settled — verify novelty and facts against the current literature before building on them."
+  # -- EXPERT: tailor. Add the ones that apply, phrased with your paper's real
+  #    values. Recurring categories worth a rule each:
+  #    • PAGE/WORD BUDGET tuned to the column format (e.g. ACM two-column
+  #      ~900 words/page vs LNCS single-column ~500 words/page). State the
+  #      total word target and note if a past draft came out too short/long.
+  #    • PER-SECTION SPECIFICATION mandate: each section states word count,
+  #      paragraph count, content per paragraph, draft key sentences, table/
+  #      figure specs, and exact citation keys.
+  #    • CLAIM TRACEABILITY: every number traceable to a named results/research
+  #      file the writer can open and check.
+  #    • BLIND STATUS: double-blind (strip author names, institutions, repo
+  #      URLs, tool name) vs single-blind (authors named). This FLIPS per venue
+  #      — call it out so a rule from a sibling paper isn't carried over wrong.
+  #    • FRAMING / dismissal to avoid (e.g. "don't invite the 'just prompt
+  #      engineering' read"); the angle the paper must lead with.
+  #    • SCOPE GUARD: what is and isn't a contribution; content reserved for a
+  #      sibling/follow-up paper that must NOT appear here.
+  #    • HONESTY: only describe what is actually implemented vs planned.
+  #    • FIXED VOCABULARY: terms/metrics that must be used exactly as defined
+  #      (e.g. a benchmark's metric name and formula) and not reinvented.
