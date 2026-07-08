@@ -324,11 +324,18 @@ export async function generate(
   let generatedPlans: Plan[] = [];
   if (variantPrompts.length > 0) {
     if (resolvedConfig.sequential) {
+      // Roster-aware gate counters: on resume, already-done lenses count
+      // toward the [n/N] display (e.g. "[2/4]" when 1 was done, 3 remain).
+      const rosterOffset = existingPlans.length;
+      const rosterTotal = existingPlans.length + variantPrompts.length;
       const result = await runGatedSequentialSessions(
         variantPrompts,
         resolvedConfig,
         options.signal,
         options.onStatusMessage,
+        undefined, // use the default TTY gate
+        rosterOffset,
+        rosterTotal,
       );
       generatedPlans = result.plans;
     } else if (resolvedConfig.sequentialDiversity) {
