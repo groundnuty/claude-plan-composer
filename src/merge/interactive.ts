@@ -94,7 +94,16 @@ export function buildInteractiveArgs(
   options: InteractiveMergeOptions = {},
 ): string[] {
   const resuming = Boolean(options.resumeSessionId);
-  const args: string[] = ["--model", config.model];
+  // Model + reasoning effort come from the merge-config so the interactive
+  // merge is config-driven, not dependent on the session's ambient
+  // settings.json. `--effort` sets the level for the (possibly resumed)
+  // session; the team-lead prompt separately pins teammates to config.model.
+  const args: string[] = [
+    "--model",
+    config.model,
+    "--effort",
+    config.effort,
+  ];
 
   if (resuming) {
     // Resume an existing session: it already carries its own system prompt,
@@ -184,6 +193,10 @@ export function launchInteractiveMerge(
   console.error(`Merge prompt written to: ${promptPath}`);
   console.error(`Output will be at: ${mergePlanPath}`);
   console.error(`Working directory: ${cwd}`);
+  console.error(
+    `Model: ${config.model} · effort: ${config.effort} ` +
+      "(lead session; teammates pinned to the same model by the team-lead prompt)",
+  );
   if (options.resumeSessionId) {
     console.error(
       `Resuming session: ${options.resumeSessionId} ` +

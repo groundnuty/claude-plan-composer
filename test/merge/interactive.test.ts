@@ -80,6 +80,20 @@ describe("buildInteractiveArgs", () => {
     expect(args).toContain(config.model);
   });
 
+  it("passes the config effort via --effort (config-driven, both fresh and resume)", () => {
+    const fresh = buildInteractiveArgs(config, "/tmp/prompt.md", "/tmp/plans");
+    const iFresh = fresh.indexOf("--effort");
+    expect(iFresh).toBeGreaterThanOrEqual(0);
+    expect(fresh[iFresh + 1]).toBe(config.effort);
+
+    const resumed = buildInteractiveArgs(config, "/tmp/prompt.md", "/tmp/plans", {
+      resumeSessionId: "sess-1",
+    });
+    const iRes = resumed.indexOf("--effort");
+    expect(iRes).toBeGreaterThanOrEqual(0);
+    expect(resumed[iRes + 1]).toBe(config.effort);
+  });
+
   it("includes initial message referencing prompt path", () => {
     const args = buildInteractiveArgs(
       config,
