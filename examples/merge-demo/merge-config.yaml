@@ -1,0 +1,48 @@
+# ─────────────────────────────────────────────────────────────────────
+# Merge DEMO — cheap agent-teams run to watch the merge step.
+#
+# Three tiny "Hello World CLI" plans (minimal / robust / tested) are merged
+# by an agent team. Deliberately on haiku at low effort so you can SEE the
+# team debate + split panes for pennies, without any generation cost.
+#
+# Run (from the repo root, inside tmux for split panes):
+#   cpc merge examples/merge-demo \
+#     --config examples/merge-demo/merge-config.yaml \
+#     --interactive --dangerously-skip-permissions --teammate-mode tmux
+# ─────────────────────────────────────────────────────────────────────
+
+model: haiku            # cheap — this is a mechanism demo, not a quality run
+effort: low
+max_turns: 60           # agent-teams needs headroom to spawn + debate + write
+timeout: 1800           # 30 min; plenty for tiny plans
+
+strategy: agent-teams
+comparison_method: holistic
+
+# Three axes, one per lens, so the debate has something to trade off.
+dimensions:
+  - name: "Simplicity & readability"
+    weight: 3
+    description: "The result stays obvious at a glance; no gratuitous structure."
+  - name: "Robustness & CLI contract"
+    weight: 3
+    description: "Sane exit codes, clear errors, encoding, --help."
+  - name: "Testability"
+    weight: 3
+    description: "A pure core with tests; behavior is pinned, not asserted by hope."
+
+constitution:
+  - "Every design choice must state a one-line rationale."
+  - "Resolve conflicts between lenses explicitly — do not silently drop a side."
+  - "The merged plan must be self-consistent and buildable as described."
+
+role: >
+  a pragmatic engineer merging three lens plans for a trivial "Hello World"
+  CLI — minimalist, robustness, and testing perspectives. Weave the best of
+  each into one small, coherent plan; this is a demo, so keep it short.
+
+output_title: "Hello World CLI — Merged Plan (demo)"
+
+project_description: >
+  A demo merge of three tiny plans for a `hello` command-line greeter, used to
+  watch the agent-teams merge step (split panes, teammate messaging) cheaply.
