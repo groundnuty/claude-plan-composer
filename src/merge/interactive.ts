@@ -42,6 +42,22 @@ export interface InteractiveMergeOptions {
    * secrets or modify the working tree. Only enable for trusted sessions.
    */
   readonly dangerouslySkipPermissions?: boolean;
+
+  /**
+   * Resume an existing Claude Code session by id and run the merge inside it,
+   * instead of starting a fresh session. Lets the merge agent inherit that
+   * session's prior context (and its own persona/config), do the merge, and
+   * stay open afterwards to keep working on the paper — one continuous session
+   * for merge → write.
+   *
+   * When set, `--resume <id>` is passed to `claude` and the `--system-prompt`
+   * override is dropped: a resumed session keeps the system prompt it was
+   * created with (Claude Code will not re-set it, and the agent-teams
+   * behaviour is carried by the merge-prompt file + the agent-teams env var).
+   * Settings/MCP established at session creation persist across resume, so
+   * those flags are omitted too.
+   */
+  readonly resumeSessionId?: string;
 }
 
 /**
@@ -77,12 +93,19 @@ export function buildInteractiveArgs(
   plansDir: string,
   options: InteractiveMergeOptions = {},
 ): string[] {
-  const args: string[] = [
-    "--model",
-    config.model,
-    "--system-prompt",
-    AGENT_TEAMS_SYSTEM_PROMPT,
-  ];
+  const resuming = Boolean(options.resumeSessionId);
+  const args: string[] = ["--model", config.model];
+
+  if (resuming) {
+    // Resume an existing session: it already carries its own system prompt,
+    // settings, and MCP config, so we pass none of those (Claude Code would
+    // reject --system-prompt on resume, and re-passing settings/MCP is at
+    // best a no-op). We only need to point at the session and the model.
+    args.push("--resume", options.resumeSessionId!);
+  } else {
+    // Fresh session: install the agent-teams system prompt and load config.
+    args.push("--system-prompt", AGENT_TEAMS_SYSTEM_PROMPT);
+  }
 
   // Note: maxTurns intentionally NOT passed — interactive mode has no
   // turn limit. The user controls when the session ends.
@@ -92,23 +115,25 @@ export function buildInteractiveArgs(
     args.push("--dangerously-skip-permissions");
   }
 
-  // Setting sources — default to "project" (load .claude/ at cwd only,
-  // exclude global user settings to prevent wild plugins/skills leaking in)
-  const sources =
-    config.settingSources.length > 0
-      ? config.settingSources.join(",")
-      : "project";
-  args.push("--setting-sources", sources);
+  if (!resuming) {
+    // Setting sources — default to "project" (load .claude/ at cwd only,
+    // exclude global user settings to prevent wild plugins/skills leaking in)
+    const sources =
+      config.settingSources.length > 0
+        ? config.settingSources.join(",")
+        : "project";
+    args.push("--setting-sources", sources);
 
-  // MCP config
-  const mcpConfigPath = writeMcpConfigIfNeeded(config);
-  if (mcpConfigPath) {
-    args.push("--mcp-config", mcpConfigPath);
-  }
+    // MCP config
+    const mcpConfigPath = writeMcpConfigIfNeeded(config);
+    if (mcpConfigPath) {
+      args.push("--mcp-config", mcpConfigPath);
+    }
 
-  // Strict MCP
-  if (config.strictMcp) {
-    args.push("--strict-mcp-config");
+    // Strict MCP
+    if (config.strictMcp) {
+      args.push("--strict-mcp-config");
+    }
   }
 
   // Initial message — tells Claude to read the prompt file
@@ -159,6 +184,13 @@ export function launchInteractiveMerge(
   console.error(`Merge prompt written to: ${promptPath}`);
   console.error(`Output will be at: ${mergePlanPath}`);
   console.error(`Working directory: ${cwd}`);
+  if (options.resumeSessionId) {
+    console.error(
+      `Resuming session: ${options.resumeSessionId} ` +
+        "(keeps its own system prompt + prior context; the merge runs inside it " +
+        "and stays open afterwards for continued work).",
+    );
+  }
   console.error("");
   if (options.dangerouslySkipPermissions) {
     const mcpCount = Object.keys(config.mcpServers).length;
