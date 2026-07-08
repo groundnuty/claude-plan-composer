@@ -44,6 +44,17 @@ export interface InteractiveMergeOptions {
   readonly dangerouslySkipPermissions?: boolean;
 
   /**
+   * Teammate display mode passed to `claude --teammate-mode`. "auto" shows
+   * each teammate in its own split pane when you're inside tmux / iTerm2 (and
+   * falls back to in-process otherwise); "tmux" / "iterm2" force split panes;
+   * "in-process" keeps everyone in one terminal. Defaults to "auto" so the
+   * agent-team debate is visible in panes when run inside tmux. Since Claude
+   * Code 2.1.179 the built-in default is "in-process", so cpc passes this to
+   * restore the split-pane view.
+   */
+  readonly teammateMode?: string;
+
+  /**
    * Resume an existing Claude Code session by id and run the merge inside it,
    * instead of starting a fresh session. Lets the merge agent inherit that
    * session's prior context (and its own persona/config), do the merge, and
@@ -103,6 +114,10 @@ export function buildInteractiveArgs(
     config.model,
     "--effort",
     config.effort,
+    // Show the agent-team debate in split panes when inside tmux/iTerm2.
+    // Default "auto" (the built-in default became "in-process" in 2.1.179).
+    "--teammate-mode",
+    options.teammateMode ?? "auto",
   ];
 
   if (resuming) {
@@ -194,8 +209,9 @@ export function launchInteractiveMerge(
   console.error(`Output will be at: ${mergePlanPath}`);
   console.error(`Working directory: ${cwd}`);
   console.error(
-    `Model: ${config.model} · effort: ${config.effort} ` +
-      "(lead session; teammates pinned to the same model by the team-lead prompt)",
+    `Model: ${config.model} · effort: ${config.effort} · teammate-mode: ${options.teammateMode ?? "auto"} ` +
+      "(teammates: same model via the team-lead prompt; effort inherited; " +
+      "split panes when inside tmux/iTerm2)",
   );
   if (options.resumeSessionId) {
     console.error(

@@ -911,8 +911,8 @@ describe("buildTeamLeadPrompt", () => {
 
   it("instructs not to end session after dispatching advocates", () => {
     const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
-    expect(prompt).toContain("Do NOT end your session after creating the team or dispatching advocates");
-    expect(prompt).toContain("wait for responses, then synthesize");
+    expect(prompt).toContain("Do NOT end your session after spawning advocates");
+    expect(prompt).toContain("wait for their responses, then synthesize");
   });
 
   // --- Multi-round debate tests (#332) ---
@@ -928,9 +928,11 @@ describe("buildTeamLeadPrompt", () => {
     expect(prompt).toMatch(/MUST complete all \d+ debate rounds/);
   });
 
-  it("includes 'MUST use TeamCreate'", () => {
+  it("spawns teammates via the Agent tool, not the removed TeamCreate tool", () => {
     const prompt = buildTeamLeadPrompt(plans, config, mergePlanPath);
-    expect(prompt).toContain("MUST use the TeamCreate tool");
+    expect(prompt).toContain("Agent tool");
+    // TeamCreate/TeamDelete were removed in Claude Code 2.1.178
+    expect(prompt).not.toContain("MUST use the TeamCreate tool");
   });
 
   it("includes constitution rules in advocate definitions", () => {
@@ -1276,11 +1278,13 @@ describe("buildPairwiseTeamLeadPrompt", () => {
     expect(prompt).not.toContain("Round 5");
   });
 
-  it("includes TeamCreate guard", () => {
+  it("spawns advocates via the Agent tool, not the removed TeamCreate tool", () => {
     const plans = makePlanSet([planA, planB]);
     const config = makeDefaultMergeConfig();
     const prompt = buildPairwiseTeamLeadPrompt(plans, config, mergePlanPath);
-    expect(prompt).toContain("MUST use the TeamCreate tool");
+    expect(prompt).toContain("Agent tool");
+    expect(prompt).not.toContain("MUST use the TeamCreate tool");
+    expect(prompt).not.toContain("Create ONE team using TeamCreate");
   });
 
   it("includes constitution rules passed to advocates", () => {
