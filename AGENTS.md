@@ -10,8 +10,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 1. **Generate** → parallel `query()` sessions per variant → `PlanSet`
 2. **Evaluate** → scores plans per-dimension, detects gaps (haiku) → `EvalResult`
-3. **Merge** → dispatches to strategy (simple/subagent-debate/agent-teams), eval-informed → `MergeResult`
-4. **Verify** → 3 quality gates: consistency, completeness, actionability (sonnet) → `VerifyResult`
+3. **Merge** → dispatches to strategy, eval-informed → `MergeResult`
+   - `simple` / `subagent-debate` / `agent-teams` converge N variants into ONE plan
+   - **`preserve`** is the INVERSE — catalogs distinct ideas across variants WITHOUT
+     collapsing them → `idea-catalog.md` + `.json` (`ideaCatalog: IdeaCatalog`). For
+     brainstorming/multi-approach. `runPipeline` skips verify for preserve. See
+     `docs/preserve-strategy.md`.
+4. **Verify** → 4 quality gates: consistency, completeness, actionability, factual_accuracy
+   (sonnet) → `VerifyResult`. Also `/cpc-verify` dynamic workflow (parallel gates +
+   adversarial per-citation checks) as an additive interactive path.
 
 ## Architecture
 
@@ -48,11 +55,21 @@ One-off commands: `devbox run -- npx vitest run test/generate/prompt-builder.tes
 
 - **ESM-only**: `.js` import extensions, `"type": "module"`
 - **Zod v4** (`^4.0.0`): Agent SDK peer dep — not v3
+- **Agent SDK** `^0.3.170` (on the 0.3 line)
+- **Model ids centralized** in `src/types/models.ts` (default `claude-opus-4-8[1m]`). Do
+  NOT hardcode model strings elsewhere. (New "Fable 5/Mythos 5" in changelog — unverified;
+  do not adopt Mythos; verify Fable on Console first.)
+- **SDK boundary typed** in `src/lib/sdk-helpers.ts` (SDKMessage guards, `getPlanUsage`);
+  LLM-JSON extraction shared in `src/lib/llm-json.ts`
 - **Immutability**: All interfaces use `readonly`
-- **Config**: snake_case YAML → camelCase via `snakeToCamel()`. Resolution: CLI > env (`CPC_*`) > `*.local.yaml` > `*.yaml`
+- **Config**: snake_case YAML → camelCase via `snakeToCamel()`, `.strict()`. Resolution:
+  CLI > env (`CPC_*`) > `*.local.yaml` > `*.yaml`. Per-phase `effort`, `fallback_model`,
+  `task_budget_tokens` supported.
 - **Session isolation**: `settingSources: []` + `permissionMode: "bypassPermissions"`
 - **Plan embedding**: XML tags + plaintext NOTE prefix (not HTML comments)
 - **`import type`**: Enforced by `verbatimModuleSyntax` in tsconfig
+- **Git hygiene**: stage files explicitly — `git add -A` sweeps in `.claude/worktrees/` +
+  `eval/experiments/` noise. Docs commits separate from feature commits.
 
 ## Plugins
 
@@ -69,6 +86,13 @@ superpowers, commit-commands, feature-dev, context7, code-review, security-guida
 
 ## Implementation Status
 
-- **Phase B complete**: generate + merge
+- **Phase B complete**: generate + merge (4 strategies: simple, subagent-debate, agent-teams, **preserve**)
 - **Phase C complete**: evaluate + verify
-- CLI: `cpc generate|evaluate|merge|verify|run` with signal handling (SIGINT/SIGTERM → AbortController)
+- CLI: `cpc generate|evaluate|merge|verify|run|selection-ceiling|doctor` with signal
+  handling (SIGINT/SIGTERM → AbortController). `cpc doctor` flags: `--live --diff
+  --settings --usage`.
+- **Uncommitted state (2026-06): 6 stacked feature branches off `main`, NONE pushed yet** —
+  fix/inspection-findings → feat/sdk-non-breaking-adoptions → feat/sdk-0.3-breaking-migration
+  → feat/cpc-verify-workflow → feat/preserve-merge-mode → feat/fallback-and-usage. All green
+  (979 tests, `make -f dev.mk check`). Next: push + open PRs (review the breaking SDK-0.3 one
+  separately). Full detail in the project memory `project_status_20260609.md`.
