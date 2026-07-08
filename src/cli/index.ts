@@ -350,6 +350,11 @@ program
       "Drops the agent-teams system-prompt override so the session keeps its own.",
   )
   .option(
+    "--teammate-mode <mode>",
+    "Interactive only: teammate display — auto (split panes in tmux/iTerm2, " +
+      "else in-process), tmux, iterm2, or in-process. Default: auto.",
+  )
+  .option(
     "--dangerously-skip-permissions",
     "DANGEROUS: skip all permission prompts in interactive mode " +
       "(allows arbitrary tool use; only for trusted sessions)",
@@ -414,6 +419,7 @@ program
         launchInteractiveMerge(plans, config, plansDir, {
           dangerouslySkipPermissions: opts.dangerouslySkipPermissions ?? false,
           resumeSessionId: opts.resumeSession,
+          teammateMode: opts.teammateMode,
         });
       } else if (opts.resumeSession) {
         console.error(

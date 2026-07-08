@@ -80,6 +80,21 @@ describe("buildInteractiveArgs", () => {
     expect(args).toContain(config.model);
   });
 
+  it("defaults teammate display to --teammate-mode auto (split panes in tmux)", () => {
+    const args = buildInteractiveArgs(config, "/tmp/prompt.md", "/tmp/plans");
+    const i = args.indexOf("--teammate-mode");
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(args[i + 1]).toBe("auto");
+  });
+
+  it("honors an explicit teammate mode", () => {
+    const args = buildInteractiveArgs(config, "/tmp/prompt.md", "/tmp/plans", {
+      teammateMode: "tmux",
+    });
+    const i = args.indexOf("--teammate-mode");
+    expect(args[i + 1]).toBe("tmux");
+  });
+
   it("passes the config effort via --effort (config-driven, both fresh and resume)", () => {
     const fresh = buildInteractiveArgs(config, "/tmp/prompt.md", "/tmp/plans");
     const iFresh = fresh.indexOf("--effort");

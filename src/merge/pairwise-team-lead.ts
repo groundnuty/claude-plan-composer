@@ -106,8 +106,8 @@ function buildEvalPassesInstructions(config: MergeConfig): string {
 ## Repeated Evaluation (eval_passes=${config.evalPasses})
 
 For each pairwise comparison, repeat the debate ${config.evalPasses} times.
-For each pass: shut down the current advocates (shutdown_request), create fresh ones.
-Do NOT use TeamDelete between passes.
+For each pass: shut down the current advocates (shutdown_request) and spawn fresh
+ones with the Agent tool.
 After all passes, determine the winner per dimension using ${config.evalConsensus} vote:
 - If ${config.evalConsensus} === "majority": the plan that wins the most passes wins the dimension
 - If ${config.evalConsensus} === "median": take the median score across passes
@@ -168,11 +168,12 @@ I have generated ${plans.plans.length} plans for ${config.projectDescription || 
 Each plan was generated with a different focus. Your job is to run a pairwise
 tournament to find the best elements and merge them into one final plan.
 
-CRITICAL: You MUST use the TeamCreate tool to create the agent team for each pair.
-Do NOT simulate the debate yourself by role-playing advocates in a single context.
-Do NOT use the Agent tool to spawn independent subagents.
-Only the TeamCreate tool creates a real multi-agent team where teammates
-can see each other's messages and debate in real time.
+CRITICAL: Run each pair as a REAL agent-team debate — two separate, independent
+Claude sessions — do NOT role-play the advocates yourself in one context. Spawn
+each advocate with the **Agent tool** (you already have an implicit team; the old
+TeamCreate/TeamDelete tools were removed in Claude Code 2.1.178, so do not look for
+them). Advocates message each other directly via SendMessage and share a task
+list, so they debate in real time.
 
 ## Plan Variants
 
@@ -190,15 +191,16 @@ ${evalPassesInstructions}
 
 ## Instructions
 
-BEFORE creating any team:
+BEFORE spawning any advocates:
 1. Read ALL plan files listed below using the Read tool
 2. For each plan, note its 2-3 strongest unique contributions
 3. Use these notes when defining each advocate's role
 
-Do NOT create any team until you have read every plan.
+Do NOT spawn any advocate until you have read every plan.
 
-IMPORTANT: When creating teams with TeamCreate, set the model for ALL
-teammates to **${config.model}** (same as your model). Do NOT use the default model.
+IMPORTANT: When you spawn each advocate with the Agent tool, set its model to
+**${config.model}** — teammate models are NOT inherited from you, so set each one
+explicitly. (Reasoning effort IS inherited from you.)
 
 ## Advocate Definitions
 
@@ -215,7 +217,7 @@ The overall winner advances to the next pair.
 
 ## Execution
 
-Create ONE team using TeamCreate. Then for each pair in order:
+You have one implicit team for this session. For each pair in order:
 
 1. Spawn 2 advocates (one for each plan in the pair) using the Agent tool
 2. Run all ${debateRounds} debate rounds
@@ -223,12 +225,11 @@ Create ONE team using TeamCreate. Then for each pair in order:
 4. Send a shutdown message to BOTH advocates from this pair:
    Use SendMessage with \`{"type": "shutdown_request"}\` to each advocate.
    Wait for them to confirm shutdown before proceeding.
-5. Do NOT use TeamDelete between pairs — the team persists across all pairs.
-   Only the advocates change; the team stays alive.
-6. The winner advances to the next pair (or is the final winner)
+5. The winner advances to the next pair (or is the final winner)
 
-CRITICAL: Do NOT call TeamDelete until the FINAL synthesis is written.
-Between pairs, shut down advocates with shutdown_request, then spawn fresh ones.
+Between pairs, shut down the current advocates with shutdown_request, then spawn
+fresh ones with the Agent tool. There is no team to create or delete — the
+implicit team lives for the whole session; only the advocates come and go.
 
 ## Final Synthesis
 

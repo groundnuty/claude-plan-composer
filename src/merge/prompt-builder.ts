@@ -8,10 +8,19 @@ import type {
 
 export { buildPairwiseTeamLeadPrompt } from "./pairwise-team-lead.js";
 
-/** System prompt enforcing TeamCreate usage for agent-teams merge */
+/**
+ * System prompt for the agent-teams merge. As of Claude Code 2.1.178 the
+ * TeamCreate/TeamDelete tools were removed: with CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS
+ * set, every session has one implicit team and teammates are spawned directly
+ * with the Agent tool. Teammates are full, independent Claude sessions that
+ * message each other via SendMessage and share a task list.
+ */
 export const AGENT_TEAMS_SYSTEM_PROMPT =
-  "You MUST use the TeamCreate tool for multi-agent work. " +
-  "Never use the Agent tool to spawn independent subagents. " +
+  "You have an implicit agent team (CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS is set). " +
+  "Spawn teammates directly with the Agent tool — each is a full, independent " +
+  "Claude session that can message others via SendMessage and share the task list. " +
+  "The TeamCreate/TeamDelete tools were removed in Claude Code 2.1.178; do NOT look " +
+  "for them or wait to 'create a team' first. " +
   "Never simulate a multi-agent debate by role-playing multiple advocates yourself.";
 
 /** Embed a plan with XML safety tags to prevent prompt injection */
@@ -763,25 +772,29 @@ I have generated multiple plans for ${config.projectDescription || "the project"
 Each plan was generated with a different focus. Your job is to merge the
 best elements into one final plan.
 
-CRITICAL: You MUST use the TeamCreate tool to create the agent team below.
-Do NOT simulate the debate yourself by role-playing advocates in a single context.
-Do NOT use the Agent tool to spawn independent subagents.
-Only the TeamCreate tool creates a real multi-agent team where teammates
-can see each other's messages and debate in real time.
+CRITICAL: Spawn the advocates below as a REAL agent team — each a separate,
+independent Claude session — do NOT role-play them yourself in a single context.
+Spawn each teammate with the **Agent tool**. You already have an implicit team
+(CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS is set); the old TeamCreate/TeamDelete tools
+were removed in Claude Code 2.1.178, so do NOT look for them or wait to "create a
+team" first — just spawn the teammates. Teammates message each other directly via
+SendMessage and share a task list, so they debate in real time.
 
 ## Instructions
 
-BEFORE creating any team members:
+BEFORE spawning any teammates:
 1. Read ALL plan files listed below using the Read tool
 2. For each plan, note its 2-3 strongest unique contributions
 3. Use these notes when defining each advocate's role and instructions
 
-Do NOT create the team until you have read every plan.
+Do NOT spawn any teammate until you have read every plan.
 
-IMPORTANT: When creating the team with TeamCreate, set the model for ALL
-teammates to **${config.model}** (same as your model). Do NOT use the default model.
+IMPORTANT: When you spawn each teammate with the Agent tool, set its model to
+**${config.model}** — teammate models are NOT inherited from you, so set each one
+explicitly. (Reasoning effort IS inherited from you, so no per-teammate effort
+setting is needed.)
 
-Create an agent team with these teammates:
+Spawn these teammates (one Agent-tool call each):
 
 ${advocateDefs}
 
@@ -822,7 +835,7 @@ IMPORTANT: After dispatching ALL advocates and receiving their responses:
 1. You (the lead) MUST synthesize the debate into a single merged plan
 2. You MUST use the Write tool to save the complete plan to the output path above
 3. The session is NOT complete until the merged plan file has been written
-4. Do NOT end your session after creating the team or dispatching advocates — wait for responses, then synthesize${config.refinement ? "\n" + buildRefinementPhase(mergePlanPath) : ""}`;
+4. Do NOT end your session after spawning advocates — wait for their responses, then synthesize${config.refinement ? "\n" + buildRefinementPhase(mergePlanPath) : ""}`;
 }
 
 /** Build merge prompt based on comparison method */

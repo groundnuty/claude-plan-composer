@@ -61,16 +61,11 @@ export class AgentTeamsStrategy implements MergeStrategy {
       // message.
       forwardSubagentText: true,
       includeHookEvents: true,
-      tools: [
-        "Read",
-        "Write",
-        "Glob",
-        "Grep",
-        "Agent",
-        "TeamCreate",
-        "SendMessage",
-        "TeamDelete",
-      ],
+      // Teammates are spawned via the Agent tool (implicit team since Claude
+      // Code 2.1.178); SendMessage handles inter-agent messaging. The
+      // TeamCreate/TeamDelete tools were removed and are no longer listed.
+      // (Task-management tools are always available to teammates regardless.)
+      tools: ["Read", "Write", "Glob", "Grep", "Agent", "SendMessage"],
       permissionMode: "bypassPermissions" as const,
       allowDangerouslySkipPermissions: true,
       cwd: config.workDir || undefined,
