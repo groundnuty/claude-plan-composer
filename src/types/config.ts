@@ -109,6 +109,17 @@ export const GenerateConfigSchema = z
     ]),
     autoLenses: z.boolean().default(false),
     sequentialDiversity: z.boolean().default(false),
+    /**
+     * Generate the lens plans one at a time (token pacing) instead of the
+     * default parallel fan-out, with a confirmation gate after each plan.
+     * Use on a heavy model when a big parallel burst would blow the token
+     * budget. Unlike `sequentialDiversity`, this does NOT let lenses see each
+     * other — each lens session is still fully independent, so plan quality
+     * and the multi-lens methodology are unchanged; only the schedule differs.
+     * Compatible with per-variant promptFile. Assumes an interactive terminal
+     * for the gate. Pair with `--resume` to continue a stopped/interrupted run.
+     */
+    sequential: z.boolean().default(false),
     staggerMs: z.number().default(0),
     lensModel: z.string().default("haiku"),
     lensCount: z.number().default(4),

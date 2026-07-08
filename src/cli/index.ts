@@ -238,6 +238,15 @@ program
   .option("--dry-run", "Show resolved config and exit")
   .option("--auto-lenses", "Generate task-specific variants via LLM")
   .option("--sequential-diversity", "Two-wave generation")
+  .option(
+    "--sequential",
+    "Generate lenses one at a time (token pacing) with a y/n/a gate after each",
+  )
+  .option(
+    "--resume [run-dir]",
+    "Resume into an existing run dir, skipping lenses already generated " +
+      "(defaults to the most recent run dir)",
+  )
   .option("--model <name>", "Override model")
   .option("--max-turns <n>", "Override max turns", coerceInt)
   .option("--timeout <ms>", "Override timeout in milliseconds", coerceInt)
@@ -251,6 +260,7 @@ program
       if (opts.budget !== undefined) overrides.budgetUsd = opts.budget;
       if (opts.autoLenses) overrides.autoLenses = true;
       if (opts.sequentialDiversity) overrides.sequentialDiversity = true;
+      if (opts.sequential) overrides.sequential = true;
       if (opts.prompt !== undefined) overrides.prompt = opts.prompt;
 
       const config = await resolveGenerateConfig({
@@ -290,6 +300,9 @@ program
           debug: opts.debug ?? false,
           signal: controller.signal,
           onStatusMessage,
+          // --resume with no value → true (auto-detect latest run dir);
+          // --resume <dir> → that dir. Commander gives `true` for a bare flag.
+          resume: opts.resume,
         };
 
         const result = await generate(config, generateOpts);
@@ -669,6 +682,10 @@ program
   .option("--dry-run", "Show resolved configs and exit")
   .option("--auto-lenses", "Generate task-specific variants via LLM")
   .option("--sequential-diversity", "Two-wave generation")
+  .option(
+    "--sequential",
+    "Generate lenses one at a time (token pacing) with a y/n/a gate after each",
+  )
   .option("--model <name>", "Override model (both generate and merge)")
   .option("--max-turns <n>", "Override max turns", coerceInt)
   .option("--timeout <ms>", "Override timeout in milliseconds", coerceInt)
@@ -695,6 +712,7 @@ program
       if (opts.budget !== undefined) genOverrides.budgetUsd = opts.budget;
       if (opts.autoLenses) genOverrides.autoLenses = true;
       if (opts.sequentialDiversity) genOverrides.sequentialDiversity = true;
+      if (opts.sequential) genOverrides.sequential = true;
       if (opts.prompt !== undefined) genOverrides.prompt = opts.prompt;
 
       const genConfig = await resolveGenerateConfig({
@@ -761,6 +779,24 @@ program
           planSet.plans.length,
           variantNames,
         );
+
+        // If sequential generation was stopped before every lens finished,
+        // don't proceed to merge on a partial set. Exit cleanly with the
+        // resume path; the user continues generation, then re-runs merge.
+        if (
+          genConfig.sequential &&
+          !genConfig.autoLenses &&
+          planSet.plans.length < genConfig.variants.length
+        ) {
+          console.error(
+            `\nGeneration incomplete (${planSet.plans.length}/${genConfig.variants.length} lenses). ` +
+              "Not merging a partial set. Resume with:\n" +
+              `  cpc generate --config ${opts.config ?? "<config>"} --resume ${planSet.runDir}\n` +
+              `then merge with:\n  cpc merge ${planSet.runDir} --config ${opts.mergeConfig ?? "<merge-config>"}`,
+          );
+          collector.setStage("done");
+          return;
+        }
 
         // 2. Evaluate (optional — skipped when --skip-eval is set)
         let evalResult = undefined;

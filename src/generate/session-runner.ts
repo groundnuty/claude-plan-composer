@@ -1,4 +1,5 @@
 import * as fs from "node:fs/promises";
+import * as readline from "node:readline/promises";
 import {
   query,
   startup,
@@ -230,6 +231,134 @@ export async function runParallelSessions(
 
   console.log(`✓ ${succeeded.length}/${results.length} variants succeeded`);
   return succeeded;
+}
+
+/** Decision returned by the gate after a plan is generated. */
+export type GateDecision = "next" | "stop" | "all";
+
+/** Context passed to the gate for a just-completed plan. */
+export interface GateContext {
+  readonly plan: Plan;
+  readonly index: number; // 0-based position in this run's to-generate list
+  readonly total: number; // count in this run's to-generate list
+  readonly remaining: number; // how many still queued after this one
+  readonly cumulativeCostUsd: number; // summed cost across this run so far
+}
+
+/** A gate function decides whether to continue after each plan. */
+export type PlanGate = (ctx: GateContext) => Promise<GateDecision>;
+
+/**
+ * Map a raw gate answer to a decision. Empty/y/yes → next, n/no → stop,
+ * a/all → all. Returns null for unrecognised input (caller re-prompts).
+ * Pure and case/whitespace-insensitive; exported for testing.
+ */
+export function parseGateAnswer(raw: string): GateDecision | null {
+  const a = raw.trim().toLowerCase();
+  if (a === "" || a === "y" || a === "yes") return "next";
+  if (a === "n" || a === "no") return "stop";
+  if (a === "a" || a === "all") return "all";
+  return null;
+}
+
+/**
+ * Default gate: prints a one-line summary and prompts on an interactive
+ * terminal for y (next) / n (stop) / a (finish the rest without prompting).
+ * Assumes a TTY (the --sequential contract). Unrecognised input re-prompts;
+ * EOF/closed stdin is treated as "stop" so a lost terminal can't hang forever.
+ */
+async function ttyGate(ctx: GateContext): Promise<GateDecision> {
+  const sizeKb = (Buffer.byteLength(ctx.plan.content, "utf-8") / 1024).toFixed(
+    1,
+  );
+  console.error(
+    `\n✓ [${ctx.index + 1}/${ctx.total}] ${ctx.plan.variant.name} — ` +
+      `${sizeKb} KB, $${ctx.plan.metadata.costUsd.toFixed(4)} ` +
+      `(run total $${ctx.cumulativeCostUsd.toFixed(4)})`,
+  );
+  if (ctx.remaining === 0) return "next"; // nothing left to gate
+
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stderr,
+  });
+  try {
+    for (;;) {
+      const raw = await rl.question(
+        `${ctx.remaining} lens(es) left. Continue? [y = next / n = stop / a = all remaining]: `,
+      );
+      const decision = parseGateAnswer(raw);
+      if (decision) return decision;
+      console.error(`  Unrecognised "${raw.trim()}" — enter y, n, or a.`);
+    }
+  } catch {
+    // stdin closed / EOF — don't hang, stop cleanly (run is resumable).
+    return "stop";
+  } finally {
+    rl.close();
+  }
+}
+
+/**
+ * Generate the given lens plans ONE AT A TIME (token pacing), gating after
+ * each. Unlike sequential-diversity, sessions stay fully independent — this is
+ * purely a schedule change. Returns the plans produced this run plus whether
+ * the user (or a session failure) stopped early; either way, completed plans
+ * are already on disk and the run is resumable.
+ */
+export async function runGatedSequentialSessions(
+  prompts: VariantPrompt[],
+  config: GenerateConfig,
+  parentSignal?: AbortSignal,
+  onStatusMessage?: OnStatusMessage,
+  gate: PlanGate = ttyGate,
+): Promise<{ plans: Plan[]; stopped: boolean }> {
+  const plans: Plan[] = [];
+  let cumulativeCostUsd = 0;
+  let gateSuppressed = false; // set once the user answers "all"
+
+  for (let i = 0; i < prompts.length; i++) {
+    const vp = prompts[i]!;
+    let plan: Plan;
+    try {
+      plan = await runVariantSession(vp, config, parentSignal, onStatusMessage);
+    } catch (err) {
+      const ve =
+        err instanceof VariantError ? err : new VariantError(vp.variant.name, err);
+      console.error(`✗ ${ve.variant}: ${ve.message}`);
+      console.error(
+        "  Stopping. Completed plans are saved — resume with " +
+          "`cpc generate --config <cfg> --resume` when ready.",
+      );
+      return { plans, stopped: true };
+    }
+
+    plans.push(plan);
+    cumulativeCostUsd += plan.metadata.costUsd;
+
+    const remaining = prompts.length - i - 1;
+    if (gateSuppressed) continue;
+
+    const decision = await gate({
+      plan,
+      index: i,
+      total: prompts.length,
+      remaining,
+      cumulativeCostUsd,
+    });
+    if (decision === "stop") {
+      if (remaining > 0) {
+        console.error(
+          `\nStopped with ${remaining} lens(es) left. Resume with ` +
+            "`cpc generate --config <cfg> --resume`.",
+        );
+      }
+      return { plans, stopped: true };
+    }
+    if (decision === "all") gateSuppressed = true;
+  }
+
+  return { plans, stopped: false };
 }
 
 /** Run sessions sequentially for diversity (variant N+1 sees N's skeleton) */
